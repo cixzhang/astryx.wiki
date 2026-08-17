@@ -15,7 +15,8 @@ The verdict is set by **author bucket** and **risk**, decided before reading cod
 - Internal (`.github/ENGOWNERS` / `DESIGNOWNERS`) → **approve-with-nits**; they
   merge and follow up. Only request-changes if something ships broken.
 - External contributor → **approve and merge unless something is unlivable**
-  (see R1g). Holding a clean PR for a nit is how contributor PRs rot.
+  (see R1g). They cannot merge themselves, and holding a clean PR for a nit is
+  how contributor PRs rot. Request-changes needs a one-sentence reason.
 - the maintainer's own PR → still a real review written to another person. Same warmth.
 - **Risk decides what gates.** Low-risk change → a missing story/test/doc is a
   nit. Higher-risk → required. *"I think it's based on merits and risk."*
@@ -29,7 +30,7 @@ Say it plainly in one clause: "This is an approve once you undraft" or
 "undrafting this needs X first". A draft review that reads as a neutral
 `comment` when the reviewer actually means approve wastes the round.
 
-the maintainer, on a draft the loop marked `comment`: *"verdict seems good but it's draft
+The maintainer, on a draft the loop marked `comment`: *"verdict seems good but it's draft
 so I guess it would normally be approve."* Do not make her infer it.
 
 ### R1b — Order of consequence
@@ -67,7 +68,7 @@ component that returns null. `x && <T/>` renders a literal `0` for `x === 0`;
 `isRenderable(x) && x` does not. An empty-but-present node still takes a flex
 gap.
 
-the maintainer, on a draft whose review proved only that the types matched: *"there's a
+The maintainer, on a draft whose review proved only that the types matched: *"there's a
 behavior difference that needs to be checked since it's not clear if
 renderIconSlot does the correct isRenderable check internally. Review only
 mentioned type equivalence but not behavioral."*
@@ -89,13 +90,13 @@ actually re-blocks on.
 
 Mined from 81 reviewer-PR pairs with a second round (Jun-Aug 2026): a new finding
 appears in ~35% of second rounds, and the reviewer notes rather than blocks 3
-times out of 4 (the maintainer alone: 19 note vs 6 block). **Whether the fix CAUSED the
+times out of 4 (Cindy alone: 19 note vs 6 block). **Whether the fix CAUSED the
 new bug predicts nothing** — a genuine correctness bug introduced by the fix
 (#4540, row-gap collapsing to half value) was still approved-with-note, while
 every block was API/principle/scope (#4628, #3248, #2989, #2985). Contributor vs
 owner and PR size do not separate the two either.
 
-**A note is only a note if it carries the fix.** Their effective ones name a
+**A note is only a note if it carries the fix.** Her effective ones name a
 severity and say "before merge"; a bare approval leaks — #3441's unwanted
 `triggerXstyle` escape hatch is still on main six weeks later and two PRs to
 remove it died, and #4626 needed a real block three days after the note was
@@ -112,12 +113,14 @@ type, say so — a mislabelled PR gets the wrong reviewers, the wrong scrutiny a
 the wrong changeset.
 
 The maintainer, reading a review of a `chore(...)` PR: *"title vs review seem odd to me —
-if it's a chore it shouldn't be so risky."* They are right to read the type as a
+if it's a chore it shouldn't be so risky."* She is right to read the type as a
 promise. #4782 is titled `chore(core,lab)` but touches five core runtime
 components and ships a `patch` changeset; those cannot both be true.
 
 Check in this direction, not the other: the review's own risk assessment (STEP 1)
-is the ground truth, and the title is the claim being tested. A `fix(...)` that
+is the ground truth, and the title is the claim being tested. **State that you
+checked and found it honest** when you did — a rule that only ever speaks when it
+fires becomes a rule that fires too often. A `fix(...)` that
 only adds a story is the same defect inverted.
 
 ### R2e — An accidental post is worse than no post
@@ -235,7 +238,7 @@ the same ground, **that one wins** — the contributor's PR is redirected into i
 not merged ahead of it.
 
 The maintainer, on a review that recommended landing a contributor's escape-stack fix
-before the team's #4881: *"reasonable but since #4881 is within the team its
+before her own #4881: *"reasonable but since #4881 is within the team its
 solution takes precedence."*
 
 This does not license rudeness or delay. Say plainly that a system-level change
@@ -283,6 +286,26 @@ now needs a reason you could state in one sentence to their face.
 Nits on a merged PR still get said — as nits, in the approving comment, marked
 optional.
 
+**The exception is new permanent surface.** "Unlivable" is a lower bar for a new
+export, prop or theme target than for a bug fix, because unshipping an export is
+a breaking change and unshipping a fix is not. R10 beats R1g: a public API whose
+primary consumer cannot reach it is not done, however harmless it looks. Merge
+the bug fix; hold the half-wired export.
+
+### R14c — Point the confidence gate at SHAPE claims, not just code claims
+R14 is usually read as "verify facts about the code". It applies just as hard to
+claims about what the design should be. Before issuing an API ruling, check
+whether the maintainer has already ruled — the RFC, the linked issue, the spec
+table, a prior comment on this very PR.
+
+The worst review of the day was not long or unkind: #5105's draft proposed a
+shape that contradicted the maintainer's own spec table on #4182, which the PR
+description linked twice. Nobody had to invent a rule to catch that — the
+confidence gate simply was not pointed at the recommendation.
+
+If your review recommends a shape, cite the authority for it or mark it as your
+opinion.
+
 ### R13b — Closing someone's PR: no homework on the way out
 When you close a contributor's PR in favour of someone else's, do not hand them
 follow-up tasks built on top of the solution you took instead. They did the work
@@ -301,7 +324,7 @@ issue. In review we chose X for Y reason. Thank you again."* Do not narrate what
 you tested, do not apologise at length, do not explain their bug back to them.
 One clause of reason is enough — name the difference, not their defect: *"it
 also covers the `href` path"*, never a paragraph explaining what their PR missed.
-There is no point critiquing work you are not taking. A longer close "reads super weird" — their words on
+There is no point critiquing work you are not taking. A longer close "reads super weird" — her words on
 a 90-word draft that had all the right content.
 
 ### R13c — When you take someone's work, lead with gratitude
@@ -327,6 +350,11 @@ third already exists (#4782) · a lint README copying the rubric's own severity
 and enforcer columns (#4774) · a barrel gate parsing exports with a regex that
 misses `export * from` (#5109). All three are the same defect wearing different
 clothes.
+
+**State that you ran this sweep and found it clean** when you did; a drift rule
+that only speaks when it fires will start firing on things that merely look like
+lists. A fixed bound (a year range, a spec constant) is not a mirror of anything
+and is not drift.
 
 Ask, in order: can this be derived from the workspace, the barrel, the type
 system, or the file tree? If yes, that is the finding. If no, does anything fail
@@ -386,8 +414,15 @@ Capturing screenshots is not the same as delivering them. **A layout claim whose
 frames are not embedded in the comment is unverified**, however carefully it was
 measured — the reader cannot check a number they cannot see.
 
-Publish to an `assets/pr-<NNNN>` orphan branch on your own fork and embed the
-raw URLs. At minimum: the one case that changes most, before and after, side by
+**Draft mode:** while the loop is read-only it cannot embed anything, so the
+requirement is to CAPTURE, LOOK at every frame with the read tool, and hand the
+file paths to whoever posts. A layout finding delivered with paths is verified; a
+layout finding delivered with only numbers is not. Do not let this rule
+invalidate your own honest work — it is about frames existing and being looked
+at, not about who uploads them.
+
+When posting, publish to an `assets/pr-<NNNN>` orphan branch on your own fork and
+embed the raw URLs. At minimum: the one case that changes most, before and after, side by
 side. Numbers are supporting evidence, never the substitute.
 
 The maintainer, on a review that measured 14 cases and shipped none of them: *"I think
