@@ -105,6 +105,21 @@ ignored.
 landed within two days, but #4152 deepened instead of closing, the contributor
 never pushed again, and someone else fixed the bug three weeks later.
 
+### R1f — The commit type is a risk claim; check it against the diff
+`chore`, `docs`, `refactor` and `test` all assert "nothing consumer-visible
+changed". `fix` and `feat` assert the opposite. When the diff contradicts the
+type, say so — a mislabelled PR gets the wrong reviewers, the wrong scrutiny and
+the wrong changeset.
+
+The maintainer, reading a review of a `chore(...)` PR: *"title vs review seem odd to me —
+if it's a chore it shouldn't be so risky."* They are right to read the type as a
+promise. #4782 is titled `chore(core,lab)` but touches five core runtime
+components and ships a `patch` changeset; those cannot both be true.
+
+Check in this direction, not the other: the review's own risk assessment (STEP 1)
+is the ground truth, and the title is the claim being tested. A `fix(...)` that
+only adds a story is the same defect inverted.
+
 ### R2 — Length. THE HARDEST RULE. Most drafts fail it.
 
 **Hard caps, not targets:**
