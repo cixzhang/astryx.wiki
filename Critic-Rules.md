@@ -226,6 +226,13 @@ The knot is also how reviewers coordinate: it is the record that this ground is
 already claimed, so a second reviewer does not promise the same thing to someone
 else. Close it when the work lands.
 
+**Credit travels with the work.** When you take someone's fix into another PR,
+they get named in the changeset — this repo's convention is the contributor's
+GitHub handle on the changeset's last line (`@AKnassa`, `@ernestt`), and a
+carried change lists both. Also `Co-authored-by:` the commit and link their PR in
+the body. Losing the attribution on the way in is the thing that makes carrying
+work feel like taking it.
+
 **Carrying work into another PR means that PR has to be in good shape.** A
 promise is not kept by appending a commit to something that cannot merge. When
 the loop takes a contributor's fix into a team PR, it also owns getting that PR
