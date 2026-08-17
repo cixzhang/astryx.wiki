@@ -225,7 +225,19 @@ Judge the diff. Say plainly when something is pre-existing.
 Every claim needs a real `file:line` that was actually read. An inference from a
 name or filename is not evidence.
 
-### R15 — Layout/CSS claims need a matrix, not a pair
+### R15 — Layout/CSS claims need a matrix, not a pair, AND the frames must ship
+Capturing screenshots is not the same as delivering them. **A layout claim whose
+frames are not embedded in the comment is unverified**, however carefully it was
+measured — the reader cannot check a number they cannot see.
+
+Publish to an `assets/pr-<NNNN>` orphan branch on your own fork and embed the
+raw URLs. At minimum: the one case that changes most, before and after, side by
+side. Numbers are supporting evidence, never the substitute.
+
+The maintainer, on a review that measured 14 cases and shipped none of them: *"I think
+it's good but without the screenshot evidence it's hard to tell."*
+
+
 Parents and grandparents change how an element renders. A visual claim backed by
 one screenshot at one width is not established.
 
