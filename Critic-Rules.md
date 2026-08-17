@@ -262,7 +262,9 @@ they didn't build when we're closing their PR."*
 shape, verbatim: *"Thanks for the fix! There were two that came in for the same
 issue. In review we chose X for Y reason. Thank you again."* Do not narrate what
 you tested, do not apologise at length, do not explain their bug back to them.
-One clause of reason is enough. A longer close "reads super weird" — their words on
+One clause of reason is enough — name the difference, not their defect: *"it
+also covers the `href` path"*, never a paragraph explaining what their PR missed.
+There is no point critiquing work you are not taking. A longer close "reads super weird" — their words on
 a 90-word draft that had all the right content.
 
 ### R13c — When you take someone's work, lead with gratitude
