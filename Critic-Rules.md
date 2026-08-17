@@ -120,6 +120,19 @@ Check in this direction, not the other: the review's own risk assessment (STEP 1
 is the ground truth, and the title is the claim being tested. A `fix(...)` that
 only adds a story is the same defect inverted.
 
+### R2e — An accidental post is worse than no post
+A review the loop fires by mistake does not just waste a round; it **blocks the
+PR until a human notices**. PR #4388 — a fix for a bug that makes the whole page
+unclickable — sat blocked for ten days behind another maintainer's
+CHANGES_REQUESTED whose entire body read *"(accidental posted by agent)"*.
+
+Nobody could clear it but its author. That is the cost of a stray write.
+
+Hence: the loop drafts, a human posts. When the loop is eventually trusted to
+post, request-changes stays the last permission it earns — an approve that should
+have been a block costs a review round, a block that should have been an approve
+can cost a fortnight.
+
 ### R2d — Nothing internal in a public comment
 `facebook/astryx` is public. A draft containing an internal link, tracker id or
 identifier is a FAIL: no `knots.internalmeta.com` or `kt-` ids, no
