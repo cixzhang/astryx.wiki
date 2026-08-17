@@ -58,6 +58,23 @@ correctness bug that outlives the reshape is always worth saying.
 parts that affect that over nits like the caret. Behavior must be correct
 first."*
 
+### R1d — Type equivalence is not behavior equivalence
+A refactor that typechecks identically can still render differently. When a
+change swaps one guard, helper or expression for another, the review must diff
+**behavior across the input space**, not just types: `undefined`, `null`,
+`false`, `0`, `''`, an empty fragment, an empty array, an array of nulls, a
+component that returns null. `x && <T/>` renders a literal `0` for `x === 0`;
+`isRenderable(x) && x` does not. An empty-but-present node still takes a flex
+gap.
+
+the maintainer, on a draft whose review proved only that the types matched: *"there's a
+behavior difference that needs to be checked since it's not clear if
+renderIconSlot does the correct isRenderable check internally. Review only
+mentioned type equivalence but not behavioral."*
+
+Rule: if the review's argument is "these are the same", it must name the inputs
+it checked and show they render the same. Otherwise say it is unverified.
+
 ### R2 — Length. THE HARDEST RULE. Most drafts fail it.
 
 **Hard caps, not targets:**
