@@ -226,6 +226,13 @@ The knot is also how reviewers coordinate: it is the record that this ground is
 already claimed, so a second reviewer does not promise the same thing to someone
 else. Close it when the work lands.
 
+**Carrying work into another PR means that PR has to be in good shape.** A
+promise is not kept by appending a commit to something that cannot merge. When
+the loop takes a contributor's fix into a team PR, it also owns getting that PR
+mergeable: merge main in, CI green, description accurate, and reviewed against
+these same rules. Otherwise the contributor's fix is parked, not carried — and
+they can see that.
+
 **On a contributor's PR, prefer taking the work over promising it.** Say what
 happens to their change and stop — "I'll carry that over" is enough; do not also
 narrate the plan for it.
