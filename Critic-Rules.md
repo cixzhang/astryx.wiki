@@ -183,6 +183,29 @@ that reports a character total is itself a FAIL; the caps above are word counts
 and nothing else. Over the cap = FAIL, no exceptions, and the rewrite deletes
 rather than compresses.
 
+### R2f — Cut the background; the author only needs their part
+A review is not a status report on the surrounding work. Issue numbers, who
+settled what, which PR implements it, what supersedes what — that is background
+the author cannot act on. It reads as justification, and it is the single biggest
+source of length in redirect reviews.
+
+The maintainer, on a 117-word redirect: *"It uses language like X settles it, Y implements
+it, but none of these are that relevant to the review for the author — it's more
+like background."*
+
+Say only: what happens to their PR, what you are keeping from it, and what you
+want from them. One link is enough to point at the thing going first; do not
+narrate its lineage.
+
+Bad: *"The hard part here is that collapse has two owners, and #5073 settled it —
+#5075 implements that, so it goes first and takes the ownership and persistence
+halves of this stack with it."*
+
+Good: *"We're going with #5075 for the collapse ownership. Your third commit
+catches something it gets wrong though — ..."*
+
+Everything you verified to reach that conclusion belongs in the private brief.
+
 ### R2b — Say it the short way
 
 Her register is plain and unhedged: "Might need X." "Hmm some of this seems
