@@ -28,6 +28,11 @@ Answer these first; they change everything downstream.
   warmth, same "ideally I'd like", same closing question. Never a bullet-dump of
   notes-to-self.
 
+**Draft PRs.** GitHub will not accept an approval on a draft, so the verdict is
+`comment` — but say in the comment which verdict it really is: "this is an
+approve once you undraft", or "undrafting needs X first". Never leave it
+ambiguous.
+
 **Risk / blast radius.** Judge this explicitly, because it decides what *gates*:
 - Low risk (a few lines, one component, no API change) → a missing story, test or
   doc is a **nit**, not a hold.

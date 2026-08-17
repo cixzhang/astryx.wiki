@@ -20,6 +20,18 @@ The verdict is set by **author bucket** and **risk**, decided before reading cod
 - **Risk decides what gates.** Low-risk change → a missing story/test/doc is a
   nit. Higher-risk → required. *"I think it's based on merits and risk."*
 
+### R1c — A draft PR gets the verdict it will need, labelled as such
+GitHub will not accept an approval on a draft, so the loop returns `comment`.
+That is a mechanical fact, not a judgment — and the comment must still say which
+verdict it *is*, so nothing is lost when the author undrafts.
+
+Say it plainly in one clause: "This is an approve once you undraft" or
+"undrafting this needs X first". A draft review that reads as a neutral
+`comment` when the reviewer actually means approve wastes the round.
+
+the maintainer, on a draft the loop marked `comment`: *"verdict seems good but it's draft
+so I guess it would normally be approve."* Do not make her infer it.
+
 ### R1b — Order of consequence
 
 Four levels. **The review spends itself on the highest unsettled one.**
