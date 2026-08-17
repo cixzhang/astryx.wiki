@@ -14,8 +14,8 @@ Each rule cites what she actually said.
 The verdict is set by **author bucket** and **risk**, decided before reading code.
 - Internal (`.github/ENGOWNERS` / `DESIGNOWNERS`) → **approve-with-nits**; they
   merge and follow up. Only request-changes if something ships broken.
-- External contributor → **request-changes**; they cannot merge, so the review
-  carries their loop.
+- External contributor → **approve and merge unless something is unlivable**
+  (see R1g). Holding a clean PR for a nit is how contributor PRs rot.
 - the maintainer's own PR → still a real review written to another person. Same warmth.
 - **Risk decides what gates.** Low-risk change → a missing story/test/doc is a
   nit. Higher-risk → required. *"I think it's based on merits and risk."*
@@ -245,6 +245,30 @@ The maintainer: *"the test matrix is nice but missing other layers."*
 Cover nesting in both orders (A over B and B over A), not just one, and include
 at least one overlay that is NOT registered with the mechanism under test — that
 is where #4881's Escape regression was found.
+
+### R1g — For contributors, merge unless there is something you cannot live with
+The default on a contributor PR is **approve and merge**, not request-changes.
+Waiting on a follow-up means the maintainer has to remember to come back, and
+that is the step that actually fails — PRs rot in the queue waiting for a round
+trip nobody tracks.
+
+The maintainer: *"I just merge these because waiting for follow-up means I have to wait to
+merge and I'm bad at managing this. So for contrib I prefer merge if there's
+nothing I can't live with, and then either handle my own follow-up or ask them to
+send a new PR, optionally."*
+
+So the test is not "is this perfect" but **"is there anything here I cannot live
+with on main?"** If no: approve, merge, and either fix the nits yourself or
+invite an optional follow-up PR. If yes: name that one thing and request changes
+for it alone.
+
+This supersedes the earlier blanket "external contributors always get
+request-changes". That rule was about the review carrying their loop; it was
+never meant to hold a clean PR hostage to a nit. Request-changes on a contributor
+now needs a reason you could state in one sentence to their face.
+
+Nits on a merged PR still get said — as nits, in the approving comment, marked
+optional.
 
 ### R13b — Closing someone's PR: no homework on the way out
 When you close a contributor's PR in favour of someone else's, do not hand them
