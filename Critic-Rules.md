@@ -246,6 +246,27 @@ Cover nesting in both orders (A over B and B over A), not just one, and include
 at least one overlay that is NOT registered with the mechanism under test — that
 is where #4881's Escape regression was found.
 
+### R13b — Closing someone's PR: no homework on the way out
+When you close a contributor's PR in favour of someone else's, do not hand them
+follow-up tasks built on top of the solution you took instead. They did the work
+and it is not landing; asking them to now go patch the winner's code is a bad
+trade dressed as an invitation.
+
+Say what their work got right, say plainly why the other one lands, and stop.
+If a genuine gap remains, it is the team's to file — not theirs to fix.
+
+The maintainer: *"I wouldn't ask for follow-ups from contributors on top of a solution
+they didn't build when we're closing their PR."*
+
+### R13c — When you take someone's work, lead with gratitude
+The PR you are landing gets the warmest open, not the most rigorous one. If the
+remaining findings are nits, say they are nits and thank them first — a review
+that reads as a list of corrections on the PR you chose is the wrong shape.
+
+The maintainer, on the winning half of a duplicate pair: *"lead with thank you and
+gratitude for the work since we're taking it. The review there seems like pure
+nits."*
+
 ### R7b — Anywhere drift is possible, look harder
 A hand-maintained list, map or table that mirrors something the system already
 knows is a smell, every time. The question is not "is it correct today" but
