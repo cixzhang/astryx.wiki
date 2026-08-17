@@ -265,6 +265,29 @@ The maintainer: *"when you promise something on my behalf you need to make sure 
 actually do it afterwards"* — and, on a contributor redirect, *"you can stop at
 carrying over the fix."*
 
+### R3b — Walk the flow before you propose a fix
+Verifying a bug in a browser is not the same as knowing the right behavior. The
+loop is good at "here is what happens" and weak at "here is what should happen" —
+so before recommending a remedy, walk the whole interaction as a person using it,
+step by step, and check the fix survives the next step.
+
+Worked example, #5145. Finding: with `minRangeSpan={2}`, clicking the anchor
+twice commits a one-day range. The obvious fix — refuse the second click — is
+wrong, and walking the flow shows why in three steps:
+
+1. Pick Aug 10 as the start. Aug 10 and 11 are now disabled as end dates.
+2. Realize you meant Aug 11. You cannot click it: it is disabled.
+3. Click Aug 10 again hoping to restart. Under "refuse the click", nothing
+   happens — you are stuck with an anchor you cannot move.
+
+So the right behavior is that the anchor **toggles off** and clears the
+selection. That answer is invisible from the diff and obvious from the flow.
+
+Corollary: if the walk shows the correct behavior is genuinely open, **ask
+instead of prescribing** — the preset-versus-cap question on the same PR became
+"should a preset override the cap, or be disabled when it violates one?" rather
+than a demand.
+
 ### R12b — Open with thanks, and say what the USER hits
 Two failures that travel together in request-changes drafts:
 
