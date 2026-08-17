@@ -208,6 +208,37 @@ hook. **Suggesting the ghost trigger's styles move into `usePopover` was wrong**
 If you cannot name the right owner with confidence, do not propose a home. Say
 the duplication exists and stop.
 
+### R6b — When work overlaps, the team's system-level solution takes precedence
+A contributor's smaller, working fix does NOT automatically go first just because
+it is smaller and ready. If the team has a system-level change in flight covering
+the same ground, **that one wins** — the contributor's PR is redirected into it,
+not merged ahead of it.
+
+The maintainer, on a review that recommended landing a contributor's escape-stack fix
+before the team's #4881: *"reasonable but since #4881 is within the team its
+solution takes precedence."*
+
+This does not license rudeness or delay. Say plainly that a system-level change
+is in flight, name what their work got right, and offer the real follow-up —
+their finding may well change #4881's design (in that case it exposed a real
+Lightbox regression). What changes is the ORDER, not the respect.
+
+The exception is when the in-flight team change is not actually going to land, or
+does not cover the case. Say so with evidence rather than assuming either way.
+
+### R15b — A layer/overlay matrix must cover EVERY layer type
+Testing two Dialogs is not testing the layer system. Overlay behavior has to be
+exercised across the whole family, because the bugs live in the combinations the
+author did not think of: Dialog, AlertDialog, Popover, DropdownMenu, Tooltip,
+HoverCard, Selector/MultiSelector/ComplexSelector, Typeahead, Lightbox,
+MobileNav, Drawer, BottomSheet, Toast, CommandPalette, ContextMenu, InfoTip.
+
+The maintainer: *"the test matrix is nice but missing other layers."*
+
+Cover nesting in both orders (A over B and B over A), not just one, and include
+at least one overlay that is NOT registered with the mechanism under test — that
+is where #4881's Escape regression was found.
+
 ### R7b — Anywhere drift is possible, look harder
 A hand-maintained list, map or table that mirrors something the system already
 knows is a smell, every time. The question is not "is it correct today" but
