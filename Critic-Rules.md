@@ -265,6 +265,29 @@ The maintainer: *"when you promise something on my behalf you need to make sure 
 actually do it afterwards"* — and, on a contributor redirect, *"you can stop at
 carrying over the fix."*
 
+### R12b — Open with thanks, and say what the USER hits
+Two failures that travel together in request-changes drafts:
+
+**Lead with gratitude, not with the hard part.** "The hard part here is…" is a
+fine second sentence and a cold first one. Thank them for the work before you
+describe what is wrong with it — on every verdict, not just approvals.
+
+**State findings as user impact, not code logic.** A finding written as control
+flow makes the author reconstruct why it matters; a finding written as what
+someone hits lands immediately, and it also proves you understood the stakes.
+
+| Code logic | User impact |
+|---|---|
+| "the anchor stays enabled, so a second click commits `{start: X, end: X}`" | "someone can still pick a one-day range when you told them the minimum is two" |
+| "presets never see the constraint" | "a `Last 30 days` preset silently blows past a 7-day cap" |
+| "`minRangeSpan` above `maxRangeSpan` disables every day but the anchor" | "the calendar goes dead and nothing tells them why" |
+
+Keep the `file:line` — the anchor goes in the inline, the consequence goes in
+the sentence.
+
+The maintainer: *"can we lead with gratitude and talk about some problems in terms of
+real user impact instead of just code logic."*
+
 ### R2b — Say it the short way
 
 Her register is plain and unhedged: "Might need X." "Hmm some of this seems
