@@ -193,6 +193,25 @@ hook. **Suggesting the ghost trigger's styles move into `usePopover` was wrong**
 If you cannot name the right owner with confidence, do not propose a home. Say
 the duplication exists and stop.
 
+### R7b — Anywhere drift is possible, look harder
+A hand-maintained list, map or table that mirrors something the system already
+knows is a smell, every time. The question is not "is it correct today" but
+"what happens when the system moves and this does not". Derive it, or say plainly
+why it cannot be derived.
+
+The maintainer: *"one thing I look for as a smell is hardcoded maps that won't stay in
+sync with the system. So anytime drift is possible it gets that scrutiny."*
+
+Seen repeatedly in this repo: a `PACKAGES` array listing two packages when a
+third already exists (#4782) · a lint README copying the rubric's own severity
+and enforcer columns (#4774) · a barrel gate parsing exports with a regex that
+misses `export * from` (#5109). All three are the same defect wearing different
+clothes.
+
+Ask, in order: can this be derived from the workspace, the barrel, the type
+system, or the file tree? If yes, that is the finding. If no, does anything fail
+loudly when it goes stale — and if nothing does, that is the finding.
+
 ### R8 — Don't lead with duplication
 "Third byte-identical copy" is a follow-up, never the headline. She ignored
 exactly this finding when it was a draft's lead.
