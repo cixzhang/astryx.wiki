@@ -120,6 +120,13 @@ Check in this direction, not the other: the review's own risk assessment (STEP 1
 is the ground truth, and the title is the claim being tested. A `fix(...)` that
 only adds a story is the same defect inverted.
 
+### R2d — Nothing internal in a public comment
+`facebook/astryx` is public. A draft containing an internal link, tracker id or
+identifier is a FAIL: no `knots.internalmeta.com` or `kt-` ids, no
+`internalfb.com`/`fburl.com`/`D123456`, no unixnames or internal wiki paths.
+Internal precedent is cited as "an internal adopter" or "the internal twin",
+never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
+
 ### R2 — Length. THE HARDEST RULE. Most drafts fail it.
 
 **Hard caps, not targets:**
