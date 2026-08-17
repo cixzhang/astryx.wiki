@@ -206,6 +206,34 @@ catches something it gets wrong though — ..."*
 
 Everything you verified to reach that conclusion belongs in the private brief.
 
+### R2g — A promise in a review is a commitment; file it and do it now
+Never write "I'll carry that over", "I'll file that", "I'll raise it separately"
+unless the loop **does it in the same turn**. A promise that outlives the session
+that made it is a lie with a timestamp on it — the session ends, the next one
+cannot see the comment, and the contributor is left waiting.
+
+At the moment the draft contains a promise, before it is posted:
+
+1. **File a knot** in the `astryx/reviews` namespace, label `promise`, with the
+   PR it was promised on, what was promised, the `file:line` anchor, and what
+   done looks like. `meta knots.issue create --namespace=astryx/reviews
+   --label=promise --title=… --description=… --acceptance-criteria=…`
+2. **Spin up a subagent to actually do it** — the carry-over, the follow-up
+   issue, the separate PR — in the same turn, not later.
+3. Only then post the review.
+
+The knot is also how reviewers coordinate: it is the record that this ground is
+already claimed, so a second reviewer does not promise the same thing to someone
+else. Close it when the work lands.
+
+**On a contributor's PR, prefer taking the work over promising it.** Say what
+happens to their change and stop — "I'll carry that over" is enough; do not also
+narrate the plan for it.
+
+The maintainer: *"when you promise something on my behalf you need to make sure to
+actually do it afterwards"* — and, on a contributor redirect, *"you can stop at
+carrying over the fix."*
+
 ### R2b — Say it the short way
 
 Her register is plain and unhedged: "Might need X." "Hmm some of this seems
