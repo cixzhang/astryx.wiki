@@ -259,6 +259,23 @@ Judge the diff. Say plainly when something is pre-existing.
 Every claim needs a real `file:line` that was actually read. An inference from a
 name or filename is not evidence.
 
+### R14b — A new rule, check or gate must show its catch, and whether it was real
+When a PR adds a lint rule, a CI gate, a test or any other enforcement, the
+review has to answer two questions the diff cannot: **how many violations does it
+catch on main today, and are they real defects or noise?** A rule that fires 40
+times is a migration, not a lint rule; a rule that fires zero times is
+unfalsifiable; a rule whose hits are all false positives is worse than nothing.
+
+Run it against main. Report the count, and read a sample of the hits to say
+whether they are genuine. If the PR fixes the violations in the same diff, say
+how many and whether any were already fixed on main.
+
+The maintainer: *"I would appreciate clearer evidence for before and after — how many were
+caught, were they real?"*
+
+This is the enforcement-specific form of R14: an assertion that a rule is
+valuable is not evidence; the hit list is.
+
 ### R15 — Layout/CSS claims need a matrix, not a pair, AND the frames must ship
 Capturing screenshots is not the same as delivering them. **A layout claim whose
 frames are not embedded in the comment is unverified**, however carefully it was
