@@ -75,6 +75,36 @@ mentioned type equivalence but not behavioral."*
 Rule: if the review's argument is "these are the same", it must name the inputs
 it checked and show they render the same. Otherwise say it is unverified.
 
+### R1e — Re-review: what a second round does with a NEW finding
+
+When the author has pushed and every ask is addressed, the fresh pass **sees the
+old review** (no blind re-derivation) and reviews the new commits. If the push is
+larger than the original diff, treat it as new-but-related and review it fully.
+
+If that pass finds something the first round did not:
+
+**Note it, do not re-block — unless it changes the PR's SHAPE.** Shape = public
+API, a theming or design principle, or scope. That is the only thing this repo
+actually re-blocks on.
+
+Mined from 81 reviewer-PR pairs with a second round (Jun-Aug 2026): a new finding
+appears in ~35% of second rounds, and the reviewer notes rather than blocks 3
+times out of 4 (the maintainer alone: 19 note vs 6 block). **Whether the fix CAUSED the
+new bug predicts nothing** — a genuine correctness bug introduced by the fix
+(#4540, row-gap collapsing to half value) was still approved-with-note, while
+every block was API/principle/scope (#4628, #3248, #2989, #2985). Contributor vs
+owner and PR size do not separate the two either.
+
+**A note is only a note if it carries the fix.** Their effective ones name a
+severity and say "before merge"; a bare approval leaks — #3441's unwanted
+`triggerXstyle` escape hatch is still on main six weeks later and two PRs to
+remove it died, and #4626 needed a real block three days after the note was
+ignored.
+
+**The cost of over-blocking is a person, not a day.** Blocked rounds mostly
+landed within two days, but #4152 deepened instead of closing, the contributor
+never pushed again, and someone else fixed the bug three weeks later.
+
 ### R2 — Length. THE HARDEST RULE. Most drafts fail it.
 
 **Hard caps, not targets:**
