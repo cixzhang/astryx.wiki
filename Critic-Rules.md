@@ -143,6 +143,23 @@ identifier is a FAIL: no `knots.internalmeta.com` or `kt-` ids, no
 Internal precedent is cited as "an internal adopter" or "the internal twin",
 never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
 
+### R1h — A visible regression is never a nit
+R1g's "can I live with it" test has a hard floor: **if the change makes something
+look wrong on screen, it blocks.** Users see it, it ships to every consumer of
+that component, and "optional follow-up" means it stays wrong until someone
+remembers.
+
+The maintainer, on a draft that filed a double-dimmed disabled label as an optional nit:
+*"disabled thing is visible so we should request changes for it."*
+
+The tell is that the loop already measured it — 23,23,23 at full opacity became
+163,163,163 at 0.5, visibly lighter than the equivalent checkbox row. Anything
+you can put a before/after number or a screenshot on is visible by definition.
+
+This is not the same as a design-taste call. A regression is where the change
+made an existing thing worse; taste is where the change is merely not what you
+would have chosen. The first blocks, the second is a nit.
+
 ### R2 — Length. THE HARDEST RULE. Most drafts fail it.
 
 **Hard caps, not targets:**
