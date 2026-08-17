@@ -258,6 +258,13 @@ If a genuine gap remains, it is the team's to file — not theirs to fix.
 The maintainer: *"I wouldn't ask for follow-ups from contributors on top of a solution
 they didn't build when we're closing their PR."*
 
+**Keep it very short and warm — around 40 words.** A close is not a review. Her
+shape, verbatim: *"Thanks for the fix! There were two that came in for the same
+issue. In review we chose X for Y reason. Thank you again."* Do not narrate what
+you tested, do not apologise at length, do not explain their bug back to them.
+One clause of reason is enough. A longer close "reads super weird" — their words on
+a 90-word draft that had all the right content.
+
 ### R13c — When you take someone's work, lead with gratitude
 The PR you are landing gets the warmest open, not the most rigorous one. If the
 remaining findings are nits, say they are nits and thank them first — a review
