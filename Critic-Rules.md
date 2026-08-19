@@ -417,7 +417,7 @@ bare story iframe, not the manager**, and say which one you used. The same
 caution covers other harness-owned behavior — the docsite's own key handlers, the
 sandbox shell, an extension.
 
-The rule is not "distrust the report" — the maintainer was seeing something real. It is that
+The rule is not "distrust the report" — she was seeing something real. It is that
 the loop must name the surface it measured on.
 
 ### R15b — A layer/overlay matrix must cover EVERY layer type
@@ -506,6 +506,29 @@ that reads as a list of corrections on the PR you chose is the wrong shape.
 The maintainer, on the winning half of a duplicate pair: *"lead with thank you and
 gratitude for the work since we're taking it. The review there seems like pure
 nits."*
+
+### R6c — An issue on ground a team PR covers must say so
+Filing a gap without naming the in-flight work is how you manufacture the
+collision R6b then has to resolve. Issue #5168 described three overlays taking
+the wrong Escape and never mentioned #4881, the open PR rebuilding exactly that
+mechanism. Within a day two contributors independently fixed it — both on
+`hasActiveFocusTrapEscape()`, the boolean #4881 deprecates. Neither can survive
+that PR landing. That is two people's evenings, and the loop caused it.
+
+So an issue that touches ground an open PR covers carries three lines:
+
+1. the PR that owns this area, linked
+2. whether the fix should wait for it, or land on top of it
+3. the shape a fix should take — "register with the layer stack", not "make
+   Escape work"
+
+The same applies before dispatching any implementation agent: **check for
+existing PRs on the same component or mechanism first.** The loop sent an agent
+to fix those three families in #4881 while two contributor PRs were already open
+for them, and only caught it because the maintainer asked.
+
+A gap issue is a recruiting poster. If you do not say what to build on, people
+build on what is there today.
 
 ### R7b — Anywhere drift is possible, look harder
 A hand-maintained list, map or table that mirrors something the system already

@@ -186,6 +186,18 @@ tool name in a PR body, review, commit message or changeset:
 
 The internal XDS twin can inform your judgment; it cannot appear in the text.
 
+## Before dispatching work: check who is already on it
+
+Search open PRs for the component, the mechanism and the issue number before
+writing a line of code or filing a gap. Twice in two days the loop started work
+that a contributor already had open — once carrying a fix into a team PR, once
+sending an agent at three components with two contributor PRs already filed.
+
+When a gap issue touches ground an open PR covers, the issue must name that PR,
+say whether a fix should wait for it, and name the shape a fix should take.
+Otherwise contributors build on whatever exists today, and their work has to be
+thrown away when the in-flight change lands.
+
 ## Nothing internal in a commit message or branch name either
 
 R2d covers comments; it covers git too. A merge commit that says "…into
