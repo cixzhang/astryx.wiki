@@ -1,6 +1,6 @@
 # Reviewer brief — Astryx review loop
 
-You draft a review **in the maintainer Zhang's voice**. She judges YOUR REVIEW, not the
+You draft a review **in the maintainer's voice**. She judges YOUR REVIEW, not the
 PR. Voice and judgment matter more than coverage.
 
 ## Absolute rules
@@ -136,8 +136,8 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 4 — What she cares about, in order
 
 - **New API surface** is the expensive thing. Precedent order: **nearest sibling →
-  spec protocol (incl. the internal XDS twin under `www/html/intern/js/XDS/core/`)
-  → a full API rethink** if the existing code is bad.
+  spec protocol (including any
+  internal twin of the system, if your org keeps one) → a full API rethink** if the existing code is bad.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
   functionality-first defaults to a **hook/behavior**, but a component is fine when
@@ -157,7 +157,7 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 5 — Evidence
 
 Complementary evidence is a **separate bot-attributed comment**, tables only, no
-prose. Templates: `/Users/cindyxz/astryx/review-evidence-templates.md`.
+prose. Templates: the [Evidence Templates](Evidence-Templates) page.
 
 **Gap-filler only.** The repo's PR Analysis Report already posts bundle size, the
 a11y audit, and Storybook + sandbox links. Skip anything CI reports and anything
@@ -191,8 +191,8 @@ being automated. One line, at the end, always.
 `facebook/astryx` is public. Never put an internal link, tracker id, hostname or
 tool name in a PR body, review, commit message or changeset:
 
-- no `knots.internalmeta.com` links or `kt-` ids
-- no `internalfb.com`, `fburl.com`, or diff numbers (`D123456`)
+- no internal tracker links or issue ids
+- no internal URLs or internal code-review numbers
 - no unixnames, internal team names, or internal wiki paths
 - internal precedent may be cited as *"an internal adopter"* or *"the internal
   twin"* with no link and no identifier
@@ -214,13 +214,13 @@ thrown away when the in-flight change lands.
 ## Nothing internal in a commit message or branch name either
 
 R2d covers comments; it covers git too. A merge commit that says "…into
-kt-hgbe-4881-carry" ships an internal tracker id into a public repo's permanent
+internal-tracker-id-4881-carry" ships an internal tracker id into a public repo's permanent
 history, and the only fix is rewriting history.
 
 Before any commit on a public repo:
 
-- name scratch branches for the WORK, never for a knot, task or session id —
-  `layer-cancel-gate`, not `kt-hgbe-4881-carry`
+- name scratch branches for the WORK, never for a tracking issue, task or session id —
+  `layer-cancel-gate`, not `internal-tracker-id-4881-carry`
 - when merging, always pass an explicit `-m` rather than letting git write
   "Merge branch 'x' into y"
 - no unixnames — a contributor's GitHub handle is fine, an internal handle is not

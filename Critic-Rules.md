@@ -124,11 +124,11 @@ fires becomes a rule that fires too often. A `fix(...)` that
 only adds a story is the same defect inverted.
 
 ### R2d-git — Internal names leak through git, not just comments
-A merge commit reading "Merge branch 'main' into kt-hgbe-4881-carry" put an
+A merge commit reading "Merge branch 'main' into internal-tracker-id-4881-carry" put an
 internal tracker id into a public repo's permanent history. Comments can be
 edited; commit messages cannot, short of rewriting history.
 
-Scratch branches are named for the work (`layer-cancel-gate`), never for a knot,
+Scratch branches are named for the work (`layer-cancel-gate`), never for a tracking issue,
 task or session id. Merges always carry an explicit `-m`. No unixnames anywhere
 in git — a contributor's GitHub handle is fine, an internal handle is not.
 
@@ -149,8 +149,8 @@ can cost a fortnight.
 
 ### R2d — Nothing internal in a public comment
 `facebook/astryx` is public. A draft containing an internal link, tracker id or
-identifier is a FAIL: no `knots.internalmeta.com` or `kt-` ids, no
-`internalfb.com`/`fburl.com`/`D123456`, no unixnames or internal wiki paths.
+identifier is a FAIL: no internal tracker links or issue ids, no
+internal URLs or code-review numbers, no usernames or internal wiki paths.
 Internal precedent is cited as "an internal adopter" or "the internal twin",
 never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
 
@@ -304,15 +304,14 @@ cannot see the comment, and the contributor is left waiting.
 
 At the moment the draft contains a promise, before it is posted:
 
-1. **File a knot** in the `astryx/reviews` namespace, label `promise`, with the
-   PR it was promised on, what was promised, the `file:line` anchor, and what
-   done looks like. `meta knots.issue create --namespace=astryx/reviews
-   --label=promise --title=… --description=… --acceptance-criteria=…`
+1. **File a tracking issue** in whatever tracker the project uses, labelled
+   `promise`, with the PR it was promised on, what was promised, the
+   `file:line` anchor, and what done looks like.
 2. **Spin up a subagent to actually do it** — the carry-over, the follow-up
    issue, the separate PR — in the same turn, not later.
 3. Only then post the review.
 
-The knot is also how reviewers coordinate: it is the record that this ground is
+That issue is also how reviewers coordinate: it is the record that this ground is
 already claimed, so a second reviewer does not promise the same thing to someone
 else. Close it when the work lands.
 
