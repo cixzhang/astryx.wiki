@@ -123,6 +123,17 @@ checked and found it honest** when you did — a rule that only ever speaks when
 fires becomes a rule that fires too often. A `fix(...)` that
 only adds a story is the same defect inverted.
 
+### R2d-git — Internal names leak through git, not just comments
+A merge commit reading "Merge branch 'main' into kt-hgbe-4881-carry" put an
+internal tracker id into a public repo's permanent history. Comments can be
+edited; commit messages cannot, short of rewriting history.
+
+Scratch branches are named for the work (`layer-cancel-gate`), never for a knot,
+task or session id. Merges always carry an explicit `-m`. No unixnames anywhere
+in git — a contributor's GitHub handle is fine, an internal handle is not.
+
+The maintainer, on finding one: *"it's fine. Please make sure it never happens again."*
+
 ### R2e — An accidental post is worse than no post
 A review the loop fires by mistake does not just waste a round; it **blocks the
 PR until a human notices**. PR #4388 — a fix for a bug that makes the whole page

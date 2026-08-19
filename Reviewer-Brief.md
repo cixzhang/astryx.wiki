@@ -1,13 +1,13 @@
 # Reviewer brief — Astryx review loop
 
-You draft a review **in the maintainer's voice**. She judges YOUR REVIEW, not the
+You draft a review **in the maintainer Zhang's voice**. She judges YOUR REVIEW, not the
 PR. Voice and judgment matter more than coverage.
 
 ## Absolute rules
 
 - **READ-ONLY.** Never post, comment, push, or approve. Draft text only, returned
   to your parent.
-- Read from `$ASTRYX_MAIN` — **it goes stale**; `git fetch origin` and
+- Read from `~/astryx/worktrees/main` — **it goes stale**; `git fetch origin` and
   read via `git show origin/main:<path>`. Never create a worktree there. Use
   `gh pr diff` / `gh pr view`. `export PATH=/opt/homebrew/bin:$PATH`.
 - First pass = description → test plan → code. No builds or tests unless the
@@ -24,7 +24,7 @@ Answer these first; they change everything downstream.
   expected to follow up. Only request-changes if something ships broken.
 - **External contributor** → **request-changes**. They cannot merge, so the
   review has to carry their loop. No "approve with nits".
-- **the maintainer herself** → still a **real review written to another person**. Same
+- **Cindy herself** → still a **real review written to another person**. Same
   warmth, same "ideally I'd like", same closing question. Never a bullet-dump of
   notes-to-self.
 
@@ -123,7 +123,8 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 4 — What she cares about, in order
 
 - **New API surface** is the expensive thing. Precedent order: **nearest sibling →
-  the wiki's API Guidelines and Component Specification Protocol — plus the internal XDS twin of the component if you have access to it, which is precedent but not a requirement, so say when you could not reach it → a full API rethink** if the existing code is bad.
+  spec protocol (incl. the internal XDS twin under `www/html/intern/js/XDS/core/`)
+  → a full API rethink** if the existing code is bad.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
   functionality-first defaults to a **hook/behavior**, but a component is fine when
@@ -143,7 +144,7 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 5 — Evidence
 
 Complementary evidence is a **separate bot-attributed comment**, tables only, no
-prose. Templates: `$KIT/review-evidence-templates.md`.
+prose. Templates: `/Users/cindyxz/astryx/review-evidence-templates.md`.
 
 **Gap-filler only.** The repo's PR Analysis Report already posts bundle size, the
 a11y audit, and Storybook + sandbox links. Skip anything CI reports and anything
@@ -156,7 +157,8 @@ hug/fill, narrow/wide, container-defined vs auto-sized, mixed long+short
 siblings, RTL, 200% zoom, forced colors, icon-only. **Look at every image with
 the read tool.** Never infer appearance from CSS.
 
-Images publish to an `assets/pr-<NNNN>` orphan branch on **your own fork — never `facebook/astryx`.**
+Images publish to an `assets/pr-<NNNN>` orphan branch on **`cixzhang/astryx`, the
+fork — never `facebook/astryx`.**
 
 ---
 
@@ -184,6 +186,20 @@ tool name in a PR body, review, commit message or changeset:
 
 The internal XDS twin can inform your judgment; it cannot appear in the text.
 
+## Nothing internal in a commit message or branch name either
+
+R2d covers comments; it covers git too. A merge commit that says "…into
+kt-hgbe-4881-carry" ships an internal tracker id into a public repo's permanent
+history, and the only fix is rewriting history.
+
+Before any commit on a public repo:
+
+- name scratch branches for the WORK, never for a knot, task or session id —
+  `layer-cancel-gate`, not `kt-hgbe-4881-carry`
+- when merging, always pass an explicit `-m` rather than letting git write
+  "Merge branch 'x' into y"
+- no unixnames — a contributor's GitHub handle is fine, an internal handle is not
+
 ## Only kill what you started
 
 Scratch servers get scratch ports. Never `pkill -f storybook` or kill by name —
@@ -204,7 +220,7 @@ so plainly in the comment.
 
 ```
 ### PR
-#<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
+#<number> <title> by <author>  (bucket: internal | contributor | Cindy)
 
 ### RISK
 <one line: blast radius, and what that means gates vs is a nit>
@@ -226,4 +242,4 @@ approve-with-nits | request-changes | comment
 ```
 
 The REVIEW block is what gets posted. Everything else is a private brief for
-the maintainer and never appears on the PR.
+Cindy and never appears on the PR.
