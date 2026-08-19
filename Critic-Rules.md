@@ -185,6 +185,37 @@ Findings from these walks outrank findings from reading the diff, and they are
 the ones the loop is worst at — it verifies what is there and forgets to ask what
 someone will hit next.
 
+### R1g-api — Hold the new API in a builder's hands before judging it
+The full-experience walk is not only for behavior; it is how you test an API
+shape. Write the code a consumer would write, with the new prop, and ask the
+plain questions:
+
+- **Can they get it wrong?** A prop the consumer can set to something untrue is
+  a prop that will be untrue in someone's app. #5183 adds `layout="stacked" |
+  "beside"` that changes nothing but a `data-` attribute — pass `beside` on a
+  stacked label and the theme lies, with nothing to catch it.
+- **Is it theirs to know?** If the component already knows the answer — from its
+  own identity or from context it reads — asking the consumer is both redundant
+  and a chance to disagree with reality. `CheckboxInput` knows it is beside;
+  `Field` knows the direction. Derive it or pass it internally; do not export it.
+- **What does it promise?** A public prop is a promise about behavior. A prop
+  whose only effect is to emit a selector hook makes no promise at all, and
+  cannot be deprecated cheaply once a theme selects on it.
+- **Does it match what they already typed?** When the consumer has already named
+  the concept, reuse their token. `direction="horizontal-labels"` should surface
+  as `horizontal-labels`, not a second vocabulary.
+- **Which spelling do they reach for?** See R1i — if several equivalent
+  spellings exist and the change honors one, that is a footgun.
+
+The maintainer: *"the layout prop doesn't actually do anything besides provide a theme
+target, I don't think we should have props like that"* — and *"this helps
+because we can walk through whether the API makes sense in the hands of a
+builder."*
+
+So for any PR adding public surface, the review must include a written walk: the
+snippet a consumer writes, what they can get wrong, and whether the component
+could have known it without being told.
+
 ### R1h — A visible regression is never a nit
 R1g's "can I live with it" test has a hard floor: **if the change makes something
 look wrong on screen, it blocks.** Users see it, it ships to every consumer of

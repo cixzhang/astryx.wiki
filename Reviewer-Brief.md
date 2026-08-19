@@ -67,6 +67,11 @@ findings are churn against code that may not survive — say that instead of
 listing them. Level 3 is the exception: a correctness bug that outlives the
 reshape is always worth saying.
 
+**For any PR adding public surface, write the snippet a consumer would write and
+judge the API in their hands** (R1g-api): can they set it to something untrue,
+does the component already know the answer, what behavior does the prop actually
+promise, and does it reuse a token they already typed?
+
 To find level-3 defects you often have to **run the thing** — execute the module
 against its own documented examples rather than reading it. That is how the
 InputMask engine was caught turning `555` into `11555`.
