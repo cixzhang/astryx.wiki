@@ -53,6 +53,14 @@ settled.**
    input, without corrupting data or breaking a path.
 4. **What else does it need?** Docs, tests, stories, changeset, polish.
 
+**At levels 2 and 3, walk the FULL experience — for both audiences.** Not just
+"does the diff do what it says": what is it like to live with. As the user, walk
+the interaction as a person (the second click, changing their mind, arriving by
+keyboard, undoing the new thing). As the builder, ask what happens when they
+write the same declaration another way, reach for it from the component it is
+really for, or get it wrong — an error, or silence? Then name the gap and check
+whether the system already solves it.
+
 **Behavior must be correct before anything at level 4 is worth a word.** A
 correctness defect always outranks a nit. When level 2 is unsettled, level-4
 findings are churn against code that may not survive — say that instead of

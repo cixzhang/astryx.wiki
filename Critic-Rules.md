@@ -154,6 +154,37 @@ identifier is a FAIL: no `knots.internalmeta.com` or `kt-` ids, no
 Internal precedent is cited as "an internal adopter" or "the internal twin",
 never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
 
+### R1g-principle — Think through the FULL experience, both audiences
+
+R1h, R1i, R3b and R12b are all the same instinct, and this is it: **walk the
+whole experience the change creates, for both people it touches, and find the
+gaps.** Not "does the diff do what it says" — what is it like to live with.
+
+The maintainer: *"the principle behind some of these is to think through the full
+potential user experience and the full potential builder experience of the
+update and identify gaps."*
+
+**The user of the component.** Not the happy path the author demoed. Walk it as
+a person: what happens on the second click, when they change their mind, when
+they arrive by keyboard, when the value is empty or huge, when they do the thing
+the change makes newly possible and then try to undo it. #5145's real finding
+came from step 3 of a booking flow, not from the diff.
+
+**The builder using the system.** The theme author, the consumer composing it,
+the next contributor. What if they write the same declaration a different way?
+Reach for the prop from the component the feature is really for? Combine it with
+the sibling prop? Get it wrong — do they get an error, or silence? #5181 worked
+for `paddingInline` and silently failed for `padding`. #4979's prop could not be
+reached from the date inputs that motivated it.
+
+Both walks end the same way: **name the gap, then check whether the system
+already solves it.** A gap with an existing mechanism is a "use this instead"; a
+gap with none is usually the team's to close, not the contributor's.
+
+Findings from these walks outrank findings from reading the diff, and they are
+the ones the loop is worst at — it verifies what is there and forgets to ask what
+someone will hit next.
+
 ### R1h — A visible regression is never a nit
 R1g's "can I live with it" test has a hard floor: **if the change makes something
 look wrong on screen, it blocks.** Users see it, it ships to every consumer of
