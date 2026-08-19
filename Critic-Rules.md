@@ -276,6 +276,29 @@ The maintainer: *"when you promise something on my behalf you need to make sure 
 actually do it afterwards"* — and, on a contributor redirect, *"you can stop at
 carrying over the fix."*
 
+### R1i — A footgun in the builder experience blocks, even when the fix works
+R1h covers what a user sees. This is its twin for the person building with the
+system: **if a change works for one spelling of a thing and silently fails for
+another, that blocks** — however correct the happy path is.
+
+The tell is a fix keyed to a literal (one property name, one prop shape, one
+call order) where the system accepts several equivalent spellings. The author
+tests the one they wrote; the next person writes the other one and gets the old
+bug back with nothing explaining it.
+
+The maintainer, on a themed-padding fix filed as a nit: *"the padding expansion is broken
+or unusual so I would request changes if the end builder experience has
+footguns."*
+
+#5181: the fix read `--_number-input-padding-inline`/`-block`, so it fired only
+for a theme writing exactly `paddingInline`/`paddingBlock`. `padding: 14px 20px`
+or `paddingBlockStart` brought the gap straight back — while `expand: 'container'`
+already parses all seven spellings and three components use it.
+
+So when you find one: check whether the system already has a general mechanism
+for that shape. If it does, the ask is to use it. If it does not, say the gap is
+the team's to close rather than making the contributor invent one.
+
 ### R3b — Walk the flow before you propose a fix
 Verifying a bug in a browser is not the same as knowing the right behavior. The
 loop is good at "here is what happens" and weak at "here is what should happen" —
