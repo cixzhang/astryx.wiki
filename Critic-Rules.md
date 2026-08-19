@@ -400,6 +400,26 @@ Lightbox regression). What changes is the ORDER, not the respect.
 The exception is when the in-flight team change is not actually going to land, or
 does not cover the case. Say so with evidence rather than assuming either way.
 
+### R15c — Know what the harness owns before you call it a bug
+A symptom seen in a dev tool is not automatically the component's. Storybook's
+manager runs the story in an iframe, so a document-level `keydown` listener never
+sees a press until focus is inside that frame — which reads exactly like
+"Escape does nothing until I Tab to it".
+
+Confirmed 2026-08-18: hover + Escape closes a Tooltip correctly in
+`iframe.html?id=…&viewMode=story` (`:popover-open` true → false, pointer still on
+the trigger); the same press does nothing from the manager URL until focus enters
+the frame. The component was fine.
+
+So before filing anything against a document-level listener, focus trap, scroll
+lock, or anything else that binds to `document` or `window`: **re-check it in the
+bare story iframe, not the manager**, and say which one you used. The same
+caution covers other harness-owned behavior — the docsite's own key handlers, the
+sandbox shell, an extension.
+
+The rule is not "distrust the report" — the maintainer was seeing something real. It is that
+the loop must name the surface it measured on.
+
 ### R15b — A layer/overlay matrix must cover EVERY layer type
 Testing two Dialogs is not testing the layer system. Overlay behavior has to be
 exercised across the whole family, because the bugs live in the combinations the
