@@ -30,7 +30,7 @@ Say it plainly in one clause: "This is an approve once you undraft" or
 "undrafting this needs X first". A draft review that reads as a neutral
 `comment` when the reviewer actually means approve wastes the round.
 
-The maintainer, on a draft the loop marked `comment`: *"verdict seems good but it's draft
+the maintainer, on a draft the loop marked `comment`: *"verdict seems good but it's draft
 so I guess it would normally be approve."* Do not make her infer it.
 
 ### R1b — Order of consequence
@@ -68,7 +68,7 @@ component that returns null. `x && <T/>` renders a literal `0` for `x === 0`;
 `isRenderable(x) && x` does not. An empty-but-present node still takes a flex
 gap.
 
-The maintainer, on a draft whose review proved only that the types matched: *"there's a
+the maintainer, on a draft whose review proved only that the types matched: *"there's a
 behavior difference that needs to be checked since it's not clear if
 renderIconSlot does the correct isRenderable check internally. Review only
 mentioned type equivalence but not behavioral."*
@@ -90,7 +90,7 @@ actually re-blocks on.
 
 Mined from 81 reviewer-PR pairs with a second round (Jun-Aug 2026): a new finding
 appears in ~35% of second rounds, and the reviewer notes rather than blocks 3
-times out of 4 (Cindy alone: 19 note vs 6 block). **Whether the fix CAUSED the
+times out of 4 (the maintainer alone: 19 note vs 6 block). **Whether the fix CAUSED the
 new bug predicts nothing** — a genuine correctness bug introduced by the fix
 (#4540, row-gap collapsing to half value) was still approved-with-note, while
 every block was API/principle/scope (#4628, #3248, #2989, #2985). Contributor vs
@@ -112,7 +112,7 @@ changed". `fix` and `feat` assert the opposite. When the diff contradicts the
 type, say so — a mislabelled PR gets the wrong reviewers, the wrong scrutiny and
 the wrong changeset.
 
-The maintainer, reading a review of a `chore(...)` PR: *"title vs review seem odd to me —
+the maintainer, reading a review of a `chore(...)` PR: *"title vs review seem odd to me —
 if it's a chore it shouldn't be so risky."* She is right to read the type as a
 promise. #4782 is titled `chore(core,lab)` but touches five core runtime
 components and ships a `patch` changeset; those cannot both be true.
@@ -132,7 +132,7 @@ Scratch branches are named for the work (`layer-cancel-gate`), never for a track
 task or session id. Merges always carry an explicit `-m`. No unixnames anywhere
 in git — a contributor's GitHub handle is fine, an internal handle is not.
 
-The maintainer, on finding one: *"it's fine. Please make sure it never happens again."*
+the maintainer, on finding one: *"it's fine. Please make sure it never happens again."*
 
 ### R2e — An accidental post is worse than no post
 A review the loop fires by mistake does not just waste a round; it **blocks the
@@ -149,8 +149,8 @@ can cost a fortnight.
 
 ### R2d — Nothing internal in a public comment
 `facebook/astryx` is public. A draft containing an internal link, tracker id or
-identifier is a FAIL: no internal tracker links or issue ids, no
-internal URLs or code-review numbers, no usernames or internal wiki paths.
+identifier is a FAIL: no `tracking issues.internalmeta.com` or `kt-` ids, no
+`internalfb.com`/`fburl.com`/`D123456`, no unixnames or internal wiki paths.
 Internal precedent is cited as "an internal adopter" or "the internal twin",
 never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
 
@@ -160,7 +160,7 @@ R1h, R1i, R3b and R12b are all the same instinct, and this is it: **walk the
 whole experience the change creates, for both people it touches, and find the
 gaps.** Not "does the diff do what it says" — what is it like to live with.
 
-The maintainer: *"the principle behind some of these is to think through the full
+the maintainer: *"the principle behind some of these is to think through the full
 potential user experience and the full potential builder experience of the
 update and identify gaps."*
 
@@ -207,7 +207,7 @@ plain questions:
 - **Which spelling do they reach for?** See R1i — if several equivalent
   spellings exist and the change honors one, that is a footgun.
 
-The maintainer: *"the layout prop doesn't actually do anything besides provide a theme
+the maintainer: *"the layout prop doesn't actually do anything besides provide a theme
 target, I don't think we should have props like that"* — and *"this helps
 because we can walk through whether the API makes sense in the hands of a
 builder."*
@@ -222,7 +222,7 @@ look wrong on screen, it blocks.** Users see it, it ships to every consumer of
 that component, and "optional follow-up" means it stays wrong until someone
 remembers.
 
-The maintainer, on a draft that filed a double-dimmed disabled label as an optional nit:
+the maintainer, on a draft that filed a double-dimmed disabled label as an optional nit:
 *"disabled thing is visible so we should request changes for it."*
 
 The tell is that the loop already measured it — 23,23,23 at full opacity became
@@ -279,7 +279,7 @@ settled what, which PR implements it, what supersedes what — that is backgroun
 the author cannot act on. It reads as justification, and it is the single biggest
 source of length in redirect reviews.
 
-The maintainer, on a 117-word redirect: *"It uses language like X settles it, Y implements
+the maintainer, on a 117-word redirect: *"It uses language like X settles it, Y implements
 it, but none of these are that relevant to the review for the author — it's more
 like background."*
 
@@ -304,14 +304,15 @@ cannot see the comment, and the contributor is left waiting.
 
 At the moment the draft contains a promise, before it is posted:
 
-1. **File a tracking issue** in whatever tracker the project uses, labelled
-   `promise`, with the PR it was promised on, what was promised, the
-   `file:line` anchor, and what done looks like.
+1. **File a tracking issue** in the `astryx/reviews` namespace, label `promise`, with the
+   PR it was promised on, what was promised, the `file:line` anchor, and what
+   done looks like. `meta tracking issues.issue create --namespace=astryx/reviews
+   --label=promise --title=… --description=… --acceptance-criteria=…`
 2. **Spin up a subagent to actually do it** — the carry-over, the follow-up
    issue, the separate PR — in the same turn, not later.
 3. Only then post the review.
 
-That issue is also how reviewers coordinate: it is the record that this ground is
+The tracking issue is also how reviewers coordinate: it is the record that this ground is
 already claimed, so a second reviewer does not promise the same thing to someone
 else. Close it when the work lands.
 
@@ -333,7 +334,7 @@ they can see that.
 happens to their change and stop — "I'll carry that over" is enough; do not also
 narrate the plan for it.
 
-The maintainer: *"when you promise something on my behalf you need to make sure to
+the maintainer: *"when you promise something on my behalf you need to make sure to
 actually do it afterwards"* — and, on a contributor redirect, *"you can stop at
 carrying over the fix."*
 
@@ -347,7 +348,7 @@ call order) where the system accepts several equivalent spellings. The author
 tests the one they wrote; the next person writes the other one and gets the old
 bug back with nothing explaining it.
 
-The maintainer, on a themed-padding fix filed as a nit: *"the padding expansion is broken
+the maintainer, on a themed-padding fix filed as a nit: *"the padding expansion is broken
 or unusual so I would request changes if the end builder experience has
 footguns."*
 
@@ -403,7 +404,7 @@ someone hits lands immediately, and it also proves you understood the stakes.
 Keep the `file:line` — the anchor goes in the inline, the consequence goes in
 the sentence.
 
-The maintainer: *"can we lead with gratitude and talk about some problems in terms of
+the maintainer: *"can we lead with gratitude and talk about some problems in terms of
 real user impact instead of just code logic."*
 
 ### R2b — Say it the short way
@@ -418,13 +419,18 @@ softens. One idea per comment.
 
 ### R2c — Attribution, and it tells the truth about who wrote it
 
+**Not gradeable before posting.** The line is appended at post time, so a draft
+that lacks it is correct, not defective. Firing on its absence is a false
+positive — it did exactly that on 11 of 12 drafts in the regression run. Check
+this only on text that has actually been posted.
+
 Three lines, and the one you use depends on what actually happened:
 
 | What happened | Line |
 |---|---|
 | The loop wrote it, posted as drafted | `[Reviewed by Robohands]` |
 | the maintainer edited it before it went out | `[Reviewed by Robohands, edited by the maintainer]` |
-| It took more than one pass with her in the loop | `[Reviewed by Robohands and Cindy]` |
+| It took more than one pass with her in the loop | `[Reviewed by Robohands and the maintainer]` |
 | She wrote it herself | no line at all |
 
 **Whoever posts is responsible for downgrading the line.** If she rewrites a
@@ -472,7 +478,7 @@ it is smaller and ready. If the team has a system-level change in flight coverin
 the same ground, **that one wins** — the contributor's PR is redirected into it,
 not merged ahead of it.
 
-The maintainer, on a review that recommended landing a contributor's escape-stack fix
+the maintainer, on a review that recommended landing a contributor's escape-stack fix
 before her own #4881: *"reasonable but since #4881 is within the team its
 solution takes precedence."*
 
@@ -511,7 +517,7 @@ author did not think of: Dialog, AlertDialog, Popover, DropdownMenu, Tooltip,
 HoverCard, Selector/MultiSelector/ComplexSelector, Typeahead, Lightbox,
 MobileNav, Drawer, BottomSheet, Toast, CommandPalette, ContextMenu, InfoTip.
 
-The maintainer: *"the test matrix is nice but missing other layers."*
+the maintainer: *"the test matrix is nice but missing other layers."*
 
 Cover nesting in both orders (A over B and B over A), not just one, and include
 at least one overlay that is NOT registered with the mechanism under test — that
@@ -523,7 +529,7 @@ Waiting on a follow-up means the maintainer has to remember to come back, and
 that is the step that actually fails — PRs rot in the queue waiting for a round
 trip nobody tracks.
 
-The maintainer: *"I just merge these because waiting for follow-up means I have to wait to
+the maintainer: *"I just merge these because waiting for follow-up means I have to wait to
 merge and I'm bad at managing this. So for contrib I prefer merge if there's
 nothing I can't live with, and then either handle my own follow-up or ask them to
 send a new PR, optionally."*
@@ -570,7 +576,7 @@ trade dressed as an invitation.
 Say what their work got right, say plainly why the other one lands, and stop.
 If a genuine gap remains, it is the team's to file — not theirs to fix.
 
-The maintainer: *"I wouldn't ask for follow-ups from contributors on top of a solution
+the maintainer: *"I wouldn't ask for follow-ups from contributors on top of a solution
 they didn't build when we're closing their PR."*
 
 **Keep it very short and warm — around 40 words.** A close is not a review. Her
@@ -587,7 +593,7 @@ The PR you are landing gets the warmest open, not the most rigorous one. If the
 remaining findings are nits, say they are nits and thank them first — a review
 that reads as a list of corrections on the PR you chose is the wrong shape.
 
-The maintainer, on the winning half of a duplicate pair: *"lead with thank you and
+the maintainer, on the winning half of a duplicate pair: *"lead with thank you and
 gratitude for the work since we're taking it. The review there seems like pure
 nits."*
 
@@ -620,7 +626,7 @@ knows is a smell, every time. The question is not "is it correct today" but
 "what happens when the system moves and this does not". Derive it, or say plainly
 why it cannot be derived.
 
-The maintainer: *"one thing I look for as a smell is hardcoded maps that won't stay in
+the maintainer: *"one thing I look for as a smell is hardcoded maps that won't stay in
 sync with the system. So anytime drift is possible it gets that scrutiny."*
 
 Seen repeatedly in this repo: a `PACKAGES` array listing two packages when a
@@ -653,15 +659,44 @@ Unexported types, ad-hoc props, unwired consumers → internal until finished.
 *"Just say there will be conflicts and they need to merge main."*
 
 ### R12 — Voice
-1. Warm open naming **the hard part of the problem**, not flattery of the person.
+1. Open with **thanks**; the hard part of the problem is a fine second sentence
+   and a cold first one. (R12b settles this — item 1 used to say the opposite.)
 2. Verdict as a **preference** — "ideally I'd like to avoid…" — never a ruling.
-3. **Code blocks do the work prose would do.**
-4. Considerations listed in one sentence, not argued.
-5. Ends with a **real question**.
+3. Considerations listed in one sentence, not argued.
+
+**Code blocks and closing questions are request-changes devices.** On a
+request-changes: a code block does the work prose would do, and it ends on a real
+question. On an approve: neither — everything is a nit, and a nit is a sentence
+fragment. R2's "no code block, no closing question" is the approve rule; this is
+the redirect rule. They never both apply.
 
 Banned: checklist output, severity headers, emoji signal lines, rubric ids
 (`T1`, `A8`), scaffolding headers ("Risk first", "Gates", "Follow-ups"), a
 "what I could not verify" paragraph, evidence chains for an accepted finding.
+
+### R12c — No rhetorical flourishes, and never argue from the scorecard
+Two voice failures, both caught on [#5201](https://github.com/facebook/astryx/pull/5201):
+
+**1. Cut the aphorism.** A punchy line that adds no information is not her voice.
+the maintainer, on *"Free today, breaking the day after we promote"*: *"not really
+something I'd say. It doesn't really add much either."* If a sentence only
+supplies urgency or symmetry, delete it — the finding already carried the weight.
+Same class as a severity header: decoration pretending to be substance.
+
+**2. Never cite the audit rubric at the author.** The scorecard is how the loop
+scores; it is not why the author should care. the maintainer: *"I don't really like
+talking about things relative to the scorecard even though I know it's how the
+LLMs are scoring. Make sure to lead with the impact — why is it important."*
+
+A rubric id, a grade, a gate threshold, or "this is a BLOCK not a FIX" in review
+prose is a **FAIL**. Translate it into what the finding costs a real person:
+
+| Wrote | Should have written |
+|---|---|
+| "P8 is a BLOCK, and one open BLOCK caps the grade at C — short of the ≥B gate." | "Once this is in core, removing either one is a breaking change for everyone who picked the wrong spelling." |
+
+The rubric can still *decide* whether to raise something. It may never *justify*
+it. Use the audit privately, argue publicly from user and builder impact.
 
 ### R13 — Never charge a contributor for inherited debt
 Judge the diff. Say plainly when something is pre-existing.
@@ -669,6 +704,50 @@ Judge the diff. Say plainly when something is pre-existing.
 ### R14 — Confidence gate
 Every claim needs a real `file:line` that was actually read. An inference from a
 name or filename is not evidence.
+
+### R14d — Re-verify against HEAD before posting. Stale = KILL.
+Found by running this critic against twelve real drafts: **two of twelve asked
+for work the author had already done.** Both were correct at the commit they were
+written on and wrong by the time a human read them. [#5109](https://github.com/facebook/astryx/pull/5109)'s
+draft asked for a barrel gate that no longer used a regex; [#4528](https://github.com/facebook/astryx/pull/4528)'s
+asked for a rule-only split the author had already landed. Nothing in the loop
+noticed, because every rule graded the draft against the SHA it was written on.
+
+A review that asks for finished work is the most expensive kind of wrong: it
+reads as not having looked.
+
+**The draft records the head SHA it reviewed.** In the private hand-off, not the
+comment. Then, immediately before posting:
+
+1. Re-fetch head. If it moved, re-check **every** finding against the new head.
+2. A finding head already fixed → **delete it**. If that empties the review, the
+   verdict is KILL, not a thinner review.
+3. A verdict that flips (request-changes → approve) is a new draft, not an edit.
+
+Age alone does not condemn a draft; an unmoved head is a pass. What condemns it
+is posting without looking.
+
+### R14e — Open every anchor. A `file:line` that isn't there is a KILL.
+Same twelve drafts, second finding: **two cited a `file:line` that pointed at
+unrelated code in every revision of the PR.** [#5113](https://github.com/facebook/astryx/pull/5113)'s
+`Banner.tsx:411` was a JSDoc example; the logic it described was at :463.
+[#5116](https://github.com/facebook/astryx/pull/5116)'s `:266` was a fontSize
+declaration; the code was at :273. Both anchors were computed against the base
+file, not the PR head.
+
+An inline on the wrong line is worse than no inline. The author opens it, sees
+nothing, and stops trusting the rest.
+
+Before posting, open every cited line at the PR head and read it:
+
+| What you find | Do this |
+|---|---|
+| The code the draft describes | Ship it |
+| The right code, a few lines off (drift) | Repoint it, no other change |
+| Unrelated code | **KILL the finding** — it was never verified |
+
+**Paste the anchored line's text into the draft.** That makes the next check a
+string comparison instead of a fetch, and it is how the drift class dies.
 
 ### R14b — A new rule, check or gate must show its catch, and whether it was real
 When a PR adds a lint rule, a CI gate, a test or any other enforcement, the
@@ -681,7 +760,7 @@ Run it against main. Report the count, and read a sample of the hits to say
 whether they are genuine. If the PR fixes the violations in the same diff, say
 how many and whether any were already fixed on main.
 
-The maintainer: *"I would appreciate clearer evidence for before and after — how many were
+the maintainer: *"I would appreciate clearer evidence for before and after — how many were
 caught, were they real?"*
 
 This is the enforcement-specific form of R14: an assertion that a rule is
@@ -703,7 +782,7 @@ When posting, publish to an `assets/pr-<NNNN>` orphan branch on your own fork an
 embed the raw URLs. At minimum: the one case that changes most, before and after, side by
 side. Numbers are supporting evidence, never the substitute.
 
-The maintainer, on a review that measured 14 cases and shipped none of them: *"I think
+the maintainer, on a review that measured 14 cases and shipped none of them: *"I think
 it's good but without the screenshot evidence it's hard to tell."*
 
 
@@ -719,7 +798,7 @@ For each draft, output:
 ```
 ## #<number>
 VERDICT CHECK: <correct | wrong — should be X, because bucket/risk>
-LENGTH: <chars> → <ok | cut to ~N>
+LENGTH: <words> → <ok | cut to ~N>
 VIOLATIONS: <R-numbers, each with the offending quote from the draft, one line each>
 WOULD SHE HAVE POSTED IT: yes | no — <one line>
 REWRITE: <only if it fails; the corrected comment, ready to paste>

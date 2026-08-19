@@ -22,9 +22,11 @@ Answer these first; they change everything downstream.
 **Author bucket** (`.github/ENGOWNERS`, `.github/DESIGNOWNERS`):
 - **Internal** (either file) → **approve-with-nits**. They can merge and are
   expected to follow up. Only request-changes if something ships broken.
-- **External contributor** → **request-changes**. They cannot merge, so the
-  review has to carry their loop. No "approve with nits".
-- **Cindy herself** → still a **real review written to another person**. Same
+- **External contributor** → **approve and merge**, unless there is something
+  you cannot live with. Waiting for a follow-up means waiting to merge. Two
+  things always block: a visible regression, and a footgun in the builder
+  experience. Everything else you either fix yourself or ask for in a new PR.
+- **the maintainer herself** → still a **real review written to another person**. Same
   warmth, same "ideally I'd like", same closing question. Never a bullet-dump of
   notes-to-self.
 
@@ -93,7 +95,7 @@ paragraph.
 
 ### Length
 
-Target ~1300 characters. Her own benchmarks: a 13-word summary plus three 5-15
+Count WORDS, never characters. Her own benchmarks: a 13-word summary plus three 5-15
 word inlines on a small PR; ~120 words on an RFC redirect. Drafts that posted at
 2900-3800 chars were cut by two thirds, three times in one session.
 
@@ -136,8 +138,8 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 4 — What she cares about, in order
 
 - **New API surface** is the expensive thing. Precedent order: **nearest sibling →
-  spec protocol (including any
-  internal twin of the system, if your org keeps one) → a full API rethink** if the existing code is bad.
+  spec protocol (incl. any internal twin of the system, if your org keeps one)
+  → a full API rethink** if the existing code is bad.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
   functionality-first defaults to a **hook/behavior**, but a component is fine when
@@ -157,7 +159,7 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 ## STEP 5 — Evidence
 
 Complementary evidence is a **separate bot-attributed comment**, tables only, no
-prose. Templates: the [Evidence Templates](Evidence-Templates) page.
+prose. Templates: `the [Evidence Templates](Evidence-Templates) page`.
 
 **Gap-filler only.** The repo's PR Analysis Report already posts bundle size, the
 a11y audit, and Storybook + sandbox links. Skip anything CI reports and anything
@@ -191,8 +193,8 @@ being automated. One line, at the end, always.
 `facebook/astryx` is public. Never put an internal link, tracker id, hostname or
 tool name in a PR body, review, commit message or changeset:
 
-- no internal tracker links or issue ids
-- no internal URLs or internal code-review numbers
+- no `tracking issues.internalmeta.com` links or `kt-` ids
+- no `internalfb.com`, `fburl.com`, or diff numbers (`D123456`)
 - no unixnames, internal team names, or internal wiki paths
 - internal precedent may be cited as *"an internal adopter"* or *"the internal
   twin"* with no link and no identifier
@@ -245,7 +247,7 @@ so plainly in the comment.
 
 ```
 ### PR
-#<number> <title> by <author>  (bucket: internal | contributor | Cindy)
+#<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
 
 ### RISK
 <one line: blast radius, and what that means gates vs is a nit>
@@ -267,4 +269,4 @@ approve-with-nits | request-changes | comment
 ```
 
 The REVIEW block is what gets posted. Everything else is a private brief for
-Cindy and never appears on the PR.
+the maintainer and never appears on the PR.
