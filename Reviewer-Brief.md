@@ -193,8 +193,8 @@ being automated. One line, at the end, always.
 `facebook/astryx` is public. Never put an internal link, tracker id, hostname or
 tool name in a PR body, review, commit message or changeset:
 
-- no `tracking issues.internalmeta.com` links or `kt-` ids
-- no `internalfb.com`, `fburl.com`, or diff numbers (`D123456`)
+- no internal tracker links or issue ids
+- no internal URLs or internal code-review numbers
 - no unixnames, internal team names, or internal wiki paths
 - internal precedent may be cited as *"an internal adopter"* or *"the internal
   twin"* with no link and no identifier

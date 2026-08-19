@@ -149,8 +149,8 @@ can cost a fortnight.
 
 ### R2d — Nothing internal in a public comment
 `facebook/astryx` is public. A draft containing an internal link, tracker id or
-identifier is a FAIL: no `tracking issues.internalmeta.com` or `kt-` ids, no
-`internalfb.com`/`fburl.com`/`D123456`, no unixnames or internal wiki paths.
+identifier is a FAIL: no internal tracker links or issue ids, no
+internal URLs or code-review numbers, no usernames or internal wiki paths.
 Internal precedent is cited as "an internal adopter" or "the internal twin",
 never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
 
@@ -306,8 +306,7 @@ At the moment the draft contains a promise, before it is posted:
 
 1. **File a tracking issue** in the `astryx/reviews` namespace, label `promise`, with the
    PR it was promised on, what was promised, the `file:line` anchor, and what
-   done looks like. `meta tracking issues.issue create --namespace=astryx/reviews
-   --label=promise --title=… --description=… --acceptance-criteria=…`
+   done looks like, in whatever tracker the project uses.
 2. **Spin up a subagent to actually do it** — the carry-over, the follow-up
    issue, the separate PR — in the same turn, not later.
 3. Only then post the review.
