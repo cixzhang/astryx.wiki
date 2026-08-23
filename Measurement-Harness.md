@@ -150,6 +150,24 @@ violations absent from `.github/a11y-baseline.json`.
 
 By hand only when CI cannot answer it — e.g. a component the PR did not touch.
 
+### First, check CI actually RAN
+
+Trusting CI instead of measuring locally only works if CI ran. A first-time
+fork contributor's workflows sit at `action_required` until a maintainer
+approves them, so a PR can look armed and healthy — auto-merge waiting politely
+— on checks that do not exist. A LOW CHECK COUNT is also the tell for a
+conflicting branch, so the count is the thing to read, never the colour.
+
+```bash
+gh api "repos/facebook/astryx/actions/runs?head_sha=<sha>" \
+  --jq '.workflow_runs[] | "\(.name) \(.conclusion)"'
+gh api -X POST repos/facebook/astryx/actions/runs/<id>/approve
+```
+
+Expect ~19 checks on a healthy PR against `main`. A PR based on a non-`main`
+branch (a stack) gets almost none by design — it picks them up when its base
+lands.
+
 ## 5. Scope evidence to the claim
 
 Ask for the measurement that settles the question, plus a regression check on
