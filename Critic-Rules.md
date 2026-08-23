@@ -1592,3 +1592,44 @@ when…"*, and an exception to the fix is a hole in the fix.
 **Never let a verdict outrank your own evidence.** If the body says approve and
 an inline says the fix has a hole, the inline is right and the body is wrong —
 the inline is where you were looking at the code.
+
+### R7c — Style through the styling layer, keyed off theme-exposed state
+Both arms of the [#5310](https://github.com/facebook/astryx/pull/5310) test found
+the right defect and proposed the same wrong remedy. Cindy: *"Findings and
+verdict good. Advice is bad. Probably should be using StyleX ideally but direct
+ref setting may be for performance reasons. Never keyed from aria but from theme
+exposed state at least. A new prop here is okay."*
+
+Three separate rulings, and a reviewer who conflates them gets all three wrong.
+
+**1. StyleX is the ideal, not the ruling.** A direct `el.style.*` write from a
+ref is not automatically a defect. It is the sanctioned shape for transient
+per-element state (R18b) and it may be there for performance — a ref write skips
+React entirely. **Before proposing the styling layer, find out why the code is
+not already using it**: read the commit, look for a comment, count what a class
+version would re-render. Proposing StyleX to someone who chose a ref write on
+purpose reads as not having looked. "This should be StyleX" is a question first:
+*was the ref write deliberate?*
+
+**2. NEVER key styling off an ARIA attribute.** `[aria-selected="true"]` is an
+accessibility contract — its job is to tell assistive technology what is true. It
+is not a styling hook, and coupling paint to it means an a11y correction becomes
+a visual regression and vice versa. **Key off theme-exposed state**: the
+`themeProps()` class and `data-*` attributes a component already publishes for
+exactly this purpose. That is the layer themes are allowed to target and the one
+the system promises to keep stable. If the state a rule needs is not exposed
+through `themeProps`, the fix is to expose it there — not to reach for the ARIA
+attribute because it happens to be present.
+
+**3. A new prop can be the right answer.** R1g-surface is a high bar, not a ban.
+Here the prop is fine — the argument against it was built on a remedy that was
+itself wrong, and a finding stops standing when its alternative falls. When the
+mechanism you would replace turns out to be deliberate, **the ossification
+finding usually dissolves with it.**
+
+**The general rule this is an instance of: a finding and its remedy are graded
+separately.** You can be right that something is wrong and wrong about the fix,
+and shipping them as one paragraph makes the author litigate the diagnosis to
+reject the prescription. Say the defect, then say the remedy is a suggestion, and
+put a real question in the comment — *"is the ref write deliberate?"* would have
+turned this whole review around before a word was posted.
