@@ -2260,3 +2260,47 @@ Two orphan shapes to watch for specifically, both seen:
 - **A finding raised on someone else's PR.** "The same bug is in `InputClearButton`"
   is not tracked by the PR it was found on; that PR merges and the finding
   evaporates. File it in the same turn (R2g) or do not raise it.
+
+### R25 — Public docs are for people USING Astryx, not people BUILDING it
+Cindy: *"Content in public-facing docs should be for callers on Astryx and not
+for developing Astryx. I find that agents get this wrong very often."*
+
+**Very often** — so this is a standing check on any diff touching
+`packages/cli/assets/docs/`, `.doc.mjs`, the docsite, or a README, not an
+occasional one. An agent writing docs has just finished thinking about how the
+library works, and that is exactly the material a caller does not need.
+
+**The test, applied to every added paragraph: does a caller act on this?**
+
+| a caller's doc answers | our-process material |
+|---|---|
+| what this component is for, and when to reach for something else | how a component is reviewed or audited |
+| the props, their defaults, and what each does to what they see | promotion gates, readiness checklists, lab→core criteria |
+| how to compose it, and the pattern to copy | what evidence a reviewer must attach |
+| what it costs — bundle, a11y obligations they inherit | who signs off, and in what order |
+| how to theme it, and which targets are stable | contributor workflow, CI internals, our roadmap |
+
+**The tells, in the prose itself:**
+
+- second person aimed at the wrong reader — *"reviewers should…"*, *"before
+  promoting a component…"*, *"attach evidence for…"*
+- the words **rubric, readiness, gate, audit, checklist, sign-off, promotion,
+  evidence** as things the reader must produce
+- a table of things to verify rather than things to use
+- anything about **lab→core**, which is entirely our lifecycle
+- Storybook, Playwright, CI or the Simulator named as tools the reader runs
+
+**Where it belongs instead**: the wiki, `CONTRIBUTING`, or a `.claude/skills`
+file. Those have the right audience and no publishing cost. **The material is
+usually good — the finding is placement, not quality**, and saying so is what
+keeps the ask cheap: *"this is worth having, and it wants to live in the wiki."*
+
+**One real subtlety.** A rule about the *system's behavior* is caller-facing even
+when it sounds like process: "a component's theme targets are stable once
+published" tells a caller what they can rely on. The same sentence written as
+"reviewers must check that theme targets are stable" is ours. **Same fact,
+different reader — rewrite rather than relocate.**
+
+**Why the bar is real and not tidiness**: published docs are a promise. Process
+we publish becomes process outsiders hold us to, and a checklist a caller reads
+as a requirement they must satisfy will stop them contributing.

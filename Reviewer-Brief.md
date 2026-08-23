@@ -97,6 +97,7 @@ Not always visible in what it touches.
 | **Behavior changes** | §1 — AT dispatch, focus order, keyboard path · §7 · §4 state coverage |
 | **API surface changes** | §3 · §8 docs and changeset · §2 if the prop is style-driving |
 | **A theme target is added** | §2 · §5b · §3 — a target is public surface |
+| **Public docs change** | **R25 — is this for a CALLER or for us?** Process, rubrics, readiness gates and review evidence belong in the wiki, not in shipped docs. Agents get this wrong very often |
 | **Anything rendered moves** | §5b · §9 RTL · §10 responsive · §1 contrast |
 | **O(N) work on a hot flow** | §6 · §7 · a perf test |
 
