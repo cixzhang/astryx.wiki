@@ -2418,3 +2418,54 @@ answerable once it is settled.
 design before it has a PR. When one arrives without, that is a gap in
 `CONTRIBUTING`, and saying so once is cheaper than declining the same PR shape
 three times.
+
+### R26b — Give a subsystem an integration branch, and send contributors there
+R26 says stop and ask the design question. That is the defensive half and on its
+own it just parks people. **The constructive half: the subsystem gets an owned
+branch, and contributions go into it rather than into `main`.**
+
+Cindy: *"We start a virtualization draft or have a team member start it. Then ask
+contributors to merge into the draft and reject contributions direct to main."*
+
+**What this buys, and it is the answer to the burden problem.** Every direct-to-
+main contribution to an unbuilt subsystem is an architecture decision wearing a
+PR costume, and each one costs a ruling. Against an integration branch with a
+design in it, the same contribution is an ordinary review: *does this fit the
+design?* — which the loop can answer alone. **N rulings become one design
+decision plus N normal reviews.**
+
+It also protects `main`: a subsystem arrives whole and coherent, rather than as
+five partial adoptions that have to be reconciled afterwards.
+
+**Four conditions, and the pattern fails without them:**
+
+1. **A named human owner.** An integration branch nobody owns is worse than no
+   branch — contributors build against a moving target, nobody merges their work,
+   and it rots visibly. If no one will own it, say so and decline the capability
+   honestly instead.
+2. **A design skeleton before the first contribution.** An empty branch is not a
+   design; contributors need something to fit into, even if it is only the types
+   and a docblock saying what owns what. **This is the part that has to exist
+   before anyone is redirected there.**
+3. **We keep it fresh, not them.** The team merges `main` into it on a schedule.
+   Asking six contributors to each rebase a long-lived branch is how it dies
+   (R13d — a stale branch is our latency, not their debt).
+4. **It has to be findable.** A contributor opening against `main` did not ignore
+   the branch, they did not know it existed. It needs an issue, a `CONTRIBUTING`
+   line, and — the one that actually works — **the loop naming the branch in its
+   redirect.**
+
+**Do not create one speculatively.** A draft branch per idea is its own mess.
+Create it when the capability is wanted and someone will own it — typically when
+the *second* contributor turns up, since the first is what tells you the demand
+is real.
+
+**The redirect, when one exists.** Warm, immediate, and it never reads as a
+rejection: name what they got right, say the subsystem is being built on
+`<branch>` and why it lands as one piece, and point them at the design. **Retarget
+rather than close** where the platform allows it — a PR whose base changes keeps
+their commits and their authorship.
+
+**When no branch exists yet**, do not invent one to have an answer. That is R26:
+ask the design question, tell the author plainly that the design is open and
+ours, and do not leave them building while it is.
