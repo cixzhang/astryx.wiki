@@ -8,10 +8,11 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**40 PRs · 52 reviews posted**
+**41 PRs · 54 reviews posted**
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5310](Review-5310) feat(Table): let useTableSelection opt out of  | ernestt | approve | 1 | merged |
 | [#5343](Review-5343) fix(AlertDialog): keep actions readable on n | rubyycheung | request-changes | 1 | open |
 | [#5354](Review-5354) docs: replace em dashes and curly quotes in CLI  | josephfarina | approve | 1 | open |
 | [#5331](Review-5331) docs(cli): document the integration manifest doc | josephfarina | approve | 1 | open |
