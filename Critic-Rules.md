@@ -521,6 +521,56 @@ So when you find one: check whether the system already has a general mechanism
 for that shape. If it does, the ask is to use it. If it does not, say the gap is
 the team's to close rather than making the contributor invent one.
 
+### R1j — A change the PR never justified is a finding, even when nothing measurably breaks
+The loop blocks on what it can measure breaking, and merely *describes* what it
+cannot. So a change that harms nobody today but was never argued for slides
+through — it gets listed in API or PERFORMANCE, accurately, and no conclusion is
+drawn. That is the single biggest gap between a loop review and hers.
+
+**#5353 is the case study, and it is worse than a miss.** Cindy's three blocking
+items were all changes the PR made without a stated reason:
+
+| what changed | what the review did with it |
+|---|---|
+| `isAutoHide` default now `false` when `endContent` is renderable | listed in API and IMPACT, never asked why |
+| `ToastDismissReason` gains `'swipe'` | OSSIFICATION **argued for it** — "a genuine third member of an existing enumeration" |
+| the imperative announce call became a `useEffect` | PERFORMANCE called it "the smell", did not block |
+
+Her reading: *"a swipe is arguably also manual, so why the third classification —
+what does it gain"*, and *"this needs a stronger rationale"*. Neither is a
+measurement. Both are the same question: **the PR changed something and never
+said why.**
+
+**Never build the author's case for them.** On `'swipe'` the review reasoned its
+way to a justification the PR itself never offered. An unargued change with a
+reviewer-supplied rationale is strictly worse than an unargued change, because
+the reviewer has now laundered it.
+
+So, for every entry in API, THEME TARGETS and every changed default:
+
+- **Find the sentence in the PR that justifies it.** Not the sentence that
+  *describes* it — the one that says why the old behaviour was wrong. Quote it,
+  or record that there is none.
+- **A changed default is the loudest case.** It type-checks clean and reaches
+  every existing call site; nobody opted in. The bar is "the old default was
+  wrong for a named reason", not "the new one is also defensible".
+- **A widened union the library hands to the consumer** needs to say what the new
+  member lets someone do that the existing ones did not. If the answer is a
+  finer-grained label with no different handling, it is a rename in disguise.
+- **A rewrite of working code** — handler to effect, local state to shared hook,
+  bespoke to generic — needs a reason beyond taste. The old code presumably had
+  one, often in a comment the diff deleted.
+
+**"Unjustified" is a real verdict line, phrased as a question, not an accusation.**
+"Why does `'swipe'` need to be distinct from `'manual'`?" is the whole finding.
+The author may have an excellent answer, and then the PR body was missing it —
+which is itself worth fixing before this lands in a changelog.
+
+Note the interaction with **R28**: R28 kills a mechanism whose *need* was never
+established. This is its sibling one level down — a change inside an otherwise
+needed PR whose *own* need was never established. A PR can pass R28 at the top
+and be full of R1j findings.
+
 ### R3b — Walk the flow before you propose a fix
 Verifying a bug in a browser is not the same as knowing the right behavior. The
 loop is good at "here is what happens" and weak at "here is what should happen" —
