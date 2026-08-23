@@ -1532,3 +1532,33 @@ Two hard consequences:
 
 This binds our OWN PRs too. A fix we wrote gets the before/after a contributor's
 would be asked for — more, since nobody outside reviewed it.
+
+### R3g — A nit that says the fix does not work is not a nit
+The most expensive failure the loop has produced was not a missed finding. It was
+a **found** one, written down accurately, and filed as a nit under an approval.
+
+[#5317](https://github.com/facebook/astryx/pull/5317): the review approved the
+fix, and one of its own inline comments said *"Columns injected after this —
+rowIndex, rowStatus in table-lab — still hit header rows."* That sentence is the
+whole defect. The fix does not survive the plugin order the repo's own lab uses,
+so the crash it patches returns by another route — and the review said so, in
+smaller type, under APPROVE.
+
+**The test, applied to every finding before the verdict is written:** does this
+finding, if true, mean the change does not do what its title claims? Then it is
+not a nit, whatever its size on screen. One line of prose can carry it.
+
+Three shapes that look like nits and are not:
+
+- **"…but not in case X"** where X is a real configuration — the fix is partial,
+  and R3c says work out the unevadable fix before judging the offered one
+- **"the other call site still does the old thing"** — the bug is still shipped
+- **"this only holds while <condition nobody enforces>"** — an invariant with no
+  enforcement is a bug with a delay
+
+The tell is grammatical. A nit reads *"also, you could…"*. These read *"except
+when…"*, and an exception to the fix is a hole in the fix.
+
+**Never let a verdict outrank your own evidence.** If the body says approve and
+an inline says the fix has a hole, the inline is right and the body is wrong —
+the inline is where you were looking at the code.
