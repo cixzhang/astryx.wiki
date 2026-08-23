@@ -210,14 +210,32 @@ and the component promises nothing about it beyond forwarding.
 - **a** unconditional attributes as #5288 has them — Markdown guarantees them by default, permanent, unpartitioned, precedent set by silence
 - **b** a reserved prefix (`data-md-*`), still unconditional — partitioned, still a default guarantee
 - **c** the opt-in prop #5290 offered, reserved prefix, all members at once — one surface, but still ours to guarantee once switched on
-- **d** **passthrough, not emission** — the component forwards what a caller asks for and guarantees nothing by default; nothing new is promised and nothing is on unless someone opts in ← *recommended, on her steer*
+- **d** passthrough, not emission — the component forwards what a caller asks for and guarantees nothing by default. But the existing `{...props}` passthrough only reaches the ROOT, and a caller wanting `data-align` on every cell is asking for computation, not forwarding — so d either becomes f or collapses into c
 - **e** no DOM round-trip at all; consumers use `parseMarkdown` and the source they already hold
+- **f** **extend `components` — no DOM contract at all** ← *recommended*
 
-**What d actually needs settling:** does "passthrough" reach *per-node* output —
-a caller wanting `data-align` on every cell is asking the component to compute
-something, not to forward a prop, and the existing `{...props}` passthrough only
-reaches the root. So d is either a render-prop/`components` override the caller
-supplies, or it collapses into c. Worth pinning before it is written.
+**Why f.** Cindy: *"These features shouldn't be needing DOM introspection."*
+`MarkdownProps.components?: Partial<MarkdownComponents>` is already public and
+shipped — a typed render-override map for `code`, `inlineCode`, `citation`,
+`link`, `heading`, `paragraph`, `image`, `blockquote`, `hr`. A caller who needs
+to know something about a node overrides its renderer and receives it **at render
+time, in React, typed.** No attribute, no `querySelector`, nothing to guarantee.
+
+**The precedent is exact.** `heading` already receives a generated `id` slug —
+*specifically so the caller can render it as the element's id and keep Outline
+navigation working.* The system's existing answer to "the caller needs a derived
+value on a node" is **hand it to the renderer**, not stamp it on the DOM.
+
+`components` has no `table`, `tableCell` or `list` entry — **that gap is the
+actual finding**, and filling it is extending a landed typed override, which is
+repair-shaped rather than new surface (R16f).
+
+**What still needs an answer if f is taken:** selection genuinely lives in the
+DOM — `getSelection()` returns nodes, and the copy-out case has to map a node
+back to a block. Under f the caller builds that mapping themselves at render time
+(a ref, an index, their own attribute on their own element), and **their** name in
+**their** namespace is not ours to guarantee. Confirm that is workable for lexs
+before closing the question. Worth pinning before it is written.
 
 **The other half of #5288 is settled and needs no ruling** — restoring
 `BaseProps` forwarding on `List`/`Markdown` is repair of a declared contract
