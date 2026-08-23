@@ -24,6 +24,7 @@ local copy.
 | **[Loop Mechanics](Loop-Mechanics)** | roles, passes, escalation |
 | **[Running It](Running-It)** | how to spawn it, what it is good and bad at, repo conventions |
 | **[Calibration](Calibration)** | mining your own taste so the critic is yours, not someone else's |
+| **[DRAFT: Rubric-integrated loop](Draft-Rubric-Integrated-Loop)** | candidate — routes check selection through the Component Audit Rubric. Under vibe test, not in force |
 
 ---
 
