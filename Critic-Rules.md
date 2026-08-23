@@ -1911,3 +1911,38 @@ handling it.
 
 The general principle: **an outcome you set in motion is still yours until it
 lands.** Arming is not finishing.
+
+### R12e — Every review a contributor gets names a way to reach a human
+The loop signs its reviews `[Reviewed by Robohands]`, so a contributor knows they
+are talking to an automated reviewer. That honesty creates an obligation: **say
+where the humans are.**
+
+The link is **[Discord](https://discord.com/invite/XnsUcFykEP)** — the same one in
+the repo README's header and its Contributing section.
+
+**Where it goes:**
+
+| review | include the link |
+|---|---|
+| request-changes to an outside contributor | **yes, always** |
+| declining or closing their PR | **yes, always** |
+| an answer that routes a decision to a maintainer | **yes** |
+| approve, or anything to an internal author | **no** — they have Workplace, and it is noise |
+
+One clause at the end of the ask, never its own paragraph and never a sign-off
+block:
+
+> If you'd rather talk it through with someone, we're in
+> [Discord](https://discord.com/invite/XnsUcFykEP).
+
+Two reasons this is a rule and not a courtesy:
+
+1. **An automated request-changes is a dead end by default.** A contributor who
+   disagrees, or does not follow the ask, has nowhere to go — replying on the PR
+   reaches the same loop that just blocked them. The link is the appeal route.
+2. **A close is where we lose people.** R13b says no homework on the way out;
+   the counterpart is that the door has to be visibly open. "Send more PRs" with
+   no way to ask a question first is a slogan.
+
+Never use it as a deflection — *"take it to Discord"* in place of an answer the
+review owes. The link is in addition to the answer, and the answer comes first.

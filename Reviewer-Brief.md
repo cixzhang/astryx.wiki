@@ -338,6 +338,22 @@ fork — never `facebook/astryx`.**
 
 ---
 
+## Reaching a human
+
+Every review the loop posts is signed, so a contributor knows it is automated.
+Then tell them where the people are: **[Discord](https://discord.com/invite/XnsUcFykEP)**,
+the same link the README carries.
+
+One clause at the end of the ask — never a paragraph, never a sign-off block:
+
+> If you'd rather talk it through with someone, we're in
+> [Discord](https://discord.com/invite/XnsUcFykEP).
+
+**Include it** on a request-changes to an outside contributor, on any decline or
+close, and whenever an answer routes a decision to a maintainer. **Leave it out**
+of an approve, and out of anything to an internal author. Never use it to dodge a
+question the review owes an answer to (R12e).
+
 ## Attribution
 
 Every posted review ends with exactly this line, on its own, after a blank line:
