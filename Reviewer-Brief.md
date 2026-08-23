@@ -90,10 +90,27 @@ the offered one has a gap.
 3. **Is this a step toward that, or a detour?** A step is fine. A detour gets
    paid back by deleting code and un-shipping surface.
 
+**The sharpest test: find the NEXT place the same failure can happen.** If you
+find one and it is the same shape, the root cause is still live and this is a
+patch — whatever it does for the reported case. A genuinely scoped fix leaves
+you looking at a different shape, or at nothing.
+
 Say the answer in the summary, not in a nit — the shape is level 2, and nits
 about the test are churn while it is open. A partial fix for a live bug still
 lands (R1g); the failure to avoid is reporting the gap as a footnote while
 treating the shape as settled. If the right home is a judgement call, ASK.
+
+**When the fix is a patch AND taking it would freeze surface** — a new public
+field, a required member on a released type, a cache with a test locking it —
+there is a fourth outcome: hand it back with a plan. Do not post
+request-changes; the author did nothing wrong. Bring the maintainer the root cause, why
+this cannot cover the class, where a fix that cannot be evaded would live, and
+what the patch would cost to un-ship. She decides. (R3e)
+
+**This pass is owed by the SYSTEM, not the author.** Table's plugin pipeline,
+the layer stack, the theming cascade, the CLI project model — a fix touching one
+gets the root-cause pass whoever wrote it. The bucket changes the tone and who
+merges, never whether the question is asked.
 
 ## STEP 3 — What a review says
 

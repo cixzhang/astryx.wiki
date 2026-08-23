@@ -1303,3 +1303,77 @@ a redesign nobody has scoped. And do not prescribe the true fix as if it were
 settled: if the right home is a judgement call, ASK, with the alternative named
 concretely enough to answer (R14c). The failure this rule prevents is a review
 that reports the gap as a footnote while treating the shape as decided.
+
+### R3d — A second instance of the SAME SHAPE means the fix did not land
+The sharpest signal that a fix is a patch, and the one that decided
+[#5317](https://github.com/facebook/astryx/pull/5317). the maintainer: *"it felt like we
+patched it then found another footgun that's the same shape and that to me is a
+smell we haven't actually solved it."*
+
+**The test.** Once you have the fix in front of you, find the next place the
+same failure can occur. If you find one — and it is the same shape, not merely
+nearby — the root cause is still live and the fix is a patch, whatever it does
+for the reported case.
+
+On #5317: the reported crash was a consumer's `renderCell` running against a
+synthetic row. The fix wrapped the consumer's columns. Then the identical crash
+turned up in a *plugin-contributed* column, decided by the order the plugins
+object was typed in. Same mechanism, same blank page, one step sideways. That is
+not an edge case left over — it is the original bug, unfixed.
+
+Contrast a genuinely-scoped fix: after it, the next instance you look for is a
+*different* shape, or there is not one.
+
+**What it changes.** A same-shape second instance moves the finding from a nit
+to the headline, because the level-2 question — where does this belong — is now
+open (R1b), and nits about the test are churn while it is. Say it in the
+summary.
+
+### R3e — When the loop cannot fix it and cannot accept it: hand it back with a plan
+The gap this closes: approve, request-changes and comment all leave the next
+move with the AUTHOR. There is a fourth outcome the loop kept having no words
+for — **"this is real, thank you, and we are going to do it differently
+ourselves."** On [#5317](https://github.com/facebook/astryx/pull/5317) the draft
+approved with nits because it had no way to say that.
+
+**Reach for it when all three hold:**
+1. The bug is real and the diagnosis is right — the PR earned its place.
+2. The offered fix is a patch by R3d, and the true fix is a *different*
+   mechanism rather than a bigger version of this one.
+3. Taking the patch would freeze surface the real fix does not want — a new
+   public field, a required member on a released type, a cache with a test
+   locking its behavior. This is the deciding one: a partial fix that ships no
+   permanent surface is usually just a step, and steps are fine.
+
+**What the loop does with it — it does NOT decide alone.** This is an escalation,
+not a verdict:
+- Do not post request-changes. The author did nothing wrong and there is nothing
+  for them to change.
+- Bring it to the maintainer with the shape worked out concretely enough to judge: root
+  cause, why the offered fix cannot cover the class, where an unevadable fix
+  would live, and what taking the patch would cost to un-ship. R3c's three
+  questions, answered.
+- If she agrees, the PR is CLOSED with gratitude and its analysis is credited in
+  whatever supersedes it (R13b, R13c). The author's diagnosis is usually the
+  expensive part and it survives; only the mechanism is replaced.
+- If she disagrees, land the patch and file the general case.
+
+### R3f — Complex subsystems earn the root-cause pass regardless of author
+the maintainer, asked whether an internal author makes this cheaper: *"not really. I think
+we should hit this for the most complex systems we have regardless of who's on
+it."*
+
+So the trigger is **the system, not the person**. Table and its plugin pipeline,
+the layer/dismissal stack, the theming cascade, the CLI's project model — a fix
+touching one of these gets R3c's root-cause pass and R3d's same-shape probe every
+time, from a first-time contributor as readily as from an owner.
+
+Author bucket still decides TONE and who merges (R1g). It does not decide whether
+the shape question gets asked. Skipping the question because a teammate wrote it
+is how a subsystem accumulates three patches for one bug; asking it gently
+because a contributor wrote it is how they learn the system.
+
+The care that changes with the bucket is what happens AFTER: closing a
+contributor's PR costs them a weekend and needs the full R13b/R13c treatment,
+while an internal author who wants the bug gone is usually glad to see it done
+properly.
