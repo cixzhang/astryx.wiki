@@ -895,7 +895,7 @@ the reviewer brief that would prevent the most of them>
 ### R16 — The presentation format is not optional
 Every draft handed to her arrives in the same five slots, in this order:
 
-**PROBLEM · SOLUTION · API · THEME TARGETS · BREAKING · PERFORMANCE ·
+**PROBLEM · SOLUTION · IMPACT · API · THEME TARGETS · BREAKING · PERFORMANCE ·
 JUDGEMENT**, then the review text. Theme targets get their own slot because they are public surface
 that ossifies exactly like a prop (R1g-surface) and are otherwise waved through
 as free — they add no runtime behavior, so nobody counts them.
@@ -1136,3 +1136,37 @@ has not done the check — send it back.
 
 Same for theme targets: enumerate them, and name the element each one points at.
 The element is half the promise, and it is the half that silently moves.
+
+### R16c — Two impacts, and they are different questions
+the maintainer, settling it: *"A is about the impact of the change as a whole and B is
+about the impact of each judgement. Judgements without true impact can be
+dismissed by the reviewer."*
+
+**IMPACT (the slot, after SOLUTION) — who the CHANGE reaches.** Everyone on the
+next release, or only apps that opt into a new prop, or only themes that reach
+for a target, or nobody yet because nothing consumes it. "Invisible to everyone
+until someone opts in" is a real answer and often the honest one for a new knob.
+It is what separates a fix that ships to everybody from a flag that ships to no
+one, and it sets how hard the rest of the review should push.
+
+**JUDGEMENT — who each FINDING reaches.** One numbered entry per finding, each
+with a `→` consequence line and an anchor:
+
+```
+1. `hasClear hasChevron={false}` leaves the end slot empty
+   → before any selection the control is indistinguishable from a TextInput,
+     and clicking it opens a listbox                    · Selector.tsx:1585
+```
+
+**The reason this is structural and not a style rule** is her sentence above: a
+judgement with no true impact **can be dismissed by the author, and they would be
+right to**. The arrow is the finding's justification, not its decoration.
+
+So: **a finding whose `→` line cannot be written is not a finding. Cut it.** In
+practice that is what the shape is for — writing the arrows is how a draft
+discovers which of its three findings are real, before an author has to.
+
+A high change-impact with low finding-impact means approve and move on. Low
+change-impact with a high finding-impact — a knob nobody uses yet that will be
+permanent surface once they do — is exactly the R1g-surface case, and the two
+slots make the mismatch visible on the page.

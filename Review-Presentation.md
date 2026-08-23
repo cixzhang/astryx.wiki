@@ -20,6 +20,10 @@ she never has to hunt for where the verdict went.
 
 **Solution.** What the PR does about it, and how. The mechanism, not the files.
 
+**Impact.** Who the CHANGE reaches once it lands, and what changes for them.
+Everyone on the next release · only apps that opt in · only themes reaching for
+a target · nobody yet. "Invisible until someone opts in" is a real answer.
+
 **API.** One line per change, with the signature — never a summary:
 `+ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto' (public, core barrel)`.
 `+` added · `-` removed · `~` changed. Say whether each is genuinely reachable
@@ -38,7 +42,9 @@ of problems does this serve, and who else is in that class?
 **Risk class.** low-risk | needs judgement — low-risk means *all three*: no new
 API surface, no behavior regression, no performance regression.
 
-**Judgement: <verdict>** — one line of why.
+**Judgement: <verdict>** — then one numbered entry per finding, each with a `→`
+consequence and an anchor. A finding whose arrow you cannot write is not a
+finding.
 
 ---
 <the review comment, quoted, ready to post>
@@ -125,6 +131,10 @@ this skeleton:
 ## Solution
 <what the PR does about it, and how — the mechanism>
 
+## Impact
+<who the change reaches once it lands, and what changes for them. "Nobody yet —
+nothing consumes it" is a real answer.>
+
 ## API
 ```
 + Component.prop?: ExactType = default        (public | internal, where exported)
@@ -165,7 +175,14 @@ Or "no new theme targets".
 no behavior regression, no performance regression.
 
 ## Judgement
-<verdict + the one line of why>
+<verdict>
+
+```
+1. <the finding>
+   → <who hits it, in what state, and what they see>   · file:line
+```
+
+A finding whose arrow cannot be written is not a finding — cut it.
 
 ## The review, as posted
 > <the comment text, verbatim>

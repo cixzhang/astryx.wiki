@@ -266,6 +266,20 @@ so plainly in the comment.
 ### SOLUTION
 <what the PR does about it, and how. Name the mechanism, not the files.>
 
+### IMPACT
+Who this change reaches once it lands, and what changes for them. The impact of
+the CHANGE, not of your findings — those live in JUDGEMENT.
+
+Name the audience concretely: end users of every app on the version that ships
+it, only apps that opt into the new prop, only themes that reach for a target,
+only the next builder who writes one of these. "Nobody yet — nothing consumes
+it" is a real and useful answer, and it is often the honest one for a new
+opt-in.
+
+If the change is invisible to everyone until someone opts in, say that in those
+words. It is the difference between a fix that ships to everybody and a knob
+that ships to nobody.
+
 ### API
 **Enumerate every change, one line each, with its signature.** Not "added a prop
 to Step" — the reader cannot judge that. Give the name, the exact type, whether
@@ -340,7 +354,27 @@ What this costs at runtime, answered even when the answer is nothing:
 you did not look.
 
 ### JUDGEMENT
-<verdict + the one-line reason>
+The verdict, then **one numbered entry per finding** — each with the consequence
+and the anchor. Not prose:
+
+```
+request changes
+
+1. `hasClear hasChevron={false}` leaves the end slot empty
+   → before any selection the control is indistinguishable from a TextInput,
+     and clicking it opens a listbox                    · Selector.tsx:1585
+
+2. The doc example teaches that exact snippet
+   → the first person to copy it ships the empty state  · Selector.doc.mjs:304
+```
+
+**A finding whose `→` line you cannot write is not a finding — cut it.** That is
+the whole point of the shape: a judgement with no reachable consequence is one
+the author can dismiss, and they would be right to. Writing the arrow is how you
+find out which of your findings are real.
+
+For API and theming the person is the BUILDER — "whoever writes the next chart
+reaches for `currency('€')` and it compiles" is a consequence.
 
 ### REVIEW
 <the comment, in her voice, ready to paste>
@@ -371,7 +405,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → API → THEME TARGETS → BREAKING → PERFORMANCE → JUDGEMENT → the review text.**
+**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → JUDGEMENT → the review text.**
 
 When API or theme targets is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.
