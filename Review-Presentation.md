@@ -131,7 +131,11 @@ this skeleton:
 - **Theme** — …
 
 ## Performance & resources
-- **Render** — new effects, subscriptions, work in render, unstable deps
+- **Render** — new effects, subscriptions, work in render, unstable deps. An
+  effect earns the question "could a handler have done this?" every time.
+- **Value ownership** — direct DOM writes for transient per-element state
+  (roving `tabindex`, drag position, `data-` keys CSS reads) are a deliberate
+  pattern, not a smell. The finding is two owners, not the write itself.
 - **Listeners** — document/window, observers, and whether they are torn down
 - **Layout** — forced sync reflow, animation off the compositor
 - **Bundle** — new dependency or size delta

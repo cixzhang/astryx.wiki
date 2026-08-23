@@ -964,3 +964,42 @@ taste, and taste is what is still being calibrated.
 So the review must *state the class*, not imply it. A PR asserted low-risk that
 turns out to have added a prop is the expensive miss: it is the one that would
 have been auto-posted.
+
+### R18b — Effects, and the "write the DOM, don't re-render" pattern
+Two standing preferences that R18 keeps surfacing. Both are about the same
+thing: **not turning a transient interaction into React state.**
+
+**Effects are limited; layout effects especially.** A new `useEffect` in a diff
+is a question the review asks every time: *could an event handler have done
+this?* Most of the time it could. The failure shape is a state update in an
+effect that reacts to a prop that the same interaction just set — a render, a
+commit, and a second render for something the handler already knew.
+
+A PR that adds an effect should say why a handler could not do it. "It's how the
+old code did it" is not that reason.
+
+**The system deliberately writes DOM attributes instead of setting state** for
+high-frequency, transient, per-element things. This is a PATTERN, not a smell —
+do not flag it as one:
+
+| where | what it writes | why not state |
+|---|---|---|
+| `useListFocus`, `useGridFocus`, `useTreeFocus` | `tabindex` on the roving item | one attribute on two elements per keypress, vs re-rendering every row |
+| `useTableColumnResize` | column width during a drag | a state update per pointermove is a render per pointermove |
+| `Slider`, `Resizable` | live position mid-gesture | same |
+| `themeProps` consumers | `data-` attributes theming keys off | the value is for CSS to read, not React |
+
+The tells that it is the pattern and not a bug:
+- it is **transient** — it lives for the gesture, not the component's life
+- **CSS or the browser reads it**, not React
+- it is **guarded against redundant writes** (`useListFocus.ts:445` checks the
+  current value before setting)
+- React never needs to re-render for it to be correct
+
+**What DOES earn a finding:** a DOM write that React will clobber on the next
+render, because then the two sources disagree and the bug is intermittent. Also
+a write with no cleanup, and a write that reads layout first (`offsetWidth`) in
+the same frame it writes — that is a forced reflow per event.
+
+So the review's question is never "why is this touching the DOM" but **"who owns
+this value?"** One owner is fine, either owner. Two owners is the finding.

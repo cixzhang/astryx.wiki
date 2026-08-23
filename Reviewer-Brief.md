@@ -284,7 +284,14 @@ Three axes, each answered even when the answer is no:
 ### PERFORMANCE & RESOURCES
 What this costs at runtime, answered even when the answer is nothing:
 - **Render** — new effects, new subscriptions, work moved into render, a
-  dependency that changes identity every render
+  dependency that changes identity every render. An effect earns a question
+  every time: could an event handler have done this? Layout effects especially.
+- **Who owns the value** — the system writes DOM attributes directly instead of
+  setting state for transient per-element things (roving `tabindex`, drag
+  position, `data-` keys CSS reads). That is a PATTERN, not a smell. The finding
+  is never "it touches the DOM" — it is **two owners**: a write React will
+  clobber on the next render, a write with no cleanup, or a write that reads
+  layout in the same frame.
 - **Listeners & observers** — anything added to `document`/`window`, a
   ResizeObserver or MutationObserver, and whether it is torn down
 - **Layout** — forced synchronous reflow (reading `offsetWidth` and friends
