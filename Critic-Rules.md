@@ -2525,3 +2525,46 @@ subsystem *starts*, not when it is ready to land. By the time the review is clea
 the partial adoption is already the plan, and the remaining migrations become
 follow-ups nobody has scheduled. **Ask "does this land as one piece?" at the
 first PR, not the last.**
+
+### R26c — The register: how the loop KNOWS a change is a framework decision
+R26 and R26b tell the loop what to do with a subsystem. Neither tells it how to
+recognise one before reading 1500 lines, and "use judgement" is how a redirect
+gets missed. Cindy: *"I want major framework decisions to be marked and pitch PRs
+associated so the agent can redirect appropriately."*
+
+So the signal is **on the repo, not in the reviewer's head.** Two labels:
+
+| label | on | means |
+|---|---|---|
+| **`framework-decision`** | the issue | this is a system-level design. Contributions go to the pitch PR, not to main |
+| **`pitch`** | the PR | the integration branch for one. Target this instead of main |
+
+The pitch PR links its issue; the issue links its pitch. **A `framework-decision`
+issue with no pitch PR means the design is still open** — that is R26's case, ask
+the design question and do not leave anyone building.
+
+**How the loop uses it, as a STEP 1 check, before reading code:**
+
+1. **Do the PR's files or its issue touch a `framework-decision`?** Search the
+   open ones once per run; it is a cheap list, not a judgement.
+2. **Yes, and a pitch exists** → redirect there. Warm, immediate, and it names
+   what they got right. **Retarget rather than close** where the platform allows
+   it — a base change keeps their commits and their authorship.
+3. **Yes, and no pitch exists** → R26. Ask the design question; do not review the
+   implementation of a decision nobody has made.
+4. **No match, but it smells like a subsystem** — a new concept, its own module,
+   other components must adopt it — **treat it as one anyway, and say the register
+   is missing an entry.** The labels are a fast path, never the definition. A
+   register is always behind reality; a reviewer that only trusts labels will wave
+   through the first instance of every new subsystem, which is precisely the one
+   that sets the shape.
+
+**Reviewing a PR that is itself labelled `pitch`:** it is not judged as a merge
+candidate. Its job is to hold a design and collect contributions, so review it for
+whether the design is *legible* — can a contributor read it and know what fits —
+and never arm auto-merge on it. Readiness to land is the team's call (R26).
+
+**Contributions INTO a pitch are ordinary reviews.** That is the whole point of
+the pattern: does this fit the design on the branch? The loop answers that alone.
+**N rulings become one design decision plus N normal reviews**, and the burden
+question R26b exists to solve is solved by the labels making the branch findable.
