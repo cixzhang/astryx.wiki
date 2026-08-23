@@ -200,10 +200,24 @@ declaration and no drift guard**. `BaseProps` lets consumers pass any `data-*`,
 so component and caller share one unpartitioned namespace. #5290 raised this same
 question and deliberately left it to you.
 
-- **a** unconditional attributes as #5288 has them — permanent, unpartitioned, precedent set by silence
-- **b** a reserved prefix (`data-md-*`), still unconditional — partitioned, still always on
-- **c** the opt-in prop #5290 offered, reserved prefix, all members at once ← *recommended, one surface instead of a growing set*
-- **d** no DOM round-trip; consumers use `parseMarkdown` and the source they already hold
+**Cindy's steer, 2026-08-23:** *"I don't know if we should have any guarantees
+for markdown to have these attributes by default. If it's a pass through I'm more
+okay with a clear pass through contract."* — which reframes the question. The
+objection is not the attributes, it is **Markdown guaranteeing them by default**.
+A passthrough is a different thing: the caller asks, the caller owns the name,
+and the component promises nothing about it beyond forwarding.
+
+- **a** unconditional attributes as #5288 has them — Markdown guarantees them by default, permanent, unpartitioned, precedent set by silence
+- **b** a reserved prefix (`data-md-*`), still unconditional — partitioned, still a default guarantee
+- **c** the opt-in prop #5290 offered, reserved prefix, all members at once — one surface, but still ours to guarantee once switched on
+- **d** **passthrough, not emission** — the component forwards what a caller asks for and guarantees nothing by default; nothing new is promised and nothing is on unless someone opts in ← *recommended, on her steer*
+- **e** no DOM round-trip at all; consumers use `parseMarkdown` and the source they already hold
+
+**What d actually needs settling:** does "passthrough" reach *per-node* output —
+a caller wanting `data-align` on every cell is asking the component to compute
+something, not to forward a prop, and the existing `{...props}` passthrough only
+reaches the root. So d is either a render-prop/`components` override the caller
+supplies, or it collapses into c. Worth pinning before it is written.
 
 **The other half of #5288 is settled and needs no ruling** — restoring
 `BaseProps` forwarding on `List`/`Markdown` is repair of a declared contract
