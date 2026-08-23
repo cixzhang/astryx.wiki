@@ -50,8 +50,22 @@ longer applies.
 **In order:**
 
 1. **Is it still relevant?** Track 3's triage, same seven tests. Already fixed on
-   main, superseded, or the ground moved → close, and the changes-requested state
-   is irrelevant. Do not nudge someone about a change that no longer applies.
+   main, superseded, or the ground moved → **close, and be liberal about it**
+   (Cindy: *"If not relevant or superseded then close. We can be liberal about
+   this."*). The changes-requested state is irrelevant — do not nudge someone
+   about a change that no longer applies, and do not spend a review pass
+   confirming what a two-minute check already showed.
+
+   **Liberal means the bar is "does this still apply", not "can I prove it is
+   worthless".** A PR whose bug no longer reproduces, whose file moved, or whose
+   idea shipped another way is closed on that fact alone. No review, no ruling,
+   no waiting. This is the cheap half of the backlog and it should move fast.
+
+   It does NOT mean liberal about the *message*: every close still names the
+   concrete reason — the commit, the superseding PR, the removed API — and still
+   thanks them by name. Liberal about the decision, never about the courtesy. And
+   the one thing that still stops a close: if we cannot name why it is
+   irrelevant, it is relevant.
 2. **Still relevant → merge main into it ourselves**, in a worktree. Do not ask
    the author to rebase; a stale branch is our latency, not their debt. A
    mechanical conflict we fix; a conflict needing their judgement is the one case
@@ -88,9 +102,13 @@ any review effort. **In this order — stop at the first that matches:**
 
 | # | test | action |
 |---|---|---|
-| 1 | **The problem is already fixed on main** — someone else landed it, or the code it patches is gone | close: "this landed as `<sha>`", credit the finding |
-| 2 | **Superseded by another PR** | R6d — this is a set. Review the winner first, then close naming it |
-| 3 | **The file it touches no longer exists**, or the API it extends was removed | close: the ground moved, with the commit that moved it |
+| 1 | **The problem is already fixed on main** — someone else landed it, or the code it patches is gone | **close**: "this landed as `<sha>`", credit the finding |
+| 2 | **Superseded by another PR** | **close** naming it. If the superseder is still open and unreviewed, R6d applies — review the winner first |
+| 3 | **The file it touches no longer exists**, or the API it extends was removed | **close**: the ground moved, with the commit that moved it |
+
+**Rows 1–3 are the liberal rows.** Close on the fact, no review pass, no waiting
+for a reply. They are cheap to test and they are most of the backlog. The bar is
+*does this still apply* — not *can I prove it is worthless*.
 | 4 | **Conflicts with main and needs the author's judgement to resolve** | nudge once; close after a week of silence |
 | 5 | **Conflicts mechanically only** (lockfile, both sides appended) | fix it ourselves, then review — never bounce this back |
 | 6 | **Still applies, still wanted** | review it properly. Age is not a verdict |
