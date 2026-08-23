@@ -358,6 +358,12 @@ an existing component or shipped case that would use this same prop or target.
   later breaks silently
 
 ### BREAKING
+**First: is there a consumer who can be broken?** A `private: true` or
+canary-only package has none by construction — `node -p "require('./packages/<pkg>/package.json').private"`
+and `npm view @astryxdesign/<pkg> versions` settle it in seconds. Unreleased
+does not mean unimportant; it changes the argument from "this breaks people" to
+"nothing depends on it yet, so this is the cheap moment to get the shape right".
+
 Three axes, each answered even when the answer is no. **Anything that is not
 "no" has to reach JUDGEMENT** — as a numbered finding, or as one line saying why
 it is not worth raising. A break recorded here and absent from the verdict never

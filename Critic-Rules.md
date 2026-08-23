@@ -1377,3 +1377,52 @@ The care that changes with the bucket is what happens AFTER: closing a
 contributor's PR costs them a weekend and needs the full R13b/R13c treatment,
 while an internal author who wants the bug gone is usually glad to see it done
 properly.
+
+### R14g — "Breaking" needs a consumer who can actually be broken
+The wrong verdict of the session, and it was mine. On
+[#5195](https://github.com/facebook/astryx/pull/5195) five `@astryxdesign/charts`
+formatters changed signature and the draft called it a breaking change for
+consumers. `packages/charts/package.json` says `private: true`, the description
+says *"published to npm only under the @canary dist-tag; never released as a
+stable version"*, and the only two call sites were storybook stories the PR
+already updated. **Nobody could be broken.** the maintainer: *"charts is not released."*
+
+**Before writing "breaking", establish there is an installed consumer.** Two
+commands, and they take seconds:
+
+```
+node -p "require('./packages/<pkg>/package.json').private"     # true → nobody installs it
+npm view @astryxdesign/<pkg> versions                          # never published → nobody installs it
+```
+
+Then: is the symbol in the published build, and does anything outside the repo
+reach it? A `@canary`-only or `private: true` package has no stable consumers by
+construction, and lab is canary too.
+
+This is the rubric's *"migration rules bind released surface only"* rule, and the
+same reasoning kills a changeset-tier finding, a codemod demand, and a
+"needs a major" claim.
+
+**What survives the correction is usually the better finding.** Unreleased does
+not mean unimportant — it means the argument changes from *"this breaks people"*
+to *"nothing depends on this yet, so it is the cheap moment to get the shape
+right"*, which is more persuasive and lands the same fix. Say that instead.
+
+### R14h — Never assert what you have not run, especially when answering
+Also mine, twice in one session. Drafting a reply to a contributor whose Vercel
+build failed, I wrote *"Vercel is failing on other PRs too, so this isn't
+yours"* — without checking. It was failing on his alone; the cause was a stale
+lockfile after a release rewrote every `package.json`. Had it posted, a
+contributor would have been told to ignore a real problem.
+
+R14 already binds review findings. **It binds answers too, and an answer is
+worse when wrong** — a finding gets argued with, an answer gets acted on.
+
+The tell is any sentence about the world that you did not personally produce
+output for: "this is failing elsewhere", "that landed last week", "the other
+components do X". Each is one command. Run it, or write the narrower sentence
+you can stand behind.
+
+**A near miss is worth recording, not just a posted mistake.** This one was
+caught before posting because the maintainer asked; the rule exists so the next one is
+caught by the loop.
