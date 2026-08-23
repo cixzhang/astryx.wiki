@@ -8,10 +8,11 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**43 PRs · 56 reviews posted**
+**44 PRs · 57 reviews posted**
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone di | HelloOjasMutreja | approve | 1 | merged |
 | [#5363](Review-5363) fix(Table): a plugin can suppress a body cell's | ours (+ernestt) | approve | 1 | merged |
 | [#5350](Review-5350) fix(DateInput): clearing on touch no longer jum | imdreamrunner | draft only | 1 | merged |
 | [#5310](Review-5310) feat(Table): let useTableSelection opt out of  | ernestt | approve | 1 | merged |
