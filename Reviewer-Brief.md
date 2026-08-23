@@ -530,6 +530,30 @@ reaches for `currency('€')` and it compiles" is a consequence.
 ### EVIDENCE I DID NOT SPEND
 <facts found that did not make the comment; 3 bullets max>
 
+### TIME
+Wall clock for the run, and where it went. We are going to optimize this, and
+optimizing needs numbers, not impressions.
+
+```
+TIME  total 41m
+  setup      14m   worktree + install + storybook dev  (warm main reused: yes)
+  reading      6m   brief, critic, diff, source
+  measuring   13m   9 probe runs, 2 re-measures after a finding changed the code
+  writing      8m   draft + critic self-grade + revision
+  waste        6m   built @astryxdesign/build before realising dev aliases source
+```
+
+Rules for the numbers:
+- **Report minutes, not ranges.** An estimate is fine; a guess dressed as a
+  range is not.
+- **`waste` is its own line and it is the point.** Anything you would not do
+  again knowing what you know now — a second worktree, a build that was not
+  needed, a probe rewritten from scratch, a measurement retaken because the
+  first one measured the wrong build. Name it plainly. Nobody is graded on it;
+  it is the only line that tells us what to fix.
+- **Say whether warm main was reused** — that alone is ~5 minutes.
+- **Count re-measures**, and say what forced them.
+
 ### WHAT I COULD NOT VERIFY
 <one or two bullets, or "nothing">
 ```
@@ -551,7 +575,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text.**
+**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
 
 When API or theme targets is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.

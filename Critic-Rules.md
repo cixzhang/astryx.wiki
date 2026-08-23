@@ -1752,3 +1752,42 @@ this one asks by running, for anything reading cannot settle.
 evidence the fix works, only that it did not break the parts jsdom models. An
 interaction fix needs a real browser to count, and a test that pins a timer
 rather than the behavior it produces will survive the fix being wrong.
+
+### R20 — Record the wall clock, and name the waste
+Cindy: *"Let's start timing and recording time on these runs as well since we
+will work on optimizing later."* Two arms on one PR ran eleven minutes and were
+still going; nobody could say what those eleven minutes bought.
+
+**Every run ends with a TIME slot**, and it is a slot like the others — never
+skipped, never a range:
+
+```
+TIME  total 41m
+  setup      14m   worktree + install + storybook dev  (warm main reused: yes)
+  reading      6m
+  measuring   13m   9 probe runs, 2 re-measures after a finding changed the code
+  writing      8m   draft + self-grade + revision
+  waste        6m   built the package before realising dev aliases source
+```
+
+**`waste` is the line that matters.** Anything you would not do again knowing
+what you know now: a second worktree, a build dev did not need, a probe rewritten
+from scratch, a measurement retaken because the first measured the wrong build,
+a rule you followed after it had been superseded. **Name it plainly and specifically
+— nobody is graded on it.** A review that reports zero waste on its first run
+through unfamiliar code is not being honest, and the loop learns nothing from it.
+
+Three things this exists to catch, all of them already observed:
+
+- **Setup dominating the work.** A three-line fix cost ~50 minutes, ~36 of them
+  before the fix existed. That is what produced the measurement harness.
+- **Re-measures.** Measuring is never one-shot — a finding changes the code and
+  every number is retaken. Counting them is how we found out `storybook dev`
+  removes the second build entirely.
+- **Depth nobody asked for.** An eight-configuration matrix for a claim two
+  numbers settle is waste even though every measurement in it was correct.
+
+Time is not a grade. **A slow run that found the real defect beats a fast one
+that missed it, always** — and if a rule and the clock ever conflict, the rule
+wins. This slot exists so the next version of the loop can be faster at the same
+quality, not so this one can be quicker at less.
