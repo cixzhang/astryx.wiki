@@ -1828,34 +1828,38 @@ So, on discovering a competitor:
    Telling someone their PR is superseded by one that then fails review is the
    worst possible sequence.
 
-### How the nightly runs it — two nights, never one
+### How the nightly runs it
 
-A nightly pass meets one PR at a time, so it cannot review a set in the moment.
-Cindy's protocol: *"Future nightly process for PRs like 5344 is that we hold the
-review until we have one for 5107 which we think superseded it, then on a
-follow-up review nightly we check the conflicting PRs section to perform
-resolution and send both judgements at once."*
+**The gate is not a night boundary — it is whether every PR in the set has been
+reviewed.** Cindy: *"If we happen to review both in night 1 we can also just pass
+judgement then. We just need all conflicting reviews in, and we can prioritize
+reviewing them when we detect it."*
 
-**Night 1 — discover and HOLD.** The radius question turns up a competitor. Do
-the full review anyway; the work is not wasted and the loser's review is what
-makes the decline credible. Then **post nothing.** Record the page as normal, and
-add the pair to a **Conflicting PRs** section in the run report: both numbers,
-the shared issue, the axis they differ on, and which one you expect to win.
-Queue the unreviewed one for the next pass.
+So the rule is one line: **hold every judgement in the set until the last one is
+reviewed, then post them all at once, winner first.** Whether that takes one pass
+or three is incidental.
 
-**Night 2 — review the other, then resolve.** Review the competitor to the same
-standard, on its own merits — it is a candidate, not a foregone conclusion. Then
-**post both judgements in the same run, winner first.** The loser's comment says
-plainly that another PR was chosen and why.
+**On detecting a competitor, promote it — do not defer it.** The set is now the
+unit, and finishing it beats starting anything new. If there is room in the pass,
+review the competitor immediately and resolve the whole thing tonight; that is
+the best outcome, not an exception. Only when there is genuinely no room does the
+set carry to the next pass.
 
-**Every subsequent night, read the Conflicting PRs section before picking work.**
-An entry that has sat two passes without its partner being reviewed is the bug
-this protocol exists to prevent — take the partner next, ahead of anything new.
+**Carrying a set over.** Record each reviewed PR's page as normal, post nothing,
+and put the pair in a **Conflicting PRs** section of the run report: both numbers,
+the shared issue, the axis they differ on, which are reviewed, and which you
+expect to win. **Read that section before picking work, every pass** — an
+unreviewed partner outranks anything new, and a set that has waited two passes is
+the failure this protocol exists to prevent.
 
-Why hold rather than post: a decline that names a replacement is a promise about
-that replacement. Post it on night 1 and you have told a contributor their work
-is superseded by a PR nobody has read — and if it then fails review, you have
-spent two people's goodwill and still shipped nothing.
+Reviewing the competitor is a real review, on its own merits — a candidate, not a
+foregone conclusion. The bar on the PR you are choosing goes UP, because a
+decline now rides on it.
+
+Why hold at all: a decline that names a replacement is a promise about that
+replacement. Post it before the replacement is reviewed and you have told a
+contributor their work is superseded by a PR nobody has read — and if it then
+fails review, you have spent two people's goodwill and shipped nothing.
 
 **One exception.** If the competitor is already merged, there is no set and no
 hold: the ground moved under this PR, and it gets a same-night close naming the
