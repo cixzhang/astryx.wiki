@@ -63,7 +63,7 @@ posted, and what changed before posting.
 | [#5035](Review-5035) fix(SegmentedControl): clamp item labels to a  | ernestt | comment | 2 | merged |
 | [#5018](Review-5018) fix(core): stop popup triggers from fighting t | cixzhang | comment | 2 | open |
 | [#4930](Review-4930) feat(core): conditional theme layer in defineT | cixzhang | comment | 1 | open |
-| [#4881](Review-4881) feat(core): one shared dismissal stack for eve | cixzhang | comment | 1 | open |
+| [#4881](Review-4881) feat(core): one shared dismissal stack for eve | cixzhang | comment | 2 | open (draft) |
 | [#4865](Review-4865) fix(dialog): close only the top-most modal on  | freddymeta | comment | 1 | closed |
 | [#4791](Review-4791) feat(FormLayout): add defaultOptionality — mar | freddymeta | approve | 2 | merged |
 | [#4500](Review-4500) feat(core): DialogHeroHeader — hero-style Dial | Lee-Dongwook | comment | 1 | closed |
