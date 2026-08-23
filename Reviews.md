@@ -8,15 +8,21 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**33 PRs · 44 reviews posted**
+**39 PRs · 51 reviews posted**
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5354](Review-5354) docs: replace em dashes and curly quotes in CLI  | josephfarina | approve | 1 | open |
+| [#5331](Review-5331) docs(cli): document the integration manifest doc | josephfarina | approve | 1 | open |
+| [#5330](Review-5330) docs(Avatar): restore the missing dense best-pra | josephfarina | approve | 1 | merged |
+| [#5329](Review-5329) docs: replace em dashes in MediaTheme and cli-in | josephfarina | approve | 1 | merged |
+| [#5317](Review-5317) fix(Table): keep group headers out of the caller | ernestt | approve | 1 | open |
+| [#5306](Review-5306) fix(Calendar): open on a month inside the min/ma | imdreamrunner | approve | 1 | open |
 | [#5292](Review-5292) docs(ComplexSelector): backfill two missing de | josephfarina | approve | 1 | merged |
 | [#5291](Review-5291) docs: replace em dashes in useScrollLock, Tool | josephfarina | approve | 1 | merged |
 | [#5251](Review-5251) docs: replace em dashes in theme and Selector  | josephfarina | approve | 1 | merged |
 | [#5210](Review-5210) docs: replace em dashes in DateRangeInput and  | josephfarina | approve | 1 | merged |
-| [#5201](Review-5201) feat(core): promote Stepper from Lab | ernestt | approve | 2 | open |
+| [#5201](Review-5201) feat(core): promote Stepper from Lab | ernestt | approve | 3 | open |
 | [#5200](Review-5200) feat(lab): harden ListInput to the states its  | ernestt | comment | 1 | merged |
 | [#5197](Review-5197) feat(internal): lab readiness audit tooling +  | ernestt | approve | 1 | merged |
 | [#5195](Review-5195) fix(i18n): use provider locale outside date in | nynexman4464 | approve | 2 | merged |
