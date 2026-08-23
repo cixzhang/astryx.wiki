@@ -140,6 +140,25 @@ asserting render counts, never milliseconds** (R18c).
 
 ---
 
+## STEP 1c — Before any mechanism: is the NEED established?
+
+**On any PR that adds surface, ask these three before evaluating how it is
+built.** Stop at the first "no" — each ends the review far cheaper than a
+mechanism debate (R28).
+
+1. **Demonstrated, or asserted?** A use case in the description is a claim. A
+   real consumer, a reproduction or someone else's issue is evidence.
+2. **Is it ours to serve?** A design system does not owe every capability a
+   consumer wants. *"What breaks if this stays in your app?"* — if the answer is
+   "they write ten lines", that is the whole analysis.
+3. **Does an existing seam reach it?** Then the finding is "use the seam", and no
+   new surface is on the table.
+
+**And when it is the third instance of a shape, escalate the CATEGORY, not the
+instance** — one answer closes all of them.
+
+---
+
 ## STEP 2 — Review in order of consequence
 
 Four questions, in this order. **Do not move down until the one above is

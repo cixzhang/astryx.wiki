@@ -2769,3 +2769,55 @@ are genuinely theirs. "Apply the alignment the source asked for" is not.
 Nobody reported it, no test covers it, both LTR renders look right. It surfaced
 from *"why would a consumer need this?"* — which is why that question is worth
 asking even when the exposure looks harmless.
+
+### R28 — Establish the NEED before evaluating the mechanism. It is the cheapest kill.
+[#5288](https://github.com/facebook/astryx/pull/5288) cost six rounds. Every one
+argued mechanism — attribute, reserved prefix, opt-in prop, `components`
+override — for a need nobody had tested. Cindy: *"This one was frustrating
+because it's unclear whether the system ought to own introspection and annotation
+pieces, or even why they need it."*
+
+**The loop evaluated the shape of an answer before establishing there was a
+question.** R1g-surface asks "is there a class" and assumes the need is real; on a
+PR whose motivation is a sentence in the description, that assumption is the
+error.
+
+**So: before any mechanism analysis, three questions in order. Stop at the first
+"no".**
+
+1. **Is the need demonstrated, or asserted?** A described use case is a claim.
+   Demonstrated means a real consumer, a reproduction, an issue from someone who
+   hit it. **"I need this for X" from the author is a starting point, not
+   evidence** — and asking for the demonstration is a warm, cheap question.
+2. **Is it OURS to serve?** A design system does not owe every capability a
+   consumer wants. Serving something the app can do itself is permanent surface
+   bought with someone else's requirement. **"We don't think this is ours" is a
+   legitimate finding**, and it is far cheaper than any mechanism debate.
+3. **Does an existing seam already reach it?** If yes, the finding is "use the
+   seam", and no new surface is on the table at all.
+
+Only then: is this the right mechanism.
+
+**What this looks like when it works.** On #5288 the answer to (1) was "asserted,
+in a sentence", and (3) was "`components` already hands renderers typed values —
+`heading` gets a generated `id` for exactly this reason". Either alone ends the
+review in round one. Six rounds of a/b/c/d/e/f happened because we skipped
+straight to (4).
+
+**And the sharpest version of question 1 is: what breaks if we say no?** If the
+answer is "the consumer writes ten lines in their own app", that is the whole
+analysis. If it is "there is no way to do this outside the library", the need is
+real and now the mechanism debate is worth having.
+
+**Decide a CATEGORY once, not an instance at a time.** Annotation and
+introspection — source ranges, alignment, delimiters, escapes, fence characters —
+is one category arriving one attribute at a time. When you notice the third
+instance of a shape, the finding is not about the third instance: **escalate the
+category, with the instances as evidence.** One answer closes all of them, and
+that is the only thing that stops the ruling queue growing linearly with the PR
+queue.
+
+**Never let a stated motivation carry a design decision unchallenged, and never
+challenge it rudely.** *"What breaks if this stays in your app?"* is a real
+question with a real answer, and often the author has one — in which case you
+have learned the need is real and lost nothing.
