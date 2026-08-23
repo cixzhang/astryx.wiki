@@ -386,6 +386,54 @@ that reports a character total is itself a FAIL; the caps above are word counts
 and nothing else. Over the cap = FAIL, no exceptions, and the rewrite deletes
 rather than compresses.
 
+### R2g — An inline names the problem and points at the pattern. Nothing else.
+Cindy, on #5314's first draft: *"The inline comments need better voice"* — then:
+*"Basically tell them the problem concisely. If there's an existing pattern, ask
+them to use it."*
+
+Two moves, and the second is optional:
+
+1. **The problem, concisely.** What is wrong at this line. Not why it matters,
+   not what it costs the user, not how you measured it — the summary carries
+   consequence, the inline carries location.
+2. **The pattern, if one exists.** Name the thing we already do and ask them to
+   use it. That is the most useful sentence an inline can contain, because it
+   turns "this is wrong" into "here is the shape".
+
+Her own inlines are the anchor, all under 20 words:
+
+> Might need isRenderable check
+
+> Hmm some of this seems redundant. Probably can apply the focus outline without a variant check
+
+> I need to double check this with other recent updates to fix this across the board for menus
+
+Note what is absent: no consequence chain, no measurement, no "this means a user
+would…". The consequence lives in the summary and in JUDGEMENT; repeating it at
+the line is where inlines bloat.
+
+**Hedge the way she does.** "Might need", "Hmm", "Probably can", "Seems". Not
+softening for its own sake — an inline is written by someone who has read one
+part of the file, and the hedge is honest about that. It also leaves the author
+room to say "no, because…", which is the point of a comment rather than a change
+request.
+
+**The rewrite that failed on #5314**, and why:
+
+| draft | rewritten |
+|---|---|
+| "an iPhone in landscape is 852px, so this bound swaps the component under someone mid-filter" | "Hmm, 768 is an iPhone in landscape. Swaps the component mid-filter" |
+| "these four never arrive; nothing warns the builder who passes them" | "These four typecheck but never arrive. Might need a dev warning at least" |
+
+The first column reads as evidence for a verdict — it is the JUDGEMENT `→` line
+copied down to the line number. The second reads as a person who was looking at
+the code. **Do not reuse the finding's consequence line as the inline.** They
+have different jobs and the duplication is what makes reviews feel machine-made.
+
+**When the pattern exists, say its name and where.** "PowerSearch does this at
+:998" beats "consider sharing this". A pointer the author can open is worth more
+than the whole rest of the comment.
+
 ### R2f — Cut the background; the author only needs their part
 A review is not a status report on the surrounding work. Issue numbers, who
 settled what, which PR implements it, what supersedes what — that is background
