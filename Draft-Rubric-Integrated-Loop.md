@@ -70,6 +70,32 @@ it. Nothing in the diff said "aria"; the syntactic table fired §1 only because
 six unrelated lines happened to match. A behavior change should reach §1 **by
 design, not by luck.**
 
+### 2c. Radius triggers — NEW, from the #5343 test
+
+The rubric is a **component-audit** instrument: every check points at the
+component. Route a review through it and the reviewer gets more thorough at
+exactly the wrong radius. On [#5343](https://github.com/facebook/astryx/pull/5343)
+all three findings this arm missed were *outside* the component, and the arm
+without the rubric found all three.
+
+So after both tables above, run a third — four questions, none of which the
+rubric asks:
+
+| ask | what it caught on #5343 |
+|---|---|
+| **Where does the fix NOT reach — is the bug still there?** | Keyed to a 640px breakpoint; at 1440px the same label still clips. The PR's own story renders that state on any normal monitor. |
+| **Does an EXISTING target change value, not just count?** | No target added, so §2 came back clean — but the footer stack's `data-direction` flips to `vertical`, and a theme selecting the horizontal stack stops matching. |
+| **Is anyone else already fixing this?** | [#5352](https://github.com/facebook/astryx/pull/5352), same author, open, already clamping in Dialog with no breakpoint. The ask became a deletion. |
+| **Render it in a real container, not the story** | `100dvw` ignores its container: the docs preview goes 468px inside a 458px column and runs off the page. |
+
+Three of the four are about **radius**: the change's blast radius past its own
+branch, past its own file, past its own PR. The fourth is R15d — a component
+alone in a story is the one place reflow never shows.
+
+Why the rubric cannot own these: "is someone else fixing this" is not a property
+of the code, and "does the fix reach the whole bug" needs the bug, which only a
+review has. These are review questions, so they stay critic-side.
+
 ### 3. Three gaps the rubric does not yet cover
 
 Findings the current critic carries that have no rubric home. If this arm wins,
