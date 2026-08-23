@@ -168,6 +168,20 @@ Expect ~19 checks on a healthy PR against `main`. A PR based on a non-`main`
 branch (a stack) gets almost none by design — it picks them up when its base
 lands.
 
+## 4b. Run the TARGETED tests, never the full suite
+
+CI runs everything on every push, so a local full-suite run buys nothing and
+costs minutes — 7 of one run's 36 were exactly this, twice, because the first
+was not logged and had to be repeated.
+
+- Run the test files your change touches, and the ones that cover the behavior.
+- **Push, then let CI be the full check.** Fix what it turns up.
+- If you do run something long, `tee` it to a file. A run whose output you have
+  to reproduce to read is a run you did twice.
+
+The exception is a suite you expect to be red for a reason CI cannot show you —
+say why before spending the minutes.
+
 ## 5. Scope evidence to the claim
 
 Ask for the measurement that settles the question, plus a regression check on
