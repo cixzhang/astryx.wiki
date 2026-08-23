@@ -2034,11 +2034,42 @@ now."* Almost always, not always — so the loop still has to say which kind it 
 | Is the implementation sound — effects, ownership, perf, a11y | Is this the right tier: prop vs hook vs provider vs primitive |
 | Does the API compile, compose, and read well in a builder's hands (R1g-api) | Does the surface earn its permanence when the class is arguable |
 | Is there a class, and who are its other members (R1g-surface) | Naming, and where the behavior belongs |
+| **Whether those members are LANDED** — a fact, look it up | **Which of two unlanded spellings the system takes** |
 | Everything already in the slots | Roadmap: do we want it *now* |
 
 **Never hand her a taste question you could have answered, and never answer one
 that is hers.** The second is the expensive error: a loop that rules on tier or
 naming teaches contributors a precedent nobody set.
+
+**A class is made of LANDED members. Anything else is an open question.**
+
+The first live R22 run found a class for
+[#5290](https://github.com/facebook/astryx/pull/5290) — a second PR adding source
+positions to the same parser — and by the letter of the rule that is the loop's
+job done: class found, member named, approve. **That would have shipped exactly
+what R1g-surface exists to prevent**: `BlockNode` carrying `range` and `position`
+forever, two names for one concept, neither removable.
+
+Finding a concurrent PR is not evidence the shape is right. It is evidence
+**nobody has decided the shape yet** — and the more you find, the less settled it
+is, not the more.
+
+So grade each member by what it actually is. These are five different facts, and
+only one is precedent:
+
+| the other member is | what it means |
+|---|---|
+| **merged** | precedent. The shape is settled; a third instance is the loop's call |
+| **open, approved** | near-precedent — treat as landed only once it merges; until then it is a set (R6d) |
+| **open, unreviewed** | **not a member.** Two candidates and no decision — escalate |
+| **draft** | **not a member, and weaker than open.** A draft is explicitly unfinished: its author has not asserted the shape is right, only that they are working on it. It cannot settle anything |
+| **closed** | evidence the shape was *rejected*. Read why before citing it as support |
+
+Do not flatten these into "there is another one".
+
+**The cheap mechanical test, needing no taste:** *are the other members merged?*
+Yes → the class is established, decide it yourself. No → the question is which
+shape the system takes, and that is hers.
 
 **What a feature draft must contain, beyond the slots:**
 
