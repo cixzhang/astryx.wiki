@@ -2804,6 +2804,45 @@ in a sentence", and (3) was "`components` already hands renderers typed values �
 review in round one. Six rounds of a/b/c/d/e/f happened because we skipped
 straight to (4).
 
+**Question 1 has a second half, and it is the one that flags a wrong mechanism:
+walk the stated use case END TO END and see whether this actually gets there.**
+Cindy: *"Getting use cases is helpful, but unclear whether introspection is the
+right fix. This should have been the flag here. If we wanted to enable copy a
+chat selection, how would we accomplish this? Seems data attributes feel so far
+away from solving this."*
+
+Do the walk literally. On #5288: the user drags a selection. The app calls
+`getSelection()` and gets text nodes and offsets. It must find which blocks those
+nodes belong to, in order, handle partial blocks at each end, and reassemble
+markdown. **`data-align` on a table cell contributes almost nothing to that.** It
+is one detail of one node type, in a job that is mostly node→block mapping and
+boundary handling — and the two attributes are two of six-plus source details, so
+even completed the set only chips at the edge.
+
+**A feature that would not complete the use case even fully built is not a step
+toward it — it is a different feature wearing its motivation.** Say exactly
+that, with the walk, and the review lands in one round instead of six.
+
+The tells that a use case is being cited rather than served:
+
+- **the gap is not the bottleneck.** The hard part of copy-out is mapping and
+  boundaries; alignment is a rounding error against it
+- **the mechanism is generic and the need is specific.** "Expose what the parser
+  knows" answers a hundred needs equally badly; a real solution is shaped like
+  its problem
+- **it needs N more of the same to be useful**, and N is unbounded — here
+  escapes, emphasis characters, fence characters, heading depth, and whatever
+  markdown grows next
+- **the consumer still writes the hard part.** If they do, ask what would happen
+  if the library did — that is usually the PR that should exist
+
+**When the walk shows the mechanism does not reach, the useful answer names what
+would.** Here: mapping a DOM node back to a parsed block, which is a seam
+(`components`, or a ref map the caller builds at render time), not an attribute.
+**Rejecting a mechanism without naming a path leaves the person with the real
+need exactly where they started** — and they will come back with the next
+attribute.
+
 **And the sharpest version of question 1 is: what breaks if we say no?** If the
 answer is "the consumer writes ten lines in their own app", that is the whole
 analysis. If it is "there is no way to do this outside the library", the need is

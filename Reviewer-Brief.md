@@ -148,6 +148,9 @@ mechanism debate (R28).
 
 1. **Demonstrated, or asserted?** A use case in the description is a claim. A
    real consumer, a reproduction or someone else's issue is evidence.
+   **Then walk that use case end to end and check this actually gets there.** If
+   it would not complete the job even fully built, it is not a step toward it —
+   it is a different feature wearing its motivation. Name what WOULD reach it.
 2. **Is it ours to serve?** A design system does not owe every capability a
    consumer wants. *"What breaks if this stays in your app?"* — if the answer is
    "they write ten lines", that is the whole analysis.
