@@ -105,10 +105,55 @@ The one branch: **still applies and we do not want it** is a taste call →
 **[Rulings](Rulings)**, not a unilateral close. If the only argument for closing
 is age, it is not an argument.
 
-**Then ledger it.** Every surviving PR goes in the Ledger below: PR, date
+### Nothing aged merges unattended
+
+**An approve on a two-week-old PR does not arm auto-merge.** R21 says arm it when
+only CI is left; **this cleanup suspends that.** Cindy: *"Merging really old PRs
+is risky so please track the decisions in a table for review."*
+
+Why aged is different from the daily flow:
+
+- The diff was written against a main that has moved, sometimes by hundreds of
+  commits. Green CI proves it *builds* against today's main, not that its
+  assumptions still hold.
+- The merge we would land is not the diff anyone reviewed — we merged main into
+  it ourselves in Step 3, so the resolved tree is new code that has never been
+  read by its author.
+- Volume. One bad merge in a normal night is visible; one inside a batch of
+  fifteen is not.
+
+So: **review it, post the verdict, record the row, and stop.** Cindy merges from
+the table. An approve here means "I would merge this", not "merge it".
+
+**Two exceptions, both narrow**: a docs-only diff with no code, and a PR whose
+merged tree is byte-identical to a rebase (nothing to resolve). Say which applies
+in the row, or it waits.
+
+### The decision table
+
+**Every aged PR gets a row, including the ones closed in Step 2** — a close is a
+decision too, and the closes are the ones with no author left to catch a mistake.
+
+| PR | author | age | decision | why, in one line | evidence | landed? |
+|---|---|---|---|---|---|---|
+
+- **decision** — `close: fixed` · `close: superseded` · `close: gone` ·
+  `approve — awaiting merge` · `changes requested` · `ruling` · `answered author`
+- **why** — one line, the same sentence posted on the PR. If the row and the
+  comment disagree, one of them is wrong.
+- **evidence** — the link that makes it checkable: the fixing PR, the superseding
+  PR, the commit that removed the file, or the review.
+- **landed?** — merge SHA once Cindy merges, so the table closes out.
+
+Sort the table by decision, not by number: all the closes together, all the
+awaiting-merge together. She is scanning for the ones to act on, not reading it
+end to end.
+
+**Then ledger it.** Every surviving PR also goes in the Ledger below: PR, date
 re-reviewed, head SHA, what is outstanding, who owes the next move. **The nightly
 reads the ledger and these rejoin the standard loop** — with the nudge ladder
-running from *that* review's date, not the old one.
+running from *that* review's date, not the old one. The decision table is for
+this cleanup and closes out; the Ledger is ongoing.
 
 **Nothing closes for silence on this pass.** None of the twelve on
 changes-requested has ever been nudged, and the ladder needs a current review to
@@ -151,6 +196,15 @@ Spread them, and write each one to its own PR.
 This runs **once**. Then the nightly holds the line with the same tests, on a
 much smaller flow — the ladder in Track 2 and the triage in Track 3 are already
 part of the sweep's standing instructions.
+
+## Decisions
+
+One row per aged PR, closes included. Sorted by decision. Cindy merges the
+`approve — awaiting merge` rows; nothing aged merges unattended.
+
+| PR | author | age | decision | why | evidence | landed? |
+|---|---|---|---|---|---|---|
+| *(empty — the cleanup has not run yet)* | | | | | | |
 
 ## Ledger
 
