@@ -2419,6 +2419,14 @@ design before it has a PR. When one arrives without, that is a gap in
 `CONTRIBUTING`, and saying so once is cheaper than declining the same PR shape
 three times.
 
+**Do not send a contributor to a GitHub issue as the destination.** Cindy, on the
+same thread: *"At the moment GH issues aren't too useful (signal vs. noise)."*
+An issue in a noisy tracker is where a contribution goes to be forgotten, and
+telling someone their work is "tracked" there is a promise the tracker cannot
+keep. A **branch** is a destination — it has commits, CI, and something to merge
+into. Until the cleanup lands, prefer the branch, the wiki page, or a named
+person, in that order.
+
 ### R26b — Give a subsystem an integration branch, and send contributors there
 R26 says stop and ask the design question. That is the defensive half and on its
 own it just parks people. **The constructive half: the subsystem gets an owned
@@ -2426,6 +2434,23 @@ branch, and contributions go into it rather than into `main`.**
 
 Cindy: *"We start a virtualization draft or have a team member start it. Then ask
 contributors to merge into the draft and reject contributions direct to main."*
+
+Her fuller version, written for the community rather than for us — **this is the
+statement of the pattern, and the loop should not describe it differently:**
+
+> - perhaps the team should pitch a draft PR
+> - contributors should target merging into the draft
+> - we gradually collect contributions/considerations as we work towards stable
+> - team still evaluates readiness before it lands
+> - requires keeping it up to date with main
+
+Two things in that phrasing the defensive framing loses. **"Pitch"** — the team
+opens with a proposal, not a gate; the draft is an invitation and the loop's
+redirect should read that way. And **"gradually collect contributions AND
+considerations"** — the branch accumulates *arguments*, not only code. A
+contributor who turns up with an objection rather than a diff has given the
+subsystem something, and the branch is where that belongs too. A redirect that
+only accepts commits throws that away.
 
 **What this buys, and it is the answer to the burden problem.** Every direct-to-
 main contribution to an unbuilt subsystem is an architecture decision wearing a
