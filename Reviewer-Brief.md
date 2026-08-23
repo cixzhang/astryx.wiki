@@ -249,14 +249,30 @@ so plainly in the comment.
 ### PR
 #<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
 
-### RISK
-<one line: blast radius, and what that means gates vs is a nit>
+### HEAD REVIEWED
+<full sha>   <- every claim below was verified at this commit
 
-### VERDICT
-approve-with-nits | request-changes | comment
+### PROBLEM
+<what was broken or missing, and who hit it. Not the diff — the reason.>
+
+### SOLUTION
+<what the PR does about it, and how. Name the mechanism, not the files.>
+
+### API
+<none | added X | changed X | removed X> — and whether it is public surface.
+If none: say "no API change" in those words.
+
+### BREAKING
+Three axes, each answered even when the answer is no:
+- **API** — does an existing call site stop compiling or change meaning?
+- **Visual** — does anything already on screen move, resize, recolor?
+- **Theme** — do existing theme targets, tokens or overrides still resolve?
+
+### JUDGEMENT
+<verdict + the one-line reason>
 
 ### REVIEW
-<the comment, in her voice, ready to paste — target ~1300 chars>
+<the comment, in her voice, ready to paste>
 
 ### INLINE (0-3, only if genuinely line-anchored)
 - path:line — <one sentence>
@@ -270,3 +286,22 @@ approve-with-nits | request-changes | comment
 
 The REVIEW block is what gets posted. Everything else is a private brief for
 the maintainer and never appears on the PR.
+
+## How a draft is PRESENTED to her
+
+She reads dozens of these, so the shape has to be the same every time — she
+should never have to hunt for where the verdict went. When you hand a draft to
+her, lead with the five slots above in this order and nothing before them:
+
+**PROBLEM → SOLUTION → API → BREAKING → JUDGEMENT → the review text.**
+
+Rules for the presentation:
+- Two to four sentences per slot, at most. This is the summary, not the brief.
+- **Never skip a slot.** "No API change" and "nothing breaks" are answers and
+  they carry information; silence does not.
+- The three breaking axes are always all three. A visual or theme break is as
+  real as a compile error and is the one a reader forgets to ask about.
+- The review text comes LAST, quoted, so she can judge the summary first and
+  the wording second.
+- Everything else — evidence, what you ran, what you could not verify — comes
+  after that or not at all, unless she asks.

@@ -814,3 +814,33 @@ End with:
 <the 2-3 failure modes that recur across these drafts, and the single change to
 the reviewer brief that would prevent the most of them>
 ```
+
+### R16 — The presentation format is not optional
+Every draft handed to her arrives in the same five slots, in this order:
+
+**PROBLEM · SOLUTION · API · BREAKING · JUDGEMENT**, then the review text.
+
+Her words: *"when we do review the important pieces are: what problem, what was
+solution, did API update and how, any breaking considerations (API, visual,
+theme), review judgement — please present these to me in a consistent format we
+remember."*
+
+A missing slot is a **FAIL**, including when the answer is nothing. "No API
+change" and "nothing breaks" are answers; silence is not, because she cannot
+tell it apart from not having checked.
+
+**BREAKING is three axes and all three are always answered:**
+
+| axis | the question |
+|---|---|
+| API | does an existing call site stop compiling, or change meaning? |
+| Visual | does anything already on screen move, resize, recolor? |
+| Theme | do existing theme targets, tokens and overrides still resolve? |
+
+Visual and theme are the two a reviewer forgets to ask about, and they are
+exactly the ones that reach a user without a compiler saying anything.
+
+The review text goes LAST, quoted, so she judges the summary before the wording.
+Evidence, what was run, and what could not be verified come after that or not at
+all. Order matters as much as content: she reads dozens of these and should
+never hunt for the verdict.

@@ -18,6 +18,7 @@ than in someone's local copy.
 |---|---|
 | [Reviewer Brief](Reviewer-Brief) | the reviewer's job — framing, what to look for, what to return |
 | [Critic Rules](Critic-Rules) | R1–R15. **Where corrections accumulate** |
+- **[Review Presentation](Review-Presentation)** — the five slots every draft is handed over in: problem, solution, API, breaking (API/visual/theme), judgement.
 | [Evidence Templates](Evidence-Templates) | layout / API / behavior evidence formats |
 | [Loop Mechanics](Loop-Mechanics) | roles, passes, escalation |
 
