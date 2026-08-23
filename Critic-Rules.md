@@ -2071,6 +2071,43 @@ Do not flatten these into "there is another one".
 Yes → the class is established, decide it yourself. No → the question is which
 shape the system takes, and that is hers.
 
+**And WHO wrote the other member changes what the overlap means.** Cindy:
+*"There's maybe something here around who the author is and whether they are a
+member of the team."* State and authorship are two axes, not one:
+
+| the other member | what it means |
+|---|---|
+| **a team member's, in flight** | **R6b: the team's system-level solution takes precedence.** Not arbitration between peers — the contributor's PR is redirected into it. Settle the system-level design first, then close the exploration; never reconcile two half-designs |
+| **another contributor's** | genuine competition → R6d. Measure both on one axis, winner on merit |
+| **the same author's** | not competition at all — ask which they want, or whether they are one PR |
+
+So on [#5290](https://github.com/facebook/astryx/pull/5290): the other spelling is
+the maintainer's own draft. The question is **not** "which of these two do we
+take" — it is "does the system-level design land, and does this contributor's
+case change it". Framing peers where R6b applies quietly demotes the team's
+design to one option among four.
+
+**Where this collides with the draft rule above, and how to resolve it.** A draft
+settles nothing (it cannot be precedent) *and* a team member's in-flight work
+takes precedence (it cannot be ignored). Both are true, and they are answers to
+different questions:
+
+- *"Can I approve this contributor's surface on the strength of the other PR?"* —
+  **No.** A draft is not precedent. That is the R22 clause.
+- *"Should this contributor's PR land ahead of the team's design?"* — **No.**
+  That is R6b, and drafting does not weaken it; the team's design being unfinished
+  is exactly why landing a competing spelling first is expensive.
+
+Both say **hold**. What changes is the question you hand over: not "pick a
+spelling" but **"your design is in flight and a contributor needs this now — does
+their case change it, and when does yours land?"** That is a smaller, more
+answerable question, and it is the one she is actually positioned to answer.
+
+R6b's exception still applies: if the in-flight team change is not going to land,
+or does not cover the case, **say so with evidence** rather than assuming either
+way. A team draft nobody has touched in two months is not precedence, it is a
+stale branch.
+
 **What a feature draft must contain, beyond the slots:**
 
 1. **The API held in a builder's hands** — R1g-api. Write the call site a
