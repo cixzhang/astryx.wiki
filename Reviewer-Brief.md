@@ -534,7 +534,8 @@ reaches for `currency('€')` and it compiles" is a consequence.
 <one or two bullets, or "nothing">
 ```
 
-**Every review gets recorded in the wiki.** After a draft is judged — shipped,
+**Every review gets recorded in the wiki — the FORK's wiki,
+`https://github.com/cixzhang/astryx.wiki.git`, never `facebook/astryx.wiki`.** After a draft is judged — shipped,
 edited or killed — write it to a `Review-<number>` page and add the row to the
 All-reviews index. The page carries the same slots the hand-off does: problem,
 solution, API, theme targets, breaking, judgement, then the review text as

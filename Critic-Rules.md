@@ -957,7 +957,15 @@ never hunt for the verdict.
 
 ### R17 — Record the review in the wiki
 Every review the loop drafts gets a `Review-<number>` page and a row in the
-wiki's All-reviews index, whether it was shipped, edited or killed. **The page
+`Reviews` index, whether it was shipped, edited or killed.
+
+**The wiki is `https://github.com/cixzhang/astryx.wiki.git` — the FORK's, and
+only the fork's.** `facebook/astryx.wiki` is the public project wiki: it has ~107
+pages, none of them the loop's, and nothing about the loop belongs there. An
+agent that clones the public wiki, finds no `Review-*` pages and no index, and
+concludes the structure does not exist has cloned the wrong repository. Clone
+fresh every run — the pages change often and a stale procedure is worse than
+none. **The page
 skeleton lives on the wiki's Review-Presentation page** — the same slots as the
 hand-off (problem, solution, API, theme targets, ossification, breaking,
 judgement), then the review text as actually posted, then **what Cindy changed
