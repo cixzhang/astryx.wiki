@@ -2339,3 +2339,70 @@ that reads badly, more than the commits themselves.
 **Never force-push a contributor's branch**, ever — that is unchanged and
 absolute. And if the merge needs a judgement call only they can make, that is the
 one case that goes back to them (R13).
+
+### R26 — A new SUBSYSTEM is never approved-and-merged by the loop
+Cindy: *"We should never be approving and merging large systems like that."*
+
+Not a size cap. A **kind** cap: some changes are a new subsystem, and a subsystem
+is a decision about how the library works, which is hers by definition. The loop
+reviews it — thoroughly, with everything the slots ask for — and then **hands it
+over.** No approve-and-merge, no auto-merge, no "approved, awaiting merge" that
+quietly becomes a merge.
+
+**The tells that a diff is a subsystem, not a change:**
+
+- it introduces a **concept the system does not have yet** — virtualization,
+  a scheduler, a plugin pipeline, a data layer, a new rendering strategy
+- it adds a **module or barrel of its own**, rather than props to existing things
+- **other components will have to adopt it** for it to pay off
+- it takes a position on something the system currently has no position on
+- reviewing it produces **several questions at once** — see below, that is the
+  loudest signal
+
+Size correlates but does not decide. A 2000-line refactor of existing behavior
+can be low-risk; a 200-line diff that introduces a scheduler is a subsystem.
+
+**Why the merge gate and not just a careful review.** A subsystem is cheap to
+land and enormous to remove: once three components adopt it, the shape is
+permanent whatever the changeset said. That is R1g-surface at the module scale,
+and the same logic applies harder — a prop can be deprecated, an architecture
+cannot.
+
+### How to handle one WITHOUT burning her on N rulings
+
+Cindy's worry, and it is the right one: *"a lot of PRs that naively try to build
+large systems would immediately run into requiring human input and putting more
+burden on me to unblock."* A subsystem review that produces six rulings has moved
+the work to her rather than doing it.
+
+**Six questions from one PR is not six rulings. It is one unmade decision with
+six consequences.** Find the decision.
+
+The six questions on a virtualization PR — does it own scrolling or observe it,
+is it a component or a hook, what happens to keyboard navigation, how does it
+interact with sticky columns, is it opt-in per component, what is the measurement
+story — are all downstream of *"do we want virtualization in the system, and who
+owns its design?"* Ask that one. The rest are its implementation and they are
+answerable once it is settled.
+
+**So the protocol is:**
+
+1. **Detect it early — before reading 1500 lines.** The tells above are visible
+   from the title, the file list and the PR body. This is a STEP 1 judgement, not
+   a conclusion you reach at the end.
+2. **Stop and ask the design question first.** One entry on the Rulings page,
+   about the design, not the diff. Do not review the implementation of a decision
+   nobody has made — that is where the six questions come from.
+3. **Tell the author immediately, and warmly.** A contributor who wrote 1500
+   lines and is then told the architecture was never agreed has been failed by
+   us, not by themselves. Say what they got right, say the design question is
+   open and is ours, and say plainly you are not asking them to keep building
+   while it is open.
+4. **If the design is settled** — a wiki page, a prior ruling, an issue with a
+   decision in it — then it is not a subsystem question any more. Review it
+   normally against that design, and the merge gate still stands.
+
+**The prevention is worth more than the triage.** A subsystem should have a
+design before it has a PR. When one arrives without, that is a gap in
+`CONTRIBUTING`, and saying so once is cheaper than declining the same PR shape
+three times.
