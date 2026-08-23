@@ -2215,3 +2215,48 @@ promised something that did not happen (R2g).
 
 **The tell that a brief is too thin: could a competent agent do the task and
 still get the outcome wrong?** If yes, it is missing reasoning, not detail.
+
+### R24 — Every PR we touch leaves the run in a tracked state. No orphans.
+Cindy: *"Let's make sure we never have orphaned PRs the nightly isn't tracking
+that it needs to progress."*
+
+An **orphan** is a PR the loop has acted on that no future run will pick up. It
+is the most expensive failure mode we have, because it is invisible: the PR looks
+handled, the contributor is waiting, and nothing on any list says otherwise.
+
+[#4583](https://github.com/facebook/astryx/pull/4583) is the shape. Reviewed,
+approved, correct — and **unmergeable, because the CLA is unsigned.** Nothing
+about it is our decision, nobody owns the next move but the author, and no rule
+had a slot for it. Approved-and-stuck is not a terminal state.
+
+**Every PR the run touches exits in exactly one of these:**
+
+| exit | who moves next | tracked where |
+|---|---|---|
+| merged / closed | nobody | done |
+| **approved, armed** | CI | swept before the run ends (R21) |
+| **approved, blocked on the author** — CLA, a conflict needing their judgement | the author | **the nudge ladder** |
+| **changes requested** | the author | the nudge ladder |
+| **question asked** | the author | the nudge ladder |
+| **held for a ruling** | Cindy | the Rulings page |
+| **not reviewed** | a future run | the queue itself |
+
+**Anything blocked on the author joins the ladder**, whatever the verdict was.
+Approved-but-CLA-unsigned runs the same clock as a request-changes: under 2 days
+nothing · 2+ days **one nudge, ever** · 7+ days after that nudge with no author
+activity, close warmly. An approval does not exempt a PR from the ladder — it
+just means the close message says "we were ready to take this".
+
+**The self-check, at the end of every run:** for each PR touched, name the exit
+and the list it is on. **A PR you cannot place is an orphan — put it on a list
+before the run ends.** If no list fits, that is a gap in this rule and it goes in
+the report as one.
+
+Two orphan shapes to watch for specifically, both seen:
+
+- **"Approved — awaiting merge."** Awaiting whom? If it is us, merge it (R21). If
+  it is the author or an external gate, it is on the ladder. If it is Cindy — an
+  aged PR in the decision table — the table is its list and it must have a row.
+- **A finding raised on someone else's PR.** "The same bug is in `InputClearButton`"
+  is not tracked by the PR it was found on; that PR merges and the finding
+  evaporates. File it in the same turn (R2g) or do not raise it.
