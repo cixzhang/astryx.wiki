@@ -2688,3 +2688,44 @@ unrelated dep happens to change. It survives review because every individual
 piece is correct, and it survives tests because jsdom rarely changes the
 unrelated dep. **The bug is in the join, which is exactly the thing no single
 line shows.**
+
+### R16f — A PR with two halves gets two verdicts, at two different bars
+[#5288](https://github.com/facebook/astryx/pull/5288) is one PR doing two
+unrelated things: **restoring a contract** (`List` and `Markdown` finally forward
+the rest of `BaseProps`, which the type has promised all along) and **adding
+one** (`data-align`, `data-delimiter` — attributes the component now writes, that
+a consumer is expected to read).
+
+Cindy: *"I agree with the split and want to evaluate rationale for the extra
+attributes with different scrutiny than fixing the contract expectations."*
+
+**A single verdict on a mixed PR is wrong however you cast it.** Approve and the
+new surface rides in on the bug fix's goodwill. Block and a real fix — here a
+genuine a11y bug, `aria-label` silently dropped on two shipped components — is
+held hostage to a design question. **Give each half its own verdict and its own
+bar, and say which is which in the first line.**
+
+The two bars, and they are far apart:
+
+| | restoring a contract | adding one |
+|---|---|---|
+| the test | does the code now do what the declared type already promised? | R1g-surface — is there a class, with a MERGED member? |
+| precedent | none; conformance to something landed | permanent, and cited by the next PR |
+| default | **take it** | **default no** |
+| evidence | the declaration, plus a landed component doing it right | a named second member, or "not yet" |
+
+**How to tell which half you are looking at:** find the declaration. If a type,
+a docblock or a landed sibling *already says* this should happen, the change is
+repair. If the PR is the first place the behavior is written down, it is new
+surface — whatever it is spelled as, and **"it's only a data attribute" is not a
+smaller kind of surface**, it is surface with no type to review.
+
+**Then say the split out loud, in this order:** what is fine and why, then what
+is open. Leading with the open half makes the whole PR read as blocked, and the
+author cannot tell that most of their work is accepted.
+
+**And prefer splitting the PR over holding it whole.** If the halves have
+different verdicts they have different lifetimes: the repair merges today, the
+surface waits for its ruling. Ask for that split only when the repair can stand
+alone — here it can, since the attributes depend on the forwarding and not the
+reverse. When it cannot, hold the whole thing and say so.
