@@ -31,6 +31,14 @@ at DateInput and has nothing to say about the component next door. "Where does
 the fix not reach" produced the headline; "what would an unevadable fix look
 like" exposed the missing variant.
 
+## The near-miss that produced R14i
+Arm A drafted **request-changes** with a different finding first: focus is lost
+when `changeAction` disables the field mid-clear. **jsdom said the PR introduced
+it. Real WebKit said main does the same** — WebKit blurs a newly-disabled
+element, jsdom does not. The verdict flipped to approve on that one check.
+→ **R14i**: jsdom cannot tell you something is a regression; a delta claim is a
+two-sided measurement in a real engine.
+
 ## Could not verify
 Whether the iOS jump is real or whether deferral fixes it — WebKit will not run
 on this Mac and Chromium shows nothing in any variant. That is why finding 2 was

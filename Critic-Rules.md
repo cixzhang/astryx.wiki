@@ -1723,3 +1723,32 @@ So, on any line you are about to call wrong:
 When you get this wrong, **withdraw it plainly and say why.** The correction
 costs one comment; leaving a wrong request-changes on a colleague's PR costs them
 a redesign, and costs the loop the thing it runs on.
+
+### R14i — jsdom cannot tell you something is a regression
+Arm A on [#5350](https://github.com/facebook/astryx/pull/5350) had a
+request-changes drafted, with this as finding #1: the fix loses focus when the
+field is disabled by a pending action. jsdom said the PR introduced it. Real
+WebKit said main does exactly the same thing — **WebKit blurs a
+newly-disabled element and jsdom does not.** The verdict flipped from
+request-changes to approve on that one check.
+
+The pattern is not "jsdom is wrong". It is that **jsdom's gaps are invisible when
+you only run one side.** A behavior it does not implement produces a clean,
+confident, wrong answer, and it looks exactly like a real finding.
+
+Known gaps that have each burned a review: focus loss on a newly-disabled
+element · popover light-dismiss · invokers · scroll-into-view on focus · layout
+of every kind. Treat the list as open, not exhaustive.
+
+**So: a claim that behavior CHANGED is a two-sided measurement, in a real
+engine.** Run the same probe against `main` and against the head, in Chromium or
+WebKit, and compare. One side proves nothing about a delta, and the engine that
+skipped the behavior entirely proves less than nothing.
+
+This is R3i's sibling — R3i asks whether `main` already does it by reading;
+this one asks by running, for anything reading cannot settle.
+
+**The corollary for the loop's own tests:** a unit test passing in jsdom is not
+evidence the fix works, only that it did not break the parts jsdom models. An
+interaction fix needs a real browser to count, and a test that pins a timer
+rather than the behavior it produces will survive the fix being wrong.
