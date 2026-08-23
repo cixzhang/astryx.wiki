@@ -25,7 +25,7 @@ local copy.
 | **[Running It](Running-It)** | how to spawn it, what it is good and bad at, repo conventions |
 | **[Calibration](Calibration)** | mining your own taste so the critic is yours, not someone else's |
 | **[Measurement Harness](Measurement-Harness)** | getting browser evidence without an hour of scaffolding — warm baseline, dev-mode Storybook, the probe kit, and what not to measure |
-| **[DRAFT: Rubric-integrated loop](Draft-Rubric-Integrated-Loop)** | candidate — routes check selection through the Component Audit Rubric. Under vibe test, not in force |
+| **[Rubric-integrated loop](Draft-Rubric-Integrated-Loop)** | PROMOTED 2026-08-23 — now the brief's STEP 1b. Kept as the record of the vibe test and the radius table's origin |
 
 ---
 
