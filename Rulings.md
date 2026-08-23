@@ -188,6 +188,32 @@ tracked now rather than discovered later.
 
 ---
 
+**7. Does Markdown's rendered DOM carry what the SOURCE said, and behind what?**
+Blocks the second half of [#5288](https://github.com/facebook/astryx/pull/5288)
+(lexs) · settles the four remaining members
+[#5290](https://github.com/facebook/astryx/pull/5290)'s changeset enumerates:
+escapes, emphasis characters, fence characters, heading depth
+
+#5288 adds `data-align` on cells and `data-delimiter` on `<ol>` — inert to
+render, byte-identical output, but a **read contract with no type, no
+declaration and no drift guard**. `BaseProps` lets consumers pass any `data-*`,
+so component and caller share one unpartitioned namespace. #5290 raised this same
+question and deliberately left it to you.
+
+- **a** unconditional attributes as #5288 has them — permanent, unpartitioned, precedent set by silence
+- **b** a reserved prefix (`data-md-*`), still unconditional — partitioned, still always on
+- **c** the opt-in prop #5290 offered, reserved prefix, all members at once ← *recommended, one surface instead of a growing set*
+- **d** no DOM round-trip; consumers use `parseMarkdown` and the source they already hold
+
+**The other half of #5288 is settled and needs no ruling** — restoring
+`BaseProps` forwarding on `List`/`Markdown` is repair of a declared contract
+(R16f), and a real a11y fix: `aria-label` was silently dropped. Posted asking
+lexs to split them.
+
+*Raised 2026-08-23.*
+
+---
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
 "both units side by side" to "offsets derived from lines". Note the two halves of
 c have different justifications — **nested coverage is his own user's gap**
