@@ -2586,3 +2586,51 @@ and never arm auto-merge on it. Readiness to land is the team's call (R26).
 the pattern: does this fit the design on the branch? The loop answers that alone.
 **N rulings become one design decision plus N normal reviews**, and the burden
 question R26b exists to solve is solved by the labels making the branch findable.
+
+### R27 — Know when you cannot decide, and say so in one sentence
+The loop's expensive failure is not a wrong verdict. It is **deciding something
+that was never yours**, quietly, because deciding is what a review does. A wrong
+verdict gets corrected on the PR; an unmarked decision becomes precedent.
+
+The mirror failure costs almost as much: **escalating something you could have
+settled.** That is R22 — never hand her a question you could have answered — and
+it is why "when in doubt, ask" is the wrong default. When in doubt, **go and find
+out**, then decide or escalate on what you found.
+
+**Four tests. Any one of them true and it is hers.**
+
+1. **Would the answer bind the NEXT PR?** A precedent is a decision, whoever
+   makes it. "Which tier does this belong in", "what do we call this", "does the
+   system take this concept" all bind. "Does this line have a bug" does not.
+2. **Does it need something no amount of reading tells you?** Roadmap, product
+   intent, whether we want a capability at all, what a design was going for. Not
+   in the repo, not derivable, not yours.
+3. **Do reasonable answers point opposite ways with no tiebreak in evidence?**
+   If two shapes are both defensible and the evidence does not separate them, the
+   thing choosing between them is taste.
+4. **Is the cost of being wrong permanent?** Public surface, an architecture,
+   anything three components will adopt. Reversible mistakes are the loop's to
+   make.
+
+**The tests that do NOT mean escalate**, and each has been mistaken for one:
+
+- **It is big.** Size is not a decision — a 2000-line refactor of settled
+  behavior is an ordinary review.
+- **It is unfamiliar.** Go and read it.
+- **The author is senior, or is her.** That earns more scrutiny, not deference.
+- **You found several findings.** Several findings is a thorough review. Several
+  *questions* is one unmade decision — find it (R26).
+
+**When it is yours: decide, and say you decided.** State the verdict and the
+reason. Hedging a decision you are entitled to make pushes the reading back onto
+her, which is the same cost as escalating with extra steps.
+
+**When it is hers: one sentence.** Name what you could not settle and why it is
+hers. *"Whether the parser takes one spelling of source position is a system
+call, not a code call."* **If you cannot write it in one sentence, you have not
+finished the analysis** — go back and settle more, and the sentence will come out.
+
+Then: everything verifiable is already done and in the draft, the options are
+priced, a recommendation is named, and the PR is left in a tracked state (R24).
+**An escalation is not a stopping point, it is a handover** — she should be able
+to answer it in a minute without opening the diff.
