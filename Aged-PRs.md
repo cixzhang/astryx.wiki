@@ -37,24 +37,49 @@ whose CI is red for a reason we caused.
 
 ## Track 2 — sitting on changes-requested
 
-**Measure silence from OUR last review, and count only author activity since:**
-a commit, a comment, a review reply. CI runs, bot comments and base-branch churn
-are not responses.
+**Relevance first, silence second.** Cindy, 2026-08-23: *"We first check for
+relevance. If relevant then merge main and do review loop process. Record
+request-changes in the ledger for the nightly to pick up and we can have these
+back on our standard loop."*
 
-| state | do |
-|---|---|
-| author spoke last | **WE are the silent party.** Answer it. Never close. |
-| under 2 days | nothing |
-| 2+ days, never nudged | **one nudge, ever** |
-| 7+ days AND already nudged AND no push | close, warmly |
+The point: a PR on changes-requested is not a nudge problem, it is a **stalled
+review**. The close ladder is the last resort, not the first move — and running
+the ladder before checking relevance can nudge someone about a change that no
+longer applies.
 
-**The nudge is once per PR, not once per run.** Read the comments before nudging;
-a daily nudge is harassment and is exactly what an unguarded cron does.
+**In order:**
 
-**Nothing is eligible for closing on its first pass.** Twelve PRs are sitting on
-changes-requested and not one has been nudged — so this cleanup's Track 2 action
-is *seven nudges and five replies*, and zero closes. The closes come a week
-later, to whoever has still not answered.
+1. **Is it still relevant?** Track 3's triage, same seven tests. Already fixed on
+   main, superseded, or the ground moved → close, and the changes-requested state
+   is irrelevant. Do not nudge someone about a change that no longer applies.
+2. **Still relevant → merge main into it ourselves**, in a worktree. Do not ask
+   the author to rebase; a stale branch is our latency, not their debt. A
+   mechanical conflict we fix; a conflict needing their judgement is the one case
+   we hand back.
+3. **Run the review loop at the new head** — a fresh pass that SEES the old
+   review (R1e). Findings the author already fixed, or that main fixed under
+   them, are **deleted, not restated**. This is the step that was missing: half
+   of these are probably resolved and nobody looked.
+4. **Post the outcome.** Approve and merge it, or a new request-changes that
+   reflects the current head.
+5. **Record it in the ledger** — a `Ledger` section on this page: PR, date
+   reviewed, head SHA, what is outstanding, who owes the next move. **The nightly
+   reads the ledger and these rejoin the standard loop**, with the normal nudge
+   ladder running from *that* review's date, not the old one.
+
+**Two things that override all of it:**
+
+- **If the author spoke last, WE are the silent party.** Answer them first. Never
+  nudge, never close. Five of the twelve are in this state.
+- **The nudge ladder only applies after a current review exists.** Silence is
+  measured from a review that reflects today's head — nudging someone about a
+  three-week-old review of a branch that has since diverged is asking them to
+  respond to something that no longer describes their PR.
+
+**So this cleanup's Track 2 is: triage 12 → close the irrelevant → refresh and
+re-review the rest → ledger them.** Zero closes for silence on the first pass;
+none of the twelve has ever been nudged, and the ladder needs a current review to
+count from.
 
 ## Track 3 — the aged pass, opened ≥14 days ago
 
@@ -110,3 +135,13 @@ Spread them, and write each one to its own PR.
 This runs **once**. Then the nightly holds the line with the same tests, on a
 much smaller flow — the ladder in Track 2 and the triage in Track 3 are already
 part of the sweep's standing instructions.
+
+## Ledger
+
+Aged PRs brought back onto the standard loop. The nightly reads this before
+picking work: an entry whose author has responded is a re-review; an entry past
+the ladder's window is a nudge or a close.
+
+| PR | re-reviewed | head | outstanding | who moves next |
+|---|---|---|---|---|
+| *(empty — the cleanup has not run yet)* | | | | |
