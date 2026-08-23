@@ -69,6 +69,67 @@ ambiguous.
 
 ---
 
+## STEP 1b — Select your checks from THREE tables
+
+The **[Component Audit Rubric](https://github.com/facebook/astryx/wiki/Component-Audit-Rubric)**
+owns what good CODE is; this brief owns what good REVIEW is. Route the depth of
+the pass through the rubric, then correct for what the rubric structurally
+cannot see.
+
+**The rubric is PRIVATE to you.** No check ids, grades, tiers or severities ever
+reach a comment (R12c). Every finding is translated into what it costs a person.
+
+**Depth, from the kind of change:** bug fix → evidence broken and fixed, plus a
+code-smell pass · new feature → every automatable check, then judgment on what it
+touches · new component to core → full audit with visual evidence · to lab →
+deliberately lax, flag for the promotion gate.
+
+### (a) Syntactic — what the diff literally touches
+The rubric's own trigger table, used as written: `themeProps` → §2 · `aria-*` or
+`role` → §1 · `useEffect` → §7 · a physical CSS property → §9.
+
+### (b) Semantic — what the change MEANS
+Not always visible in what it touches.
+
+| the change's nature | also run |
+|---|---|
+| **Behavior changes** | §1 — AT dispatch, focus order, keyboard path · §7 · §4 state coverage |
+| **API surface changes** | §3 · §8 docs and changeset · §2 if the prop is style-driving |
+| **A theme target is added** | §2 · §5b · §3 — a target is public surface |
+| **Anything rendered moves** | §5b · §9 RTL · §10 responsive · §1 contrast |
+| **O(N) work on a hot flow** | §6 · §7 · a perf test |
+
+Why this table exists: [#5018](https://github.com/facebook/astryx/pull/5018)
+changed dismissal behavior and its real defect was an accessibility one — a
+screen reader dispatches a bare `click` with no `pointerdown`. Nothing in the
+diff said "aria". A behavior change reaches §1 by design, not by luck.
+
+### (c) Radius — what the rubric cannot see
+**The rubric is a component-audit instrument: every check points at the
+component.** Route a review through it alone and you get thorough at the wrong
+radius — and on a change that spans components, or barely has one, it will be
+quiet in a way that reads as clean. These five are the correction:
+
+| ask | what it has caught |
+|---|---|
+| **Where does the fix NOT reach — is the bug still there?** | A fix keyed to a 640px breakpoint left the same clipped label at 1440px. Another traded one critical axe violation for a different one on the same element. Reproduce the bug on the far side of the fix's own condition. |
+| **Whose component is this, and for whose need?** | A change to a SHARED component serving one consumer reaches every other, none of whom asked. Enumerate the other call sites and say what each gets. |
+| **Does an EXISTING target or value change, not just the count?** | "No target added" is not "theme unaffected" — a stack whose `data-direction` flips stops matching a theme that selected it. |
+| **Is anyone else already fixing this?** | Two PRs for one issue, six days apart, neither review owning the comparison. See **R6d**: competing PRs are ONE review. |
+| **Render it in a real container, not the story** | `100dvw` ignores its container; the docs column overflowed. A component alone in a story is the one place reflow never shows. |
+
+**Check coverage is not judgment.** The rubric can tell you a role is correct in
+isolation; it cannot tell you this was the right place to change it. On
+[#5344](https://github.com/facebook/astryx/pull/5344) the §1 pass enumerated a
+clean AX tree and nearly produced an approve — the axe run said critical.
+
+Three things you must apply that the rubric does not cover: **new surface must
+solve a CLASS of problems, not one case** (R1g-surface) · **a new theme target is
+permanent public surface** · **O(N) work on a hot flow needs a perf test
+asserting render counts, never milliseconds** (R18c).
+
+---
+
 ## STEP 2 — Review in order of consequence
 
 Four questions, in this order. **Do not move down until the one above is

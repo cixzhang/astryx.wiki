@@ -1,9 +1,44 @@
-# DRAFT — the rubric-integrated loop
+# The rubric-integrated loop — PROMOTED
 
-> **Status: CANDIDATE, not in force.** This is the B arm of a vibe test against
-> the current loop ([Reviewer Brief](Reviewer-Brief) + [Critic Rules](Critic-Rules)).
-> Do not point a cron at it. If it wins, it replaces STEP 2 of the brief and a
-> handful of critic rules move to the rubric.
+> **Status: IN FORCE as of 2026-08-23.** This arm won the vibe test and its
+> content now lives in [Reviewer Brief](Reviewer-Brief) **STEP 1b**. This page is
+> kept as the record of how it was arrived at and what it cost to get right.
+> The brief is the source of truth; where they differ, the brief wins.
+
+## The test that promoted it
+
+Six PRs, both arms blind, same PR each time.
+
+| PR | outcome |
+|---|---|
+| [#5318](https://github.com/facebook/astryx/pull/5318) | tie |
+| [#5352](https://github.com/facebook/astryx/pull/5352) | tie |
+| [#5317](https://github.com/facebook/astryx/pull/5317) | tie |
+| [#5324](https://github.com/facebook/astryx/pull/5324) | tie |
+| [#5343](https://github.com/facebook/astryx/pull/5343) | **A** — all three of B's misses were outside the component |
+| [#5310](https://github.com/facebook/astryx/pull/5310) | tie — both reached R3e independently |
+| [#5350](https://github.com/facebook/astryx/pull/5350) | tie — B's radius table produced both findings |
+| [#5344](https://github.com/facebook/astryx/pull/5344) | **B** — found the competing PR; A did not |
+
+**The loss is why it won.** On [#5343](https://github.com/facebook/astryx/pull/5343)
+B missed three things and every one was *outside the component*: the bug
+surviving past the fix's own breakpoint, `100dvw` ignoring its container, and a
+sibling PR already fixing it properly. The rubric is a component-audit
+instrument — every check points inward. That diagnosis produced the **radius
+table**, and with it B stopped losing and started finding things A could not:
+[#5344](https://github.com/facebook/astryx/pull/5344)'s competitor came from
+"is anyone else already fixing this", a question arm A has no reason to ask.
+
+Cindy's bar for promotion: *"Since arm B is starting to look good and not missing
+things from arm A let's promote."* Not that B wins more — that it stopped losing.
+
+## What the rubric could not see, in its own words
+
+B's honest self-report on [#5344](https://github.com/facebook/astryx/pull/5344):
+§1 fired loudly, it enumerated the accessibility tree option by option, found the
+divider correctly ignored, and **nearly produced an approve-with-nits.** Check
+coverage said pass; the axe run said critical. All three of its findings came
+from the radius table.
 
 ## What changes, and why
 
