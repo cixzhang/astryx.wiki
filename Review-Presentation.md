@@ -41,8 +41,12 @@ Judgement, as a finding or as one line saying why not. Test the far side of any
 
 **Performance.** Render · Listeners · Layout · Bundle — or "nothing".
 
-**Risk class.** low-risk | needs judgement — low-risk means *all three*: no new
-API surface, no behavior regression, no performance regression.
+**Visual evidence.** The frames, one line each — what it shows, before/after or
+after-only, the path. Or one line saying why there are none. Never empty, and
+never the author's own screenshots: those are the claim under review.
+
+**Risk class.** low-risk | needs judgement — low-risk means *all four*: no new
+API surface, no behavior regression, no performance regression, nothing grew.
 
 **Judgement: <verdict>** — then one numbered entry per finding, each with a `→`
 consequence and an anchor. A finding whose arrow you cannot write is not a
@@ -85,7 +89,14 @@ finding.
    may eventually post unattended, because the only thing left to get wrong is
    communication style. A PR wrongly called low-risk is the expensive miss.
    See **R19**.
-7. **Breaking is three axes, always all three:**
+7. **Visual evidence is a slot, not an attachment.** Frames, or a stated reason
+   there are none — and the reason has to be real: nothing rendered changes (say
+   what you checked), not renderable at all, or the build failed at this head.
+   "The change is small" and "the tests cover it" are not reasons. Every frame is
+   captured in real Chromium and opened with the read tool; a frame you did not
+   look at is not evidence. **Visual not "no" plus an empty evidence slot cannot
+   both be true.** This binds our own PRs too. See **R15e**.
+8. **Breaking is three axes, always all three:**
 
    | axis | the question |
    |---|---|
@@ -183,9 +194,18 @@ default, a breakpoint) is invisible at the default value — test past it.
   AND sits on a flow they hit constantly. Convention: `*-perf.test.tsx`,
   colocated, asserting render counts rather than milliseconds.
 
+## Visual evidence
+| what it shows | frames | path |
+|---|---|---|
+| the bug, 375px | before/after | `shots/before__375.png` · `shots/after__375.png` |
+| the 640/641 snap | after | `shots/after__640.png` · `shots/after__641.png` |
+| in a real container | after | `shots/after__docs-column-500.png` |
+
+Or, when there are none: one line saying which reason applies.
+
 ## Risk class
-<low-risk | needs judgement> — low-risk requires all three: no new API surface,
-no behavior regression, no performance regression.
+<low-risk | needs judgement> — low-risk requires all four: no new API surface,
+no behavior regression, no performance regression, and nothing grew (R15d).
 
 ## Judgement
 <verdict>

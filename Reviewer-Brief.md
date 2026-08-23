@@ -445,6 +445,33 @@ What this costs at runtime, answered even when the answer is nothing:
 "Nothing" is a fine answer and it is still an answer. If you did not look, say
 you did not look.
 
+### VISUAL EVIDENCE
+Frames, or a stated reason there are none. **Never empty.**
+
+```
+VISUAL EVIDENCE
+- the bug, 375px           before/after   shots/before__375.png · shots/after__375.png
+- the 640/641 snap         after only     shots/after__640.png · shots/after__641.png
+- in a real container      after only     shots/after__docs-column-500.png
+```
+
+Every frame is captured in real Chromium, **opened with the read tool**, and
+listed by path so whoever posts can publish it. A frame you did not look at is
+not evidence.
+
+If there are none, say which and why, in one line — and the reason has to be a
+real one:
+
+| acceptable | not acceptable |
+|---|---|
+| Nothing rendered changes — no geometry, no color, no DOM (say what you checked) | "the change is small" |
+| Not renderable — types, build config, CI, a docs sentence | "the tests cover it" |
+| Could not build at this head (say what failed) | "the author included screenshots" |
+
+The author's own screenshots are the claim under review, not evidence for it.
+And any diff where **BREAKING · Visual is not "no"** must have frames — that
+answer and an empty evidence slot cannot both be true.
+
 ### JUDGEMENT
 The verdict, then **one numbered entry per finding** — each with the consequence
 and the anchor. Not prose:
@@ -497,7 +524,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → JUDGEMENT → the review text.**
+**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text.**
 
 When API or theme targets is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.

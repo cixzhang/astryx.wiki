@@ -1500,3 +1500,35 @@ So on any diff that touches geometry — width, height, padding, gap, min/max,
 
 The asymmetry is the rule: **growth is a claim about other people's layouts, and
 you cannot verify it inside the component.**
+
+### R15e — Visual evidence is a slot. No frames means a stated reason.
+R15 says a layout claim without frames is unverified. R15e makes that a slot you
+cannot walk past: **VISUAL EVIDENCE, between PERFORMANCE and JUDGEMENT, never
+empty.** Either the frames with their paths, or one line saying why there are
+none.
+
+Cindy, on a fix PR that shipped with none: *"5363 would really benefit from
+visual evidence."* It was our own PR, for a crash — the single most screenshot-
+able defect there is — and it went up with prose.
+
+Frames are listed one per line: what it shows, before/after or after-only, the
+paths. Every one captured in real Chromium and **opened with the read tool**. A
+frame you did not look at is not evidence.
+
+The reason, when there are none, has to be a real one:
+
+| acceptable | not acceptable |
+|---|---|
+| Nothing rendered changes — no geometry, color or DOM (say what you checked) | "the change is small" |
+| Not renderable — types, build config, CI, a docs sentence | "the tests cover it" |
+| Could not build at this head (say what failed) | "the author included screenshots" |
+
+Two hard consequences:
+
+- **BREAKING · Visual not "no" + an empty evidence slot = KILL.** Those two
+  answers cannot both be true.
+- **The author's screenshots are the claim under review, not evidence for it.**
+  Citing them is the same error as trusting their test plan without running it.
+
+This binds our OWN PRs too. A fix we wrote gets the before/after a contributor's
+would be asked for — more, since nobody outside reviewed it.
