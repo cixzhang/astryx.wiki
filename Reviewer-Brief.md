@@ -259,13 +259,33 @@ so plainly in the comment.
 <what the PR does about it, and how. Name the mechanism, not the files.>
 
 ### API
-<none | added X | changed X | removed X> — and whether it is public surface.
+**Enumerate every change, one line each, with its signature.** Not "added a prop
+to Step" — the reader cannot judge that. Give the name, the exact type, whether
+it is required, its default, and where it is exported from:
+
+```
++ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto'   (public, core barrel)
+- Step.icon?: ReactNode                                        (public, REMOVED)
+~ usePopover(): + keepOpenProps: KeepLayerOpenProps            (public return; type NOT in barrel)
++ InputClearButton.onPointerDown?, .onClickCapture?            (public, ad-hoc pair)
+```
+
+Use `+` added, `-` removed, `~` changed. Say for each whether it is genuinely
+public (reachable from the package barrel) or internal — a type on a public
+return that the barrel does not export is its own finding, and you only see it
+by writing the line out.
+
 If none: say "no API change" in those words.
 
 ### THEME TARGETS
-<none | added X | changed X | removed X>. A target is public surface too — once
-a theme reaches for it, its name and the element it points at are frozen.
-If none: say "no new theme targets".
+Same treatment — enumerate them, with the element each points at:
+
+```
++ selector-option-row   → the <li> wrapping each option   (public, permanent)
+```
+
+A target is public surface too: once a theme reaches for it, its name AND the
+element it points at are frozen. If none: say "no new theme targets".
 
 ### OSSIFICATION  (only when API or THEME TARGETS is not "none")
 **Class or single case?** Name at least one OTHER real member of the class —

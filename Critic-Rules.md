@@ -1074,3 +1074,38 @@ document." "Re-sorting does not re-render unchanged rows."
 sorting is the O(n log n) operation in Table and its memoization is three
 deliberate defences deep (R18). Pagination, selection and tree are covered; sort
 is not. Worth asking for if a diff touches it.
+
+### R16b — The API slot is an enumeration, not a summary
+the maintainer: *"in the review template enumerate the api updates with specifics and
+don't just say 'added one prop to A'."*
+
+A summary line is unjudgeable. "Adds a prop to Step" tells the reader nothing
+about whether the prop is right, and it lets the draft skip the work of writing
+the signature out. **One line per change, with the signature:**
+
+```
++ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto'   (public, core barrel)
+- Step.icon?: ReactNode                                        (public, REMOVED)
+~ usePopover(): + keepOpenProps: KeepLayerOpenProps            (public return; type NOT in barrel)
+```
+
+`+` added · `-` removed · `~` changed. Each line carries: name, exact type,
+required or optional, default, and whether it is genuinely reachable from the
+package barrel.
+
+**Writing it out IS the check.** Three real findings came from the enumeration
+and would have survived a summary:
+
+- `Step.icon` and `Step.indicator` on adjacent lines is how the duplicate axis
+  became obvious — two spellings for one thing (#5201)
+- `keepOpenProps: KeepLayerOpenProps` written with "type NOT in barrel" beside
+  it is the whole R10 finding: a public return naming a type consumers cannot
+  import (#5018)
+- `currency(locale, symbol)` next to `compactNumber(value, locale)` is where the
+  argument-order break was visible at a glance (#5195)
+
+None of those are visible in "adds a prop". A draft whose API slot is a sentence
+has not done the check — send it back.
+
+Same for theme targets: enumerate them, and name the element each one points at.
+The element is half the promise, and it is the half that silently moves.

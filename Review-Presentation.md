@@ -20,9 +20,13 @@ she never has to hunt for where the verdict went.
 
 **Solution.** What the PR does about it, and how. The mechanism, not the files.
 
-**API.** none | added X | changed X | removed X — and whether it is public surface.
+**API.** One line per change, with the signature — never a summary:
+`+ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto' (public, core barrel)`.
+`+` added · `-` removed · `~` changed. Say whether each is genuinely reachable
+from the barrel. Or "no API change".
 
-**Theme targets.** none | added X | changed X | removed X.
+**Theme targets.** Same treatment, naming the element each points at:
+`+ selector-option-row → the <li> wrapping each option`. Or "no new theme targets".
 
 **Ossification.** *(only when either of the two above is not "none")* Which class
 of problems does this serve, and who else is in that class?
@@ -49,7 +53,12 @@ API surface, no behavior regression, no performance regression.
 2. **Never skip a slot.** "No API change" and "nothing breaks" are answers and
    carry information. Silence does not — it is indistinguishable from not having
    checked.
-3. **New surface must earn itself.** Props and theme targets both ossify the
+3. **The API slot is an enumeration, not a summary.** "Adds a prop to Step" is
+   unjudgeable and lets the draft skip the work. Writing the signature out IS
+   the check — `Step.icon` and `Step.indicator` on adjacent lines is how a
+   duplicate axis becomes obvious, and "type NOT in barrel" beside a public
+   return is a finding in itself. See **R16b**.
+4. **New surface must earn itself.** Props and theme targets both ossify the
    system: once shipped, a prop cannot quietly change meaning and a theme target
    cannot quietly move. The bar is a **class of problems, not one problem** —
    name another real member of the class or the answer is "not yet, wait for the
@@ -57,18 +66,18 @@ API surface, no behavior regression, no performance regression.
    one, and the surface ratchets. Theme targets get their own slot precisely
    because they look free: no runtime behavior, so nobody counts them. See
    **R1g-surface**.
-4. **Performance is a slot, not a footnote.** Render, listeners, layout, bundle.
+5. **Performance is a slot, not a footnote.** Render, listeners, layout, bundle.
    "Nothing" is an answer; **"I didn't look" is also an answer** and must be said
    — silence reads as "checked and clean", which is the one thing it must never
    mean. See **R18**.
-5. **State the risk class.** A PR is low-risk only when it adds no API surface,
+6. **State the risk class.** A PR is low-risk only when it adds no API surface,
    regresses no behavior, and regresses no performance. Not size, not file count:
    a 500-line change touching 20 files can be low-risk, and a 6-line change
    adding one prop is not. This class is the graduation path — the set the loop
    may eventually post unattended, because the only thing left to get wrong is
    communication style. A PR wrongly called low-risk is the expensive miss.
    See **R19**.
-6. **Breaking is three axes, always all three:**
+7. **Breaking is three axes, always all three:**
 
    | axis | the question |
    |---|---|
@@ -78,9 +87,9 @@ API surface, no behavior regression, no performance regression.
 
    Visual and theme are the two a reviewer forgets to ask about, and they are
    exactly the ones that reach a user with no compiler saying anything.
-7. **The review text comes last**, quoted — so the summary is judged before the
+8. **The review text comes last**, quoted — so the summary is judged before the
    wording.
-8. **Everything else comes after, or not at all.** Evidence, what was run, what
+9. **Everything else comes after, or not at all.** Evidence, what was run, what
    could not be verified: only if asked.
 
 ## Why this order
@@ -117,10 +126,18 @@ this skeleton:
 <what the PR does about it, and how — the mechanism>
 
 ## API
-<none | added X | changed X | removed X>
+```
++ Component.prop?: ExactType = default        (public | internal, where exported)
+- Component.oldProp?: Type                    (REMOVED)
+~ hookName(): + member: Type                  (note if the type is not in the barrel)
+```
+Or "no API change".
 
 ## Theme targets
-<none | added X | changed X | removed X>
+```
++ target-name → the element it points at      (public, permanent)
+```
+Or "no new theme targets".
 
 ## Ossification
 <only when either of the two above is not "none": which class, and who else is in it>
