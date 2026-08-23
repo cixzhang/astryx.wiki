@@ -13,6 +13,9 @@ posted, and what changed before posting.
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
 | [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone di | HelloOjasMutreja | approve | 1 | merged |
+| [#5322](Review-5322) fix(BottomSheet): guard standalone Escape aga | AKnassa | approve | 1 | merged |
+| [#5357](Review-5322) fix: standalone BottomSheet IME Escape (dupe) | HelloOjasMutreja | declined | 1 | closed |
+| [#5325](Review-5322) fix(core): blank client-hints platform is unk | Astro-Han | approve | 1 | merged |
 | [#5344](Review-5344) fix(selector): in-listbox dividers as presenta | gonzoblasco | declined | 1 | closed |
 | [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone  | HelloOjasMutreja | approve | 1 | merged |
 | [#5363](Review-5363) fix(Table): a plugin can suppress a body cell's | ours (+ernestt) | approve | 1 | merged |
