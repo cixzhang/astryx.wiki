@@ -48,7 +48,31 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 
 ## Open
 
-*None.*
+**1. Markdown source position — which spelling does the parser take?**
+Blocks [#5290](https://github.com/facebook/astryx/pull/5290) (lexs, contributor,
+open) · settles [#5154](https://github.com/facebook/astryx/pull/5154) (Cindy's
+draft) · settles whether `<Markdown>` can ever emit positions
+
+Two PRs add "where did this block come from" to the same parser: `range` as
+character offsets, vs `position` as `{startLine, endLine}`. They conflict in
+`parser.ts` — whichever lands second is a rewrite.
+
+**R6b applies**: the second is the maintainer's own in-flight design, so this is
+not arbitration between peers. The real question is *does the contributor's case
+change the design, and when does it land* — not *pick a spelling*.
+
+- **a** offsets win — take `range`, drop `position`. **Costs the nested case:** a
+  blockquote child's text is not contiguous, so no `[start,end)` addresses it
+- **b** lines win — take `position`. **Costs streaming:** the draft kills the
+  incremental cache, 71.8ms vs 34.9 on a 14k doc, 2× and growing
+- **c** one option, both units, **offsets derived from the line span** — four
+  numbers, nested blocks get lines only. Measured free: 36.7ms vs 36.2 for
+  offsets alone. Build on #5290's incremental path ← *recommended, one concept
+  one spelling*
+- **d** land both — `BlockNode` carries `range` and `position` forever
+
+*Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
+"both units side by side" to "offsets derived from lines".*
 
 ## Decided
 
@@ -91,6 +115,8 @@ These predate the page and are recorded so they are not re-litigated. All are in
 
 | question | ruling | rule |
 |---|---|---|
+| Does finding another open PR adding the same surface establish the class? | **No.** A class is made of LANDED members; a draft is weaker than an open PR, and a closed one is evidence of rejection. Mechanical test: are the other members merged? | R22 |
+| A team member's in-flight design overlaps a contributor's PR — arbitrate? | **No.** R6b: the team's system-level solution takes precedence; redirect rather than compare. Authorship changes what an overlap means | R22 × R6b |
 | Is a direct `el.style` ref write a defect to be replaced with StyleX? | No — it may be deliberate for render count. Ask why before proposing the layer. | R7c |
 | May styling key off an ARIA attribute? | **Never.** ARIA is an accessibility contract. Key off theme-exposed state; if it is not exposed, expose it. | R7c |
 | Does a new prop always lose to a mechanism change? | No — R1g-surface is a high bar, not a ban. `hasRowHighlight` was fine. | R7c |
