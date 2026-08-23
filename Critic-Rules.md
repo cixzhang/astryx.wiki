@@ -1791,3 +1791,45 @@ Time is not a grade. **A slow run that found the real defect beats a fast one
 that missed it, always** — and if a rule and the clock ever conflict, the rule
 wins. This slot exists so the next version of the loop can be faster at the same
 quality, not so this one can be quicker at less.
+
+### R6d — Competing PRs are ONE review, not two verdicts
+Cindy: *"If the review is making a decision between another PR we should review
+those all together."*
+
+[#5344](https://github.com/facebook/astryx/pull/5344) and
+[#5107](https://github.com/facebook/astryx/pull/5107) both fix
+[#4994](https://github.com/facebook/astryx/issues/4994). The loop reviewed 5344
+in full, concluded "land 5107 instead", and had **measured 5107 only as a foil
+inside the other PR's review** — nobody had verified it, and it had sat six days
+with zero human reviews. A verdict that closes one person's work on the strength
+of another's requires the other to have been reviewed to the same standard.
+Otherwise the review is comparing a measured thing to a hoped-for thing.
+
+**The radius question "is anyone else already fixing this?" has a consequence:
+when the answer is yes, the review's UNIT changes.** It is no longer this PR. It
+is the set.
+
+So, on discovering a competitor:
+
+1. **Stop and enumerate the set** — every open PR against the same issue, root
+   cause or lines. Search the issue's own timeline; GitHub links PRs that say
+   "Fixes #N".
+2. **Measure them on ONE axis, the same way, side by side.** Here that was one
+   axe run per candidate plus a control: main critical ×1 · 5344 critical ×2 ·
+   5107 clean · presentation-without-orientation clean. That table is the whole
+   decision, and it is worthless if any row is estimated.
+3. **Include the do-nothing row.** Sometimes both are worse than main, and a
+   comparison without the baseline cannot show it.
+4. **One verdict for the set, then a per-PR action.** The winner is reviewed on
+   its own merits *before* anything is said to the loser — being the better of
+   two is not the same as being good, and the bar on the one you are choosing
+   goes UP, because a decline is now riding on it.
+5. **Order the posts: land the winner first, or at minimum review it first.**
+   Telling someone their PR is superseded by one that then fails review is the
+   worst possible sequence.
+
+**Say it plainly to the person not chosen, once, with the reason.** "Two PRs came
+in and we are going with the other one" plus the fact that decided it. Never
+leave a contributor to infer it from silence or from their PR going stale, and
+never let both sit open for weeks because neither review wanted to own the
+comparison — which is the actual failure mode this rule exists to prevent.
