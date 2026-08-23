@@ -29,6 +29,11 @@ of problems does this serve, and who else is in that class?
 
 **Breaking.** API: … · Visual: … · Theme: …
 
+**Performance.** Render · Listeners · Layout · Bundle — or "nothing".
+
+**Risk class.** low-risk | needs judgement — low-risk means *all three*: no new
+API surface, no behavior regression, no performance regression.
+
 **Judgement: <verdict>** — one line of why.
 
 ---
@@ -52,7 +57,18 @@ of problems does this serve, and who else is in that class?
    one, and the surface ratchets. Theme targets get their own slot precisely
    because they look free: no runtime behavior, so nobody counts them. See
    **R1g-surface**.
-4. **Breaking is three axes, always all three:**
+4. **Performance is a slot, not a footnote.** Render, listeners, layout, bundle.
+   "Nothing" is an answer; **"I didn't look" is also an answer** and must be said
+   — silence reads as "checked and clean", which is the one thing it must never
+   mean. See **R18**.
+5. **State the risk class.** A PR is low-risk only when it adds no API surface,
+   regresses no behavior, and regresses no performance. Not size, not file count:
+   a 500-line change touching 20 files can be low-risk, and a 6-line change
+   adding one prop is not. This class is the graduation path — the set the loop
+   may eventually post unattended, because the only thing left to get wrong is
+   communication style. A PR wrongly called low-risk is the expensive miss.
+   See **R19**.
+6. **Breaking is three axes, always all three:**
 
    | axis | the question |
    |---|---|
@@ -62,9 +78,9 @@ of problems does this serve, and who else is in that class?
 
    Visual and theme are the two a reviewer forgets to ask about, and they are
    exactly the ones that reach a user with no compiler saying anything.
-5. **The review text comes last**, quoted — so the summary is judged before the
+7. **The review text comes last**, quoted — so the summary is judged before the
    wording.
-6. **Everything else comes after, or not at all.** Evidence, what was run, what
+8. **Everything else comes after, or not at all.** Evidence, what was run, what
    could not be verified: only if asked.
 
 ## Why this order
@@ -113,6 +129,16 @@ this skeleton:
 - **API** — …
 - **Visual** — …
 - **Theme** — …
+
+## Performance & resources
+- **Render** — new effects, subscriptions, work in render, unstable deps
+- **Listeners** — document/window, observers, and whether they are torn down
+- **Layout** — forced sync reflow, animation off the compositor
+- **Bundle** — new dependency or size delta
+
+## Risk class
+<low-risk | needs judgement> — low-risk requires all three: no new API surface,
+no behavior regression, no performance regression.
 
 ## Judgement
 <verdict + the one line of why>

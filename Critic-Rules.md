@@ -868,8 +868,8 @@ the reviewer brief that would prevent the most of them>
 ### R16 — The presentation format is not optional
 Every draft handed to her arrives in the same five slots, in this order:
 
-**PROBLEM · SOLUTION · API · THEME TARGETS · BREAKING · JUDGEMENT**, then the
-review text. Theme targets get their own slot because they are public surface
+**PROBLEM · SOLUTION · API · THEME TARGETS · BREAKING · PERFORMANCE ·
+JUDGEMENT**, then the review text. Theme targets get their own slot because they are public surface
 that ossifies exactly like a prop (R1g-surface) and are otherwise waved through
 as free — they add no runtime behavior, so nobody counts them.
 
@@ -899,12 +899,16 @@ all. Order matters as much as content: she reads dozens of these and should
 never hunt for the verdict.
 
 ### R17 — Record the review in the wiki
-Every review the loop drafts gets a `Review-<number>` page and a row in
-[All reviews](Reviews), whether it was shipped, edited or killed. **The page
-skeleton is on [Review Presentation](Review-Presentation)** — the same slots as
-the hand-off (problem, solution, API, theme targets, ossification, breaking,
-judgement), then the review text as actually posted, then what the maintainer
-changed before posting.
+Every review the loop drafts gets a `Review-<number>` page and a row in the
+wiki's All-reviews index, whether it was shipped, edited or killed. **The page
+skeleton lives on [Review Presentation](Review-Presentation)** — the same slots as the
+hand-off (problem, solution, API, theme targets, ossification, breaking,
+judgement), then the review text as actually posted, then **what the maintainer changed
+before posting**.
+
+That last slot is the one that earns the page. The gap between the draft and
+what went out is the only honest record of where the loop's taste is still
+wrong; everything else is recoverable from GitHub.
 
 Two reasons this is a rule and not a nicety:
 
@@ -916,3 +920,47 @@ Two reasons this is a rule and not a nicety:
    somebody's chat scrollback.
 
 A draft handed over and never recorded is unfinished work.
+
+### R18 — Performance and resources are a slot, not a footnote
+the maintainer: *"maybe we also add to the review template a section on performance and
+resource considerations."* Four questions, each answered even when the answer is
+nothing:
+
+| | look for |
+|---|---|
+| **Render** | new effects, new subscriptions, work moved into render, a dep that changes identity every render |
+| **Listeners** | anything on `document`/`window`, ResizeObserver, MutationObserver — and whether it is torn down |
+| **Layout** | forced sync reflow (`offsetWidth` and friends read mid-render), animation off the compositor |
+| **Bundle** | a new dependency, or a meaningful size delta |
+
+"Nothing" is a real answer. **"I didn't look" is also a real answer** and must be
+said rather than left as silence — silence reads as "checked and clean", which
+is the one thing it must never mean.
+
+This is where React effects get caught. Standing preference: effects are
+limited, layout effects especially — correct the DOM in the event handler
+instead. A PR that adds one should say why an event handler could not do it.
+
+### R19 — The low-risk class, and what it is for
+the maintainer: *"The lowest risk PRs are ones that don't change the API surface and don't
+regress behaviors or performance."*
+
+**A PR is LOW-RISK when all three are true:**
+
+1. **No new API surface** — no new prop, no new export, no new theme target
+   (R1g-surface: a target is surface too)
+2. **No behavior regression** — nothing that already worked works differently
+3. **No performance or resource regression** — R18's four questions all clean
+
+Note what is *not* on the list: size, file count, how many components it touches.
+A 500-line change across 20 files that adds no surface and changes no behavior is
+low-risk. A 6-line change adding one prop is not.
+
+**What the class is for:** low-risk is the graduation path. It is the set the
+loop may eventually post on unattended, because the only thing left to get wrong
+is communication style — and that is the cheap failure. Everything else needs
+taste, and taste is what is still being calibrated.
+
+So the review must *state the class*, not imply it. A PR asserted low-risk that
+turns out to have added a prop is the expensive miss: it is the one that would
+have been auto-posted.

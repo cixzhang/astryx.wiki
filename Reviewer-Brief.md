@@ -281,6 +281,19 @@ Three axes, each answered even when the answer is no:
 - **Visual** — does anything already on screen move, resize, recolor?
 - **Theme** — do existing theme targets, tokens or overrides still resolve?
 
+### PERFORMANCE & RESOURCES
+What this costs at runtime, answered even when the answer is nothing:
+- **Render** — new effects, new subscriptions, work moved into render, a
+  dependency that changes identity every render
+- **Listeners & observers** — anything added to `document`/`window`, a
+  ResizeObserver or MutationObserver, and whether it is torn down
+- **Layout** — forced synchronous reflow (reading `offsetWidth` and friends
+  mid-render), animation off the compositor
+- **Bundle** — a new dependency, or a meaningful size delta
+
+"Nothing" is a fine answer and it is still an answer. If you did not look, say
+you did not look.
+
 ### JUDGEMENT
 <verdict + the one-line reason>
 
@@ -298,10 +311,10 @@ Three axes, each answered even when the answer is no:
 ```
 
 **Every review gets recorded in the wiki.** After a draft is judged — shipped,
-edited or killed — write it to a `Review-<number>` page and add the row to
-[All reviews](Reviews). The page carries the same slots the hand-off does:
-problem, solution, API, theme targets, breaking, judgement, then the review text
-as posted. A review that only exists in a chat log is a review nobody can learn
+edited or killed — write it to a `Review-<number>` page and add the row to the
+All-reviews index. The page carries the same slots the hand-off does: problem,
+solution, API, theme targets, breaking, judgement, then the review text as
+posted. A review that only exists in a chat log is a review nobody can learn
 from later.
 
 The REVIEW block is what gets posted. Everything else is a private brief for
@@ -313,7 +326,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → API → THEME TARGETS → BREAKING → JUDGEMENT → the review text.**
+**PROBLEM → SOLUTION → API → THEME TARGETS → BREAKING → PERFORMANCE → JUDGEMENT → the review text.**
 
 When API or theme targets is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.
