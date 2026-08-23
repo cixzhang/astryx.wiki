@@ -1672,3 +1672,46 @@ Two shapes this catches:
   surface is fine when it is fine. Silence there reads as a second objection,
   and R1g-surface makes new surface the loudest thing in the review by default —
   so the one place it does *not* apply has to be said out loud.
+
+### R3i — Before calling a line wrong, check whether main already does it
+The [#5310](https://github.com/facebook/astryx/pull/5310) review blocked on
+`el.style.backgroundColor = ''` clobbering a consumer's row background. Cindy:
+*"Actually setting inline style to '' could be correct and not sure why we found
+that wrong."* She was right, and the check that would have settled it takes ten
+seconds:
+
+```
+git show origin/main:<file> | sed -n '/function <fn>/,/^}/p'
+```
+
+`main` already wrote `''` on its unselected branch. **The behavior was not new,
+not the author's, and R13 says do not charge them for it.** Both arms found it,
+both called it a defect of the PR, and one of them even verified it was
+pre-existing and still put it in JUDGEMENT.
+
+Two failures stacked, and the second is the worse one:
+
+**1. Pre-existing was established and then ignored.** Writing "pre-existing" next
+to a finding is not a disclaimer that lets it stay in the verdict. If the code
+does the same thing on `main`, it is not what this PR did — it is at most a
+separate issue, raised separately.
+
+**2. The proposed fix would have introduced a bug the author had already
+defended against.** "Skip the write when the flag is false" strands the wash on a
+row that is already painted when the flag flips — and the line directly above
+carried a comment saying exactly that. **A remedy that a comment in the diff
+already refutes means the comment was not read.** Read the lines around the one
+you are objecting to before objecting; the author often answered you there.
+
+So, on any line you are about to call wrong:
+
+- **Does `main` already do it?** Then it is not this PR's.
+- **Is there a comment on or above it?** Then it is an argument, and you have to
+  beat it, not ignore it.
+- **Does your fix break the case the current shape handles?** Play your own
+  remedy forward through the state the code is defending — a flag that flips
+  while a row is painted, a value that arrives after mount, an unmount mid-write.
+
+When you get this wrong, **withdraw it plainly and say why.** The correction
+costs one comment; leaving a wrong request-changes on a colleague's PR costs them
+a redesign, and costs the loop the thing it runs on.
