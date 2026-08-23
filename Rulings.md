@@ -119,6 +119,38 @@ butter already does that on eight targets.
 
 ---
 
+**4. `isFullBleed` on TabList — component prop, or the container mechanism we already have?**
+Blocks [#3938](https://github.com/facebook/astryx/pull/3938) (jiunshinn, 40 days old)
+
+Same family as ruling 3 and probably the same answer: a container-driven bleed
+mechanism already exists, and this adds a per-component prop instead.
+
+- **a** the existing container mechanism — the PR is redone against it, no new surface
+- **b** take the prop, name it consistently with the family ← *recommended only if the container mechanism genuinely cannot reach a tab bar*
+- **c** both, scoped — a second spelling on public surface, permanently
+- **d** close it; not enough demand to settle the mechanism yet
+
+**Rule 3 and rule 4 are the same question twice** — a per-component prop vs an
+existing container-level mechanism, for edge/bleed alignment. Answer them
+together and the answer is a standing default that closes the category (see
+*What each ruling bought*).
+
+---
+
+**5. treegrid v1: row focus, or full cell navigation?**
+Blocks [#4690](https://github.com/facebook/astryx/pull/4690) (AKnassa)
+
+**This one has a clock on it** — the author was told it is queued, after already
+waiting 10 days.
+
+- **a** row focus for v1, cells later — ships now, a second migration later
+- **b** full cell navigation now — correct against the ARIA pattern, larger, and the author has not signed up for it
+- **c** row focus, and say plainly in the docs that it is v1 ← *recommended, ships the accessible thing without promising the rest*
+
+*Raised 2026-08-23 by the batch-1 aged sweep.*
+
+---
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
 "both units side by side" to "offsets derived from lines". Note the two halves of
 c have different justifications — **nested coverage is his own user's gap**
