@@ -188,74 +188,30 @@ tracked now rather than discovered later.
 
 ---
 
-**7. Does Markdown's rendered DOM carry what the SOURCE said, and behind what?**
-Blocks the second half of [#5288](https://github.com/facebook/astryx/pull/5288)
-(lexs) · settles the four remaining members
-[#5290](https://github.com/facebook/astryx/pull/5290)'s changeset enumerates:
-escapes, emphasis characters, fence characters, heading depth
+**7. ~~Does Markdown's rendered DOM carry what the SOURCE said?~~ — WITHDRAWN, 2026-08-23**
 
-#5288 adds `data-align` on cells and `data-delimiter` on `<ol>` — inert to
-render, byte-identical output, but a **read contract with no type, no
-declaration and no drift guard**. `BaseProps` lets consumers pass any `data-*`,
-so component and caller share one unpartitioned namespace. #5290 raised this same
-question and deliberately left it to you.
+Asked, then dissolved by asking a better question of the same PR. Kept because
+the dissolution is the useful part.
 
-**Cindy's steer, 2026-08-23:** *"I don't know if we should have any guarantees
-for markdown to have these attributes by default. If it's a pass through I'm more
-okay with a clear pass through contract."* — which reframes the question. The
-objection is not the attributes, it is **Markdown guaranteeing them by default**.
-A passthrough is a different thing: the caller asks, the caller owns the name,
-and the component promises nothing about it beyond forwarding.
+The question assumed [#5288](https://github.com/facebook/astryx/pull/5288) posed
+one problem. It posed two, and separating them removed the ruling:
 
-- **a** unconditional attributes as #5288 has them — Markdown guarantees them by default, permanent, unpartitioned, precedent set by silence
-- **b** a reserved prefix (`data-md-*`), still unconditional — partitioned, still a default guarantee
-- **c** the opt-in prop #5290 offered, reserved prefix, all members at once — one surface, but still ours to guarantee once switched on
-- **d** passthrough, not emission — the component forwards what a caller asks for and guarantees nothing by default. But the existing `{...props}` passthrough only reaches the ROOT, and a caller wanting `data-align` on every cell is asking for computation, not forwarding — so d either becomes f or collapses into c
-- **e** no DOM round-trip at all; consumers use `parseMarkdown` and the source they already hold
-- **f** **extend `components` — no DOM contract at all** ← *recommended*
+- **Rendering.** `cellAlignStyles` (`Markdown.tsx:238`) has only `center` and
+  `end` — no `start` — so `| :--- |` renders identically to `| --- |`. Fine in
+  LTR by accident; **wrong in RTL**, where an explicitly left-aligned column goes
+  right. A real bug, no consumer needed, and the PR does not fix it. → **R3j**
+- **Introspection.** Reading the source back out of the DOM. Real need, but not
+  a guarantee to bury in Markdown's contract undisclosed — and `components`
+  already hands renderers typed values at render time (`heading` receives a
+  generated `id` for exactly this). It has no `table`/`tableCell`/`list` entry;
+  that gap is the actual finding.
 
-**A bug surfaced by the question itself, and it may dissolve the ruling.**
-`cellAlignStyles` (`Markdown.tsx:238`) defines only `center` and `end` — there is
-no `start`, so `| :--- |` renders identically to `| --- |`. Fine-looking in LTR
-by accident; **wrong in RTL**, where an explicitly-left column inherits `start`
-and goes right. Cindy: *"We should read the markdown and apply the right updates
-like setting text align internally in Markdown, but a data attribute doesn't do
-this."* → **R3j**. Same question for `data-delimiter`: an `<ol>` written `1)`
-renders as `1.` today, and if the delimiter should survive that is
-`list-style-type`, not an attribute describing what we chose not to do.
+Cindy: *"The former is something to fix, the latter is not a guarantee in our
+contract a test should rely on."*
 
-If applying it internally is all anyone actually needed, options a–f are moot and
-the answer is "fix the renderer". Posted on the PR.
-
-**Why f.** Cindy: *"These features shouldn't be needing DOM introspection."*
-`MarkdownProps.components?: Partial<MarkdownComponents>` is already public and
-shipped — a typed render-override map for `code`, `inlineCode`, `citation`,
-`link`, `heading`, `paragraph`, `image`, `blockquote`, `hr`. A caller who needs
-to know something about a node overrides its renderer and receives it **at render
-time, in React, typed.** No attribute, no `querySelector`, nothing to guarantee.
-
-**The precedent is exact.** `heading` already receives a generated `id` slug —
-*specifically so the caller can render it as the element's id and keep Outline
-navigation working.* The system's existing answer to "the caller needs a derived
-value on a node" is **hand it to the renderer**, not stamp it on the DOM.
-
-`components` has no `table`, `tableCell` or `list` entry — **that gap is the
-actual finding**, and filling it is extending a landed typed override, which is
-repair-shaped rather than new surface (R16f).
-
-**What still needs an answer if f is taken:** selection genuinely lives in the
-DOM — `getSelection()` returns nodes, and the copy-out case has to map a node
-back to a block. Under f the caller builds that mapping themselves at render time
-(a ref, an index, their own attribute on their own element), and **their** name in
-**their** namespace is not ours to guarantee. Confirm that is workable for lexs
-before closing the question. Worth pinning before it is written.
-
-**The other half of #5288 is settled and needs no ruling** — restoring
-`BaseProps` forwarding on `List`/`Markdown` is repair of a declared contract
-(R16f), and a real a11y fix: `aria-label` was silently dropped. Posted asking
-lexs to split them.
-
-*Raised 2026-08-23.*
+Posted as request-changes asking which problem is being solved. **What may still
+need a ruling later, and only if lexs says `components` does not serve him: do we
+owe a round-trip path at all?** Much smaller than the original question.
 
 ---
 
