@@ -151,6 +151,31 @@ waiting 10 days.
 
 ---
 
+**6. Does the dismissal stack ship with the hover-layer machinery, or without?**
+Blocks [#4881](https://github.com/facebook/astryx/pull/4881) (ours, +3173/−346, 18 files) · decides whether it makes 0.5.0
+
+Your sizing question from 16 Aug, now answerable. The review pass came back clean
+at round 2 — **13 scenarios measured two-sided in Chromium, 6 improve, 0
+regress.** On `main` today a modal-in-modal loses both, a `required` dialog lets
+the host behind it close, and **a Lightbox or MobileNav over a `required` dialog
+is keyboard-unclosable.** All fixed.
+
+**Tooltip and HoverCard are the only two needing the presence-at-press-time
+machinery.** Everything else is green without it. So:
+
+- **a** ship whole — the four real bugs fixed together, one migration, largest diff
+- **b** ship without the hover layers, add them after — smaller, but Tooltip-in-Dialog stays broken and the stack has an exception in it from day one
+- **c** ship whole into 0.5.0 ← *recommended, the unclosable-modal bugs are live today*
+- **d** hold it out of 0.5.0 entirely — nothing regresses, everything stays broken another cycle
+
+Note the release is currently cutting **0.4.8, not 0.5.0** — every changeset on
+main is `patch` and [#5255](https://github.com/facebook/astryx/pull/5255)'s minor
+is unmerged. That is a separate decision but it lands on the same Monday.
+
+*Raised 2026-08-23 after the #4881 review-until-clean pass.*
+
+---
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
 "both units side by side" to "offsets derived from lines". Note the two halves of
 c have different justifications — **nested coverage is his own user's gap**
