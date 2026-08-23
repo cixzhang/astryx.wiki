@@ -78,23 +78,34 @@ reproduces.
 
 ## Step 3 — what survives the sweep
 
-Whatever is left still applies. Now the review state matters.
+Whatever is left still applies. **From here every surviving PR is treated the
+same, whatever its review state** — the state changes what the review has to
+account for, not what the process is.
 
 **We refresh it, we do not ask them to.** Merge main into the branch in a
 worktree ourselves — a stale branch is our latency, not their debt. A mechanical
 conflict (lockfile, both sides appended) we fix; a conflict needing the author's
 judgement is the one case that goes back to them.
 
-Then, by state:
+**Then run the review loop at the new head, and post the outcome.** That is the
+whole of it. Two things the pass has to carry:
 
-| state | do |
-|---|---|
-| **the author spoke last** | **WE are the silent party.** Answer them first, before anything else. Never nudge, never close. **5 of the 12 on changes-requested are here.** |
-| **on changes-requested** | run the review loop at the NEW head, a fresh pass that sees the old review (R1e). Findings the author or main already fixed are **deleted, not restated** — half of these are probably resolved and nobody looked. Post the outcome. |
-| **never reviewed** | review it properly. **Age is not a verdict.** |
-| **still applies and we do not want it** | that is a taste call → **[Rulings](Rulings)**, not a unilateral close. If the only argument for closing is age, it is not an argument. |
+- **If there is an earlier review, this one sees it** (R1e). Findings the author
+  fixed, or that main fixed under them, are **deleted, not restated** — half of
+  the changes-requested set is probably resolved and nobody looked.
+- **If the author spoke last, answer them.** Their question is part of the
+  review, not a separate errand. **5 of the 12 on changes-requested are here**,
+  and until we reply the silence is ours — that PR cannot be nudged or closed on
+  any timer.
 
-**Then ledger it.** Every PR that survives goes in the Ledger below: PR, date
+Never reviewed, or reviewed three weeks ago — same pass, same standard. **Age is
+not a verdict.**
+
+The one branch: **still applies and we do not want it** is a taste call →
+**[Rulings](Rulings)**, not a unilateral close. If the only argument for closing
+is age, it is not an argument.
+
+**Then ledger it.** Every surviving PR goes in the Ledger below: PR, date
 re-reviewed, head SHA, what is outstanding, who owes the next move. **The nightly
 reads the ledger and these rejoin the standard loop** — with the nudge ladder
 running from *that* review's date, not the old one.
