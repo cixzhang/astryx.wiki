@@ -78,3 +78,60 @@ matter.
 
 Enforced by **R16** in [Critic Rules](Critic-Rules); the reviewer's own output
 block is in the [Reviewer Brief](Reviewer-Brief).
+
+---
+
+## The wiki page
+
+The same slots, saved. Every reviewed PR gets a `Review-<number>` page and a row
+in **[All reviews](Reviews)** — that is [R17](Critic-Rules), not a nicety. Copy
+this skeleton:
+
+```markdown
+# #<number> — <title>
+
+**<author>** · <state> · [view on GitHub](https://github.com/facebook/astryx/pull/<number>)
+
+**Verdict: <verdict>**
+
+## Problem
+<what was broken or missing, and who hit it>
+
+## Solution
+<what the PR does about it, and how — the mechanism>
+
+## API
+<none | added X | changed X | removed X>
+
+## Theme targets
+<none | added X | changed X | removed X>
+
+## Ossification
+<only when either of the two above is not "none": which class, and who else is in it>
+
+## Breaking
+- **API** — …
+- **Visual** — …
+- **Theme** — …
+
+## Judgement
+<verdict + the one line of why>
+
+## The review, as posted
+> <the comment text, verbatim>
+
+<inlines, if any>
+
+## What changed before posting
+<the maintainer's edits, verbatim — or "posted as drafted">
+```
+
+**The last slot is the one that earns the page.** The gap between what the loop
+drafted and what actually went out is the only honest record of where its taste
+is still wrong; everything else is recoverable from GitHub. A page that says
+"posted as drafted" is a scored point, and a page that quotes an edit is the
+next rule waiting to be written.
+
+Rounds stack: a second review appends `## Round 2` rather than replacing round
+one, because [R1e](Critic-Rules) asks whether earlier findings were addressed
+and that is unanswerable without them.

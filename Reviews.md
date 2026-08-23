@@ -3,8 +3,10 @@
 Every PR this loop has reviewed, newest first. One page each: what the PR
 did, what the review said, and how it was judged.
 
-New reviews are recorded here as they are drafted — see
-[Review Presentation](Review-Presentation) for the format.
+New reviews are recorded here as they are drafted — **[R17](Critic-Rules)**.
+The page skeleton is on [Review Presentation](Review-Presentation): problem,
+solution, API, theme targets, ossification, breaking, judgement, the review as
+posted, and what changed before posting.
 
 **33 PRs · 44 reviews posted**
 

@@ -900,10 +900,11 @@ never hunt for the verdict.
 
 ### R17 — Record the review in the wiki
 Every review the loop drafts gets a `Review-<number>` page and a row in
-[All reviews](Reviews), whether it was shipped, edited or killed. The page
-carries the same slots as the hand-off — problem, solution, API, theme targets,
-breaking, judgement — plus the review text as it was actually posted, and the
-edit if the maintainer changed it before posting.
+[All reviews](Reviews), whether it was shipped, edited or killed. **The page
+skeleton is on [Review Presentation](Review-Presentation)** — the same slots as
+the hand-off (problem, solution, API, theme targets, ossification, breaking,
+judgement), then the review text as actually posted, then what the maintainer
+changed before posting.
 
 Two reasons this is a rule and not a nicety:
 
