@@ -214,6 +214,19 @@ and the component promises nothing about it beyond forwarding.
 - **e** no DOM round-trip at all; consumers use `parseMarkdown` and the source they already hold
 - **f** **extend `components` — no DOM contract at all** ← *recommended*
 
+**A bug surfaced by the question itself, and it may dissolve the ruling.**
+`cellAlignStyles` (`Markdown.tsx:238`) defines only `center` and `end` — there is
+no `start`, so `| :--- |` renders identically to `| --- |`. Fine-looking in LTR
+by accident; **wrong in RTL**, where an explicitly-left column inherits `start`
+and goes right. Cindy: *"We should read the markdown and apply the right updates
+like setting text align internally in Markdown, but a data attribute doesn't do
+this."* → **R3j**. Same question for `data-delimiter`: an `<ol>` written `1)`
+renders as `1.` today, and if the delimiter should survive that is
+`list-style-type`, not an attribute describing what we chose not to do.
+
+If applying it internally is all anyone actually needed, options a–f are moot and
+the answer is "fix the renderer". Posted on the PR.
+
 **Why f.** Cindy: *"These features shouldn't be needing DOM introspection."*
 `MarkdownProps.components?: Partial<MarkdownComponents>` is already public and
 shipped — a typed render-override map for `code`, `inlineCode`, `citation`,

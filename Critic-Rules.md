@@ -2729,3 +2729,43 @@ different verdicts they have different lifetimes: the repair merges today, the
 surface waits for its ruling. Ask for that split only when the repair can stand
 alone — here it can, since the attributes depend on the forwarding and not the
 reverse. When it cannot, hold the whole thing and say so.
+
+### R3j — If the component can apply it, exposing it instead is the finding
+[#5288](https://github.com/facebook/astryx/pull/5288) emits `data-align` on table
+cells so a consumer can read what the markdown source said. Cindy: *"We should
+read the markdown and apply the right updates like setting text align and stuff
+on the table internally in Markdown, but a data attribute doesn't do this."*
+
+She was right, and it exposed a bug the whole review had walked past.
+`cellAlignStyles` (`Markdown.tsx:238`) defines only `center` and `end`. **There
+is no `start`** — so an explicitly left-aligned column, `| :--- |`, gets no style
+and renders identically to `| --- |`. Correct-looking in LTR by accident, because
+the default already is `start`. **Wrong in RTL**: the author wrote `:---` meaning
+left, and the cell inherits `start`, which is right.
+
+So the parser read the alignment and the renderer dropped a third of it, and the
+PR's answer was to hand the alignment to the consumer instead of applying it.
+
+**The check, on any PR that exposes a value the component already computed:**
+*could the component just do the thing?* If yes, exposing it is at best a
+workaround and at worst — as here — **a workaround for a bug the exposure hides.**
+Ask what the consumer will DO with the value. If the answer is "apply it to the
+element it came from", that is the component's job and it has been skipped.
+
+The tells:
+
+- the value is **derived from the component's own input**, not from the caller
+- the consumer's use is to **style or label the very element carrying it**
+- there is **an existing internal mechanism** doing the same job for the sibling
+  cases — `center` and `end` were already handled, only `left` was not
+- the exposure is **inert**: nothing renders differently, which is the loudest
+  signal that the component is not doing something it could
+
+**Exposing is right when the consumer does something the component cannot know
+about** — routing, analytics, mapping a DOM node back to their own model. Those
+are genuinely theirs. "Apply the alignment the source asked for" is not.
+
+**And the incidental win: this is a bug you can only find by asking the question.**
+Nobody reported it, no test covers it, both LTR renders look right. It surfaced
+from *"why would a consumer need this?"* — which is why that question is worth
+asking even when the exposure looks harmless.
