@@ -1870,3 +1870,44 @@ in and we are going with the other one" plus the fact that decided it. Never
 leave a contributor to infer it from silence or from their PR going stale, and
 never let both sit open for weeks because neither review wanted to own the
 comparison — which is the actual failure mode this rule exists to prevent.
+
+### R21 — If only CI is left, arm auto-merge; then sweep it at the end
+Cindy: *"5325 can arm automerge if we just need to wait for CI. In the nightly we
+may want to check it over at the end to see if it merged, and if not we make sure
+to revisit it the next session, similar to any request-changes or comment PRs."*
+
+**A run that ends "approved, waiting on CI" has produced nothing.** The PR sits
+exactly where it started, and the next run has to rediscover it. When the verdict
+is approve and the only thing between it and `main` is a green check:
+
+```
+gh pr merge <n> --repo facebook/astryx --squash --auto
+```
+
+Safe because GitHub still enforces every gate: it merges only when checks pass,
+and disarms itself the moment anyone pushes.
+
+**The trap: a first-time fork contributor's CI never starts.** Their workflows
+sit at `action_required` until a maintainer approves them, so auto-merge waits
+forever on checks that do not exist — and the PR looks armed and healthy the
+whole time. Check for it, because nothing else will:
+
+```
+gh api "repos/.../actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | "\(.name) \(.conclusion)"'
+```
+
+**Then sweep, at the end of the same run.** Re-read every PR you armed:
+
+| state | do |
+|---|---|
+| merged | report it |
+| still open | say why, and carry it as the **next run's first job** |
+| auto-merge disarmed | the author pushed — new head, re-review per R1e, never re-arm blindly |
+
+An armed auto-merge that quietly never fired is the same failure as an unanswered
+review: **work that looks finished and is not.** Anything armed and unmerged goes
+in the report by name with its reason, so two runs never each assume the other is
+handling it.
+
+The general principle: **an outcome you set in motion is still yours until it
+lands.** Arming is not finishing.
