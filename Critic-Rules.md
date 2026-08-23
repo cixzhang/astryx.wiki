@@ -1633,3 +1633,42 @@ and shipping them as one paragraph makes the author litigate the diagnosis to
 reject the prescription. Say the defect, then say the remedy is a suggestion, and
 put a real question in the comment — *"is the ref write deliberate?"* would have
 turned this whole review around before a word was posted.
+
+### R16e — Name the finding that carries the verdict, and say which ones do not
+A review with three findings and one verdict has not said which finding produced
+the verdict. The author has to guess, and they will usually guess the biggest-
+sounding one — which on a PR that adds a prop is always the API surface.
+
+Cindy, on [#5310](https://github.com/facebook/astryx/pull/5310): *"I think this
+went to request changes due to the implementation and not due to the new prop."*
+Exactly right, and the draft had not said so. The prop is fine. The block is that
+with the flag off the plugin still clears a background the consumer set. Those
+are different asks — one is "change your API", the other is "move one line" —
+and reading the wrong one costs the author a redesign they did not need.
+
+**So JUDGEMENT carries a blocking marker per finding, not one verdict for the
+list:**
+
+```
+request changes
+
+1. [BLOCKS] the opt-out still clears a consumer's row background
+   → …                                                     · file:line
+2. [not blocking] selection is not reachable from a theme
+   → …                                                     · file:line
+```
+
+Then the comment leads with the blocking one, and any other findings are visibly
+optional. **A review with no `[BLOCKS]` line cannot be request-changes** — if
+nothing blocks, the verdict is comment or approve, and discovering you cannot
+mark one is how you find out you over-graded.
+
+Two shapes this catches:
+
+- **Verdict inflation.** Three nits do not add up to a block. If none of them
+  individually justifies holding the PR, the verdict is not request-changes,
+  however many there are.
+- **Blaming the wrong thing.** Where a PR adds surface AND has a defect, say the
+  surface is fine when it is fine. Silence there reads as a second objection,
+  and R1g-surface makes new surface the loudest thing in the review by default —
+  so the one place it does *not* apply has to be said out loud.
