@@ -172,6 +172,18 @@ Note the release is currently cutting **0.4.8, not 0.5.0** — every changeset o
 main is `patch` and [#5255](https://github.com/facebook/astryx/pull/5255)'s minor
 is unmerged. That is a separate decision but it lands on the same Monday.
 
+**Second half of the same question: does it land as ONE piece?** Six components
+adopt the stack; **six more layers still own their own Escape** — BottomSheet,
+BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu,
+PowerSearchEditPopover. A stacked layer inside an unstacked one is the
+double-dismiss the stack exists to fix (mechanism named, not yet measured). And
+[#5322](https://github.com/facebook/astryx/pull/5322) merged today put a
+hand-rolled IME guard in BottomSheet, which is one of the six.
+
+If the answer is "one piece", **#4881 wants an integration branch** (R26b) and
+the six migrations go into it. If it is "incrementally", the six need to be
+tracked now rather than discovered later.
+
 *Raised 2026-08-23 after the #4881 review-until-clean pass.*
 
 ---

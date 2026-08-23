@@ -2469,3 +2469,34 @@ their commits and their authorship.
 **When no branch exists yet**, do not invent one to have an answer. That is R26:
 ask the design question, tell the author plainly that the design is open and
 ours, and do not leave them building while it is.
+
+#### The worked example: the layer dismissal stack
+
+[#4881](https://github.com/facebook/astryx/pull/4881) is this shape exactly, and
+it is ours — which is why it is the honest example. New `Layer/` module, a
+concept the system did not have, and **six components adopt it**: Dialog,
+HoverCard, Lightbox, MobileNav, Popover, Tooltip, plus `useFocusTrap`.
+
+**Six more layers still own their own Escape and are not on the stack**:
+BottomSheet, BottomSheetSwitcher, CommandPalette, ContextMenu,
+DropdownMenuSubMenu, PowerSearchEditPopover. (Escape inside an input — Typeahead,
+Selector, the date fields — is a different thing and not a layer.)
+
+So the subsystem lands **half-adopted**, and that is the state R26b's integration
+branch exists to avoid. The hazard is specific, not theoretical: the stack claims
+a press when it dismisses, and a layer that is not on the stack still runs its own
+listener — so a stacked layer inside an unstacked one is precisely the
+double-dismiss the stack was built to fix. **Unmeasured; worth measuring before
+the last migration lands, not after.**
+
+And the debt is already real. [#5322](https://github.com/facebook/astryx/pull/5322)
+merged today: a hand-rolled IME guard in BottomSheet, correct, and in a component
+that should be on the stack. We took a contributor's fix for one instance of a
+problem the subsystem solves system-wide — right call under R6b, and it still
+leaves something to unwind.
+
+**What the example teaches:** the branch decision has to be made when the
+subsystem *starts*, not when it is ready to land. By the time the review is clean
+the partial adoption is already the plan, and the remaining migrations become
+follow-ups nobody has scheduled. **Ask "does this land as one piece?" at the
+first PR, not the last.**
