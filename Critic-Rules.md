@@ -185,6 +185,56 @@ Findings from these walks outrank findings from reading the diff, and they are
 the ones the loop is worst at — it verifies what is there and forgets to ask what
 someone will hit next.
 
+### R1g-surface — New API surface is OSSIFICATION. Make it earn that.
+**The strongest smell in the system, and the default answer is no.** the maintainer:
+*"The closer we can get to eliminating new API surface the better. This is the
+biggest smell and could be justified but I want clearer justification for new
+props as a rule. New props and api surface must not only solve a single problem
+but it should solve a class of problems. This is because they will be used as
+rationale for more api surfaces and will quickly lock us down."*
+
+**The test: does it solve a CLASS of problems, or one problem?**
+
+One problem is not enough — not even when the problem is real, the fix is
+correct, and the code is clean. A prop added for one case becomes the precedent
+someone cites for the next one, and the surface ratchets. Every addition is a
+thing the system can never quietly change again.
+
+So the review has to say, out loud, which of these it is:
+
+| | verdict |
+|---|---|
+| Solves a class — name the other members | may be justified |
+| Solves one case, and the class is speculative | **not yet** — wait for the second real case |
+| Solves one case that an existing mechanism already covers | **no** — use the mechanism |
+
+**Theme targets ossify exactly the same way.** A target is a public promise
+about which element exists and what it is called; once a theme reaches for it,
+its shape is frozen. the maintainer: *"theme targets are a similar story. We can think of
+these additions as ossification of the system and need to evaluate
+accordingly."* Judge a new target with this same rule, not as a free addition
+because it adds no runtime behavior.
+
+**What the review must contain when a PR adds surface:**
+
+1. **Name the class**, with at least one other real member — an existing
+   component or shipped case that would use the same prop or target. "Others
+   might want this" is speculation, not a class.
+2. **Say what already exists and why it does not reach.** Nearest sibling,
+   then the spec protocol. A prop whose job an existing mechanism does is a
+   duplicate spelling (R1i).
+3. **Say what it costs to be wrong.** Removing it later is breaking; changing
+   its meaning later is worse, because nothing fails loudly.
+
+A PR that adds surface and cannot answer 1 is not approved on the strength of
+its implementation. Say the finding at the level of the system, never as "this
+particular prop bothers me" (R5).
+
+**The cheapest version of this finding is a question, not a ruling:** *"what
+else would use this?"* If the author has an answer, the class exists and you
+have learned it. If they do not, they have just discovered the same thing you
+did.
+
 ### R1g-api — Hold the new API in a builder's hands before judging it
 The full-experience walk is not only for behavior; it is how you test an API
 shape. Write the code a consumer would write, with the new prop, and ask the
@@ -818,7 +868,10 @@ the reviewer brief that would prevent the most of them>
 ### R16 — The presentation format is not optional
 Every draft handed to her arrives in the same five slots, in this order:
 
-**PROBLEM · SOLUTION · API · BREAKING · JUDGEMENT**, then the review text.
+**PROBLEM · SOLUTION · API · THEME TARGETS · BREAKING · JUDGEMENT**, then the
+review text. Theme targets get their own slot because they are public surface
+that ossifies exactly like a prop (R1g-surface) and are otherwise waved through
+as free — they add no runtime behavior, so nobody counts them.
 
 Her words: *"when we do review the important pieces are: what problem, what was
 solution, did API update and how, any breaking considerations (API, visual,

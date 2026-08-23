@@ -262,6 +262,19 @@ so plainly in the comment.
 <none | added X | changed X | removed X> — and whether it is public surface.
 If none: say "no API change" in those words.
 
+### THEME TARGETS
+<none | added X | changed X | removed X>. A target is public surface too — once
+a theme reaches for it, its name and the element it points at are frozen.
+If none: say "no new theme targets".
+
+### OSSIFICATION  (only when API or THEME TARGETS is not "none")
+**Class or single case?** Name at least one OTHER real member of the class —
+an existing component or shipped case that would use this same prop or target.
+"Others might want it" is speculation, not a class.
+- what already exists and why it does not reach
+- what it costs to be wrong: removing it later breaks; changing its meaning
+  later breaks silently
+
 ### BREAKING
 Three axes, each answered even when the answer is no:
 - **API** — does an existing call site stop compiling or change meaning?
@@ -293,7 +306,10 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → API → BREAKING → JUDGEMENT → the review text.**
+**PROBLEM → SOLUTION → API → THEME TARGETS → BREAKING → JUDGEMENT → the review text.**
+
+When API or theme targets is anything but "none", the ossification answer rides
+with it: which class does this serve, and who else is in that class.
 
 Rules for the presentation:
 - Two to four sentences per slot, at most. This is the summary, not the brief.
