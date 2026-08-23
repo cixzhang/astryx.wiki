@@ -462,7 +462,27 @@ so plainly in the comment.
 <full sha>   <- every claim below was verified at this commit
 
 ### PROBLEM
-<what was broken or missing, and who hit it. Not the diff — the reason.>
+<the user-facing failure. A person, doing something, getting a worse outcome.>
+
+**The absence of a mechanism is never a problem.** "We don't expose the
+alignment" is a fact about the code. "An RTL reader sees a column the author
+left-aligned rendered right" is a problem. If your PROBLEM can be restated as
+"the library doesn't have X", you have written the solution twice and skipped the
+reason — go back and ask *why does that matter, and to whom*.
+
+The test: **name the person and what goes wrong for them.** A builder counts, a
+theme author counts, a screen-reader user counts. "A consumer can't read the
+delimiter" is still mechanism — a consumer *reading* something is not an outcome.
+Push one step further: what are they trying to do, and what do they get instead?
+
+If you cannot write it that way, **that is the finding**, and it is usually the
+whole review (R28). A PR with no user-facing problem is either solving something
+nobody has yet, or solving it somewhere it does not belong.
+
+Two honest exceptions, and say which applies rather than stretching the slot:
+**a fix that prevents a defect nobody has hit yet** (name the reachable state and
+what it would do), and **a change whose user is the next maintainer** — dead
+code, a rename, a test. Both are legitimate; neither is "we don't expose X".
 
 ### SOLUTION
 <what the PR does about it, and how. Name the mechanism, not the files.>

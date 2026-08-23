@@ -16,7 +16,12 @@ she never has to hunt for where the verdict went.
 ```markdown
 **#<number> — <title>** (<author>, <bucket>)
 
-**Problem.** What was broken or missing, and who hit it. The reason, not the diff.
+**Problem.** The **user-facing failure** — a person, doing something, getting a
+worse outcome. *The absence of a mechanism is never a problem*: "we don't expose
+the alignment" is a fact about the code; "an RTL reader sees a column the author
+left-aligned rendered right" is a problem. If it restates as "the library doesn't
+have X", you have written the solution twice. Name the person and what goes wrong
+for them.
 
 **Solution.** What the PR does about it, and how. The mechanism, not the files.
 
@@ -147,7 +152,8 @@ this skeleton:
 **Verdict: <verdict>**
 
 ## Problem
-<what was broken or missing, and who hit it>
+<the user-facing failure: a person, doing something, getting a worse outcome.
+ NOT "the library doesn't expose X" — that is the solution restated>
 
 ## Solution
 <what the PR does about it, and how — the mechanism>
