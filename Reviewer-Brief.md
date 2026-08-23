@@ -61,12 +61,13 @@ Answer these first; they change everything downstream.
 approve once you undraft", or "undrafting needs X first". Never leave it
 ambiguous.
 
-**Is this a framework decision?** Check before reading code, not after. A
-`framework-decision` label on the linked issue, or a `pitch` label on a related
-PR, means the design is owned and contributions belong on the pitch branch — see
-**R26c**. No label but it smells like a subsystem (a new concept, its own module,
-other components must adopt it)? Treat it as one and say the register is missing
-an entry. **The loop never merges a subsystem unattended** (R26).
+**Is this a subsystem?** Decide before reading code, not after. The tells: it
+introduces a concept the system does not have · it adds a module of its own ·
+other components must adopt it for it to pay off · reviewing it raises several
+questions at once. **The loop never merges a subsystem unattended, and asks its
+DESIGN question as one ruling rather than escalating its six consequences** —
+R26. (The `framework-decision` / `pitch` labels exist but are **not in force**;
+do not create pitch branches or redirect contributors to one.)
 
 **Risk / blast radius.** Judge this explicitly, because it decides what *gates*:
 - Low risk (a few lines, one component, no API change) → a missing story, test or

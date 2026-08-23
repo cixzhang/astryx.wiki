@@ -2428,6 +2428,20 @@ into. Until the cleanup lands, prefer the branch, the wiki page, or a named
 person, in that order.
 
 ### R26b — Give a subsystem an integration branch, and send contributors there
+> **NOT IN FORCE — 2026-08-23.** Cindy: *"Let's pause on the pitch PRs for now
+> until we can prove out the utility."* Nothing in R26b or R26c is a live
+> instruction: do **not** create pitch branches, do **not** redirect contributors
+> to one, and do **not** apply the `framework-decision` / `pitch` labels. They
+> exist on the repo and the register is deliberately empty.
+>
+> **What IS in force is R26**: a subsystem is reviewed, never merged unattended,
+> and its design question is asked as one ruling rather than six. That half needs
+> no new machinery.
+>
+> This stays written down because the reasoning is worth keeping, and because the
+> thing that would prove it is real cases — which R26's escalations will produce.
+> Revisit when we have three.
+
 R26 says stop and ask the design question. That is the defensive half and on its
 own it just parks people. **The constructive half: the subsystem gets an owned
 branch, and contributions go into it rather than into `main`.**
@@ -2527,6 +2541,10 @@ follow-ups nobody has scheduled. **Ask "does this land as one piece?" at the
 first PR, not the last.**
 
 ### R26c — The register: how the loop KNOWS a change is a framework decision
+> **NOT IN FORCE — see R26b.** The labels exist; the register is empty and stays
+> empty until the pattern is proven. Recognise a subsystem by the tells in R26,
+> not by a label that nobody has applied.
+
 R26 and R26b tell the loop what to do with a subsystem. Neither tells it how to
 recognise one before reading 1500 lines, and "use judgement" is how a redirect
 gets missed. Cindy: *"I want major framework decisions to be marked and pitch PRs
