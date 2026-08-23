@@ -101,6 +101,24 @@ worth landing either way; the test mechanism is the question.**
 
 ---
 
+**3. Does the edge-adjustment family take a second mechanism, and what is it called?**
+Blocks [#4590](https://github.com/facebook/astryx/pull/4590) (jiunshinn, `isEdgeAligned` on List)
+
+Your [#2626](https://github.com/facebook/astryx/issues/2626) comment said follow
+Divider/Table and that this *"depends on container awareness"*. The PR argues for
+a different mechanism and argues it well: measured, the Cancel margin mirrors
+Item's inset — x=16 aligned by default, x=20 with `item` on `--spacing-3`, and
+butter already does that on eight targets.
+
+- **a** container awareness as originally called, one mechanism — the PR is redone against it
+- **b** take the PR's mechanism, name it consistently with Divider/Table's spelling ← *recommended if the measurements hold, it is already the shape in use*
+- **c** both, explicitly scoped — a second mechanism on a public prop, permanently
+- **d** hold until a second consumer needs edge alignment
+
+*Raised 2026-08-23 by the batch-3 aged sweep.*
+
+---
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
 "both units side by side" to "offsets derived from lines". Note the two halves of
 c have different justifications — **nested coverage is his own user's gap**

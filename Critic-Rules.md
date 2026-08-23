@@ -2304,3 +2304,38 @@ different reader — rewrite rather than relocate.**
 **Why the bar is real and not tidiness**: published docs are a promise. Process
 we publish becomes process outsiders hold us to, and a checklist a caller reads
 as a requirement they must satisfy will stop them contributing.
+
+### R13d — Pushing to a contributor's fork: refresh yes, content no
+The aged sweep asked the right question after doing it: it pushed a `main` merge
+to one fork and a one-line fix to another, then flagged both. The line:
+
+**You may push what the AUTHOR would not have to think about.**
+
+| may push | never push |
+|---|---|
+| a `main` merge, and the mechanical conflict resolutions it forces (lockfile, both sides appended) | a fix to their logic |
+| a duplicate the merge itself created | a rename, a refactor, a reorganisation |
+| a lockfile regen | a test asserting behavior they did not choose |
+| a changeset the merge invalidated | anything you would have written as a review finding |
+
+The test is not size. **Is it repair of drift we caused by being slow, or is it
+your opinion in their commit history?** A one-line fix can be firmly the second.
+
+Three reasons the line sits there:
+
+- **It stays their PR.** They are the author on a commit they did not write, and
+  it lands under their name in the changelog.
+- **They cannot review it.** A contributor who pulls and finds changes they did
+  not make has to reverse-engineer what we did and why — more expensive than the
+  request-changes we skipped.
+- **It hides the finding.** Fixing it silently means the reason never reaches
+  them, and the next PR has it again. **A fix you push teaches nobody.**
+
+**Always say what you pushed and why**, in the review, in your own words: *"I
+merged main and resolved the lockfile — the duplicate `Slider.width` came from
+that merge, not from you."* Silent commits on someone else's branch are the part
+that reads badly, more than the commits themselves.
+
+**Never force-push a contributor's branch**, ever — that is unchanged and
+absolute. And if the merge needs a judgement call only they can make, that is the
+one case that goes back to them (R13).
