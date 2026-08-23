@@ -571,6 +571,78 @@ established. This is its sibling one level down — a change inside an otherwise
 needed PR whose *own* need was never established. A PR can pass R28 at the top
 and be full of R1j findings.
 
+### R29 — Split by DECISION COUNT, not by line count. One PR, one decision.
+Cindy, 2026-08-23, on the DESIGNOWNER sweep PRs: *"They seem to have traversed
+quite a bit from the original implementation and collect risk and system cruft
+each time. We need to build a better way for them to make smaller progressive
+changes for review so we don't need to make a dozen decisions each time."*
+
+**The unit that matters is not diff size — it is how many independent judgements
+the PR forces.** A 2,000-line diff that asks one question is easy. A 200-line
+diff that changes two defaults, widens a union and rewrites a handler asks four,
+and every one of them has to be right or the whole thing waits.
+
+The measured pattern in this author's own history, which is the argument:
+
+| PR | size | decisions asked | outcome |
+|---|---|---|---|
+| [#4963](https://github.com/facebook/astryx/pull/4963) | +19 | 1 | merged same week |
+| [#4964](https://github.com/facebook/astryx/pull/4964) | +60 | 1 | merged same week |
+| [#4956](https://github.com/facebook/astryx/pull/4956) | +160 | 1 | merged same week |
+| [#5352](https://github.com/facebook/astryx/pull/5352) | +604 | several | merged, then needed [#5367](https://github.com/facebook/astryx/pull/5367) to fix the review feedback |
+| [#5353](https://github.com/facebook/astryx/pull/5353) | +2777 | six | open, blocked, two rounds |
+
+**The small ones all landed. The sweeps all stalled.** Same author, same quality
+of work. The variable is decisions per PR.
+
+**How this happens, and it is not carelessness.** An audit against a rubric
+produces a checklist, and the natural move is to answer the whole checklist in
+one branch. Each item is individually defensible; together they are a dozen
+judgements bundled under one title, and the *fix* at the bottom — usually real,
+usually wanted — cannot land without all of them.
+
+#### What the review does about it
+
+**Count the decisions in SOLUTION and say the number.** SOLUTION already
+enumerates the changes; if that enumeration runs past two or three independent
+judgements, that is a finding in its own right, ahead of the individual ones.
+
+**Then name the split, concretely.** Not "please split this up" — say which
+commits go in which PR, and which one lands first:
+
+> This is six changes. The safe-area gutters and the layout/motion polish are the
+> fix and I'd take them as they stand — send those alone and they land today. The
+> compact queue, the `isAutoHide` default and swipe each need their own argument;
+> one PR each, in whatever order you like.
+
+**Always say what lands NOW.** A split request that stalls all six is worse than
+reviewing all six. The point is to get the settled part in and leave one open
+question, not to add a round trip. This is the stack rule applied to a single
+PR: substance at the bottom, unsettled work on top, and the bottom ships without
+the top.
+
+**An R1j finding is a split signal.** A change nobody argued for is a change
+that wanted its own PR, where the argument would have been the description. When
+the R1j audit turns up three of them, the answer is rarely "justify all three
+here" — it is three PRs, each with its reason in its own body.
+
+#### What we owe the author
+
+They are doing the work we asked for, and a sweep is the shape an audit
+naturally produces. So the split has to be **cheaper for them than the bundle
+was**, or nothing changes:
+
+- **The fix half merges immediately.** They see progress in the same session.
+- **Each follow-up carries one paragraph, not a rubric table.** The R1j question
+  — why was the old behaviour wrong — is the whole body.
+- **Never make them re-litigate what already passed.** Findings settled on the
+  bundle stay settled on the split.
+- **Say it once, kindly, and never as a process lecture.** One clause naming
+  what lands now beats a paragraph about PR hygiene.
+
+Applies to any author whose PRs arrive as sweeps — owners hit it most because
+nobody blocks them early, so the branch keeps growing.
+
 ### R3b — Walk the flow before you propose a fix
 Verifying a bug in a browser is not the same as knowing the right behavior. The
 loop is good at "here is what happens" and weak at "here is what should happen" —
