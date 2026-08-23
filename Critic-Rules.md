@@ -2172,3 +2172,46 @@ stale branch.
 **Never let "needs judgement" become "not reviewed."** A feature draft that
 reaches her with the browser work undone has spent her time on what the loop was
 for. The measure of a feature review is that her part takes two minutes.
+
+### R23 — A cut change inherits the reasoning, not just the task
+When a review decides "we will do this ourselves" — a shape change, a family fix,
+a follow-up the contributor should not carry — the session that does it needs the
+**argument**, not the instruction. Cindy: *"When we cut changes let's make sure
+those sessions get the context, make the updates, and do their own review pass.
+They can arm auto-merge."*
+
+A brief that says *"change `SourceRange` from a tuple to an object"* gets a
+mechanical diff — and quite likely one that also adds the line numbers, because
+they are obviously useful and the brief never said they had been **specifically
+decided against**. The reasoning is what stops a cut change from re-litigating
+the decision that produced it.
+
+**What a cut brief carries, beyond the change:**
+
+1. **Why the decision went this way**, including the option that lost and why.
+   Especially the parts that look like oversights — "top-level only" and "no line
+   numbers" are decisions here, not gaps.
+2. **What is explicitly OUT, and that later is the plan.** The commonest failure
+   is helpfulness: an agent adds the adjacent thing because nothing forbade it.
+3. **The deadline and what happens after it.** "Before the release cut Monday
+   9am, after which this is a breaking change" is a different instruction from
+   "soon".
+4. **The evidence already gathered**, so it is not re-derived — measurements,
+   the archaeology, the call sites already found. And say to verify rather than
+   trust: a list from a brief is a starting point, not a contract.
+5. **Who it is for**, when the change exists to spare a contributor. It changes
+   how the PR is written.
+
+**It does its own review pass.** Our own code has no outside reviewer, so the bar
+goes up, not down — the two findings against
+[#5363](https://github.com/facebook/astryx/pull/5363) today (no visual evidence,
+unnecessary public surface) both landed because we wrote it and skipped our own
+loop. Full presentation block against the critic, and a blocker it finds in
+itself gets fixed and re-reviewed, not shipped past.
+
+**Then it arms auto-merge and sweeps** (R21). A cut change is a commitment the
+review already made in public; leaving it approved-but-unlanded means the review
+promised something that did not happen (R2g).
+
+**The tell that a brief is too thin: could a competent agent do the task and
+still get the outcome wrong?** If yes, it is missing reasoning, not detail.
