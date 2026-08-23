@@ -2726,6 +2726,63 @@ priced, a recommendation is named, and the PR is left in a tracked state (R24).
 **An escalation is not a stopping point, it is a handover** — she should be able
 to answer it in a minute without opening the diff.
 
+### R18e — An effect that sets state costs a render pass. Price it, and make the PR justify it.
+Cindy, on [#5353](https://github.com/facebook/astryx/pull/5353): *"I'm anti
+useEffect and dislike the imperative toast call was replaced with an effect. This
+needs a stronger rationale. For perf checks every useEffect updating state incurs
+an extra render pass and the perf checker should penalize that."*
+
+**PERFORMANCE & RESOURCES must count these, not merely describe them.** An
+effect that calls a setter renders the tree, commits, runs the effect, sets
+state, and renders again — a second pass per trigger, before paint if it is a
+layout effect. Report it as a number:
+
+```
++1 render pass per visible-toast change  (effect at ToastViewport.tsx:395 sets state)
++1 pass + a forced layout read on every viewport mount  (useLayoutEffect at :414
+  reads getBoundingClientRect().width and sets state, with an eslint-disable for
+  set-state-in-effect)
+```
+
+An `eslint-disable` for `set-state-in-effect` is a **flag, not a formality** —
+the repo's own lint rule already made this call and the diff is overriding it.
+Say so and make the PR argue it.
+
+**Replacing an event handler with an effect is a REGRESSION unless argued.** The
+handler ran once, on the thing that happened; the effect runs on every render and
+re-derives whether the thing happened. Watch for the tell: a `Set` or ref of
+already-handled ids, existing only to suppress the re-runs the effect created. On
+#5353 that was `announcedIdsRef`, an unbounded `Set` — which is the second cost,
+a leak the imperative version did not have.
+
+When you find this shape, the question in the review is *why was the handler not
+enough?* — not *is the effect correct?*. Often a long comment on the deleted
+handler already explains why it lived there; deleting the comment with the code
+does not answer it.
+
+**Derivation during render beats an effect that mirrors state.** If the value can
+be computed in the render body, it does not need state and does not need an
+effect. That is the first alternative to name.
+
+### R18f — A listener is fine when it is scoped to the moment it is needed
+Same review, same voice: *"Listeners understandable if we aren't incurring them
+globally all the time. Should be added when needed."*
+
+So the PERFORMANCE slot asks two things of every added listener, not one:
+
+1. **Where is it attached?** An element listener costs its element. A
+   `document`/`window` listener costs every event of that type in the app, and a
+   dozen mounted components each holding one is a real bill.
+2. **When is it attached?** Attached on mount and held for the component's life,
+   or attached when the interaction starts and removed when it ends? A drag
+   listener that exists only during a drag is free the rest of the time; the same
+   listener attached at mount is not.
+
+A global listener held permanently, for a state that is rare, is the finding —
+name the condition it should be gated on. Two mechanisms watching the same value
+(a `ResizeObserver` on an element **and** a `window` resize listener for the same
+number, as on #5353) is one of them being redundant; say which.
+
 ### R18d — An effect's dep array is a claim about WHEN it fires. Read it against the comment.
 R18b asks whether a handler could have done it. That misses a whole class, and
 Cindy found one the loop would have walked past — on
