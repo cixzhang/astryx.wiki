@@ -1896,6 +1896,34 @@ whole time. Check for it, because nothing else will:
 gh api "repos/.../actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | "\(.name) \(.conclusion)"'
 ```
 
+**The second-order trap: the workflow that CLEARS the gate is itself gated.**
+Hit live on [#5325](https://github.com/facebook/astryx/pull/5325). Every real
+check was green, the approval was posted, and the PR still would not merge —
+because `review-required` is flipped to success by a workflow that runs on the
+`pull_request_review` event, and on a fork PR *that* run also sat at
+`action_required`. So the approval never cleared its own gate, and nothing about
+the PR looked wrong.
+
+The tell is a **commit status still `pending` after an approval that should have
+cleared it**. Check the status, not just the checks list:
+
+```
+gh api "repos/.../commits/<sha>/status" --jq '.statuses[] | "\(.context) \(.state) — \(.description)"'
+```
+
+And note the fix is **`/rerun`, not `/approve`** — approving that run returns 403
+("not from a fork pull request or queued by the Actions bot"):
+
+```
+gh api -X POST repos/.../actions/runs/<id>/rerun
+```
+
+**Generalize it: after an approval, confirm the thing the approval was supposed
+to change actually changed.** An approve is an input to a machine, and the
+machine can be stuck. This is the same discipline as R14h — do not assert an
+effect you have not observed — applied to your own actions rather than the
+code's.
+
 **Then sweep, at the end of the same run.** Re-read every PR you armed:
 
 | state | do |
@@ -1908,6 +1936,14 @@ An armed auto-merge that quietly never fired is the same failure as an unanswere
 review: **work that looks finished and is not.** Anything armed and unmerged goes
 in the report by name with its reason, so two runs never each assume the other is
 handling it.
+
+**An approve that never lands is a run that produced nothing.** When a PR is
+approved with nothing blocking and it is simply sitting there, merge it. Cindy:
+*"If those PRs are open then merge them. They should stay draft if they want to
+keep working."* An author who is not finished marks the PR draft — that is what
+draft is for, and R1c already handles drafts. An open, approved, unblocked PR is
+finished by definition, and leaving it open helps nobody: the author is waiting
+on us, or has forgotten, and either way the next run rediscovers it.
 
 The general principle: **an outcome you set in motion is still yours until it
 lands.** Arming is not finishing.
