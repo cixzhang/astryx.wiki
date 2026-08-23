@@ -8,10 +8,12 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**41 PRs · 54 reviews posted**
+**43 PRs · 56 reviews posted**
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5363](Review-5363) fix(Table): a plugin can suppress a body cell's | ours (+ernestt) | approve | 1 | merged |
+| [#5350](Review-5350) fix(DateInput): clearing on touch no longer jum | imdreamrunner | draft only | 1 | merged |
 | [#5310](Review-5310) feat(Table): let useTableSelection opt out of  | ernestt | approve | 1 | merged |
 | [#5343](Review-5343) fix(AlertDialog): keep actions readable on n | rubyycheung | request-changes | 1 | open |
 | [#5354](Review-5354) docs: replace em dashes and curly quotes in CLI  | josephfarina | approve | 1 | open |
