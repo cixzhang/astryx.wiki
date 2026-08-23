@@ -232,6 +232,32 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 
 ## STEP 5 — Evidence
 
+**Read `~/astryx/review-loop-kit/measurement-harness.md` BEFORE you cut a
+worktree.** It is the operational copy; the public page is
+[Measurement-Harness](https://github.com/cixzhang/astryx/wiki/Measurement-Harness).
+Skipping it costs ~35 minutes, measured.
+
+Three things it changes for a review specifically:
+
+- **BEFORE already exists.** `~/astryx/worktrees/main` is kept at `origin/main`,
+  installed, built, static Storybook on **port 6100**; `~/astryx/gaps-loop/warm-main.sh`
+  refreshes it and is a no-op when current. A review needs **ONE** worktree — the
+  PR head. Cutting your own copy of main to compare against is the classic waste.
+- **In your worktree run `storybook dev`, never `storybook build`.** Storybook
+  aliases the workspace packages to `packages/*/src`, so no `@astryxdesign/build`
+  build and no rebuild between measurement rounds — which matters because
+  measuring is never one-shot: a finding changes the code and every number has to
+  be retaken. Wait for HMR to settle, not for the port to answer; `networkidle`
+  lies and a probe can read the previous render.
+- **Do not write a Playwright probe from scratch.** `~/astryx/probe-kit/lib.cjs`
+  carries the preamble — `openStory(engine, story, {port, viewport, ready, rtl})`,
+  `eachEngine`, `row`. Its `ready` predicate is how you assert the build you meant
+  to measure. Add a reusable probe back to `probe-kit/` and say so.
+
+And **never run the a11y audit locally** — CI's `pr-a11y` scopes to the changed
+components and the baseline IS the before.
+
+
 Complementary evidence is a **separate bot-attributed comment**, tables only, no
 prose. Templates: `the [Evidence Templates](Evidence-Templates) page`.
 
