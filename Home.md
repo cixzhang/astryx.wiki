@@ -23,6 +23,7 @@ local copy.
 | **[Evidence Templates](Evidence-Templates)** | layout / API / behavior evidence formats |
 | **[Loop Mechanics](Loop-Mechanics)** | roles, passes, escalation |
 | **[Running It](Running-It)** | how to spawn it, what it is good and bad at, repo conventions |
+| **[Aged PRs](Aged-PRs)** | the decision table for clearing the backlog once, and holding the line after |
 | **[Rulings](Rulings)** | taste questions the loop cannot settle — the nightly's last block, and what was decided |
 | **[Calibration](Calibration)** | mining your own taste so the critic is yours, not someone else's |
 | **[Measurement Harness](Measurement-Harness)** | getting browser evidence without an hour of scaffolding — warm baseline, dev-mode Storybook, the probe kit, and what not to measure |
