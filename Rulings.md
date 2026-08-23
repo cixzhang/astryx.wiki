@@ -71,8 +71,19 @@ change the design, and when does it land* — not *pick a spelling*.
   one spelling*
 - **d** land both — `BlockNode` carries `range` and `position` forever
 
+**Whichever way this goes, the PR owes a perf test** (Cindy, 2026-08-23: *"because
+this has perf impact we should install perf tests"*). The risk here is a **lost
+incremental cache**, not slowness — the draft's shape is 2× and growing on a 14k
+document because it invalidates every chunk. `parser.perf.test.ts` today asserts
+wall-clock milliseconds, which our own R18c forbids and which would have passed
+all four variants. Assert the invariant instead: **blocks re-parsed per chunk**.
+See **R18c-cache**.
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
-"both units side by side" to "offsets derived from lines".*
+"both units side by side" to "offsets derived from lines". Note the two halves of
+c have different justifications — **nested coverage is his own user's gap**
+(copying one bullet out of a list gets the whole list), while **line numbers
+serve only the consumer we would be closing**.*
 
 ## Decided
 

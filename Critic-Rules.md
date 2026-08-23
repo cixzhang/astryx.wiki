@@ -1135,6 +1135,43 @@ the same frame it writes — that is a forced reflow per event.
 So the review's question is never "why is this touching the DOM" but **"who owns
 this value?"** One owner is fine, either owner. Two owners is the finding.
 
+### R18c-cache — When the risk is a lost cache, assert the CACHE, not the clock
+R18c says perf tests assert render counts, never milliseconds. Outside React
+there are no render counts — and a wall-clock budget is exactly as flaky there as
+it is inside. `Markdown/parser.perf.test.ts` proves it: five `expect(elapsed)
+.toBeLessThan(size.maxMs)` assertions, which is the shape our own rule forbids.
+`Table.perf.test.tsx` has the same problem and flaked twice today under load.
+
+**Find the invariant the optimization exists to protect, and assert that.**
+
+For an incremental parser the invariant is the cache: streaming N chunks
+re-parses the *unsettled tail*, not the whole document. So the assertion is
+**how many blocks were re-parsed**, or **how many cache entries were reused** —
+an integer, deterministic, and it fails for the right reason.
+
+This is not academic. Measured on a 14k document: main 34.9ms · offsets on
+36.2ms · both units 36.7ms · **the line-tracking draft 71.8ms, 2× and growing
+with document size, because it invalidates the cache every chunk.** A wall-clock
+budget generous enough not to flake on a loaded laptop would have passed all
+four. A cache-hit assertion fails the fourth immediately, on any machine.
+
+The general form, for any non-render hot path:
+
+| the optimization | the flaky assertion | the invariant to assert instead |
+|---|---|---|
+| incremental parse / memoized cache | elapsed < N ms | blocks re-parsed per chunk; cache hits |
+| virtualization | elapsed < N ms | nodes mounted, independent of list length |
+| debounce / batching | elapsed < N ms | calls made per burst |
+| algorithmic (O(N) → O(1)) | elapsed < N ms | operations counted at two input sizes, ratio flat |
+
+**The last row is the general escape hatch**: when nothing else presents itself,
+count the work at two sizes and assert the RATIO. That survives a slow CI box,
+which is the whole point — a test that fails under load teaches people to rerun
+it until it passes, and then it is not a test.
+
+**A ratio also catches what a budget cannot**: 2× and growing is invisible to a
+threshold set with headroom, and it is precisely the regression that matters.
+
 ### R18c — O(N) work on a common flow needs a perf test, and the repo already has the shape
 Cindy: *"we should just recommend having perf tests where we need it, typically
 for O(N) operations we should require some perf test for common user flows."*
