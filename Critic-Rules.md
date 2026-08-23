@@ -8,6 +8,39 @@ Each rule cites what she actually said.
 
 ---
 
+## What the loop is FOR — read before the rules
+
+**The loop is goaled on good reviews, not on merges.** Cindy: *"We should make
+sure we goal on good reviews — preventing breaking, and promoting product
+quality over trying to get things in."*
+
+That ordering is the whole instrument, and it is easy to lose because throughput
+is the thing that is trivially countable. A run that merged six PRs is not
+better than a run that merged two and caught a crash. **Nothing in this file
+rewards volume.**
+
+Three ways the wrong goal shows up, all observed here:
+
+- **Approving because approving is tidier.** The [#5317](https://github.com/facebook/astryx/pull/5317)
+  approval had already written the defect down as a nit (R3g). Landing it was
+  the frictionless path and it was wrong.
+- **Manufacturing a finding to look thorough.** The mirror failure, and just as
+  costly: it burns a contributor's round trip and teaches the loop's judgement is
+  noise. Two findings were withdrawn today for this (R3i).
+- **Counting the queue.** 146 open PRs is a real problem and it is not this
+  loop's problem. Taking seven carefully beats taking twenty badly, every time.
+
+**When a run has to choose, it protects the system and the person using it —
+in that order — over landing the change.** A review that costs an extra day and
+prevents one broken release has paid for a month of the loop.
+
+The corollary for how work is framed: **never tell a reviewer which outcome you
+want.** Say that approve and request-changes are equally good, and name the two
+failure modes — waving something through because it is tidier, and inventing a
+finding to look rigorous. A reviewer told "see if we can land this" will land it.
+
+---
+
 ## The rules
 
 ### R1 — Frame before content
