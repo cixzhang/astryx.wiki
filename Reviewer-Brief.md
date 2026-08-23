@@ -78,6 +78,23 @@ To find level-3 defects you often have to **run the thing** — execute the modu
 against its own documented examples rather than reading it. That is how the
 InputMask engine was caught turning `555` into `11555`.
 
+## STEP 2b — On a bug fix: what is the TRUE fix?
+
+Before any nit, one question: **is this THE fix, or A fix?** Answering it means
+working out what a fix that cannot be evaded would look like — not just noticing
+the offered one has a gap.
+
+1. **Root cause** — the mechanism, not the symptom.
+2. **Where would an unevadable fix live?** Usually further down than the PR
+   touches: the place that already knows both facts the bug needs.
+3. **Is this a step toward that, or a detour?** A step is fine. A detour gets
+   paid back by deleting code and un-shipping surface.
+
+Say the answer in the summary, not in a nit — the shape is level 2, and nits
+about the test are churn while it is open. A partial fix for a live bug still
+lands (R1g); the failure to avoid is reporting the gap as a footnote while
+treating the shape as settled. If the right home is a judgement call, ASK.
+
 ## STEP 3 — What a review says
 
 **A request-changes comment carries exactly two things: what the problems are,

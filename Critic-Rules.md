@@ -1259,3 +1259,47 @@ The same applies to a term the LOOP invented. Rubric ids are already banned in
 review prose (R12c); so is any internal shorthand from the brief or the critic —
 "the ossification bar", "the semantic table", "R14f". Those exist for the
 reviewer, never for the author.
+
+### R3c — On a bug fix, find the TRUE fix before judging the one offered
+the maintainer, on [#5317](https://github.com/facebook/astryx/pull/5317): *"Ernest is
+looking for a true fix in this case not a temp workaround. We should make sure
+in the review to find the true fix for bug fixes."*
+
+A bug fix gets one question before any nit: **is this the fix, or a fix?** The
+review is not done until it can say which, and saying it requires having worked
+out what the true fix looks like — not just noticing the offered one has a gap.
+
+[#5317](https://github.com/facebook/astryx/pull/5317) is the case. Group-header
+rows are synthetic, and `renderCell` runs against them before they are discarded,
+so a lookup-keyed renderer throws. The PR wraps every column in
+`transformColumns` so `renderCell` is skipped on a header row — **but that only
+sees the columns existing when it runs**, so a plugin contributing a column
+afterwards still crashes, decided by the order the consumer typed the plugins
+object in. The durable fix is almost certainly to skip cell rendering where the
+final column set is known and the row is already known to be synthetic. That is
+not a bigger `transformColumns`; it is a different mechanism, and getting there
+means removing this one plus its cache, its identity test, and a required member
+now frozen on a released type.
+
+**The three questions, in order:**
+
+1. **What is the root cause?** Name the mechanism, not the symptom. Here:
+   synthetic rows are fed to consumer renderers at all.
+2. **Where would a fix that cannot be evaded live?** Usually further down than
+   the PR touches — the place that already knows both facts the bug needs.
+3. **Is the offered fix a step toward that, or a detour from it?** A step is
+   fine and often right. A detour has to be paid back, and the payment is
+   deleting code and un-shipping surface.
+
+**Say the answer out loud**, whichever it is. "This is the real fix" is a
+finding. "This closes the common case and the general one needs X" is a
+different finding, and it belongs in the summary rather than in a nit — a
+mechanism question is level 2, and level-3 nits about the test are churn while
+it is open (R1b).
+
+**What this rule does NOT license.** A partial fix for a live bug still lands,
+especially from a contributor (R1g) — do not hold a real improvement hostage to
+a redesign nobody has scoped. And do not prescribe the true fix as if it were
+settled: if the right home is a judgement call, ASK, with the alternative named
+concretely enough to answer (R14c). The failure this rule prevents is a review
+that reports the gap as a footnote while treating the shape as decided.
