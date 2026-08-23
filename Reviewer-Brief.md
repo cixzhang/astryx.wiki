@@ -531,7 +531,10 @@ Growth also drops the PR out of the low-risk class.
 ### PERFORMANCE & RESOURCES
 What this costs at runtime, answered even when the answer is nothing:
 - **Render** — new effects, new subscriptions, work moved into render, a
-  dependency that changes identity every render. An effect earns a question
+  dependency that changes identity every render. **Resolve every effect dep to
+  what actually changes it** — a callback dep is the transitive closure of that
+  callback's own deps, and an effect whose comment says one trigger while its
+  array says another fires for reasons nobody wrote down (R18d). An effect earns a question
   every time: could an event handler have done this? Layout effects especially.
 - **Who owns the value** — the system writes DOM attributes directly instead of
   setting state for transient per-element things (roving `tabindex`, drag

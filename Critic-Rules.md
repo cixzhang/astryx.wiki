@@ -2634,3 +2634,57 @@ Then: everything verifiable is already done and in the draft, the options are
 priced, a recommendation is named, and the PR is left in a tracked state (R24).
 **An escalation is not a stopping point, it is a handover** — she should be able
 to answer it in a minute without opening the diff.
+
+### R18d — An effect's dep array is a claim about WHEN it fires. Read it against the comment.
+R18b asks whether a handler could have done it. That misses a whole class, and
+Cindy found one the loop would have walked past — on
+[#5348](https://github.com/facebook/astryx/pull/5348):
+
+```tsx
+// The tab you are on has to be visible. Selection can move without focus —
+// on mount, or when the host sets `value` itself...
+useEffect(() => {
+  revealSelectedTab();
+}, [revealSelectedTab]);
+```
+
+Her note: *"Effect depending on a callback can lead to unexpected calls later.
+This is specifically intended to react to value updates though, so should be
+written to check for value equivalence before activating instead of leaving that
+as an assumption from the callback."*
+
+**The comment says "when selection moves". The dep array says "when this function
+is a different object".** Those are not the same trigger, and the gap is
+invisible unless you resolve the chain: `revealSelectedTab` is
+`useCallback(…, [revealStop, value])`, and `revealStop` is
+`useCallback(…, [hasScroll])`. So the effect also fires when `hasScroll` flips —
+a resize, an overflow change — and yanks the strip to the selected tab for a
+reason the comment never claims.
+
+**The check, on every effect in a diff:** read the comment or the intent, then
+**resolve every dep to what actually changes it**, one hop at a time. A callback
+dep is not a trigger — it is *the transitive closure of that callback's own
+deps*, and nothing in the code says so.
+
+The tells, all cheap:
+
+- **the dep array is a function**, and the effect body just calls it
+- **the deps do not appear in the comment** — the comment says `value`, the array
+  says `revealSelectedTab`
+- **a `useRef` shadow of the same callback exists nearby**, which means someone
+  already hit the identity problem and worked around it for one caller
+- **the chain is more than one hop deep** — if you have to open two `useCallback`s
+  to answer "when does this run", so does the next reader
+
+**The remedy is usually a guard, not a smaller dep array.** Removing the dep
+lies to the linter and the next person re-adds it. **Depend on the thing the
+intent names, and assert it in the body**: keep the last value in a ref, compare,
+return early when it has not moved. Then the effect's trigger is written down
+instead of inferred, and an extra identity change is harmless.
+
+**Why this is worth a rule and not a nit:** the failure is silent and
+intermittent — an unwanted scroll, a refetch, a flash — reproduced only when the
+unrelated dep happens to change. It survives review because every individual
+piece is correct, and it survives tests because jsdom rarely changes the
+unrelated dep. **The bug is in the join, which is exactly the thing no single
+line shows.**
