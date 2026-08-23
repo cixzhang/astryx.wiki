@@ -1,0 +1,16 @@
+# #5180 — docs: replace em dashes in theme-build, TextArea, and BottomSheet prose
+
+**josephfarina** · merged · [view on GitHub](https://github.com/facebook/astryx/pull/5180)
+
+**Verdict: approve**
+
+> These records predate the [Review Presentation](Review-Presentation)
+> format for the most part, so the problem/solution/API/theme-target/breaking
+> slots are only filled where the review itself carried them. Reviews from
+> 2026-08-23 on use the full template.
+
+## The review · 2026-08-21
+
+> Punctuation only, reads the same. Thanks for grinding through these.
+>
+> [Reviewed by Robohands]

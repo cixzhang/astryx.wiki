@@ -897,3 +897,21 @@ The review text goes LAST, quoted, so she judges the summary before the wording.
 Evidence, what was run, and what could not be verified come after that or not at
 all. Order matters as much as content: she reads dozens of these and should
 never hunt for the verdict.
+
+### R17 — Record the review in the wiki
+Every review the loop drafts gets a `Review-<number>` page and a row in
+[All reviews](Reviews), whether it was shipped, edited or killed. The page
+carries the same slots as the hand-off — problem, solution, API, theme targets,
+breaking, judgement — plus the review text as it was actually posted, and the
+edit if the maintainer changed it before posting.
+
+Two reasons this is a rule and not a nicety:
+
+1. **The edits are the training signal.** The gap between what the loop drafted
+   and what went out is the only honest record of where its taste is wrong.
+   Losing it means relearning the same correction.
+2. **A second round needs the first one.** R1e asks whether findings were
+   addressed; that question is unanswerable if the first review only exists in
+   somebody's chat scrollback.
+
+A draft handed over and never recorded is unfinished work.
