@@ -23,105 +23,92 @@ names the reason, and leaves the door open.
 **Five of the twelve have the AUTHOR as the last speaker**, and **none of the
 twelve has ever been nudged.** Both facts change what is owed — see below.
 
-## Track 1 — team PRs, mergeable, idle a week
+## Step 1 — close the one abandoned team PR
 
-Authors in `.github/ENGOWNERS` or `.github/DESIGNOWNERS`. They can merge
-themselves, so an open PR of theirs a week idle is abandoned rather than blocked.
+Authors in `.github/ENGOWNERS` or `.github/DESIGNOWNERS` can merge themselves, so
+an open PR of theirs sitting idle a week is abandoned rather than blocked. There
+is exactly **one**: [#4812](https://github.com/facebook/astryx/pull/4812)
+(josephfarina, 15d old, 11d idle).
 
-**Close it, warmly, with the reopen instruction.** Say: reopen any time, and
-merge main first — a week-old branch usually needs it. If they wanted to keep
+Close it warmly: reopen any time, merge main first. If they wanted to keep
 working, draft is what draft is for.
 
-Do NOT close a team PR that is idle but has an unanswered question on it, or
-whose CI is red for a reason we caused.
+Not a batch, not a policy sweep — one PR. The team keeps its own queue clean.
 
-## Track 2 — sitting on changes-requested
+## Step 2 — the relevance sweep, over EVERY aged PR
 
-**Relevance first, silence second.** Cindy, 2026-08-23: *"We first check for
-relevance. If relevant then merge main and do review loop process. Record
-request-changes in the ledger for the nightly to pick up and we can have these
-back on our standard loop."*
+**Relevance is the first question for all of them, whatever their review state.**
+It does not matter whether a PR is sitting on changes-requested, was never
+reviewed, or has an author waiting on us — if the change no longer applies, none
+of that is worth spending a minute on.
 
-The point: a PR on changes-requested is not a nudge problem, it is a **stalled
-review**. The close ladder is the last resort, not the first move — and running
-the ladder before checking relevance can nudge someone about a change that no
-longer applies.
+Scope: every non-draft PR opened ≥14 days ago. **68 PRs.**
 
-**In order:**
+**Be liberal.** Cindy: *"If not relevant or superseded then close. We can be
+liberal about this."* The bar is **does this still apply**, not *can I prove it
+is worthless*. A PR whose bug no longer reproduces, whose file moved, or whose
+idea shipped another way closes on that fact alone — no review, no ruling, no
+waiting for a reply.
 
-1. **Is it still relevant?** Track 3's triage, same seven tests. Already fixed on
-   main, superseded, or the ground moved → **close, and be liberal about it**
-   (Cindy: *"If not relevant or superseded then close. We can be liberal about
-   this."*). The changes-requested state is irrelevant — do not nudge someone
-   about a change that no longer applies, and do not spend a review pass
-   confirming what a two-minute check already showed.
+The one thing that stops a close: **if you cannot name why it is irrelevant, it
+is relevant.**
 
-   **Liberal means the bar is "does this still apply", not "can I prove it is
-   worthless".** A PR whose bug no longer reproduces, whose file moved, or whose
-   idea shipped another way is closed on that fact alone. No review, no ruling,
-   no waiting. This is the cheap half of the backlog and it should move fast.
-
-   It does NOT mean liberal about the *message*: every close still names the
-   concrete reason — the commit, the superseding PR, the removed API — and still
-   thanks them by name. Liberal about the decision, never about the courtesy. And
-   the one thing that still stops a close: if we cannot name why it is
-   irrelevant, it is relevant.
-2. **Still relevant → merge main into it ourselves**, in a worktree. Do not ask
-   the author to rebase; a stale branch is our latency, not their debt. A
-   mechanical conflict we fix; a conflict needing their judgement is the one case
-   we hand back.
-3. **Run the review loop at the new head** — a fresh pass that SEES the old
-   review (R1e). Findings the author already fixed, or that main fixed under
-   them, are **deleted, not restated**. This is the step that was missing: half
-   of these are probably resolved and nobody looked.
-4. **Post the outcome.** Approve and merge it, or a new request-changes that
-   reflects the current head.
-5. **Record it in the ledger** — a `Ledger` section on this page: PR, date
-   reviewed, head SHA, what is outstanding, who owes the next move. **The nightly
-   reads the ledger and these rejoin the standard loop**, with the normal nudge
-   ladder running from *that* review's date, not the old one.
-
-**Two things that override all of it:**
-
-- **If the author spoke last, WE are the silent party.** Answer them first. Never
-  nudge, never close. Five of the twelve are in this state.
-- **The nudge ladder only applies after a current review exists.** Silence is
-  measured from a review that reflects today's head — nudging someone about a
-  three-week-old review of a branch that has since diverged is asking them to
-  respond to something that no longer describes their PR.
-
-**So this cleanup's Track 2 is: triage 12 → close the irrelevant → refresh and
-re-review the rest → ledger them.** Zero closes for silence on the first pass;
-none of the twelve has ever been nudged, and the ladder needs a current review to
-count from.
-
-## Track 3 — the aged pass, opened ≥14 days ago
-
-56 PRs. This is the one that needs judgement, so it gets a cheap triage before
-any review effort. **In this order — stop at the first that matches:**
+Tests, cheapest first — stop at the first that matches:
 
 | # | test | action |
 |---|---|---|
-| 1 | **The problem is already fixed on main** — someone else landed it, or the code it patches is gone | **close**: "this landed as `<sha>`", credit the finding |
-| 2 | **Superseded by another PR** | **close** naming it. If the superseder is still open and unreviewed, R6d applies — review the winner first |
-| 3 | **The file it touches no longer exists**, or the API it extends was removed | **close**: the ground moved, with the commit that moved it |
+| 1 | **Already fixed on main** — someone else landed it, or the code it patches is gone | **close**, and **link the PR that fixed it** |
+| 2 | **Superseded by another PR** | **close**, linking it. If the superseder is open and unreviewed, R6d applies — review the winner first |
+| 3 | **The file it touches no longer exists**, or the API it extends was removed | **close**, linking the PR that moved the ground |
+| 4 | **Still applies** | → Step 3 |
 
-**Rows 1–3 are the liberal rows.** Close on the fact, no review pass, no waiting
-for a reply. They are cheap to test and they are most of the backlog. The bar is
-*does this still apply* — not *can I prove it is worthless*.
-| 4 | **Conflicts with main and needs the author's judgement to resolve** | nudge once; close after a week of silence |
-| 5 | **Conflicts mechanically only** (lockfile, both sides appended) | fix it ourselves, then review — never bounce this back |
-| 6 | **Still applies, still wanted** | review it properly. Age is not a verdict |
-| 7 | **Still applies, and we do not want it** | that is a taste call → **Rulings**, not a unilateral close |
+**Always link the PR that made it irrelevant** — never "this has since been
+fixed" on its own. The author gets to see the change that overtook theirs, check
+it actually covers their case, and say so if it does not. A close without that
+link is unfalsifiable and reads as a brush-off.
 
-**Row 7 is the one to be honest about.** "This is old" is not a reason to reject
-a change we would accept if it arrived today. If the only argument for closing is
-age, it is not an argument.
+Find it, do not guess it: `git log --oneline -S'<a distinctive token from their
+diff>' origin/main`, `git log --follow` on the file, or the issue's own timeline.
+**If you cannot find the PR, you have not established row 1** — fall through to
+Step 3 rather than closing on a hunch.
 
-**Row 1 is the most common and the cheapest to test**, so it goes first: apply
-the diff to main and see whether it is a no-op, or check whether the symptom
-still reproduces. A PR fixing a bug that no longer exists closes in two minutes
-with no review at all.
+Cheapest test of all, and worth doing before any archaeology: apply their diff to
+main and see whether it is a no-op, or check whether the symptom still
+reproduces.
+
+## Step 3 — what survives the sweep
+
+Whatever is left still applies. Now the review state matters.
+
+**We refresh it, we do not ask them to.** Merge main into the branch in a
+worktree ourselves — a stale branch is our latency, not their debt. A mechanical
+conflict (lockfile, both sides appended) we fix; a conflict needing the author's
+judgement is the one case that goes back to them.
+
+Then, by state:
+
+| state | do |
+|---|---|
+| **the author spoke last** | **WE are the silent party.** Answer them first, before anything else. Never nudge, never close. **5 of the 12 on changes-requested are here.** |
+| **on changes-requested** | run the review loop at the NEW head, a fresh pass that sees the old review (R1e). Findings the author or main already fixed are **deleted, not restated** — half of these are probably resolved and nobody looked. Post the outcome. |
+| **never reviewed** | review it properly. **Age is not a verdict.** |
+| **still applies and we do not want it** | that is a taste call → **[Rulings](Rulings)**, not a unilateral close. If the only argument for closing is age, it is not an argument. |
+
+**Then ledger it.** Every PR that survives goes in the Ledger below: PR, date
+re-reviewed, head SHA, what is outstanding, who owes the next move. **The nightly
+reads the ledger and these rejoin the standard loop** — with the nudge ladder
+running from *that* review's date, not the old one.
+
+**Nothing closes for silence on this pass.** None of the twelve on
+changes-requested has ever been nudged, and the ladder needs a current review to
+count from. Nudging someone about a three-week-old review of a branch that has
+since diverged is asking them to answer something that no longer describes their
+PR.
+
+The standing ladder, once a current review exists: under 2 days nothing · 2+ days
+**one nudge, ever** · 7+ days after that nudge with no author activity, close.
+Author activity means a commit, a comment or a review reply — CI runs, bot
+comments and base-branch churn are not responses.
 
 ## What every close says
 
