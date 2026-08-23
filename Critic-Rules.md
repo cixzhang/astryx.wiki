@@ -941,6 +941,37 @@ This is where React effects get caught. Standing preference: effects are
 limited, layout effects especially — correct the DOM in the event handler
 instead. A PR that adds one should say why an event handler could not do it.
 
+**The worked example: Table sorting.** `useTableSortableState` is what "clean"
+looks like on all four questions, and it is the best thing to read before
+judging someone else's:
+
+```
+sortedData = useMemo(() => sortData(data, sort, comparatorsRef.current, collator),
+                     [data, sort, collator])
+```
+
+Three separate defences, each against a different way an identity leak turns
+into O(n log n) per render:
+
+1. **`comparators` is held in a ref, not a dep.** Consumers pass it as an inline
+   object literal, so it changes identity every render — as a dep it would
+   re-sort on every render forever. The cost is real and worth knowing: a
+   comparator swapped mid-life is not picked up until `data` or `sort` changes.
+   That trade is deliberate.
+2. **`collator` IS a dep** — so its stability is load-bearing. `useCollator`
+   memoizes by destructuring options into scalar deps rather than keying on the
+   options object, which is exactly why an inline `useCollator({numeric: true})`
+   does not defeat it.
+3. **`onSortChange` is held in a ref too**, so an inline arrow callback does not
+   rebuild `sortConfig`.
+
+**The general finding this teaches:** an unstable value returned from a hook is
+not a style problem, it is a performance bug at whatever scale its consumer
+works at. One unmemoized return from `useCollator` would re-sort every row of
+every table on every render, and nothing would look wrong — no error, no visual
+tell, just a slow table. When a diff touches a hook's return value, ask what
+memoizes downstream of it.
+
 ### R19 — The low-risk class, and what it is for
 the maintainer: *"The lowest risk PRs are ones that don't change the API surface and don't
 regress behaviors or performance."*
@@ -1003,3 +1034,43 @@ the same frame it writes — that is a forced reflow per event.
 
 So the review's question is never "why is this touching the DOM" but **"who owns
 this value?"** One owner is fine, either owner. Two owners is the finding.
+
+### R18c — O(N) work on a common flow needs a perf test, and the repo already has the shape
+the maintainer: *"we should just recommend having perf tests where we need it, typically
+for O(N) operations we should require some perf test for common user flows."*
+
+**Recommend, not demand — except when both halves are true:** the work is O(N) or
+worse in something a user can grow (rows, items, tokens, nodes), **and** it sits
+on a flow they hit constantly (typing, sorting, selecting, scrolling, expanding).
+Then it is required, and the review says so.
+
+O(N) on a rare flow is a recommendation. O(1) on a hot flow is nothing. It is the
+pair that earns the test.
+
+**The convention exists — point at it rather than inventing one.** Five already
+live in the repo:
+
+```
+packages/core/src/Table/Table.perf.test.tsx
+packages/core/src/Table/plugins/{pagination,selection,tree}/*-perf.test.tsx
+packages/core/src/Markdown/parser.perf.test.ts
+```
+
+`*-perf.test.tsx`, colocated, and excluded from the build by
+`packages/core/package.json`'s `build:esm` ignore list — so a new one costs
+nothing shipped.
+
+**They assert RENDER COUNTS, not milliseconds.** That is the whole trick and it
+is why they work in CI: *"only the row whose selection state changed re-renders
+— not all rows in the table body"* is a deterministic assertion. A wall-clock
+budget is flaky on shared runners and gets deleted within a month. Never ask for
+one; ask for the invariant.
+
+So the ask has a shape: **name the invariant, not a number.** "Changing one row's
+selection re-renders one row." "Typing a character does not re-parse the whole
+document." "Re-sorting does not re-render unchanged rows."
+
+**A real gap, if it comes up:** `useTableSortableState` has no perf test, though
+sorting is the O(n log n) operation in Table and its memoization is three
+deliberate defences deep (R18). Pagination, selection and tree are covered; sort
+is not. Worth asking for if a diff touches it.

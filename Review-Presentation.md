@@ -139,6 +139,9 @@ this skeleton:
 - **Listeners** — document/window, observers, and whether they are torn down
 - **Layout** — forced sync reflow, animation off the compositor
 - **Bundle** — new dependency or size delta
+- **Perf test** — required when the work is O(N) in something a user can grow
+  AND sits on a flow they hit constantly. Convention: `*-perf.test.tsx`,
+  colocated, asserting render counts rather than milliseconds.
 
 ## Risk class
 <low-risk | needs judgement> — low-risk requires all three: no new API surface,

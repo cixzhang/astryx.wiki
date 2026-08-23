@@ -297,6 +297,16 @@ What this costs at runtime, answered even when the answer is nothing:
 - **Layout** — forced synchronous reflow (reading `offsetWidth` and friends
   mid-render), animation off the compositor
 - **Bundle** — a new dependency, or a meaningful size delta
+- **Perf test** — O(N) or worse in something a user can grow (rows, items,
+  tokens), on a flow they hit constantly (typing, sorting, selecting,
+  scrolling)? Then a perf test is required, not suggested. The repo's convention
+  is `*-perf.test.tsx` colocated and build-excluded, and they assert RENDER
+  COUNTS, never milliseconds — ask for the invariant ("one row changes, one row
+  re-renders"), never a time budget.
+- **Downstream memoization** — when the diff changes what a hook RETURNS, ask
+  what memoizes on it. `Table`'s sort is memoized on `[data, sort, collator]`,
+  so one unstable return from `useCollator` re-sorts every row on every render,
+  silently. Read `useTableSortableState` for what clean looks like.
 
 "Nothing" is a fine answer and it is still an answer. If you did not look, say
 you did not look.
