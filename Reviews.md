@@ -13,6 +13,8 @@ posted, and what changed before posting.
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
 | [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone di | HelloOjasMutreja | approve | 1 | merged |
+| [#5344](Review-5344) fix(selector): in-listbox dividers as presenta | gonzoblasco | declined | 1 | closed |
+| [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone  | HelloOjasMutreja | approve | 1 | merged |
 | [#5363](Review-5363) fix(Table): a plugin can suppress a body cell's | ours (+ernestt) | approve | 1 | merged |
 | [#5350](Review-5350) fix(DateInput): clearing on touch no longer jum | imdreamrunner | draft only | 1 | merged |
 | [#5310](Review-5310) feat(Table): let useTableSelection opt out of  | ernestt | approve | 1 | merged |
