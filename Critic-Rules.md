@@ -1946,3 +1946,55 @@ Two reasons this is a rule and not a courtesy:
 
 Never use it as a deflection — *"take it to Discord"* in place of an answer the
 review owes. The link is in addition to the answer, and the answer comes first.
+
+### R22 — A feature PR: the loop does the work, she makes the call
+Today the loop's handling of a new feature is implicit — R19 keeps it out of the
+low-risk class, so the sweep drafts rather than posts. That is the right routing
+and a bad answer, because it says what NOT to do and nothing about what to
+produce. **A feature review's job is not a verdict. It is to make her decision
+cheap.**
+
+Cindy: *"New features being delivered almost always need human judgement right
+now."* Almost always, not always — so the loop still has to say which kind it is.
+
+**Split the review at the line between verifiable and taste.**
+
+| the loop OWNS — decide these, do not ask | she OWNS — do not decide these |
+|---|---|
+| Does it work, in a real browser, on the far side of every branch | Do we want this capability at all |
+| Is the implementation sound — effects, ownership, perf, a11y | Is this the right tier: prop vs hook vs provider vs primitive |
+| Does the API compile, compose, and read well in a builder's hands (R1g-api) | Does the surface earn its permanence when the class is arguable |
+| Is there a class, and who are its other members (R1g-surface) | Naming, and where the behavior belongs |
+| Everything already in the slots | Roadmap: do we want it *now* |
+
+**Never hand her a taste question you could have answered, and never answer one
+that is hers.** The second is the expensive error: a loop that rules on tier or
+naming teaches contributors a precedent nobody set.
+
+**What a feature draft must contain, beyond the slots:**
+
+1. **The API held in a builder's hands** — R1g-api. Write the call site a
+   consumer writes, not the diff. Most API findings only appear here.
+2. **The class, named or refused.** Other real members, or "one case, and here is
+   the second one I looked for and did not find."
+3. **The alternatives, priced.** The two or three shapes this could have taken
+   and what each costs — the prop that already nearly does it, the hook, the
+   composition. She is choosing between shapes, so hand her the shapes.
+4. **THE QUESTION** — one sentence, at the end, naming exactly what you could not
+   settle and why it is hers. If you cannot write it in one sentence, you have
+   not finished the analysis.
+5. **Everything verifiable, already settled.** She should never have to ask "does
+   it work?" — that answer is above, with evidence.
+
+**The verdict on a feature is one of three**, and it is stated:
+
+- **approve** — it works, the class holds, the shape is house-standard. Rare,
+  and legitimate: a feature is not automatically hers.
+- **request changes** — something is wrong on an axis the loop owns. Ship it.
+- **hold for her** — the only open question is taste (R3e's shape). Post nothing
+  on the PR. **Say so on the PR only if the author is waiting** — one line: this
+  needs a maintainer's call on X, here is when. Silence is the failure.
+
+**Never let "needs judgement" become "not reviewed."** A feature draft that
+reaches her with the browser work undone has spent her time on what the loop was
+for. The measure of a feature review is that her part takes two minutes.

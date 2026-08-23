@@ -80,9 +80,10 @@ cannot see.
 reach a comment (R12c). Every finding is translated into what it costs a person.
 
 **Depth, from the kind of change:** bug fix → evidence broken and fixed, plus a
-code-smell pass · new feature → every automatable check, then judgment on what it
-touches · new component to core → full audit with visual evidence · to lab →
-deliberately lax, flag for the promotion gate.
+code-smell pass · **new feature → every automatable check, then split the review
+at the taste line: settle everything verifiable, hand her the shapes and ONE
+question (R22)** · new component to core → full audit with visual evidence · to
+lab → deliberately lax, flag for the promotion gate.
 
 ### (a) Syntactic — what the diff literally touches
 The rubric's own trigger table, used as written: `themeProps` → §2 · `aria-*` or
