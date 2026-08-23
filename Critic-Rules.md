@@ -1941,6 +1941,49 @@ leave a contributor to infer it from silence or from their PR going stale, and
 never let both sit open for weeks because neither review wanted to own the
 comparison — which is the actual failure mode this rule exists to prevent.
 
+### R6e — Closing a superseded PR: the leftovers need a USER, not just a difference
+Cindy, on [#4839](https://github.com/facebook/astryx/pull/4839): *"The most
+important piece is to understand the user impact. Why does it matter to get the
+extra pieces in? How does that improve the product?"*
+
+The pull on a superseded close is to diff loser against winner and hand over
+whatever the loser had that the winner lacks, so that nothing is "lost". It feels
+like diligence. **It is R28 committed from the other side** — a mechanism with no
+established need, except now we are the ones proposing it, in a close comment, to
+someone whose PR we are shutting.
+
+**A leftover earns a handover only when you can name who it reaches.** Same
+discipline as a JUDGEMENT finding: write the `→` line, with a reachable state on
+the end of it. If you cannot, it is not a handover, it is trivia — and shipping
+trivia inside a close makes work for the next person and pads the comment where
+the reason should be.
+
+**Count it. Do not reason about it.** #4839 was closed as superseded by
+[#4863](https://github.com/facebook/astryx/pull/4863), and the diff left two
+genuine survivors: `.m4v` missing from `VIDEO_EXTENSIONS`, and
+`DEMO_ASSET_PATTERN`'s `[\w-]+\.(\w+)` reading the extension off the *first* dot,
+so `clip.min.mp4` is judged on `min`. Both real. Both correctly described. Then
+the count: **150 `/template-assets/` references in the repo, zero with a second
+dot, zero `.m4v`, one video asset total.** Neither survivor reaches a single
+person today. Two minutes of `git grep` turned a confident handover into a clean
+close.
+
+**What the leftovers are actually good for is diagnosing the WINNER.** The two
+here share a shape worth naming: an unrecognised extension falls through to the
+image branch, so the failure is *silent* and points toward broken. That is a
+finding about the guard on `main` — it belongs in an issue about the guard, never
+as a reason to keep someone else's PR open. Separate the observation from the PR
+that happened to surface it.
+
+**Say the measurement in the close.** A contributor who found a real edge case is
+owed the difference between "we checked, and it reaches nobody today" and
+silence. The first tells them their eye was good; the second reads as a
+brush-off, and they are the only person who can tell us we measured the wrong
+thing.
+
+Applies to every close on relevance grounds, not just superseded ones — the
+`Aged-PRs` Step 2 sweep runs on exactly this test.
+
 ### R21 — If only CI is left, arm auto-merge; then sweep it at the end
 Cindy: *"5325 can arm automerge if we just need to wait for CI. In the nightly we
 may want to check it over at the end to see if it merged, and if not we make sure
