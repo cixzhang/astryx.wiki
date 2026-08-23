@@ -79,6 +79,28 @@ wall-clock milliseconds, which our own R18c forbids and which would have passed
 all four variants. Assert the invariant instead: **blocks re-parsed per chunk**.
 See **R18c-cache**.
 
+**2. The #4163 doc-contract PRs each ship their own hand-written test — keep, or one derived gate?**
+Blocks 5 PRs: [#4315](https://github.com/facebook/astryx/pull/4315) ·
+[#4316](https://github.com/facebook/astryx/pull/4316) ·
+[#4317](https://github.com/facebook/astryx/pull/4317) ·
+[#4319](https://github.com/facebook/astryx/pull/4319) ·
+[#4320](https://github.com/facebook/astryx/pull/4320)
+
+Each adds a contract test asserting the prop names that same PR just added — a
+tautology at merge time, five copies of `getProps`, and no drift detection once
+the docs and the source diverge later. [#4163](https://github.com/facebook/astryx/issues/4163)'s
+own plan is a derived gate, like `check-theming-targets.mjs`. **The docs are
+worth landing either way; the test mechanism is the question.**
+
+- **a** land all five as-is — docs now, five tautological tests and five copies of the helper to unpick later
+- **b** land the docs, drop the tests, and file the derived gate — nothing guards drift in the gap ← *recommended, the tests do not do the job they look like they do*
+- **c** hold all five until the gate exists — docs wait on infrastructure nobody has scheduled
+- **d** land the docs and write the gate ourselves in the same pass — costs us the gate now
+
+*Raised 2026-08-23 by the batch-2 aged sweep.*
+
+---
+
 *Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
 "both units side by side" to "offsets derived from lines". Note the two halves of
 c have different justifications — **nested coverage is his own user's gap**
