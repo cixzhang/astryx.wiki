@@ -86,6 +86,14 @@ paragraph.
 
 - **Lead with the problem, never the ask.** "Could we make this one-shot?" makes
   the reader ask *why*. State the defect, then the fix, in that order.
+- **Every finding names who hits it and what they see.** Not a softening — it is
+  the test of whether the finding is worth making. Name the STATE they are in,
+  because that is what makes it checkable: "before any selection the control is
+  indistinguishable from a TextInput, and clicking it opens a listbox" — not
+  "the slot renders nothing when there's no value". A consequence you cannot
+  write in one clause is usually not a finding. For API and theming, the person
+  is the BUILDER: "whoever writes the next chart reaches for `currency('€')` and
+  it compiles" counts.
 - **Two or three findings, maximum.** Rank them and drop the rest.
 - **A code block beats a paragraph.** Show the shape, don't describe it.
 - **One `file:line` per finding.** A finding without a pointer makes the author

@@ -456,6 +456,33 @@ the sentence.
 the maintainer: *"can we lead with gratitude and talk about some problems in terms of
 real user impact instead of just code logic."*
 
+**Every finding names who hits it and what they see. No exceptions** (reaffirmed
+2026-08-23: *"I do like giving the user consequence clearly in review"*). Not a
+softening or a nicety — it is the test of whether the finding is worth making.
+A finding whose consequence you cannot write down in one clause is usually not
+a finding.
+
+The consequence has to be **concrete and reachable**: a person, in a state they
+can actually get to, seeing something specific. Not "this could cause issues",
+not "this may confuse users" — those are the same sentence with the content
+removed.
+
+| Not this | This |
+|---|---|
+| "the slot renders nothing when there's no value" | "before any selection the control is indistinguishable from a TextInput, and clicking it opens a listbox" |
+| "the guard swallows synthetic clicks" | "a screen-reader user activates the button and nothing happens" |
+| "locale is first, and Locale is string" | "a chart that looks fine in dev throws the first time a value crosses 1000" |
+
+Note what the right column does: it names the **state** ("before any
+selection", "the first time a value crosses 1000"). That is what makes it
+checkable rather than rhetorical — and writing it is often how you discover the
+state is unreachable and the finding is a nit.
+
+**Who counts as the person:** an end user for behavior and visuals; a BUILDER
+for API and theming findings — they are a real person hitting a real state too
+(R1g-api). "Whoever writes the next chart reaches for `currency('€')` and it
+compiles" is a user consequence.
+
 ### R2b — Say it the short way
 
 Her register is plain and unhedged: "Might need X." "Hmm some of this seems
