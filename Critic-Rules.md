@@ -1222,3 +1222,40 @@ When a diff adds or moves a bound, drive the value **past** it:
 This is the theming twin of the adversarial state pass. A component's states get
 walked as a matter of course; a theme's VALUES rarely do, and a floor is exactly
 where a theme override quietly stops being honored.
+
+### R12d — Never name a thing the reader cannot identify
+Caught on [#5317](https://github.com/facebook/astryx/pull/5317): *"the guard only
+wins when `grouped` is written second."* **Which guard?** The reviewer meant the
+new `transformColumns` wrapper. The author might work it out; anyone else reading
+the thread cannot, and the maintainer had to ask whether "guard" meant something in the
+code or something in the review process.
+
+**The test: could someone who has NOT just read the diff say what this refers
+to?** If not, name it once, then the short form is free.
+
+The failure is specific and it comes from the reviewer having the file open. A
+noun phrase with a definite article — *the guard, the shim, the stack, the
+wrapper, the fix, the flag, the ref, the new path* — reads as a shared referent
+while naming nothing. It is the most common way a draft reads as insider talk.
+
+| Reads as jargon | Names the thing |
+|---|---|
+| "the guard only wins when `grouped` is written second" | "plugin order decides whether the new `transformColumns` wrapper covers `rowStatus`" |
+| "the shim changed what it means" | "`hasActiveFocusTrapEscape` now returns true for any layer, not just a focus trap" |
+| "the stack owns Escape now" | "one document listener routes Escape to the top-most layer" |
+
+**Where the naming goes when it will not fit.** Under the word caps a full
+naming often does not fit in the summary — so put it in the inline, which has
+the anchor anyway, and keep the summary to the consequence. Never solve it by
+dropping the noun and leaving the reader with "this still crashes."
+
+**Three things this rule does NOT ban**, because they are the shared vocabulary
+and spelling them out is condescending: the repo's own exported names
+(`useLayer`, `themeProps`, `BaseProps`), house terms with one meaning
+(`changeset`, `light dismiss`, `theme target`), and a term the PR's own
+description already defines — cite it rather than redefining it.
+
+The same applies to a term the LOOP invented. Rubric ids are already banned in
+review prose (R12c); so is any internal shorthand from the brief or the critic —
+"the ossification bar", "the semantic table", "R14f". Those exist for the
+reviewer, never for the author.

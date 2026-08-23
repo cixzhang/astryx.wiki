@@ -98,6 +98,12 @@ paragraph.
 - **A code block beats a paragraph.** Show the shape, don't describe it.
 - **One `file:line` per finding.** A finding without a pointer makes the author
   hunt.
+- **Name the thing before you shorten it.** "The guard", "the shim", "the stack",
+  "the wrapper" read as a shared referent while naming nothing — the reviewer has
+  the file open and the reader does not. Could someone who has NOT just read the
+  diff say what it points at? If not, name it once (the inline is the place, it
+  has the anchor) and the short form is free after that. The repo's own exported
+  names and house terms are not jargon; loop shorthand always is.
 - **Merge conflicts get one sentence.** "Needs a merge with main; #NNNN landed
   today and this will conflict." Never a reconstruction of the history.
 
