@@ -93,6 +93,14 @@ finding.
    | **Visual** | does anything already on screen move, resize, recolor? |
    | **Theme** | do existing theme targets, tokens and overrides still resolve? |
 
+   On **Visual**, growth is the asymmetric case. Something getting smaller mostly
+   hides inside the footprint it already had; something getting **bigger** pushes
+   on everything around it, and the component's own story is the one place that
+   never shows it, because there it is alone on the page. If any outer dimension
+   grew, "Visual: no change" is unproven until it has been rendered with real
+   neighbours in a constrained parent. See **R15d** — and note it also drops the
+   PR out of the low-risk class.
+
    Visual and theme are the two a reviewer forgets to ask about, and they are
    exactly the ones that reach a user with no compiler saying anything.
 8. **The review text comes last**, quoted — so the summary is judged before the
