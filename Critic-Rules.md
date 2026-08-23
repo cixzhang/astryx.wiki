@@ -2349,6 +2349,18 @@ reviews it — thoroughly, with everything the slots ask for — and then **hand
 over.** No approve-and-merge, no auto-merge, no "approved, awaiting merge" that
 quietly becomes a merge.
 
+**"At least never automatically."** The gate is on *unattended* merging, not on
+merging. If Cindy reads the review and says land it, it lands — that is her call
+and always was. What the loop may never do is **approve a subsystem and arm
+auto-merge**, or merge it because CI went green and nothing objected. The
+difference is whether a person chose, and for an architecture a person has to
+choose.
+
+So on a subsystem the loop's terminal state is **"reviewed, recommended, waiting
+on you"** — a real verdict with a real recommendation, not a shrug. Say plainly
+whether you would land it. Withholding the recommendation to seem cautious just
+makes her do the reading too.
+
 **The tells that a diff is a subsystem, not a change:**
 
 - it introduces a **concept the system does not have yet** — virtualization,
