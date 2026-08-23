@@ -235,6 +235,36 @@ else would use this?"* If the author has an answer, the class exists and you
 have learned it. If they do not, they have just discovered the same thing you
 did.
 
+**"Nice to have" is a confession, and the tell is that no journey is written.**
+Cindy, on our own [#5363](https://github.com/facebook/astryx/pull/5363), which
+carried a hook accessor nobody had asked for: *"the main problem is the PR states
+it as nice to have and provides no user journey for using it with other plugins
+so cannot prove it's fit for purpose."*
+
+Two things are being said there, and the second is the sharper one:
+
+- **A PR that pitches its own addition as optional has already told you it does
+  not have a class.** Nobody writes "nice to have" about the thing the fix needs.
+  The phrase — or "could be useful", "while we're here", "for convenience" — is
+  the author's own honest signal, and it is enough on its own.
+- **Without a journey, the surface cannot be shown fit for purpose at all.** Not
+  "unjustified" — *unevaluable*. A class is named by walking one member end to
+  end: here is the plugin, here is what it does, here is the line where it calls
+  this and what breaks without it. Absent that, nobody can tell whether the shape
+  is right, whether the type is right, or whether it composes with what already
+  exists. You are not withholding approval because the case is weak; you are
+  saying there is nothing to review.
+
+So the ask is concrete and small: **write the journey, or drop it.** One worked
+example with a real second consumer, or the field comes out and comes back when
+the second case is real. That is a cheaper request than it sounds, and the
+answer usually arrives as a deletion.
+
+**This binds our own PRs hardest.** A fix we wrote has no outside reviewer, and
+an accessor bolted onto a bug fix is the easiest surface in the world to ship by
+accident — it looks like tidiness. It also makes the fix un-revertable: pull the
+fix later and you are making a breaking change to the thing that rode along.
+
 ### R1g-api — Hold the new API in a builder's hands before judging it
 The full-experience walk is not only for behavior; it is how you test an API
 shape. Write the code a consumer would write, with the new prop, and ask the
