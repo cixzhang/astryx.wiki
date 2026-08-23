@@ -191,11 +191,57 @@ five in the changes-requested bucket.
 
 Spread them, and write each one to its own PR.
 
-## After the cleanup
+## After the cleanup — the nightly's standing quota
 
-This runs **once**. Then the nightly holds the line with the same tests, on a
-much smaller flow — the ladder in Track 2 and the triage in Track 3 are already
-part of the sweep's standing instructions.
+The backlog is not the real problem. **Inflow is ~30 PRs/day and outflow ~22, so
+the queue grows +8/day on its own.** Clear 64 aged PRs and change nothing else
+and there are 64 new aged PRs in eight days.
+
+So the aged work does not get its own project — **it becomes part of the main
+nightly**, with a quota that covers both jobs. Cindy: *"The hard ones should
+become part of the main nightly and we should find a good number of reviews it
+should do between handling incoming ones and cleaning the backlog."*
+
+### The number
+
+**18 reviews a night: 12 incoming, 6 backlog.**
+
+| | per night | why |
+|---|---|---|
+| **incoming** — opened in the last 72h | **12** | 30/day arrive and most need nothing from us; 12 is the share that reaches a real review |
+| **backlog** — opened ≥14 days ago | **6** | clears the 37 hard ones in ~6 nights, and holds the line after |
+| of the 18, **features** | **max 2** | features are where rulings come from — ~62% of them produce one, against 0% for fixes. More than 2 floods the ruling queue past its cap of 3 |
+| of the 18, **closes** | **max 10** | a contributor watching several of theirs close at once learns the project is automated and hostile |
+
+**Backlog before incoming when the night is short.** An incoming PR that waits a
+day is fine; the backlog is what nobody ever gets to, which is how it became a
+backlog.
+
+### Why 18 and not more
+
+A measured full loop run is **13–21 minutes**, and the Mac caps at **two
+measuring agents** (Storybook builds compete). 18 × ~17 min ÷ 2 ≈ **2.5 hours**
+of wall clock. That fits a night. 30 would not, and a rushed review is worse than
+no review — **we are goaled on good reviews, not throughput.**
+
+Most incoming PRs are not 17 minutes: docs and small diffs settle in ~5 without a
+browser. Scale the evidence to the claim, and the 12 incoming cost far less than
+the 6 backlog ones.
+
+### The quota is a target, not a contract
+
+- **A PR that needs real work gets it**, and the count drops that night. Say so
+  in the report.
+- **Never pad to reach 18.** A night that reviewed 9 carefully beats one that
+  reviewed 18 badly. Report what you protected, not how many you touched.
+- If the queue is clean, **do fewer** and spend the time on the family fixes and
+  system findings the reviews turned up.
+
+### Report the two numbers
+
+Every run reports **incoming reviewed / backlog reviewed**, and the aged count
+remaining. That is how we find out whether 12/6 is the right split — if the aged
+number is not falling, the split is wrong, not the people.
 
 ## Decisions
 
