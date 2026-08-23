@@ -1170,3 +1170,55 @@ A high change-impact with low finding-impact means approve and move on. Low
 change-impact with a high finding-impact — a knob nobody uses yet that will be
 permanent surface once they do — is exactly the R1g-surface case, and the two
 slots make the mismatch visible on the page.
+
+### R16d — Anything in BREAKING that is not "no" must reach JUDGEMENT
+A slot that records a break and a verdict that never mentions it is the loop
+talking to itself. Found on [#5352](https://github.com/facebook/astryx/pull/5352):
+the draft wrote *"Theme — one real change. A theme setting `dialog: {padding: 0}`
+used to get 0 on a fullscreen Dialog; the `max()` floor now forces the safe-area
+inset back in"* — and then posted "fine to merge as is" with three unrelated
+nits. The finding was **already in the draft** and never reached a human.
+
+**The gate:** for each of the three axes, if the answer is anything but "no",
+it appears in JUDGEMENT as either
+
+- a numbered finding with its `→` consequence, or
+- one explicit line saying why it is not worth raising — *"visual: 5px narrower
+  below 444px, deliberate and matches the spacing token"*
+
+Silently dropping it is a FAIL. The slots exist to feed the verdict; a slot that
+only feeds the hand-off is decoration.
+
+Same for PERFORMANCE: a real cost recorded there and absent from the verdict is
+the same defect.
+
+### R14f — A clamp is invisible at the default. Test the far side of it.
+Why the [#5352](https://github.com/facebook/astryx/pull/5352) theme break was
+missed by one pass and caught by the other, and it was not routing:
+
+```
+max(token, env(safe-area-inset-left, 0px))
+
+measured the default:  max(16px, 0) = 16px   → "resolves through it" ✓
+the adversarial value: max(0px,  0) = 0px
+on a notched device:   max(0px, 44) = 44px   → the theme's override stops winning
+```
+
+**A `max()`, `min()`, `clamp()` or any floor/ceiling only changes the answer when
+the input is on the far side of it.** That is what a clamp IS. Testing it at the
+default value can never reveal what it does, and returns a confident "no change"
+every time.
+
+When a diff adds or moves a bound, drive the value **past** it:
+
+| The change | The value to try |
+|---|---|
+| `max(token, …)` floor | a theme or prop setting the token BELOW the floor — 0 is usually the one |
+| `min(…, limit)` ceiling | a value above the limit |
+| `clamp(a, x, b)` | both a and b, not just x |
+| a new default | the value someone would set to opt OUT of it |
+| a media-query breakpoint | one pixel either side, not the middle |
+
+This is the theming twin of the adversarial state pass. A component's states get
+walked as a matter of course; a theme's VALUES rarely do, and a floor is exactly
+where a theme override quietly stops being honored.

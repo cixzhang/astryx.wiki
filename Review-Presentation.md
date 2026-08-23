@@ -35,7 +35,9 @@ from the barrel. Or "no API change".
 **Ossification.** *(only when either of the two above is not "none")* Which class
 of problems does this serve, and who else is in that class?
 
-**Breaking.** API: … · Visual: … · Theme: …
+**Breaking.** API: … · Visual: … · Theme: … — anything not "no" must appear in
+Judgement, as a finding or as one line saying why not. Test the far side of any
+`max()`/`min()`/`clamp()`/new default: a bound is invisible at the default value.
 
 **Performance.** Render · Listeners · Layout · Bundle — or "nothing".
 
@@ -156,6 +158,9 @@ Or "no new theme targets".
 - **API** — …
 - **Visual** — …
 - **Theme** — …
+
+Anything not "no" must reach Judgement. A bound (`max`, `min`, `clamp`, a new
+default, a breakpoint) is invisible at the default value — test past it.
 
 ## Performance & resources
 - **Render** — new effects, subscriptions, work in render, unstable deps. An

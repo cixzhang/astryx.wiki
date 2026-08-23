@@ -318,7 +318,16 @@ an existing component or shipped case that would use this same prop or target.
   later breaks silently
 
 ### BREAKING
-Three axes, each answered even when the answer is no:
+Three axes, each answered even when the answer is no. **Anything that is not
+"no" has to reach JUDGEMENT** — as a numbered finding, or as one line saying why
+it is not worth raising. A break recorded here and absent from the verdict never
+reaches a human.
+
+**Test the far side of any bound.** A `max()`, `min()`, `clamp()`, a new default
+or a new breakpoint only changes the answer when the input is past it — that is
+what a bound is. `max(token, env(safe-area-inset-left, 0px))` measured at the
+default 16px says "no change"; measured with a theme setting 0 it says the
+override stops winning. Drive the value past the bound, not through the middle.
 - **API** — does an existing call site stop compiling or change meaning?
 - **Visual** — does anything already on screen move, resize, recolor?
 - **Theme** — do existing theme targets, tokens or overrides still resolve?
