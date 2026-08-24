@@ -3872,6 +3872,54 @@ Two consequences worth stating:
   argument, and it converts "I think" into "this is how the system works",
   which is the difference between a preference and a finding.
 
+### R33 — "Do we want this at all?" is a human step. The loop never answers it.
+
+[#4327](https://github.com/facebook/astryx/pull/4327) added a `shape` prop to
+Avatar. It was well built, and it had **design review**. It merged unattended,
+and Cindy would have held it:
+
+> *"I'm missing a human judgement step of deciding 'should the avatar have this
+> prop/feature' which should have been human in the loop not the agent merging."*
+
+**Design review is not that question.** A design owner answers *does this look
+right, is this the right treatment* — a good approval on the thing as drawn. It
+does not answer *should this component grow this capability*, which is a
+system-shape question about surface, precedent and what the next request will
+cite. **A design approval is not a proxy for it, and reading it as one is how
+this merged.**
+
+The loop cannot answer it either. Every input the loop has — the diff, the
+siblings, the conventions, the measurements — describes the thing that exists.
+Whether the system *wants* a new capability is a judgement about a future nobody
+has measured. R1g-surface tells you a new prop must serve a class rather than one
+case, which filters the obviously-wrong ones; it does not tell you that a
+well-formed, class-serving prop is one we want.
+
+**So: a PR that adds capability never merges unattended.** It gets a full review
+and `MERGE: hold(new capability — wants a want-it decision)` (R31). Concretely,
+any of:
+
+- a new prop, or a new accepted value on an existing one
+- a new exported component, hook, or type
+- a new variant, mode, or named preset
+- a new theme target — permanent surface the moment a theme reaches it
+- a new behaviour a caller can opt into
+
+**What is NOT new capability, and still merges on a clean loop:** a defect fixed
+against the existing contract, a test, a doc, a token substitution, a11y wiring,
+a performance fix that changes no contract. That is the same line the nightly
+audit already runs on — *an audit PR is never breaking and never adds API* — and
+it holds here for the same reason.
+
+**Say what you would decide, then hold anyway.** A hold with no recommendation
+makes her do the whole thing; a hold that says *"I'd take it — it serves the
+class, `Badge.shape` is the precedent, and the name matches"* costs her one word.
+The point is that the word is hers.
+
+The failure this prevents is quiet and expensive: surface is frozen the moment it
+ships, so an unwanted prop is not a revert but a deprecation cycle. **Merging it
+takes seconds and unmerging it takes a major version.**
+
 ### R32 — Verify the CLASS, not the case in front of you
 
 Three approvals were retracted on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321),
