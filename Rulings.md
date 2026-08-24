@@ -44,64 +44,8 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 
 ## Open
 
-**1. Markdown source position — which spelling does the parser take?**
-Blocks [#5290](https://github.com/facebook/astryx/pull/5290) (lexs, contributor,
-open) · settles [#5154](https://github.com/facebook/astryx/pull/5154) (Cindy's
-draft) · settles whether `<Markdown>` can ever emit positions
-
-Two PRs add "where did this block come from" to the same parser: `range` as
-character offsets, vs `position` as `{startLine, endLine}`. They conflict in
-`parser.ts` — whichever lands second is a rewrite.
-
-**R6b applies**: the second is the maintainer's own in-flight design, so this is
-not arbitration between peers. The real question is *does the contributor's case
-change the design, and when does it land* — not *pick a spelling*.
-
-- **a** offsets win — take `range`, drop `position`. **Costs the nested case:** a
-  blockquote child's text is not contiguous, so no `[start,end)` addresses it
-- **b** lines win — take `position`. **Costs streaming:** the draft kills the
-  incremental cache, 71.8ms vs 34.9 on a 14k doc, 2× and growing
-- **c** one option, both units, **offsets derived from the line span** — four
-  numbers, nested blocks get lines only. Measured free: 36.7ms vs 36.2 for
-  offsets alone. Build on #5290's incremental path ← *recommended, one concept
-  one spelling*
-- **d** land both — `BlockNode` carries `range` and `position` forever
-
-**Whichever way this goes, the PR owes a perf test** (Cindy, 2026-08-23: *"because
-this has perf impact we should install perf tests"*). The risk here is a **lost
-incremental cache**, not slowness — the draft's shape is 2× and growing on a 14k
-document because it invalidates every chunk. `parser.perf.test.ts` today asserts
-wall-clock milliseconds, which our own R18c forbids and which would have passed
-all four variants. Assert the invariant instead: **blocks re-parsed per chunk**.
-See **R18c-cache**.
-
-*Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
-"both units side by side" to "offsets derived from lines". Note the two halves of
-c have different justifications — **nested coverage is his own user's gap**
-(copying one bullet out of a list gets the whole list), while **line numbers
-serve only the consumer we would be closing**.*
-
-**2. The #4163 doc-contract PRs each ship their own hand-written test — keep, or one derived gate?**
-Blocks 5 PRs: [#4315](https://github.com/facebook/astryx/pull/4315) ·
-[#4316](https://github.com/facebook/astryx/pull/4316) ·
-[#4317](https://github.com/facebook/astryx/pull/4317) ·
-[#4319](https://github.com/facebook/astryx/pull/4319) ·
-[#4320](https://github.com/facebook/astryx/pull/4320)
-
-Each adds a contract test asserting the prop names that same PR just added — a
-tautology at merge time, five copies of `getProps`, and no drift detection once
-the docs and the source diverge later. [#4163](https://github.com/facebook/astryx/issues/4163)'s
-own plan is a derived gate, like `check-theming-targets.mjs`. **The docs are
-worth landing either way; the test mechanism is the question.**
-
-- **a** land all five as-is — docs now, five tautological tests and five copies of the helper to unpick later
-- **b** land the docs, drop the tests, and file the derived gate — nothing guards drift in the gap ← *recommended, the tests do not do the job they look like they do*
-- **c** hold all five until the gate exists — docs wait on infrastructure nobody has scheduled
-- **d** land the docs and write the gate ourselves in the same pass — costs us the gate now
-
-*Raised 2026-08-23 by the batch-2 aged sweep.*
-
----
+*Every blocked PR below re-checked against GitHub 2026-08-24 05:00 UTC — all
+still open, all still blocked for the reason stated.*
 
 **3. Does the edge-adjustment family take a second mechanism, and what is it called?**
 Blocks [#4590](https://github.com/facebook/astryx/pull/4590) (jiunshinn, `isEdgeAligned` on List)
@@ -117,7 +61,7 @@ butter already does that on eight targets.
 - **c** both, explicitly scoped — a second mechanism on a public prop, permanently
 - **d** hold until a second consumer needs edge alignment
 
-*Raised 2026-08-23 by the batch-3 aged sweep.*
+*Raised 2026-08-23 by the batch-3 aged sweep. [#4590](https://github.com/facebook/astryx/pull/4590) still open, request-changes standing, last touched 2026-08-23 20:58 UTC.*
 
 ---
 
@@ -131,6 +75,8 @@ mechanism already exists, and this adds a per-component prop instead.
 - **b** take the prop, name it consistently with the family ← *recommended only if the container mechanism genuinely cannot reach a tab bar*
 - **c** both, scoped — a second spelling on public surface, permanently
 - **d** close it; not enough demand to settle the mechanism yet
+
+[#3938](https://github.com/facebook/astryx/pull/3938) still open, request-changes standing, last touched 2026-08-24 01:08 UTC.
 
 **Rule 3 and rule 4 are the same question twice** — a per-component prop vs an
 existing container-level mechanism, for edge/bleed alignment. Answer them
@@ -149,44 +95,7 @@ waiting 10 days.
 - **b** full cell navigation now — correct against the ARIA pattern, larger, and the author has not signed up for it
 - **c** row focus, and say plainly in the docs that it is v1 ← *recommended, ships the accessible thing without promising the rest*
 
-*Raised 2026-08-23 by the batch-1 aged sweep.*
-
----
-
-**6. Does the dismissal stack ship with the hover-layer machinery, or without?**
-Blocks [#4881](https://github.com/facebook/astryx/pull/4881) (ours, +3173/−346, 18 files) · decides whether it makes 0.5.0
-
-Your sizing question from 16 Aug, now answerable. The review pass came back clean
-at round 2 — **13 scenarios measured two-sided in Chromium, 6 improve, 0
-regress.** On `main` today a modal-in-modal loses both, a `required` dialog lets
-the host behind it close, and **a Lightbox or MobileNav over a `required` dialog
-is keyboard-unclosable.** All fixed.
-
-**Tooltip and HoverCard are the only two needing the presence-at-press-time
-machinery.** Everything else is green without it. So:
-
-- **a** ship whole — the four real bugs fixed together, one migration, largest diff
-- **b** ship without the hover layers, add them after — smaller, but Tooltip-in-Dialog stays broken and the stack has an exception in it from day one
-- **c** ship whole into 0.5.0 ← *recommended, the unclosable-modal bugs are live today*
-- **d** hold it out of 0.5.0 entirely — nothing regresses, everything stays broken another cycle
-
-Note the release is currently cutting **0.4.8, not 0.5.0** — every changeset on
-main is `patch` and [#5255](https://github.com/facebook/astryx/pull/5255)'s minor
-is unmerged. That is a separate decision but it lands on the same Monday.
-
-**Second half of the same question: does it land as ONE piece?** Six components
-adopt the stack; **six more layers still own their own Escape** — BottomSheet,
-BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu,
-PowerSearchEditPopover. A stacked layer inside an unstacked one is the
-double-dismiss the stack exists to fix (mechanism named, not yet measured). And
-[#5322](https://github.com/facebook/astryx/pull/5322) merged today put a
-hand-rolled IME guard in BottomSheet, which is one of the six.
-
-If the answer is "one piece", **#4881 wants an integration branch** (R26b) and
-the six migrations go into it. If it is "incrementally", the six need to be
-tracked now rather than discovered later.
-
-*Raised 2026-08-23 after the #4881 review-until-clean pass.*
+*Raised 2026-08-23 by the batch-1 aged sweep. [#4690](https://github.com/facebook/astryx/pull/4690) still open at 2026-08-24 05:00 UTC — the clock is still running.*
 
 ---
 
@@ -211,7 +120,7 @@ one problem. It posed two, and separating them removed the ruling:
 Cindy: *"The former is something to fix, the latter is not a guarantee in our
 contract a test should rely on."*
 
-Posted as request-changes asking which problem is being solved. **What may still
+[#5288](https://github.com/facebook/astryx/pull/5288) is still open with that request-changes standing (2026-08-23 23:08 UTC). Posted as request-changes asking which problem is being solved. **What may still
 need a ruling later, and only if lexs says `components` does not serve him: do we
 owe a round-trip path at all?** Much smaller than the original question.
 
@@ -241,11 +150,43 @@ what the two dead attempts were really waiting on.*
 
 ---
 
+**9. Six layers still own their own Escape — one integration branch, or six tracked PRs?**
+Blocks nothing today · [ruling 6](#decided) answered its parent, not this half
+
+[#4881](https://github.com/facebook/astryx/pull/4881) merged whole on 2026-08-24
+without them, so *"does it land as one piece"* was answered **incrementally** — by
+events, not by choice. Six layers still own their own Escape: BottomSheet,
+BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu,
+PowerSearchEditPopover. **A stacked layer inside an unstacked one is the
+double-dismiss the stack exists to fix** (mechanism named, still not measured),
+and [#5322](https://github.com/facebook/astryx/pull/5322) put a hand-rolled IME
+guard into BottomSheet, one of the six.
+
+- **a** six PRs, one per layer, ordered by risk and tracked on
+  [Pre-release debt](Pre-Release-Debt) ← *recommended — the stack has already
+  shipped, so an integration branch has nothing left to integrate against*
+- **b** one integration branch (R26b) carrying all six — one migration for
+  consumers, one large review
+- **c** migrate a layer when it breaks — the double-dismiss stays live and gets
+  found by a user
+
+*Raised 2026-08-24 out of ruling 6's unanswered second half. Nothing on GitHub
+tracks the six today — [#3343](https://github.com/facebook/astryx/issues/3343) is
+the umbrella program, [#5168](https://github.com/facebook/astryx/issues/5168) the
+nearest live bug. Recorded on [Pre-release debt](Pre-Release-Debt) either way, so
+it cannot be lost while it waits.*
+
+---
+
 ## Decided
+
+*Answered by Cindy, or answered by what landed. Three moved here on 2026-08-24.*
 
 | # | question | ruling | the general rule behind it | now decided without asking | still needs asking |
 |---|---|---|---|---|---|
-| — | *(none yet — this page starts 2026-08-23)* | | | | |
+| **1** | Markdown source position — which spelling does the parser take? | **Offsets, opt-in — option a, not the recommended c.** [#5290](https://github.com/facebook/astryx/pull/5290) merged 2026-08-23 20:51: `range` behind `{sourceRanges: true}`, top-level blocks only, nested children carry none. [#5366](https://github.com/facebook/astryx/pull/5366) reshaped it to `{start, end}` an hour later. [#5154](https://github.com/facebook/astryx/pull/5154) closed | **When two spellings of one concept compete, the one that keeps the existing invariant wins.** Coverage bought with a lost cache is not free coverage. A second unit waits for a consumer the first is *shown* to fail, and new introspection ships opt-in and absent by default | Any "add a second unit for what we already emit" PR — lines beside offsets, ids beside paths: **no**, until the first spelling provably fails someone. And any new introspection surface: opt-in, or it is not additive | The nested case — a blockquote or list child carrying a range means threading a base offset through two recursive parses, a design change and not an addition. And whether `<Markdown>` emits ranges into the DOM at all ([#5290](https://github.com/facebook/astryx/pull/5290) deliberately left `data-md-range` out): new public surface, R1g-surface, a fresh ruling |
+| **2** | The [#4163](https://github.com/facebook/astryx/issues/4163) doc-contract PRs each ship their own hand-written test — keep, or one derived gate? | **Option b**, and she had already answered it hours earlier: *"Docs only good to merge as long as they're correct"*, then *"Docs don't need tests"*. [#4315](https://github.com/facebook/astryx/pull/4315) · [#4317](https://github.com/facebook/astryx/pull/4317) · [#4320](https://github.com/facebook/astryx/pull/4320) merged 01:24, [#4316](https://github.com/facebook/astryx/pull/4316) at 04:14; [#5382](https://github.com/facebook/astryx/pull/5382) deleted all five tautological tests (+0/−263). **The gate was never filed** | **Docs are graded on correctness, not on coverage.** A test written in the same PR as the thing it asserts proves only that the author typed both. Drift is caught by a gate *derived* from the source, or it is not caught | Every "should this docs PR carry a test" question: land it if it is correct. And a hand-written mirror of the source in any PR is a **finding**, not a merit | When the doc file is runtime input — consumed by the CLI or codegen — it is code and takes real tests. And who schedules the derived gate: still unfiled, now on [Pre-release debt](Pre-Release-Debt) |
+| **6** | Does the dismissal stack ship with the hover-layer machinery, or without? | **Option c — shipped whole.** [#4881](https://github.com/facebook/astryx/pull/4881) merged 2026-08-24 03:50 as `47d5160d`, **+3706/−394 across 22 files** (the ask said +3173/−346, 18 files). Its changeset is `[breaking]`/`minor`, so **the cut is 0.5.0, not 0.4.8**. Cindy: *"just classify it correctly don't try to game the versioning"* | **The changeset category describes what the change does to public meaning; the version follows the category, never the reverse.** A published prop whose name is unchanged and whose meaning is not **is breaking** — no codemod can carry that, so the changeset is the only warning a user gets | Any "can we call this a patch to stay in the line" question: no. Any meaning change to published surface: `[breaking]`, and it lands in the release breaking changes land in | Surface that is merged but **unreleased** is not covered — renaming it before the cut is free, and that is a different call. Release *timing* — which Monday a breaking stack cuts — stays hers |
 
 ## What each ruling bought
 
@@ -270,10 +211,22 @@ When ratifying, ask three things and write the answers into the row:
    its evidence is worse than the question it replaced.
 
 **The health metric: rulings asked per 10 PRs should fall over time.** It was
-measured at **~1.9 per 10** on 2026-08-23 (feat 62%, fix 0%) with 4 distinct
-questions behind 5 instances. If that number is flat after a month of rulings,
-the answers are being recorded but not generalised — the ledger has rows and the
-critic has no new rules.
+measured at **~1.9 per 10** on 2026-08-23 (feat 62%, fix 0%) — 12 blocked PRs
+across the 64 reviewed.
+
+**2026-08-24: 0.5 per 10.** Nine of those twelve came unblocked in one night —
+ruling 1 (2 PRs), ruling 2 (5), ruling 6 (1), ruling 7 dissolved (1) — leaving
+three blocked ([#4590](https://github.com/facebook/astryx/pull/4590) ·
+[#3938](https://github.com/facebook/astryx/pull/3938) ·
+[#4690](https://github.com/facebook/astryx/pull/4690)) against the same 64.
+
+**What moved it was answers landing, not questions going unasked.** One new
+question was raised (ruling 9), and it came out of an answered ruling's
+unanswered half — which is the honest way for the number to grow. The test of
+the three Decided rows is not that the number fell tonight; it is whether it
+stays low *because* those rows stopped the next questions from being asked. If
+it climbs back with questions the rows already answer, the ledger has rows and
+the critic has no new rules.
 
 ## Rulings already made in-session
 
