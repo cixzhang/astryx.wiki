@@ -787,6 +787,34 @@ by writing the line out.
 
 If none: say "no API change" in those words.
 
+#### Does it earn its permanence? (ossification)
+
+**Answer this for every line you just enumerated, not for the PR as a whole.**
+Surface is frozen the moment it ships: removing it later breaks, and changing
+its meaning later breaks *silently*, which is worse because no codemod can carry
+a meaning change (R1f-changeset).
+
+Three questions, and the first is the one that decides:
+
+1. **Class or single case?** Name at least one OTHER real member — a shipped
+   component or landed case that would use this same prop, value or target.
+   "Others might want it" is speculation. `SideNav.collapsible` made
+   `Banner.collapsible` a class; `radio-indicator-dot` made
+   `checkbox-indicator-check` one.
+2. **What already exists, and why does it not reach?** If an existing prop, target
+   or mechanism nearly covers it, the review's subject is why the near miss is not
+   enough — not whether the new thing is well built.
+3. **What does being wrong cost?** Name it concretely: a deprecation cycle, a
+   codemod, a silent meaning change, a target frozen on an element that later
+   moves.
+
+**A new CONCEPT fails this test by construction** — there is no other member,
+because the idea is new. That is not a reason to reject it; it is the trigger to
+send it to a human (see JUDGEMENT). Convention-matching cannot settle whether the
+system wants an idea it does not have.
+
+`no API change` closes this too — nothing new ossifies.
+
 ### USAGE  (only when API is not "none")
 **The smallest snippet that shows someone actually using it.** Not the signature
 again — the call site, as a builder would write it.
@@ -834,13 +862,6 @@ Same treatment — enumerate them, with the element each points at:
 A target is public surface too: once a theme reaches for it, its name AND the
 element it points at are frozen. If none: say "no new theme targets".
 
-### OSSIFICATION  (only when API or THEMING is not "none")
-**Class or single case?** Name at least one OTHER real member of the class —
-an existing component or shipped case that would use this same prop or target.
-"Others might want it" is speculation, not a class.
-- what already exists and why it does not reach
-- what it costs to be wrong: removing it later breaks; changing its meaning
-  later breaks silently
 
 ### BREAKING
 **Four axes, and all four are always answered.** A visual or behavioural break is
@@ -1189,10 +1210,11 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → IMPACT → API (with ossification) → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
 
-When API or theming is anything but "none", the ossification answer rides
-with it: which class does this serve, and who else is in that class.
+The ossification answer rides inside API: which class does this serve, and who
+else is in that class. A theming addition is API for this purpose — a target is
+public surface the moment a theme reaches it.
 
 Rules for the presentation:
 - Two to four sentences per slot, at most. This is the summary, not the brief.
