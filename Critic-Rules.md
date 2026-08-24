@@ -1114,6 +1114,27 @@ sandbox shell, an extension.
 The rule is not "distrust the report" — she was seeing something real. It is that
 the loop must name the surface it measured on.
 
+### R15-gate — The critic blocks a visual claim with no frame
+
+Applied to the draft, before it can be posted. Mechanical, no judgement needed:
+
+1. Read the REVIEW text and every inline. Mark each sentence that asserts
+   something a person would SEE — a thing is invisible, misaligned, clipped,
+   the wrong colour, jumps, overlaps, renders nothing.
+2. For each one, find the frame. Not a measurement, not a path in some other
+   section of the brief — **an image the reader of the comment can look at.**
+3. Any visual sentence with no frame is a FAIL. The fix is one of two things,
+   never a third: attach the frame, or delete the sentence and let the numbers
+   carry what they can.
+
+A `[BLOCKS]` finding that is visual and frameless is the strongest form of this
+failure — you are asking a contributor to stop and change their work on a claim
+you have not shown them. Hold the post rather than downgrade the finding.
+
+The tell in a draft: **"Frames below", "see the screenshots", "as the image
+shows" — with nothing embedded.** Grep your own text for those phrases before you
+post.
+
 ### R15b — A layer/overlay matrix must cover EVERY layer type
 Testing two Dialogs is not testing the layer system. Overlay behavior has to be
 exercised across the whole family, because the bugs live in the combinations the
@@ -1398,20 +1419,59 @@ This is the enforcement-specific form of R14: an assertion that a rule is
 valuable is not evidence; the hit list is.
 
 ### R15 — Layout/CSS claims need a matrix, not a pair, AND the frames must ship
+
+> **This is the loop's single biggest gap today.** Cindy, 2026-08-23: *"missing
+> screenshots is a key gap in reviews today."* Not a polish item and not one rule
+> among thirty — if you fix one thing about how this loop reviews, fix this. The
+> measurement below is what she is reacting to: four reviews posted that day, four
+> without a frame, by runs that had captured frames and looked at them.
+>
+> The failure is quiet, which is why it persists. A frameless review still reads
+> as thorough — it has numbers, `file:line`s and a verdict — so nothing about it
+> looks wrong until someone tries to check it and cannot. **A reader who cannot
+> see the thing has to take the reviewer's word for it, which is the one thing
+> this loop exists not to ask of her.**
+
 Capturing screenshots is not the same as delivering them. **A layout claim whose
 frames are not embedded in the comment is unverified**, however carefully it was
 measured — the reader cannot check a number they cannot see.
 
-**Draft mode:** while the loop is read-only it cannot embed anything, so the
-requirement is to CAPTURE, LOOK at every frame with the read tool, and hand the
-file paths to whoever posts. A layout finding delivered with paths is verified; a
-layout finding delivered with only numbers is not. Do not let this rule
-invalidate your own honest work — it is about frames existing and being looked
-at, not about who uploads them.
+**The run that posts, publishes the frames. This is a GATE on posting, not
+advice.** Measured on 2026-08-23: of the reviews posted that day —
+[#5391](https://github.com/facebook/astryx/pull/5391),
+[#4743](https://github.com/facebook/astryx/pull/4743),
+[#5324](https://github.com/facebook/astryx/pull/5324),
+[#5375](https://github.com/facebook/astryx/pull/5375) — **not one embedded a
+single frame**, while the same runs happily published frames to
+`assets/pr-<NNNN>` branches when they were the AUTHOR of a PR. The mechanism was
+never the problem. Reviewers were capturing evidence, looking at it, and then
+posting the conclusion without it.
 
-When posting, publish to an `assets/pr-<NNNN>` orphan branch on your own fork and
-embed the raw URLs. At minimum: the one case that changes most, before and after, side by
-side. Numbers are supporting evidence, never the substitute.
+The worst form of this is a comment that says *"Frames below"* with nothing
+below it. That is what [#5250](https://github.com/facebook/astryx/pull/5250)'s
+draft did.
+
+So, before any review with a visual claim is posted:
+
+```bash
+git checkout --orphan assets/pr-<NNNN> && git rm -rf . --quiet
+cp <frames> . && git add -A && git commit -qm "frames for #<NNNN>"
+git push -q fork assets/pr-<NNNN>     # your own fork, NEVER facebook/astryx
+# embed: https://raw.githubusercontent.com/<you>/astryx/assets/pr-<NNNN>/<file>.png
+```
+
+At minimum: **the one case that changes most, before and after, side by side.**
+Numbers are supporting evidence, never the substitute.
+
+**If the upload fails, the review still posts** — say in the comment that the
+frames could not be attached and why. A blocked upload is a bad network, not a
+reason to withhold a finding. What is forbidden is the silent version: a claim
+that reads as though evidence were attached when none is.
+
+**Drafting is not an exemption, it is a handover.** A draft handed to a human
+carries the file paths and the confirmation that every frame was opened with the
+read tool. Whoever posts publishes them. A layout finding delivered with paths is
+verified; one delivered with only numbers is not.
 
 Cindy, on a review that measured 14 cases and shipped none of them: *"I think
 it's good but without the screenshot evidence it's hard to tell."*
