@@ -1637,33 +1637,43 @@ layout effect it is a cost paid before paint, which is worse. **Establish which
 of the three you are looking at before you write a word about it** — the
 lifecycle position is the finding, not the call.
 
-**And in `core` at all, it is probably wrong.** Cindy: *"getComputedStyle almost
-certainly wrong inside core. Acceptable in tests or sandbox."* A library
-component reading the resolved cascade is asking the DOM a question it should
-already know the answer to — the value it is reading is one the component, its
-props, or its theme could have told it directly. Tests and the sandbox are
-different: there, reading back what the browser computed is the *point*, and a
-probe that measures the rendered truth is exactly what the loop asks for
-elsewhere.
+**In `core` it is a strong smell — not a ban.** Cindy: *"We do use it but it's a
+strong smell. Should always be done in a manner that avoids recompute styles in
+the middle of render."* There are 26 non-test call sites in `packages/core/src`
+today and most of them are fine, so a review that flags the call itself is
+wrong. **The finding is never "it calls `getComputedStyle`". It is one of two
+things below, or it is nothing.**
 
-So a `getComputedStyle` inside `packages/core` needs a reason, and there are only
-a few good ones. The shape that survives is **a browser fact with no other
-source, read lazily at the moment it is needed**: `direction` for arrow-key
-navigation on keydown, a transition duration before waiting on it, a scrollbar
-width. `isRtlElement.ts` states the standard in its own docblock — *"invoke this
-lazily (on keydown, not on render)"* — and `useGridFocus` and `useListFocus` both
-say in comments that they resolve direction lazily for exactly this reason. Those
-are the precedent to cite.
+**1. WHEN. The discipline is: never force a style recompute mid-render.** This is
+the part that is close to absolute. A read during the render pass, or in a layout
+effect that then writes and reads again, flushes style and layout synchronously
+while React is working. The safe shape is **lazy — at the moment the value is
+actually needed**, which is almost always an event, not a render: `direction` on
+keydown, a transition duration when you are about to wait on it, a scrollbar
+width when you are about to compensate for one. `isRtlElement.ts` states the
+standard in its own docblock — *"invoke this lazily (on keydown, not on
+render)"* — and `useGridFocus` and `useListFocus` both note that they resolve
+direction lazily for exactly this reason. **Those are the precedent to cite**,
+and citing one is how a use gets waved through (R3k).
 
-The shape that does not survive is **reading a value the component could own**.
-That is the [#5250](https://github.com/facebook/astryx/pull/5250) case: the
-Spinner reads its own colour out of the cascade because nothing upstream sets it,
-when the fix is for the container to own the colour and pass it. The read is a
-symptom of a missing owner, and *that* is the finding — not the call site.
+Read-then-write-then-read in a loop is the other half of the same defect: batch
+the reads, then do the writes. One flush, not N.
 
-Grep before judging: 26 non-test call sites in `packages/core/src` today. If the
-PR's use matches one of the lazy-browser-fact precedents, cite it and move on
-(R3k). If it is reading something the system could have told it, say so.
+**2. WHY. A read that the system could have answered is a missing owner.** This
+is the softer test and it is where the real findings are. Ask what the value's
+source of truth is. A browser fact with no other source — the resolved writing
+direction, what the UA computed for a transition — has nowhere else to come from,
+and reading it is correct. A value some component, prop or theme *could* have
+provided, and simply did not, is different: the read is a symptom.
+
+That is the [#5250](https://github.com/facebook/astryx/pull/5250) case. The
+Spinner reads its own colour out of the cascade because nothing upstream sets
+it — and the fix is for the container to own the colour, not for the Spinner to
+ask harder. **The finding is the missing owner, not the call site.**
+
+Tests and the sandbox are exempt from all of this. There, reading back what the
+browser actually computed is the *point*, and it is what the loop's own evidence
+standard demands everywhere else.
 
 ### R18b — Effects, and the "write the DOM, don't re-render" pattern
 Two standing preferences that R18 keeps surfacing. Both are about the same
