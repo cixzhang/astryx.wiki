@@ -450,9 +450,9 @@ An inference from a name or a filename is not evidence. Fewer, certain points.
 If the evidence contradicts your earlier verdict, **change the verdict** and say
 so plainly in the comment.
 
-## STEP 7 — Three checks the critic keeps failing. Run them on your own draft.
+## STEP 7 — Four checks the critic keeps failing. Run them on your own draft.
 
-These are not new rules. They are the three that every draft has passed its own
+These are not new rules. They are the four that every draft has passed its own
 critique while getting wrong, so they get their own pass, done in this order,
 before you return anything.
 
@@ -481,7 +481,14 @@ ask. Rewrite the ending, not the middle.
 Every change you are asking about is named, with a `file:line`, in a list they
 can work down. "This is six decisions" fails; four bullets pass (R29).
 
-If any of the three fails, fix it and re-read the other two — the rewrite that
+**7d. Do your findings share a parent?** Read your JUDGEMENT list and ask what
+single choice they are all children of. Three findings about how a guard behaves
+means the review's real subject is *whether to guard at all* (R30). If they do
+share a parent, rewrite the review at that level, name the seam that already
+exists for the alternative, and drop the downstream findings — they are
+consequences of a decision that may not survive.
+
+If any of the four fails, fix it and re-read the others — the rewrite that
 fixes one routinely breaks another.
 
 ---

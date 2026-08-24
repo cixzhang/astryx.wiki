@@ -386,7 +386,7 @@ that reports a character total is itself a FAIL; the caps above are word counts
 and nothing else. Over the cap = FAIL, no exceptions, and the rewrite deletes
 rather than compresses.
 
-### R2g — An inline names the problem and points at the pattern. Nothing else.
+### R2h — An inline names the problem and points at the pattern. Nothing else.
 Cindy, on #5314's first draft: *"The inline comments need better voice"* — then:
 *"Basically tell them the problem concisely. If there's an existing pattern, ask
 them to use it."*
@@ -719,7 +719,7 @@ identifies each one:
 **This is the one place a review may exceed its word cap**, and only by the
 bullets. Prose still counts against the cap; an enumeration the author has to act
 on item by item is not prose. Keep each bullet to one line and let the file:line
-do the work — R2g's rule applies here too, the anchor identifies, the consequence
+do the work — R2h's rule applies here too, the anchor identifies, the consequence
 lives elsewhere.
 
 **Always say what lands NOW.** A split request that stalls all six is worse than
@@ -773,6 +773,56 @@ was**, or nothing changes:
 
 Applies to any author whose PRs arrive as sweeps — owners hit it most because
 nobody blocks them early, so the branch keeps growing.
+
+### R30 — Find the interaction decision the findings are children of
+Cindy, on [#5287](https://github.com/facebook/astryx/pull/5287): *"All the
+downstream effects like how to handle escape etc stem from this one interaction
+decision for loading."*
+
+A review that argues the *scope* of a mechanism has accepted the mechanism. On
+#5287 the loop measured the guard carefully, found it swallowed keys on an open
+panel, and asked for `!isOpen` — a correct, useful, entirely downstream finding.
+Cindy's answer was one level up: **do not make the control inert at all; make the
+panel say it is loading.** Every finding the loop had, and several it had not
+reached yet, dissolve at that level:
+
+| the loop's finding | under "the panel opens and says loading" |
+|---|---|
+| the guard swallows arrows and Enter on an open panel | gone — nothing is swallowed |
+| `options={[]}` after the fetch still opens blank | fixed by the same row |
+| what does Escape do while inert? | never arises |
+| what does a screen reader announce? | the live region already does it |
+| does the trigger need `aria-disabled`? | it is not disabled |
+
+**The tell is a cluster of findings that share a mechanism.** When three or four
+findings all trace to one choice, stop enumerating them: the review's subject is
+the choice. Ask *what interaction did this PR decide on, and was that the right
+interaction* — before asking whether it was implemented correctly. This is order
+of consequence (level 2 before level 3), applied to behaviour rather than to API
+shape, and it is the level the loop most often skips because a measurable
+level-3 bug is so much easier to write.
+
+**Two shapes to watch for specifically:**
+
+- **A guard where a state belongs.** Removing an interaction is cheap to write
+  and expensive for people: nothing announces why, keyboard and pointer both
+  dead-end, and there is usually no `aria-disabled` explaining it. A component
+  that *tells* the person what is happening beats one that refuses to respond.
+  Ask what the person is supposed to conclude from the non-response.
+- **A capability where a default belongs**, and its mirror. Same question one
+  tier up: is this a knob, or is it just what the component should do?
+
+**When you redirect at this level, the downstream findings do not get listed.**
+They are consequences of a decision that may not survive, and listing them buys
+the author work on code that is about to change (R23, R29). Say the interaction
+you would rather have, name the seam that already exists for it, and let the
+findings that survive come back in the next round.
+
+**And say which existing seam carries it.** "Say it's loading" is a wish; *"the
+panel already renders `No results found` as a `role="presentation"` row with
+`selector-empty-state` at `Selector.tsx:1317`, announced through the live region
+— a loading row goes there"* is a redirect the author can act on in an hour.
+Without the seam, an interaction-level redirect reads as "start over".
 
 ### R3b — Walk the flow before you propose a fix
 Verifying a bug in a browser is not the same as knowing the right behavior. The
