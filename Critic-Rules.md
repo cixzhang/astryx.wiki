@@ -3662,6 +3662,57 @@ This is not a licence to be curt. R2's warmth stands: thank them, credit what wa
 right, keep the ask a question where the answer is genuinely theirs. Directness
 is about the SHAPE of the sentence, not its temperature.
 
+### R2l — A cited fix is a review. An invented fix is authorship, and it hides the real question.
+
+Cindy, watching three gates of [#5250](https://github.com/facebook/astryx/pull/5250)
+converge on a fix nobody had built: *"how do we think about this for the
+reviewer. We ended up solutionizing."*
+
+R2k says state advice directly. **This is its boundary: directness is about how
+you say a fix, not about whether you are entitled to one.**
+
+**The line is citation.** A fix you can point at — a sibling that already works
+this way, a wiki principle, a landed PR — is review: you are telling the author
+what the system already decided (R3k). A fix you designed while reading the diff
+is authorship. It carries two costs the review never prices:
+
+1. **It is unverified.** You did not build it. Gate 3 recommended one `color`
+   line on `inputWrapperStyles.base` and had to admit at the bottom that it was
+   *"proposed, not built"*. That is a design handed to a contributor with our
+   confidence and none of our evidence.
+2. **It anchors.** An author who receives a fix implements the fix. Whatever
+   better answer they would have found is now not going to be found, and the
+   review has spent their thinking on our idea.
+
+**The worse failure is the one you cannot see from inside: a proposed fix accepts
+the author's frame, and stops you asking whether the frame is right.**
+
+That is what happened on #5250. Three passes asked *where should the foreground
+colour come from*, each better than the last, all of them inside the assumption
+that the Spinner must read a colour at all. Cindy asked one question — *"Why do
+we get computed style here? Svg can use current color?"* — and the whole line of
+review became beside the point: the ring is painted on a `<canvas>`, canvas
+cannot resolve `currentColor`, and every finding across
+[#5250](https://github.com/facebook/astryx/pull/5250) and
+[#5214](https://github.com/facebook/astryx/pull/5214) is downstream of that one
+choice. **No amount of refining the answer would have reached the question.**
+
+So, before writing any fix into a review:
+
+- **Name the constraint the problem depends on**, and ask whether the PR should
+  be questioning it. A finding you can only state as "given X, do Y" is a finding
+  that owes one sentence about X.
+- **Try to cite the fix.** Cite it and it is a review. Cannot cite it, and you are
+  designing — which is allowed, but it changes what you are writing.
+- **When you are designing, say so and hand it over.** "Here is the problem; the
+  fix is a design call" goes to Cindy as a ruling (R22), not to the contributor as
+  an instruction. Contributors are owed problems and precedent; design decisions
+  are the maintainer's.
+
+The presentation already separates these — the problem belongs in PROBLEM and
+IMPACT, the fix in JUDGEMENT. **If JUDGEMENT is the longest thing you wrote, you
+were designing, not reviewing.**
+
 ### R3k — Before deriving a convention, grep the siblings for it
 
 R3i checks whether `main` already does the thing at *this* line. This is its
