@@ -793,7 +793,7 @@ says what living with it feels like. Reading the call site is the cheapest way
 to tell a good API from a plausible one — and it is what she would write herself
 to decide.
 
-### THEME TARGETS
+### THEMING
 Same treatment — enumerate them, with the element each points at:
 
 ```
@@ -803,7 +803,7 @@ Same treatment — enumerate them, with the element each points at:
 A target is public surface too: once a theme reaches for it, its name AND the
 element it points at are frozen. If none: say "no new theme targets".
 
-### OSSIFICATION  (only when API or THEME TARGETS is not "none")
+### OSSIFICATION  (only when API or THEMING is not "none")
 **Class or single case?** Name at least one OTHER real member of the class —
 an existing component or shipped case that would use this same prop or target.
 "Others might want it" is speculation, not a class.
@@ -812,6 +812,39 @@ an existing component or shipped case that would use this same prop or target.
   later breaks silently
 
 ### BREAKING
+**Four axes, and all four are always answered.** A visual or behavioural break is
+as real as a compile error, and behaviour is the one a reader forgets to ask
+about because nothing in the diff looks like it changed.
+
+#### Behaviour (rubric §4 — the heaviest thing with no other home)
+
+Not "does it still work" — **does it still work the same way**. Walk the states
+the component actually has and say which ones this diff moves through:
+
+| state | ask |
+|---|---|
+| **empty / zero** | no items, no value, no children — does it still render, and say something? |
+| **loading / busy** | is the control inert, live, or silent? does anything announce it? |
+| **error** | can the user get out? is the message reachable? |
+| **disabled / readonly** | is it skipped by keyboard, and does it look it? |
+| **controlled vs uncontrolled** | both paths, and the one that changed |
+| **boundary** | first, last, single item, one over the max, zero, negative |
+
+**The tell that you owe this section real work: the diff touches a conditional,
+a default, an early return, or a state setter.** A prop that changes when
+something happens is a behaviour change even when it renders identically.
+
+Two failures worth naming because they have both shipped:
+- **A default that moves.** Nobody's code changes, everybody's behaviour does,
+  and no codemod can carry it — the changeset is the only warning
+  (R1f-changeset).
+- **A path that becomes unreachable.** A guard added for one case that swallows
+  another: an Escape that stops closing, a Tab that stops moving, a submit that
+  stops firing. Drive it; jsdom will not tell you.
+
+"No behaviour change" is a complete answer and a common one. **Say what you
+walked to conclude it.**
+
 **First: is there a consumer who can be broken?** A `private: true` or
 canary-only package has none by construction — `node -p "require('./packages/<pkg>/package.json').private"`
 and `npm view @astryxdesign/<pkg> versions` settle it in seconds. Unreleased
@@ -844,6 +877,35 @@ scroll container adds a scrollbar, which narrows the content and reflows again.
 Growth also drops the PR out of the low-risk class.
 
 ### PERFORMANCE & RESOURCES
+
+#### Effects — count them before anything else (rubric §7)
+
+Cindy is anti-`useEffect`, and the slot must make the count visible rather than
+leave it to prose. **Enumerate every effect the diff adds, keeps or moves**, one
+line each, with its deps and what it costs:
+
+```
++ useEffect  [shade, size, themeTokens]   Spinner.tsx:170   reads style, writes style
+~ useLayoutEffect [items]                 Toast.tsx:414     +1 render pass, forced layout read
+- useEffect  (deleted)                    Field.tsx:88
+```
+
+Then answer each, and the answers are the finding:
+
+1. **Could a handler have done it?** An effect that re-derives whether something
+   happened, when the handler knew, is a regression unless argued (R18b).
+2. **Does it set state?** That is a second render pass per trigger — price it as
+   a number, not an adjective (R18e).
+3. **Is the dep array a true claim about when it fires?** Read it against the
+   comment above it; a dep naming a proxy rather than the trigger is a bug that
+   passes review (R18d).
+4. **Layout effect?** It runs before paint, so its cost is on the critical path.
+5. **`eslint-disable` for `set-state-in-effect`?** The repo's own lint already
+   made this call and the diff is overriding it. Flag, never formality.
+
+**Zero effects is the good answer and it takes one line.** Silence is not — an
+unenumerated effect reads as an effect nobody looked at.
+
 What this costs at runtime, answered even when the answer is nothing:
 - **Render** — new effects, new subscriptions, work moved into render, a
   dependency that changes identity every render. **Resolve every effect dep to
@@ -1047,9 +1109,9 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API → USAGE → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → IMPACT → API → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
 
-When API or theme targets is anything but "none", the ossification answer rides
+When API or theming is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.
 
 Rules for the presentation:

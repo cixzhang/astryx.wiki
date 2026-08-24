@@ -3789,6 +3789,52 @@ The presentation already separates these — the problem belongs in PROBLEM and
 IMPACT, the fix in JUDGEMENT. **If JUDGEMENT is the longest thing you wrote, you
 were designing, not reviewing.**
 
+### R3l — A judgement call has a wiki page. Read it before you call it judgement.
+
+Cindy, after the [#5420](https://github.com/facebook/astryx/pull/5420) redirect
+stalled on "which grey": *"if it needs to make design judgement calls, the
+design conventions is a good place to look. Similarly API conventions wiki for
+API judgement calls."*
+
+R3k says grep the siblings before deriving a convention. **This is the same
+instinct one level up: the conventions are written down, so a question that
+feels like taste is usually a question that has an answer.**
+
+| the call | the page |
+|---|---|
+| colour, state visuals, motion, emphasis, spacing, what a state looks like at rest | **Design Conventions** |
+| prop naming, shape, boolean-or-config, what earns public surface | **API Conventions** · **API Guidelines** |
+| targets, tiers, derived vars, where a target belongs | **Theming Infrastructure** |
+| what counts as a defect, and how deep to go | **Component Audit Rubric** |
+| i18n, RTL, locale | rubric §9 |
+
+**The failure this rule exists for.** A draft escalated *"does the sort glyph's
+rest state stay a 0.35-opacity dark glyph, or become a solid mid-grey — and if
+solid, which token?"* to Cindy as an unanswerable design call, with an invented
+`rgb(178,178,178)` as a stand-in. Design Conventions answers both halves
+outright: blanket opacity is a **drag-only** exception — *"never use this
+treatment for a resting or persistent state"* — and *"neutrals are chosen by
+role"*, so the value is a role token and the component already named it
+(`color="secondary"`). The question was never hers. **A ruling asked for an
+answer that was already written down costs her a round trip and teaches the loop
+nothing** (R22).
+
+So, before any finding whose justification is *"this is how it should look /
+be named"*:
+
+1. **Find the page and quote the sentence.** A citation converts an opinion into
+   a rule the author can check — and it usually shortens the review, because one
+   quoted line replaces a paragraph of argument.
+2. **A convention violated is a finding, not a preference.** The rest-state
+   opacity was not a change we were choosing; it was already out of line, and
+   saying so is what let the ask land as a fix rather than a redesign.
+3. **Only escalate what the pages do not cover** — a new category, or two
+   conventions that genuinely conflict. Say which page you read and what it did
+   not answer, so she is ruling on the gap and not on your homework.
+
+The pages are also where a *good* answer goes afterwards: a ruling she makes
+that is not written down anywhere will be asked again in a fortnight.
+
 ### R3k — Before deriving a convention, grep the siblings for it
 
 R3i checks whether `main` already does the thing at *this* line. This is its
