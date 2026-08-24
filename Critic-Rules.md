@@ -2234,6 +2234,14 @@ Non-blocking findings do not owe this. The cost is asymmetric: a nit that turns
 out to be wrong is a shrug, a block that turns out to be wrong is someone's
 evening.
 
+**On the release path the asymmetry inverts, so this rule inverts with it.** The
+release cron, 2026-08-23: *"A false block costs one day — the cadence is daily
+and holds rolling to the next morning are fine. A missed regression ships to
+every consumer."* So during a cut: **if the second confirmation is itself
+uncertain, hold — do not downgrade the finding to a nit.** Over-blocking a
+release costs a wasted morning; waving something through costs the ecosystem.
+Everywhere else the default stands: an unconfirmed block is not a block.
+
 **Say in JUDGEMENT how each block was confirmed**, in a clause. "Measured, and
 reverting `:313` to `1fr` brings the scroll back" is the confirmation; "measured"
 alone is not.
