@@ -787,6 +787,15 @@ by writing the line out.
 
 If none: say "no API change" in those words.
 
+**Rubric §3 — Public API contract.** Run these against every line above; they
+are mechanical and mostly automated, so an unrun one is a gap, not a judgement:
+**P1** `*Props` extends `BaseProps` · **P2** `...rest` spread on the *primary
+rendered element*, not a wrapper — "the most invisible bug in the system" ·
+**P3** collisions resolved per category (`className`/`style` via `mergeProps`,
+owned `aria-*` after `{...rest}`, handlers via `composeEventHandlers`) ·
+**P4** booleans use `is`/`has`, never `disabled`/`open`/`loading` ·
+**P5** the primary callback is `onChange`, never `onValueChange`.
+
 #### Does it earn its permanence? (ossification)
 
 **Answer this for every line you just enumerated, not for the PR as a whole.**
@@ -853,6 +862,20 @@ to tell a good API from a plausible one — and it is what she would write herse
 to decide.
 
 ### THEMING
+
+**Rubric §2 — token integrity.** **T1** every colour is a token or derived from
+one; no raw hex/rgb/hsl in component styling, *including inside `light-dark()`,
+behind a `const`, or under an eslint-disable* — "no suitable token exists" is not
+an exception · **T2** no themeable surface is removed, including a value pinned
+on `xstyle`/`style`, which sits at the top of the cascade — ask "is this still
+themeable?" before "is this lint-clean?" · **T3** same rule for spacing, radius
+and shadow; a shadow is a whole `shadowVars['--shadow-*']`, never a template
+string with only the colour tokenized (`boxShadow` is **not** lint-covered — grep
+it) · **T4** every rendered `astryx-*` class is documented in
+`{Name}.doc.mjs`. **T2b** is the exemption list — `0`, `none`, `transparent`,
+`inherit`, `currentColor`, non-semantic layout values, and large layout
+constraints like a dropdown's `maxHeight`. Do not flag those.
+
 Same treatment — enumerate them, with the element each points at:
 
 ```
@@ -881,6 +904,13 @@ the component actually has and say which ones this diff moves through:
 | **disabled / readonly** | is it skipped by keyboard, and does it look it? |
 | **controlled vs uncontrolled** | both paths, and the one that changed |
 | **boundary** | first, last, single item, one over the max, zero, negative |
+
+**Rubric §4 is this section's checklist, and §9's source half rides with it:**
+**I1** no user-visible string bypasses `useTranslator()` / the catalog — not in a
+text-sink prop, an object field, or a destructure default · **I4** new keys are
+`@astryx.<component>.<leaf>`, ≥2 camelCase segments · **I5** every new key is in
+`packages/core/locales/en.json` **with a non-empty `description`** — that is the
+only context a translator gets, and an unlisted key renders as the raw key.
 
 **The tell that you owe this section real work: the diff touches a conditional,
 a default, an early return, or a state setter.** A prop that changes when
@@ -1016,6 +1046,18 @@ real one:
 The author's own screenshots are the claim under review, not evidence for it.
 And any diff where **BREAKING · Visual is not "no"** must have frames — that
 answer and an empty evidence slot cannot both be true.
+
+**Rubric §1 and §9, the half only a browser can answer.** While you are in
+Chromium with the page open, these cost seconds each and are the ones a reading
+pass cannot reach: **A1** every interactive element has an accessible name ·
+**A3** every state (selected, expanded, disabled, invalid, busy, current) is
+exposed via ARIA, never by colour or shape alone · **A4** full keyboard support,
+**with RTL arrow-key flipping** · **A5** focus is never dropped to `<body>` on a
+state change, and a focusable element is never removed from the DOM to express
+state · **I2** AT-facing strings are translated — `aria-label`, announcements,
+hints · **I3** live announcements route through `useAnnounce` with a `t(...)`
+argument. Say which you checked; an unchecked one is "I did not look", not a
+pass.
 
 #### The render matrix — for a layout or CSS change, this slot IS the matrix
 
