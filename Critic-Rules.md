@@ -1529,22 +1529,26 @@ mode and it changes what the reviewer owes.
 deadline is exactly where a wrong `aria-label` or a swapped role ships to npm
 unread, and the deadline is the reason nobody else will catch it. Run the thing.
 
-**What does change — three things.**
+**What does change — two things, and the word cap is NOT one of them.**
 
-**1. The word cap is not the point on a short diff.** R2 exists because a long
-review buries its own finding; a 5-line a11y fix has one finding or none. So:
+I briefly wrote a shorter cap into this rule on the release cron's report that
+R2's length failures were a latency risk inside the cut window. That report was
+withdrawn: R2 has **never blocked a release** — both runs converged and posted,
+and each length failure cost one extra critic pass, which is a nuisance, not
+latency. The diff-size argument was wrong too: audit PRs are ~200-270 lines, not
+the ~1000 I was told, so the spread this was meant to bridge barely exists.
 
-| the diff | summary cap |
-|---|---|
-| under ~20 runtime lines, one file | **≤ 15 words**, and usually fewer |
-| everything else | R2's table, unchanged |
+**R2's table stands unchanged, in every mode.** If a five-line fix genuinely has
+one finding, R2 already permits a five-word review — Cindy's own anchor is
+thirteen words on a +1042/−48 PR. The cap was never the thing making reviews
+long; padding is. Fix the padding.
 
-*"Role's right, label reads on the button. Approving."* is a complete review of
-a five-line fix. **R2 has failed on the first draft of every run so far** — on a
-release-blocking fix that is a wasted pass the release cannot always afford, so
-count the words before the first critique, not after it.
+That R2 fails on the first draft of nearly every run is worth understanding on
+its own evidence — whether the critic pads, or those drafts genuinely carried
+four findings worth stating — and it is a question about the loop, not about the
+release.
 
-**2. Skip the slots that cannot apply, explicitly.** A one-file a11y fix has no
+**1. Skip the slots that cannot apply, explicitly.** A one-file a11y fix has no
 API, no theme targets, no ossification and no usage snippet. Write `n/a — <one
 clause>` and move on; do not reason your way to an empty answer. The slots that
 still earn their place on every release fix: PROBLEM (which violation, on which
@@ -1552,7 +1556,7 @@ element), BREAKING (all three axes — an `aria-label` change is a
 screen-reader-visible break), VISUAL EVIDENCE (the axe result before and after,
 which is the whole proof), and JUDGEMENT.
 
-**3. Say plainly whether the fix is the RIGHT fix, because nobody else will.**
+**2. Say plainly whether the fix is the RIGHT fix, because nobody else will.**
 This is the one place the loop is the last reader. R3c still applies: a role
 changed to silence a checker, rather than because the element is that thing, is
 a wrong fix that passes CI. If the honest answer is *"this satisfies axe and I
