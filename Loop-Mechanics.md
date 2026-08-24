@@ -1,6 +1,6 @@
 # The Astryx review loop
 
-Built and calibrated with the maintainer on 2026-08-16, against seven real PRs. This is
+Built and calibrated with Cindy on 2026-08-16, against seven real PRs. This is
 the single reference: how the loop runs, why it is shaped this way, and every
 rule it learned from her corrections.
 
@@ -19,7 +19,7 @@ what it said.
        ▲                     │
        └──── FAIL: rewrite ──┘        max 3 passes
                              │
-                             └── ESCALATE ──▶ the maintainer
+                             └── ESCALATE ──▶ Cindy
 ```
 
 | Role | File | Sees | Never |
@@ -34,7 +34,7 @@ about the rules, not the PR.
 
 **Never auto-post:** a verdict the critic disputes · a finding with no real
 `file:line` · a major API change or large behavior refactor · **any approval**.
-A wrong "looks good" is the expensive failure — approvals stay the maintainer's until the
+A wrong "looks good" is the expensive failure — approvals stay Cindy's until the
 loop earns them.
 
 ---
@@ -80,7 +80,7 @@ the PR's own documented pattern.
 |---|---|---|
 | Internal (`ENGOWNERS`/`DESIGNOWNERS`) | **approve-with-nits** | they merge and follow up |
 | External contributor | **request-changes** | they cannot merge; the review carries their loop |
-| the maintainer | comment | still a real review written to another person |
+| Cindy | comment | still a real review written to another person |
 
 **Risk decides what gates.** Low-risk → a missing story/test/doc is a nit.
 Higher-risk → required. Judge blast radius before deciding what holds.
@@ -160,7 +160,8 @@ rejected twice.
 ## 8. What she cares about, in order
 
 - **New API surface** is the expensive thing. Precedent order: **nearest sibling
-  → the wiki's API Guidelines and Component Specification Protocol — plus the internal XDS twin of the component if you have access to it, which is precedent but not a requirement, so say when you could not reach it** → **a full API rethink** if the existing code is bad.
+  → spec protocol (incl. the internal XDS twin under
+  `www/html/intern/js/XDS/core/`) → full API rethink** if the existing code is bad.
 - **Component vs hook**, three probes: (a) the last noun is what the thing IS —
   if you must rename it to a functionality word, smell; (b) functionality-first
   defaults to a hook, but a component is fine when it is the ergonomic answer —
@@ -199,7 +200,8 @@ span, but the parent flex child had `min-width: auto` and could not shrink, so
 the ellipsis never fired once in 11 cases — and an auto-width grandparent hid the
 bug entirely. **Look at every image.** Never infer appearance from CSS.
 
-Images publish to an `assets/pr-<NNNN>` orphan branch on **your own fork — never `facebook/astryx`.**
+Images publish to an `assets/pr-<NNNN>` orphan branch on **`cixzhang/astryx`, the
+fork — never `facebook/astryx`.**
 
 ---
 
@@ -260,11 +262,11 @@ which she caught immediately. Form is cheaper to teach than judgment.
 
 | File | Role |
 |---|---|
-| `$KIT/review-brief.md` | reviewer |
-| `$KIT/review-critic.md` | critic, R1–R15 with her quotes |
-| `$KIT/review-evidence-templates.md` | layout / API / behavior evidence |
-| `$KIT/review-loop.md` | the mechanics |
-| `$KIT/REVIEW-LOOP.md` | this document |
+| `~/astryx/review-brief.md` | reviewer |
+| `~/astryx/review-critic.md` | critic, R1–R29 with her quotes |
+| `~/astryx/review-evidence-templates.md` | layout / API / behavior evidence |
+| `~/astryx/review-loop.md` | the mechanics |
+| `~/astryx/REVIEW-LOOP.md` | this document |
 | memory `astryx-review-loop-design.md` | the design record |
 
 ---

@@ -450,6 +450,40 @@ An inference from a name or a filename is not evidence. Fewer, certain points.
 If the evidence contradicts your earlier verdict, **change the verdict** and say
 so plainly in the comment.
 
+## STEP 7 — Three checks the critic keeps failing. Run them on your own draft.
+
+These are not new rules. They are the three that every draft has passed its own
+critique while getting wrong, so they get their own pass, done in this order,
+before you return anything.
+
+**7a. The unrecorded-change audit (R1j).** Take your SOLUTION enumeration and
+your API list. For each entry, find the sentence in the PR body that says why the
+old behaviour was wrong. Quote it or write "none". A cheap first cut:
+
+```
+gh pr view <n> --repo facebook/astryx --json body -q .body \
+  | grep -in "because\|why\|rationale\|previously\|regression\|wrong"
+```
+
+Zero hits in a large body means every change in it is unrecorded, and that is
+the review. **Do not supply a rationale the PR did not offer** — if you find
+yourself constructing the argument for a change, that construction is the
+finding.
+
+**7b. Does the closing line match the verdict?** Read the last sentence of your
+REVIEW on its own. That is the one thing the author will act on. If the verdict
+is "write these up / split this" and the last line asks a design question, they
+will answer the design question and the verdict is lost (R29). If the verdict is
+request-changes and the last line is a compliment, the blocking item is not the
+ask. Rewrite the ending, not the middle.
+
+**7c. Can the author tell which changes you mean?** A count is not actionable.
+Every change you are asking about is named, with a `file:line`, in a list they
+can work down. "This is six decisions" fails; four bullets pass (R29).
+
+If any of the three fails, fix it and re-read the other two — the rewrite that
+fixes one routinely breaks another.
+
 ---
 
 ## Output — return EXACTLY this
