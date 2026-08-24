@@ -1751,10 +1751,25 @@ not go away when the visible bug is fixed, and it accumulates: eaten silently
 three times is a library that is slower than anyone decided it should be.
 
 So write it as a decision rather than a shrug: **what it costs, who pays, that it
-survives the fix, and that we are choosing to accept it.** "Unfortunate but
+survives the fix, and whether we are choosing to accept it.** "Unfortunate but
 acceptable" is a complete answer when those four parts are present, and an
-evasion when they are not. If it is worth carrying, it is worth a line on the
-debt register so the next person meets a choice instead of a surprise.
+evasion when they are not. If it is accepted, it is worth a line on the debt
+register so the next person meets a choice instead of a surprise.
+
+**And the acceptance is hers, not yours.** On that same PR she followed the quote
+above with *"I'm not proposing we eat this one"* — the draft had already filed
+the cost under the convention's problem and kept it out of the review. **A
+reviewer who decides a cost is acceptable has spent a decision that was never
+theirs**, and the tell is that it reads as tidiness: the finding is real, it has
+nowhere obvious to go, so it goes in a section she will not read. Say it, say who
+would pay it, name what would remove it, and leave the accept/reject where it
+belongs.
+
+Note what unblocked that one: not a better answer within the constraint, but
+noticing the constraint. Canvas cannot resolve `currentColor`, so the JS must
+read the computed colour; an SVG ring would need no read at all. **Three passes
+of refinement did not find that, and one question about the mechanism did**
+(R2l).
 
 **Bright line: `getComputedStyle` (and `offsetWidth`, `getBoundingClientRect` and
 the rest of the forced-reflow family) is never called during render.** It flushes
