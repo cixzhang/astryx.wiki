@@ -843,9 +843,33 @@ Three questions, and the first is the one that decides:
    moves.
 
 **A new CONCEPT fails this test by construction** — there is no other member,
-because the idea is new. That is not a reason to reject it; it is the trigger to
-send it to a human (see JUDGEMENT). Convention-matching cannot settle whether the
-system wants an idea it does not have.
+because the idea is new. That is not a reason to reject it, and it is not a
+finding. **Mark the line `[Needs human judgement]` and move on:**
+
+```
++ Avatar.shape?: 'circle' | 'square' = 'circle'   (public, core barrel)
+    class: none — no other component takes a shape axis   [Needs human judgement]
++ MultiSelector.formatValue?: (items) => string   (public)
+    class: NumberInput.formatValue, Slider.formatValue — matches, low risk
+```
+
+The marker is load-bearing in three places, so use those exact words:
+
+- it forces `JUDGEMENT NEEDED: API — new concept` at the top of JUDGEMENT
+- it forces `MERGE: hold(...)` (R31, R33), so nothing merges unattended
+- it is greppable, so a run can be audited for what it escalated
+
+**Do not argue the concept in the API slot.** Mark it, then say what you would
+decide in JUDGEMENT — one line, with the tradeoff. Convention-matching cannot
+settle whether the system wants an idea it does not have, and a paragraph of
+reasoning about it reads as a recommendation the marker exists to prevent.
+
+**What counts as a new concept**, since the line matters: a new axis
+(`shape` where there was none), a new vocabulary for an existing axis, a
+capability the system did not have, or a second mechanism for something one
+mechanism already does. **Not** a new instance of an existing idea — a fourth
+`formatValue`, another `-label` target, one more `collapsible` — those have a
+class and pass on citation.
 
 `no API change` closes this too — nothing new ossifies.
 
