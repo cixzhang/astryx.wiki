@@ -840,21 +840,31 @@ So when the diff fixes one member of a pair, a family, or a surface:
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### API
-**Enumerate every change, one line each, with its signature.** Not "added a prop
-to Step" — the reader cannot judge that. Give the name, the exact type, whether
-it is required, its default, and where it is exported from:
+**A table, one row per change.** Not "added a prop to Step" — the reader cannot
+judge that. The columns force the four things that are always missed: the exact
+type, whether it is genuinely public, what class it belongs to, and whether it
+needs a human.
 
-```
-+ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto'   (public, core barrel)
-- Step.icon?: ReactNode                                        (public, REMOVED)
-~ usePopover(): + keepOpenProps: KeepLayerOpenProps            (public return; type NOT in barrel)
-+ InputClearButton.onPointerDown?, .onClickCapture?            (public, ad-hoc pair)
-```
+| | change | public? | class | verdict |
+|---|---|---|---|---|
+| `+` | `Step.indicator?: StepIndicatorPreset \| ReactNode = 'auto'` | yes — core barrel | `Avatar.fallback`, `Badge.icon` — preset-or-node | ok |
+| `-` | `Step.icon?: ReactNode` | yes — REMOVED | — | breaking, needs a codemod |
+| `~` | `usePopover(): + keepOpenProps: KeepLayerOpenProps` | **return is public, type is NOT in the barrel** | — | finding |
+| `+` | `Avatar.shape?: 'circle' \| 'square' = 'circle'` | yes — core barrel | **none** | `[Needs human judgement]` |
 
-Use `+` added, `-` removed, `~` changed. Say for each whether it is genuinely
-public (reachable from the package barrel) or internal — a type on a public
-return that the barrel does not export is its own finding, and you only see it
-by writing the line out.
+`+` added · `-` removed · `~` changed.
+
+Each column earns its place:
+
+- **change** — name, exact type, optionality, default. A default is API: moving
+  one changes behaviour for every existing caller and no codemod can carry it.
+- **public?** — reachable from the package barrel, or internal. **A type on a
+  public return that the barrel does not export is its own finding**, and you
+  only see it by filling this cell in.
+- **class** — the other members, named. Empty means a new concept (see
+  ossification below), and empty is a verdict, not a blank.
+- **verdict** — `ok`, a finding, or `[Needs human judgement]`. Per row, because a
+  PR adding four props can be three fine and one escalation.
 
 If none: say "no API change" in those words.
 
