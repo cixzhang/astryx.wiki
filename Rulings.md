@@ -40,10 +40,6 @@ asking a seventh time.
 from a review, the gap loop and the nightly audit is one entry with three blocked
 things — that is what earns it her attention.
 
-**Escalation is by age, not repetition.** 2 nights → stale · **3 nights → the
-loop takes its own recommendation, applies it, and records that it did.** The
-same question is never asked a fourth time.
-
 Every entry names a recommendation. An entry without one is not ready to ask.
 
 ## Open
@@ -78,6 +74,12 @@ document because it invalidates every chunk. `parser.perf.test.ts` today asserts
 wall-clock milliseconds, which our own R18c forbids and which would have passed
 all four variants. Assert the invariant instead: **blocks re-parsed per chunk**.
 See **R18c-cache**.
+
+*Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
+"both units side by side" to "offsets derived from lines". Note the two halves of
+c have different justifications — **nested coverage is his own user's gap**
+(copying one bullet out of a list gets the whole list), while **line numbers
+serve only the consumer we would be closing**.*
 
 **2. The #4163 doc-contract PRs each ship their own hand-written test — keep, or one derived gate?**
 Blocks 5 PRs: [#4315](https://github.com/facebook/astryx/pull/4315) ·
@@ -215,11 +217,29 @@ owe a round-trip path at all?** Much smaller than the original question.
 
 ---
 
-*Raised 2026-08-23. Cindy's lean is c; the archaeology changed its shape from
-"both units side by side" to "offsets derived from lines". Note the two halves of
-c have different justifications — **nested coverage is his own user's gap**
-(copying one bullet out of a list gets the whole list), while **line numbers
-serve only the consumer we would be closing**.*
+**8. Is a menu divider's vertical rhythm a theme value, or spacing the menu owns?**
+Cost [#4667](https://github.com/facebook/astryx/pull/4667) and
+[#4743](Review-4743) their subject — asked in round one of #4743, never answered,
+and both PRs deleted the contested part rather than wait. No divider fix has
+shipped from either.
+
+Cindy, on #4743: *"I'm working through a rule I haven't written into the wiki
+yet, so treat this as direction rather than settled policy: **layout properties
+encode a component's structure, so they shouldn't become theme seams.** … I said
+on #4667 that a themable divider seemed okay to me, and I still lean that way for
+its *paint*. Margin is the part I want to be deliberate about."*
+
+- **a** paint is themable, layout is not — a divider's colour and thickness are
+  theme values, its margin is the menu's ← *recommended, and it is her own lean
+  written as a rule*
+- **b** margin too, as a public var — what #4743 originally proposed
+- **c** neither; the menu owns the whole divider
+
+*Raised 2026-08-23 out of the [#4743](Review-4743) retraction. Not attached to
+that PR — it is merged. Answering it also settles the general rule, which is
+what the two dead attempts were really waiting on.*
+
+---
 
 ## Decided
 

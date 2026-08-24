@@ -4,6 +4,9 @@
 ~50-word review as the length anchor, their rulings on component-vs-hook and
 consolidation. Some of that is Astryx-wide; some is personal.
 
+**Edit the kit, not the wiki.** `~/astryx/review-loop-kit/review-critic.md` is
+the file that runs; [Critic Rules](Critic-Rules) mirrors it.
+
 **Do not hand-write your own rules.** Nobody has reliable access to their own
 taste in prose form. Mine it from what you already wrote.
 
@@ -80,9 +83,15 @@ approve that matched the maintainer's.
 
 ## Step 4 — keep it fed
 
-Every correction becomes a numbered rule in `Critic-Rules`, **quoting what was
-actually said**. Rules accumulate in the critic; the brief stays a description of
-the job, not a changelog.
+Every correction becomes a numbered rule in the **kit's** `review-critic.md`,
+**quoting what was actually said** — the wiki's [Critic Rules](Critic-Rules) is a
+mirror of that file, so a correction written here is lost at the next sync. Rules
+accumulate in the critic; the brief stays a description of the job, not a
+changelog.
+
+Step 3 is the same discipline the loop now runs on itself: the audited numbers
+for a real night — 17 posted reviews, 1 false block — are in the
+[2026-08-23 retrospective](Review-Loop-2026-08-23).
 
 If several people share the loop, keep one critic file each and point your spawn
 prompt at yours. A merged taste file is worse than either one alone.

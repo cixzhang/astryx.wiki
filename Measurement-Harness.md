@@ -1,11 +1,10 @@
 # Measurement harness
 
 How to get browser evidence about `facebook/astryx` without an hour of
-scaffolding. Operational copy lives beside the review kit; this page is the
-public write-up.
-
-The setup, once, so you do not rebuild it. Full write-up on the public wiki page
-**Measurement-Harness** (`https://github.com/cixzhang/astryx/wiki/Measurement-Harness`).
+scaffolding. The operational copy is
+`~/astryx/review-loop-kit/measurement-harness.md`, and the brief's **STEP 5**
+sends you here the moment a review has to fill its VISUAL EVIDENCE slot — read it
+BEFORE cutting a worktree.
 
 Skipping this costs ~35 minutes per task. That number is measured, not a guess:
 a three-line CSS fix took ~50 minutes of wall clock and ~36 of them were spent
@@ -133,7 +132,19 @@ const out = await eachEngine(['chromium'], async engine => {
 row('after', out);
 ```
 
-`openStory(engine, story, {port, viewport, ready, rtl})`. Write your probe into
+`openStory(engine, story, {port, viewport, ready, rtl, launch})`. Two traps the
+kit now handles for you, both of which produced CONFIDENTLY WRONG numbers before
+they were found:
+
+- **RTL goes through Storybook's `direction` global, not `document.dir`.** The
+  preview decorator owns `dir` and passes it to the provider, so setting
+  `document.dir` after load leaves the tree LTR while your probe reports RTL.
+  `openStory` now sets the global and asserts it took.
+- **Headless never paints a scrollbar on macOS.** Anything about scrollbars,
+  gutters or layout shift needs `{launch: {headless: false}}` or it measures
+  zero and looks like a pass.
+
+Write your probe into
 `~/astryx/probe-kit/` when it is reusable, and say so in your report — 29
 one-off probes had accumulated before this existed.
 

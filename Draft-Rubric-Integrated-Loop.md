@@ -4,6 +4,13 @@
 > content now lives in [Reviewer Brief](Reviewer-Brief) **STEP 1b**. This page is
 > kept as the record of how it was arrived at and what it cost to get right.
 > The brief is the source of truth; where they differ, the brief wins.
+>
+> **What actually moved:** the depth table, both trigger tables and the radius
+> table are in STEP 1b. The three gaps in §3 did **not** become rubric checks —
+> the brief carries them as three things the reviewer must apply that the rubric
+> does not cover, and R1g-surface, R18, R18b and R18c are all still in
+> [Critic Rules](Critic-Rules). Read §3 and §4 as the plan, not the outcome.
+> Where the rubric sits in the pipeline today: [Running It](Running-It).
 
 ## The test that promoted it
 

@@ -1,8 +1,9 @@
 # Review loop — 2026-08-23
 
-Five runs, seven new rules. **Every rule came from Cindy correcting a review**,
-and the corrections have one shape, so this page is mostly about that shape
-rather than about the seven rules individually.
+Five runs, seven new rules, and then a second half of the night — §9 and §10
+carry that. **Every rule came from Cindy correcting a review**, and the
+corrections have one shape, so this page is mostly about that shape rather than
+about the seven rules individually.
 
 | rule | in one line | came from |
 |---|---|---|
@@ -53,7 +54,7 @@ measured is never *wrong*. It is just not a review.
 
 ## 2. Naming a problem is not enough — the ask has to be actionable
 
-The first #5353 draft said **"six decisions"**. Read as a complaint about size,
+The first [#5353](Review-5353) draft said **"six decisions"**. Read as a complaint about size,
 which invites "it's a cohesive change" and goes nowhere.
 
 The posted review says the same thing as four bullets, each with a `file:line`:
@@ -68,7 +69,7 @@ up".
 
 ## 3. The closing ask is the verdict
 
-The first #5353 draft named the split mid-review and then closed on a design
+The first [#5353](Review-5353) draft named the split mid-review and then closed on a design
 question about swipe direction. Whatever the middle says, **the author answers the
 last thing you asked** — they would have answered the design question, the split
 would have evaporated, and round three would have been the same review again.
@@ -94,7 +95,7 @@ stated problems are one legitimate PR, however long; two decisions where the
 second traces to nothing are two PRs, even though two is under any threshold.
 **The failure is silence, not plurality.**
 
-On #5353 the written problem is a toast against a notched phone's raw viewport
+On [#5353](Review-5353) the written problem is a toast against a notched phone's raw viewport
 edge. The safe-area gutters answer it. The compact queue, the `isAutoHide`
 default, swipe and the announce rewrite answer nothing written down anywhere in
 2,777 lines. Four of six piggybacked — and that is what "six decisions" had been
@@ -115,14 +116,14 @@ Same author, same day, same quality of work:
 | [#5353](Review-5353) Toast | ~480, under ~2,300 of stories/tests/docs | 6 | draft, round two |
 
 Cindy: *"The dialog stuff seems fine compared to toast. Most of it is stuff like
-documentation and visual tuning."* #5352 also touches 9 files and adds 604 lines —
+documentation and visual tuning."* [#5352](https://github.com/facebook/astryx/pull/5352) also touches 9 files and adds 604 lines —
 **size did not decide it.** Its bulk is genuinely evidence, and a big diff whose
 bulk is evidence should be called fine.
 
 Size is still a separate, real signal — *"2777 new LOC is a smell for sure"* — and
 the two fail differently. Many decisions in a small diff means the reviewer holds
 four unrelated judgements at once and the settled one waits on the unsettled one.
-Few decisions in a huge diff means nobody can actually read it. #5353 is the
+Few decisions in a huge diff means nobody can actually read it. [#5353](Review-5353) is the
 second **enabling** the first: the ~5:1 ratio of evidence to runtime is what let
 four unargued behaviour changes arrive looking like housekeeping.
 
@@ -152,14 +153,14 @@ about that, which is what leaves the author room to answer "no, because…".
 
 ## 7. Two rules about cost, not correctness
 
-Both from #5353, and both fill the same hole as R1j inside the PERFORMANCE slot:
+Both from [#5353](Review-5353), and both fill the same hole as R1j inside the PERFORMANCE slot:
 the slot described what was there and charged nothing for it.
 
 - **[R18e](Critic-Rules)** — an effect that sets state renders, commits, runs, sets,
   and renders again. Report it as a number (`+1 render pass per visible-toast
   change`), not as an observation. Watch for the tell that the effect created its
   own problem: a `Set` or ref of already-handled ids, existing only to suppress
-  re-runs — on #5353, `announcedIdsRef`, unbounded. And **replacing a handler with
+  re-runs — on [#5353](Review-5353), `announcedIdsRef`, unbounded. And **replacing a handler with
   an effect is a regression unless argued**: the question is *why was the handler
   not enough?*, not *is the effect correct?*. Often the deleted comment on the
   handler already said why it lived there.
@@ -184,6 +185,38 @@ finding needs.
 And the measurement goes *in* the close. A contributor who found a real edge case
 is owed the difference between "we checked, and it reaches nobody today" and
 silence.
+
+## 9. The false-block class — re-deriving what was already settled
+
+Two instances tonight, same shape: the loop reasoned its way to a convention from
+first principles instead of looking up where the system had already written it
+down.
+
+| PR | what happened | cost |
+|---|---|---|
+| [#4707](https://github.com/facebook/astryx/pull/4707) | prescribed a remedy the code already called | caught by **STEP 7c2** before posting |
+| [#4743](Review-4743) | requested changes against the wiki's own theming principle, which 20 landed components and all three siblings already follow | **posted**; 16 days of a contributor's time |
+
+**7c2 greps the DIFF for the fix it is about to ask for. Nothing greps the
+SIBLINGS for the convention** — which is the check that would have killed both.
+That is a kit-shaped gap, not a wiki one; it is proposed as a rule and not yet
+written.
+
+The tell on [#4743](Review-4743) was there to read: the author's changeset
+mirrored the precedent's wording down to the prefix. **He read the precedent
+better than the review did.**
+
+## 10. What the night measured
+
+- **17 posted reviews audited · 1 false block** — [#4743](Review-4743), the row
+  above.
+- **The NEED test over 23 aged PRs: 1 death in 22 as a kill mechanism, and 13 of
+  23 sorted as "waiting on a decision, not a review".** It is a sorter, not a
+  killer — see [Aged PRs](Aged-PRs).
+- **Self-review is the weakest form of the loop** — nobody outside checks it, so
+  "it found nothing" is a claim rather than a result. Weakest is not worthless:
+  on [#5391](Review-5391) the self-gate blocked our own draft three times and the
+  shipped fix is not the drafted fix.
 
 ---
 

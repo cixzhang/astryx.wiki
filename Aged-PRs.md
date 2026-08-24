@@ -76,6 +76,19 @@ Cheapest test of all, and worth doing before any archaeology: apply their diff t
 main and see whether it is a no-op, or check whether the symptom still
 reproduces.
 
+### The NEED test sorts; it does not kill
+
+Running **R28** — is the need demonstrated, is it ours to serve, does an existing
+seam reach it — across 23 aged PRs as a *kill* mechanism produced **1 death in
+22**. It fails at that job by construction: an aged PR's need is almost always
+"the library can't express X", which is asserted rather than demonstrated, and
+asserting it is free.
+
+It earns its four minutes as a **sorter**. **13 of the 23 were waiting on a
+decision, not on a review** — no amount of reviewing moves them, and each one is
+a [ruling](Rulings) or nothing. Run it to find out which pile a PR is in, then
+stop; do not run it hoping for a close.
+
 ## Step 3 — what survives the sweep
 
 Whatever is left still applies. **From here every surviving PR is treated the
@@ -224,9 +237,11 @@ measuring agents** (Storybook builds compete). 18 × ~17 min ÷ 2 ≈ **2.5 hour
 of wall clock. That fits a night. 30 would not, and a rushed review is worse than
 no review — **we are goaled on good reviews, not throughput.**
 
-Most incoming PRs are not 17 minutes: docs and small diffs settle in ~5 without a
-browser. Scale the evidence to the claim, and the 12 incoming cost far less than
-the 6 backlog ones.
+Most incoming PRs are not 17 minutes. **Triage is ~4 minutes with no browser and
+every incoming PR gets one**; the full ~17-minute loop is for new surface, a
+changed default, or an a11y/interaction claim. The tier table is on
+[Running It](Running-It). Scale the evidence to the claim, and the 12 incoming
+cost far less than the 6 backlog ones.
 
 ### The quota is a target, not a contract
 

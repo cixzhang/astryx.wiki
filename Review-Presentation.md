@@ -1,8 +1,15 @@
 # Review presentation format
 
-Every draft review is handed to the maintainer in the same five slots, in this
-order. She reads dozens of these; the shape has to be identical every time so
-she never has to hunt for where the verdict went.
+**This is what the loop produces.** The review fills these slots — following the
+rules and the component audit — and the filled document is what the critic passes
+then grade. A gate does not return a critique of it; it returns a **new
+presentation**. `gate-1.md`, `gate-2.md`, and on a hard one `gate-r5`, all under
+`~/astryx/review-artifacts/pr-<NNNN>/`. See [Running It](Running-It) for where
+this sits in the pipeline.
+
+Every one is handed to the maintainer in the same slots, in this order. She reads
+dozens of these; the shape has to be identical every time so she never has to
+hunt for where the verdict went.
 
 > *"when we do review the important pieces are: what problem, what was solution,
 > did API update and how, any breaking considerations (API, visual, theme),
@@ -23,7 +30,14 @@ left-aligned rendered right" is a problem. If it restates as "the library doesn'
 have X", you have written the solution twice. Name the person and what goes wrong
 for them.
 
-**Solution.** What the PR does about it, and how. The mechanism, not the files.
+**Solution.** *(N decisions · ~M runtime lines of T)* An enumerated list, **one
+line per independent DECISION** — not a paragraph, and not one line per file.
+Count judgements about runtime behaviour; stories, docs and tests are how a
+decision is evidenced, not more decisions. **Mark any decision that traces to no
+stated problem** `[NO STATED PROBLEM]` — that test is sharper than the count, and
+it cuts both ways. **Over 2 is a smell and it is a finding before any of the
+individual ones**; at 3 or more the review's first move is to name the split. See
+**R29**.
 
 **Impact.** Who the CHANGE reaches once it lands, and what changes for them.
 Everyone on the next release · only apps that opt in · only themes reaching for
@@ -33,6 +47,13 @@ a target · nobody yet. "Invisible until someone opts in" is a real answer.
 `+ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto' (public, core barrel)`.
 `+` added · `-` removed · `~` changed. Say whether each is genuinely reachable
 from the barrel. Or "no API change".
+
+**Usage.** *(only when API is not "none")* The smallest snippet showing someone
+actually using it, taken from the PR's own docs, stories or `.doc.mjs` — under
+~10 lines, the new surface actually read and not merely passed. **A call site
+that does not change next to behaviour that does is the loudest thing this slot
+can show**: unchanged snippet, different meaning, is new surface in everything
+but the signature. See **R1g** exception 2.
 
 **Theme targets.** Same treatment, naming the element each points at:
 `+ selector-option-row → the <li> wrapping each option`. Or "no new theme targets".
@@ -48,7 +69,10 @@ Judgement, as a finding or as one line saying why not. Test the far side of any
 
 **Visual evidence.** The frames, one line each — what it shows, before/after or
 after-only, the path. Or one line saying why there are none. Never empty, and
-never the author's own screenshots: those are the claim under review.
+never the author's own screenshots: those are the claim under review. Capture
+them with the [Measurement Harness](Measurement-Harness); the table formats for
+a layout, API or behavior evidence comment are on
+[Evidence Templates](Evidence-Templates).
 
 **Risk class.** low-risk | needs judgement — low-risk means *all four*: no new
 API surface, no behavior regression, no performance regression, nothing grew.
@@ -62,6 +86,10 @@ finding.
 ---
 
 <inlines, if any: `file:line` — ≤20 words each>
+
+**Time.** total, then where it went — setup · reading · measuring · writing ·
+**waste**. Minutes, not ranges. Say whether warm main was reused and count the
+re-measures. `waste` is the line the whole slot exists for. See **R20**.
 ```
 
 ## Rules
@@ -119,9 +147,9 @@ finding.
 
    Visual and theme are the two a reviewer forgets to ask about, and they are
    exactly the ones that reach a user with no compiler saying anything.
-8. **The review text comes last**, quoted — so the summary is judged before the
+9. **The review text comes last**, quoted — so the summary is judged before the
    wording.
-9. **Everything else comes after, or not at all.** Evidence, what was run, what
+10. **Everything else comes after, or not at all.** Evidence, what was run, what
    could not be verified: only if asked.
 
 ## Why this order
@@ -156,7 +184,8 @@ this skeleton:
  NOT "the library doesn't expose X" — that is the solution restated>
 
 ## Solution
-<what the PR does about it, and how — the mechanism>
+<one line per independent DECISION, with the count and the runtime-line ratio in
+the heading; mark any that traces to no stated problem>
 
 ## Impact
 <who the change reaches once it lands, and what changes for them. "Nobody yet —
@@ -169,6 +198,11 @@ nothing consumes it" is a real answer.>
 ~ hookName(): + member: Type                  (note if the type is not in the barrel)
 ```
 Or "no API change".
+
+## Usage
+<only when API is not "none": the smallest snippet a builder would actually
+write, taken from the PR's own docs or stories. An unchanged call site next to
+changed behaviour is itself the finding.>
 
 ## Theme targets
 ```
