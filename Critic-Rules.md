@@ -3872,6 +3872,56 @@ Two consequences worth stating:
   argument, and it converts "I think" into "this is how the system works",
   which is the difference between a preference and a finding.
 
+### R32 — Verify the CLASS, not the case in front of you
+
+Three approvals were retracted on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321),
+[#5214](https://github.com/facebook/astryx/pull/5214),
+[#5110](https://github.com/facebook/astryx/pull/5110). **In all three the
+evidence gathered was correct and the conclusion was wrong**, because the review
+verified the instance the PR fixed and not the class it belongs to.
+
+- **[#5321](https://github.com/facebook/astryx/pull/5321)** — `light-dark()` on
+  Avatar initials. Measured 4.37:1 → 10.57:1 in dark, light byte-identical, all
+  true. But `light-dark()` in a component picks one scheme **by hand**, so it can
+  only ever fix dark: chocolate at 2.82:1, matcha at 4.00:1 and stone at 3.36:1
+  still fail the same initials in LIGHT, and `Kbd` pairs the identical two
+  tokens. The fix belongs in the token pair, once. *The review measured the theme
+  it was shown.*
+- **[#5110](https://github.com/facebook/astryx/pull/5110)** — per-keystroke
+  numeric filtering. The caret fix was right and the "as the native control
+  does" claim was checked against a real `type="number"`. But a Japanese IME in
+  full-width mode leaves `112123123` in the field, unflagged and committing,
+  because the handler re-sets the value on every composition update. *The review
+  drove the paths it thought of.*
+- **[#5214](https://github.com/facebook/astryx/pull/5214)** — reviewed the canvas
+  ring hours after SVG replaced it (R31c). *The review checked the code, not
+  whether the code still existed.*
+
+**The tell is that your evidence is a list of things that passed.** Before the
+verdict, ask what the finding's *class* is and enumerate its members — then say
+which you checked and which you did not.
+
+The axes that have actually caught this, and the question each asks:
+
+| axis | the question |
+|---|---|
+| **schemes and themes** | seven themes × light and dark. A fix that names one scheme cannot reach the other; a contrast fix in one theme usually leaves the rest |
+| **sibling components** | who else pairs these tokens, renders this part, uses this hook? `Kbd` was the other half of #5321 |
+| **input paths** | pointer · keyboard · **IME composition** · paste · autofill · speech · programmatic. IME is the one that is always forgotten and always broken |
+| **states** | empty · loading · error · disabled · controlled and uncontrolled · first/last/single/over-max |
+| **direction and locale** | RTL, and a locale whose digits or casing differ |
+| **the mechanism still exists** | did `main` move under this? (R31c) |
+
+**Two members of a class is a class.** If the second one you check also has the
+defect, the finding is not about this component — say so and route it to the
+layer that owns all of them. #5321's honest ask was "the token pair is ours,
+we'll do it and credit you", which costs the contributor nothing and fixes every
+member at once.
+
+This is R1b's order of consequence with teeth: *is this the right thing at all*
+is answered by asking what class the problem is in, and a fix at the wrong layer
+is a level-2 finding no amount of level-3 measurement can rescue.
+
 ### R31 — The merge step reads a trailer, not prose. No trailer, no merge.
 
 Both bad merges on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321)
