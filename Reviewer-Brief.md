@@ -813,6 +813,31 @@ Three questions, and the first is the one that decides:
 2. **What already exists, and why does it not reach?** If an existing prop, target
    or mechanism nearly covers it, the review's subject is why the near miss is not
    enough — not whether the new thing is well built.
+2b. **Who else has this problem, and what did they call it?** Not "is there a
+   precedent for adding it" — **which other components already solve this, and
+   does this spelling match theirs.** Grep before you answer (STEP 5b):
+
+   ```
+   git grep -n "<the concept>" origin/main -- packages/core/src packages/lab/src
+   ```
+
+   Three outcomes, and each changes the review:
+   - **A sibling solves it and this matches** → cite the sibling; the finding is
+     dead and the review gets shorter. `SideNav.collapsible` is why
+     `Banner.collapsible` was right.
+   - **A sibling solves it and this differs** → that is the finding, and it is
+     about the name or the shape, not the code. Four spellings of one idea —
+     `formatValue`, `formatValueLabel`, `formatTriggerCount` — is what happens
+     when nobody asks.
+   - **Two or more siblings have the problem and none solves it** → this is not
+     one component's prop. Say so and route it to the layer that owns them all
+     (R32). `Kbd` pairing the same tokens is what turned
+     [#5321](https://github.com/facebook/astryx/pull/5321) from an Avatar fix into
+     a token-pair fix.
+
+   **The question is symmetric and both directions matter**: a prop this component
+   is adding that three others already have is a naming problem; a prop three
+   others *should* have is a scope problem.
 3. **What does being wrong cost?** Name it concretely: a deprecation cycle, a
    codemod, a silent meaning change, a target frozen on an element that later
    moves.
