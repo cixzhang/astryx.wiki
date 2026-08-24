@@ -3835,6 +3835,43 @@ be named"*:
 The pages are also where a *good* answer goes afterwards: a ruling she makes
 that is not written down anywhere will be asked again in a fortnight.
 
+### R3l-cite — Cite the rule, not the page
+
+Cindy: *"you should reference the specific line from design conventions you're
+following. Whenever referencing conventions from the audit in the review
+template, also reference the specific rule."*
+
+**A page name is not a citation.** "Per Design Conventions" and "the rubric says"
+are appeals to authority the author cannot check, cannot argue with, and cannot
+learn from. They read as a reviewer who skimmed.
+
+Every convention reference carries **the identifier and the sentence**:
+
+```
+no    per Design Conventions, resting opacity isn't right here
+no    this violates the audit rubric's theming section
+YES   Design Conventions, Reorder contract: "never use this treatment for a
+      resting or persistent state" — the 0.35 is drag-only
+YES   rubric §2 T1 — a raw hex where a token exists
+YES   API Conventions, boolean-or-config: SideNav.collapsible is the shape
+```
+
+The rubric numbers its checks (§2 T1, §1 A8, §3 P4) and every one names its
+verification and severity, so there is always an id to give. The wiki pages have
+named sections and quotable sentences. **If you cannot find the line, you have
+not found the rule** — and what you have is your own opinion wearing a page's
+name, which is R2l.
+
+Two consequences worth stating:
+
+- **In the POSTED comment, quote the sentence; keep the id private.** R12c is
+  unchanged — no check ids, grades or severities reach a contributor. Internally
+  you write "§2 T1"; to the author you write what the rule says and what it costs
+  them. The quote is the part that travels.
+- **A citation shortens the review.** One quoted line replaces a paragraph of
+  argument, and it converts "I think" into "this is how the system works",
+  which is the difference between a preference and a finding.
+
 ### R3k — Before deriving a convention, grep the siblings for it
 
 R3i checks whether `main` already does the thing at *this* line. This is its
