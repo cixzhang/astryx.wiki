@@ -149,6 +149,19 @@ If there is prior review, say in your own draft what it concluded and whether yo
 are extending it, narrowing it, or contradicting it. **Contradicting a previous
 reviewer is allowed and sometimes necessary — doing it silently is not.**
 
+**Reconcile with what they SAID, not with the fact that they approved.** An
+empty-bodied approve is not a claim about anything; a design owner's approve is a
+claim about the design. On [#4328](https://github.com/facebook/astryx/pull/4328)
+the draft announced it was "contradicting" ernestt's empty approve, when both its
+findings — a collapsed gutter gap and a 1.8:1 marker — are things his review never
+addressed and would not have. Announcing a contradiction that does not exist puts
+two people at odds over nothing and reads as point-scoring.
+
+So: quote the sentence you are extending or disagreeing with. **If there is no
+sentence, there is nothing to contradict** — say what the prior review covered,
+say your finding is elsewhere, and where a named reviewer would want to see it,
+address them directly rather than around them.
+
 When the author has pushed and every ask is addressed, the fresh pass **sees the
 old review** (no blind re-derivation) and reviews the new commits. If the push is
 larger than the original diff, treat it as new-but-related and review it fully.
