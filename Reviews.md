@@ -8,10 +8,18 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**53 PRs · 66 reviews posted**
+**58 PRs · 69 reviews posted**
+
+Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
+new critic rules, and where they came from.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5353](Review-5353) fix(Toast): improve responsive and interactio | rubyycheung | comment | 1 | open (draft) |
+| [#5314](Review-5314) feat(PowerSearchMobile): the touch form of Po | imdreamrunner | comment | 1 | open (draft) |
+| [#5261](Review-5261) feat(DateInput): show the browser/OS date pic | imdreamrunner | hold: ruling | 1 | open |
+| [#5255](Review-5255) feat(core)!: Banner collapse moves to a `coll | freddymeta | request-changes | 2 | open |
+| [#4839](Review-4839) fix(cli): keep scaffolded video sources playa | AKnassa | close: superseded | 1 | closed |
 | [#4553](Review-4553) fix(cli): sync theme registry with doc targets | AKnassa | close: fixed | 1 | closed |
 | [#4685](Review-4685) fix(a11y): name RichTextEditor/RichTextView surf | AKnassa | close: superseded | 1 | closed |
 | [#4319](Review-4319) docs(core): API contract props, content compone | HelloOjasMutreja | request-changes | 1 | open |

@@ -27,6 +27,7 @@ local copy.
 | **[Rulings](Rulings)** | taste questions the loop cannot settle — the nightly's last block, and what was decided |
 | **[Calibration](Calibration)** | mining your own taste so the critic is yours, not someone else's |
 | **[Measurement Harness](Measurement-Harness)** | getting browser evidence without an hour of scaffolding — warm baseline, dev-mode Storybook, the probe kit, and what not to measure |
+| **[Retrospective 2026-08-23](Review-Loop-2026-08-23)** | why seven rules landed in one day: what the loop measures, and what it was not concluding |
 | **[Rubric-integrated loop](Draft-Rubric-Integrated-Loop)** | PROMOTED 2026-08-23 — now the brief's STEP 1b. Kept as the record of the vibe test and the radius table's origin |
 
 ---
