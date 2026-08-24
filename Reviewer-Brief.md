@@ -840,6 +840,28 @@ So when the diff fixes one member of a pair, a family, or a surface:
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### API
+**Lead with the call site, then the details.** The snippet is what tells a
+reader whether the API is any good; the table is what lets them check it. So the
+slot opens with the smallest thing a builder would actually write:
+
+```tsx
+// what someone writes to use this — the call site, not the signature
+<Step indicator="done" label="Verify" />
+
+// and, when a default moved or a prop was removed, what they wrote before
+<Step icon={<CheckIcon />} label="Verify" />   // before — no longer compiles
+```
+
+Rules for the snippet, because it is the part that goes stale:
+- **Real, not illustrative.** Copy it from a story, a doc example or the test —
+  if nothing in the PR exercises the new API, *that* is the finding.
+- **Show the ugly case if there is one.** A prop whose good use is one line and
+  whose real use needs four is a design signal; show the four.
+- **Say "no API change" and skip the snippet** when nothing changed. Do not
+  invent a call site to fill the slot.
+
+Then the details.
+
 **A table, one row per change.** Not "added a prop to Step" — the reader cannot
 judge that. The columns force the four things that are always missed: the exact
 type, whether it is genuinely public, what class it belongs to, and whether it
@@ -956,44 +978,6 @@ class and pass on citation.
 
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
-### USAGE  (only when API is not "none")
-**The smallest snippet that shows someone actually using it.** Not the signature
-again — the call site, as a builder would write it.
-
-```tsx
-const isTouch = useMediaQuery('(max-width: 768px)');
-const Search = isTouch ? PowerSearchMobile : PowerSearch;
-return <Search config={config} filters={filters} onChange={setFilters} />;
-```
-
-Rules:
-
-- **Take it from the PR** — its docs, its stories, its `.doc.mjs` examples. This
-  is what the author is teaching people to write, and reading it back is often
-  where the shape problem becomes obvious. If the PR has no example, that is
-  itself worth a line.
-- **Under ~10 lines.** One realistic call, with the new surface in it. Cut the
-  imports and the surrounding component unless they are the point.
-- **Show the new thing being used, not merely present.** A prop passed and never
-  read teaches nothing.
-- **If the change is a new component or a new public export, show how a consumer
-  reaches it** — the import, and the decision they now have to make. That
-  decision is frequently the reviewable thing (it was, on #5314).
-- **Two snippets at most**, and only when before/after is the finding: what a
-  builder writes today against what they write after.
-
-**A call site that does not change, next to behaviour that does, is the loudest
-thing this slot can show.** When the snippet is identical before and after but
-means something different — a widened prop, a changed default — say that in one
-line. It is new surface in everything but the signature, and R1g's second
-exception turns on it.
-
-Why this earns a slot: a signature list says what exists, and a usage snippet
-says what living with it feels like. Reading the call site is the cheapest way
-to tell a good API from a plausible one — and it is what she would write herself
-to decide.
-
-VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### THEMING
 
@@ -1609,7 +1593,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API (with ossification) → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → IMPACT → API (usage, table, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
 
 The ossification answer rides inside API: which class does this serve, and who
 else is in that class. A theming addition is API for this purpose — a target is
