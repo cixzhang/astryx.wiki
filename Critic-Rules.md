@@ -3644,6 +3644,44 @@ surface waits for its ruling. Ask for that split only when the repair can stand
 alone — here it can, since the attributes depend on the forwarding and not the
 reverse. When it cannot, hold the whole thing and say so.
 
+### R2m — Never say "nothing needed from you" in a comment that reports a bug
+
+Cindy, on [#5255](https://github.com/facebook/astryx/pull/5255): *"reviews
+shouldn't say nothing is needed if there's a bug."*
+
+The comment that earned this did both at once — a status note saying the PR was
+queued for the release and needed nothing from its author, and then a defect:
+`collapsible={null}` throws and takes the banner with it. **The author read the
+first half, believed it, and did not push. The bug sat for three days on the one
+PR that had a release deadline.**
+
+A comment has exactly one status, and the bug decides it. If you found something
+that has to change before merge, the author is not free, however small the fix
+and however friendly the framing. **"One clause" is still work, and work is not
+nothing.**
+
+Two shapes, and pick one:
+
+- **Nothing needed** — say it, and say nothing else that asks for a change. A
+  defect you noticed goes in a separate comment with its own ask, or it waits.
+- **Something needed** — lead with it, name it as the thing that blocks, and let
+  the timing note follow. *"Queued for Monday's cut. One thing to fix before it
+  goes: …"*
+
+The failure is not rudeness, it is arithmetic: a reader takes the strongest
+signal in a comment, and *"nothing needed from you"* outranks a bug reported in a
+subordinate clause. Same class as R2k's hedged advice — **the shape of the
+sentence decides what gets acted on**, whatever the words underneath say.
+
+Watch for it particularly on status and timing comments, which is where it hides:
+"holding this until X", "no rush", "just FYI", "when you get a chance". Each one
+invites the author to stop reading, so nothing after it can be a requirement. If
+a comment is genuinely status only, keep it status only.
+
+**And if the fix is small enough that you were tempted to wave it off — do it
+yourself** (R13d). A one-line guard on a contributor's PR that we are holding for
+our own release schedule is ours to carry, not theirs to be blocked on.
+
 ### R2j — The comment states problems, not their solution back to them
 
 Cindy, on a [#5250](https://github.com/facebook/astryx/pull/5250) draft: *"the
