@@ -1733,6 +1733,29 @@ already does this" explains where the pattern came from; it does not price seven
 more call sites. Say which it is — introduced, or spread — because the ask is
 different for each, and only one of them is the author's to fix.
 
+**Then say who pays, and whether we are choosing to eat it.** A cost falls in one
+of two places and they are judged differently:
+
+- **A user pays** — a slower interaction, a dropped frame, a page that hitches.
+  This is a finding and it competes with the PR's benefit.
+- **We pay** — work the library does that no person perceives, but that we now
+  own and carry. Not a finding, and not nothing.
+
+Cindy, on [#5250](https://github.com/facebook/astryx/pull/5250)'s measured recalc
+growth: *"Perf here is an internal concern we could eat but it's unfortunate."*
+That is the shape of the judgement, and both halves of it are load-bearing.
+Recalcs going flat-4 → 14 at twenty spinners costs +0.31 ms, which nobody
+experiences — **so it does not block, and inflating it into a block would be
+overstating** (R16g). But it is real structure we did not have before, it does
+not go away when the visible bug is fixed, and it accumulates: eaten silently
+three times is a library that is slower than anyone decided it should be.
+
+So write it as a decision rather than a shrug: **what it costs, who pays, that it
+survives the fix, and that we are choosing to accept it.** "Unfortunate but
+acceptable" is a complete answer when those four parts are present, and an
+evasion when they are not. If it is worth carrying, it is worth a line on the
+debt register so the next person meets a choice instead of a surprise.
+
 **Bright line: `getComputedStyle` (and `offsetWidth`, `getBoundingClientRect` and
 the rest of the forced-reflow family) is never called during render.** It flushes
 style and layout synchronously, so in a render body it is a defect on sight, no
