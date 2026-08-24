@@ -1,9 +1,10 @@
 # #5255 — feat(core)!: Banner content is visible by default; collapse moves to a `collapsible` prop
 
-**freddymeta** · community · [view on GitHub](https://github.com/facebook/astryx/pull/5255)
+**freddymeta** · community · **MERGED** · [view on GitHub](https://github.com/facebook/astryx/pull/5255)
 
-**Verdict: approve** — posted 2026-08-24, squash-merged for the 0.5.0 cut.
-Three gates. The only breaking PR open ahead of Monday's release, and breaking
+**Verdict: approve** — posted 2026-08-24, **squash-merged** the same night for
+the 0.5.0 cut: [`dfdd778050d`](https://github.com/facebook/astryx/commit/dfdd778050d4e07382cb5e2c8ca5452dcdce3a57).
+Four gates. The only breaking PR open ahead of Monday's release, and breaking
 changes land in that release or wait a full cycle.
 
 **The stale block is the story.** Cindy's `CHANGES_REQUESTED` of 2026-08-20 had
@@ -13,8 +14,8 @@ review state still said changes-requested three days on — which is what held
 met ask that nobody converts back into a verdict is indistinguishable from an
 unmet one**, and the cost is paid by whoever is waiting.
 
-Head reviewed: `5ea46b3dae6` — freddymeta's `505fe3e7ab5` plus one commit of
-mine, below.
+Head reviewed: `74048e29d1d` — freddymeta's `505fe3e7ab5` plus two commits of
+mine, both below.
 
 ## Prior review (R1e)
 One exists: **cixzhang CHANGES_REQUESTED 2026-08-20** —
@@ -220,6 +221,61 @@ needed from you"*, so he reasonably did not push. That comment is what earned
 [R2m](Critic-Rules) — a comment has one status and a bug decides it — and the
 fix belonged to whoever wrote the sentence that stopped him.
 
+## The second thing we carried: a promise the compiler does not keep
+
+Gate 3 approved and armed the merge. Before it landed, the
+[pre-release debt](Pre-Release-Debt) register turned out to carry #5255 as a
+**MUST** with a second owed item — a round two *drafted and held*:
+
+> *"either the `banner-collapsible-content` codemod covers the props-object
+> sites it currently skips, or the changeset stops promising the compiler finds
+> them… `<Banner {...args} />` carrying the removed `defaultIsExpanded` compiles
+> clean and silently loses its behaviour"*
+
+**Disarmed the merge and verified it rather than trusting the register. It is
+true.** A probe with both shapes, run through `tsc`:
+
+```
+src/Banner/__tsprobe.tsx(16,35): error TS2322: Type '{ children: Element;
+  status: "info"; title: string; defaultIsExpanded: true; }' is not assignable
+  to type 'IntrinsicAttributes & BannerProps'.
+```
+
+Line 16 is the direct call, `<Banner status="info" title="T" defaultIsExpanded>`
+— it errors, as the changeset promised. The spread, `<Banner {...args} />` with
+an inferred `args`, produced **no diagnostic at all**: TypeScript does not
+excess-property-check a spread. Confirmed a second way (R16g), by a different
+method: Banner spreads `...rest` onto its root `<div>` at `Banner.tsx:454` and
+`:565`, so the orphaned prop reaches the DOM rather than being dropped at the
+component boundary.
+
+So a team with `function AppBanner(props) { return <Banner {...props} /> }`
+upgrades to a **green build and a banner that used to open now starts closed** —
+no compiler error, no codemod hit, at best a React warning about an unknown DOM
+attribute if someone is watching the console. On a PR whose entire migration
+story is *"nothing changes under anyone without a compiler error first"*, that
+is the one sentence that was not true.
+
+**Why this was not the stop-and-report condition.** The codemod is not *wrong* —
+it is correct on all nine fixture cases and it declines exactly the case it
+cannot decide, because an inferred object does not say which component it feeds
+and `ChatToolCalls` has a prop of the same name. Nobody is stranded: JSX
+attributes transform, a props object in a typed position still fails to compile,
+and the remaining shape needs one honest sentence. What was wrong was the
+**promise**, and the register had already framed the remedy as a binary whose
+other arm the author had correctly refused. Making a false sentence true is
+repair, not a design call — it binds no future PR (R27 test 1).
+
+`74048e29d1d` rewrites the changeset's migration paragraph to name the spread
+and tell people to grep, and it was disclosed on the PR in our own words rather
+than left as a silent commit on someone else's branch (R13d).
+
+**The sequencing lesson, which is the transferable part.** Reading the debt
+register *after* approving was the wrong order. A finding drafted and held is a
+prior review that never got posted, so it belongs beside the R1e prior-review
+read, not after the verdict. The check found a real defect; it should not have
+found it with auto-merge already armed.
+
 ## Judgement
 approve. No `[BLOCKS]` finding. `feat(core)!` is honest against the diff (R1f):
 the `!`, the `[breaking]` changeset and the removed prop all agree.
@@ -232,24 +288,31 @@ the `!`, the `[breaking]` changeset and the removed prop all agree.
      the surrounding render with it                     · Banner.tsx:466
    confirmed two ways: a red test at the parent commit, and reading the line.
 
-2. [BREAKING · API — recorded, deliberately not raised (R16d)]
+2. [FIXED BY US]
+   the changeset promised a compile error the compiler does not give
+   → a team spreading props upgrades to a green build and a banner that used
+     to open now starts closed, silently
+                            · .changeset/banner-collapsible-content.md
+   confirmed by tsc and by reading `...rest`. Fixed in 74048e29d1d.
+
+3. [BREAKING · API — recorded, deliberately not raised (R16d)]
    defaultIsExpanded is removed
    → every consumer passing it fails to compile on 0.5.0
    The PR's stated purpose; title, changeset and body all say so; codemod
    verified above; 0.5.0 is the release that takes breaking changes.
 
-3. [not blocking] the codemod matches on the element NAME, so an aliased
+4. [not blocking] the codemod matches on the element NAME, so an aliased
    import is missed
    → someone who wrote `import {Banner as Alert}` runs it, sees "no changes",
      and finds out at tsc — fails safe, same class as the props-object
      boundary the PR already declares  · banner-collapsible-content.mjs:116
 
-4. [not blocking] no deprecation window
+5. [not blocking] no deprecation window
    → upgrading to 0.5.0 gives compile errors, not warnings. The author offered
      a `@deprecated` alias and declining is right for a breaking release: the
      alias would put two spellings on the axis this PR exists to unify.
 
-5. [not blocking, pre-existing — NOT his]
+6. [not blocking, pre-existing — NOT his]
    SideNav carries the identical null crash on main
    → `SideNav collapsible={null}` throws on `.hasButton`, same mechanism
                                                         · SideNav.tsx:335-337
@@ -276,12 +339,29 @@ are children of.
 27 words of prose against a 30-word cap. No Discord link — R12e leaves it out of
 an approve.
 
+Plus a follow-up comment disclosing the second push, 60 words:
+
+> One more thing I changed, since it's a claim rather than code:
+> `<Banner {...args} />` with `defaultIsExpanded` in the object compiles clean —
+> TypeScript doesn't excess-property-check a spread — so the prop reaches the
+> DOM and the banner quietly starts collapsed. The changeset promised the
+> compiler catches those; it now says to grep. Your JSX-only boundary was the
+> right call, the promise around it was just too strong.
+>
+> [Reviewed by Robohands]
+
+R2m self-check on that one: it reports a defect and it does **not** tell the
+author he is free. It says what was done and asks nothing — the honest shape
+when the fix is already carried, and the opposite of the comment that earned
+R2m on this very PR.
+
 ## What changed between the gates
 
 | gate | what the critic caught |
 |---|---|
 | 1 → 2 | **R15-gate**: the comment claimed the default was untouched *"closed and expanded"* and embedded a frame only for closed — a visual claim with no frame, on the load-bearing sentence of the whole review · **R16d**: BREAKING · API was "yes" and never reached JUDGEMENT · **R19**: risk class implied, not stated · **R22**: alternatives not priced, so nothing said why this is an approve rather than a hold · one anchor repointed (`:120` → `:116`) |
 | 2 → 3 | **R2**, and it failed the way the rule predicts: 35 words against a 30-word cap, and the draft *argued for the overage* — "this is the one I am carrying past the cap, deliberately". That sentence is the rationalisation R2 exists to refuse. Fixed by deleting, not compressing. |
+| 3 → 4 | Not a critic failure — **I changed the PR again**, so my own change got the same pass his did. The debt register's held round-two finding, verified with `tsc`, and the changeset corrected. Gate 4 also ran R3d on my own two fixes: the null guard and the changelog claim are different shapes, so finding 1 is not a patch; the same-shape probe for it pointed at `SideNav`, which is finding 6. |
 
 R2 has now failed on the first or second draft of every run the loop has done.
 The interesting part here is not the overage, it is that gate 2 **noticed** it
@@ -290,12 +370,14 @@ hard cap is not a hard cap.
 
 ## Time
 ```
-TIME  total 19m
+TIME  total 26m
   setup       2m   worktree + install (16.9s) + storybook dev  (warm main reused: yes)
-  reading     5m   brief, critic (3,959 lines), diff, useCollapsible, SideNav, prior review
-  measuring   4m   2 probe runs (7 cases each), red-then-green on the null fix,
-                   codemod fixture, promotion simulation
-  writing     7m   gate 1, critique, gate 2, critique, gate 3
+  reading     6m   brief, critic (3,959 lines), diff, useCollapsible, SideNav,
+                   prior review, the debt register
+  measuring   5m   2 probe runs (7 cases each), red-then-green on the null fix,
+                   codemod fixture, promotion simulation, the tsc spread probe
+  writing     9m   gates 1-4, a critique between each
+  merging     4m   approve, arm, disarm, second push, re-arm, sweep
   waste       1m   plain `pnpm install` before reading the measurement harness,
                    which says to seed with fast-install.py's clonefile (~6s here
                    on a warm store, ~70s cold); assets branch pushed twice

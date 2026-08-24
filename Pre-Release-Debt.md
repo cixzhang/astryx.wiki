@@ -1,6 +1,6 @@
 # Pre-release debt
 
-**12 items, 2 of which block a version bump.** Everything here was promised out
+**11 items, 1 of which blocks a version bump.** Everything here was promised out
 loud — in a merged PR's comment, a review page, or a [ruling](Rulings) — and
 nothing here is inferred. If we could not find where it was promised, it is not
 on this page.
@@ -18,7 +18,7 @@ Everything else on main is still `patch`.
 | item | what we owe | why it must precede a release | decided | who moves next | status |
 |---|---|---|---|---|---|
 | **`MultiSelector.formatTriggerCount`** — [#4032](https://github.com/facebook/astryx/pull/4032), merged 2026-08-24 | Converge the name with the rest of the family, and decide whether the count belongs in i18n at all rather than in a callback | The prop is **merged but unreleased**, so the rename is free today. Publish it and it is a public prop: the same change becomes `[breaking]` plus a codemod. Four spellings for one idea — `NumberInput.formatValue`, `Slider.formatValue`, `ProgressBar.formatValueLabel`, `MultiSelector.formatTriggerCount` (and `CircularProgress.formatValueLabel` in lab) | [#4032 comment](https://github.com/facebook/astryx/pull/4032#issuecomment-5389520875) — *"the name and shape should line up with the rest of the family before the next release… We'll land the naming change with a codemod if it moves"* | **Cindy** — naming tier | open |
-| **Banner `collapsible`** — [#5255](https://github.com/facebook/astryx/pull/5255), open | Round two, drafted and held: either the `banner-collapsible-content` codemod covers the props-object sites it currently skips, or the changeset stops promising the compiler finds them. Plus a guard for `collapsible={null}`, which throws | This is **the** breaking change of the release it lands in — its changeset declares `minor` for core and cli. Its own migration story rests on a compile error that a JSX spread never raises, so `<Banner {...args} />` carrying the removed `defaultIsExpanded` compiles clean and silently loses its behaviour | [Review 5255](Review-5255) · [#5255 comment](https://github.com/facebook/astryx/pull/5255#issuecomment-5377779670) — *"we're cutting 0.5.0 Monday and that's the release we're landing breaking changes in, so I'm holding this"* | **freddymeta** (fixes) · **Cindy** (round two goes out with or after hers) | held for the cut |
+| **Banner `collapsible`** — [#5255](https://github.com/facebook/astryx/pull/5255), **merged** [`dfdd778050d`](https://github.com/facebook/astryx/commit/dfdd778050d4e07382cb5e2c8ca5452dcdce3a57) | **Settled — both items paid before the merge.** The `collapsible={null}` crash is guarded (`Banner.tsx:466`, red-then-green test). The codemod arm was impossible by design — an inferred object does not say which component it feeds — so the other arm was taken: the changeset now names the spread hole and tells people to grep, instead of promising a compile error. | Was the breaking change of the 0.5.0 cut. `tsc` confirmed the register's fear: `<Banner {...args} />` carrying `defaultIsExpanded` produces **no diagnostic**, and `...rest` (`Banner.tsx:454`, `:565`) forwards it to the DOM, so the banner starts collapsed silently. Loud everywhere else. | [Review 5255](Review-5255) · both fixes carried by us and disclosed on the PR | **nobody** — closed out | **done** |
 
 ## SHOULD — we want these, but a release without them is honest
 
@@ -45,7 +45,7 @@ The difference between a patch and a breaking change.
 |---|---|
 | `MultiSelector.formatTriggerCount` rename | **Not if it happens before the cut** — the prop is unreleased, so there is nobody to migrate. After the cut: yes, plus a `[breaking]` changeset |
 | Markdown `range` → any other spelling | **None owed — [ruling 1](Rulings) settled as landed.** `range` publishes as `{start, end}` offsets; there is no second spelling to migrate to |
-| Banner `defaultIsExpanded` → `collapsible` | **Yes, and it exists but is incomplete** — `banner-collapsible-content` is staged on the branch and deliberately skips props-object sites |
+| Banner `defaultIsExpanded` → `collapsible` | **Shipped, and its one gap is documented rather than hidden** — `banner-collapsible-content` is staged in `transforms/next/` and promotes at the cut (verified end to end by simulating the promotion). It skips props-object sites deliberately; the changeset now says a spread escapes both the transform and `tsc`, and to grep |
 | `hasActiveFocusTrapEscape` meaning change ([#4881](https://github.com/facebook/astryx/pull/4881)) | **No codemod can carry it** — the name is unchanged and the meaning is not. Settled: the changeset went out `[breaking]`/`minor`, which is the only warning the user gets |
 
 ## What the version actually is
