@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**58 PRs · 69 reviews posted**
+**63 PRs · 70 reviews posted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -19,6 +19,11 @@ before a version is cut, and what merely should be.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5391](Review-5391) fix(docsite): anatomy guard misses dark rendere | cixzhang | approve (self-gated) | 2 | merged |
+| [#5390](Review-5390) fix(sandbox): prune unknown ledger keys one lev | cixzhang | no loop pass | — | merged |
+| [#4847](Review-4847) fix(docsite): render the component anatomy tabl | AKnassa | approve | 2 | merged |
+| [#5324](Review-5324) fix(Chat): align composer tokens to middle ins | athz | approve — not posted | 1 | open |
+| [#5287](Review-5287) fix(selector): block popup activation while is | athz | request-changes | 2 | open |
 | [#5353](Review-5353) fix(Toast): improve responsive and interactio | rubyycheung | comment | 1 | open (draft) |
 | [#5314](Review-5314) feat(PowerSearchMobile): the touch form of Po | imdreamrunner | comment | 1 | open (draft) |
 | [#5261](Review-5261) feat(DateInput): show the browser/OS date pic | imdreamrunner | hold: ruling | 1 | open |
