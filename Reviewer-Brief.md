@@ -1402,15 +1402,39 @@ VISUAL         note — unclaimed leading fix
 A11Y & I18N    not looked at — no RTL run
 ```
 
-The rules are mechanical, which is the point:
+#### The verdict is one of exactly four
 
-- **any `BLOCKS` → request-changes.** JUDGEMENT may not downgrade a slot's block;
-  if you think it is wrong, go back and change the slot, with the evidence that
-  changed your mind.
-- **any `[Needs human judgement]` → `MERGE: hold`**, and name which half below.
-- **all `clear` or `note` → approve**, and the notes become the comment's body.
-- **a `not looked at` on a slot the diff touches** is itself a finding — you are
-  approving something you did not check.
+Decide in this order; the first that matches wins.
+
+**1. comment** — *the PR is not yet reviewable.* Use this **only when PROBLEM,
+SOLUTION or IMPACT could not be filled in** — the change does not say what it is
+for, or what it does, or who it reaches. Everything downstream depends on those
+three, so findings written against a PR you do not understand are guesses.
+
+Ask for the missing one and stop. Do not pad it with the nits you found on the
+way; they will be wrong or moot once the intent is stated. **This is not a
+softer request-changes** — request-changes says "this is wrong", comment says
+"I cannot tell yet". Reaching for it to avoid a hard verdict is the failure
+mode, so if you know what the PR does and you dislike it, that is
+request-changes.
+
+**2. request changes** — *any slot said `BLOCKS`.* JUDGEMENT may not downgrade a
+slot's block. If you think the block is wrong, go back to the slot and change it
+there, with the evidence that changed your mind — leaving `BLOCKS` in a slot and
+approving anyway is how a review contradicts itself.
+
+**3. needs human** — *any slot said `[Needs human judgement]`, and nothing
+blocks.* Approve nothing, reject nothing. Name which half (API or design), state
+what you would decide and the tradeoff in one line, and set
+`MERGE: hold(<reason>)`. R33: a new capability always lands here; a design
+question already answered by a design owner does not.
+
+**4. approve and merge** — *every slot is `clear` or `note`.* The notes become
+the comment's body, `MERGE: auto`, and it merges unattended on green CI.
+
+**A `not looked at` on a slot the diff touches blocks 4.** You cannot approve
+something you did not check — either check it, or say plainly in the comment that
+you did not and let a human take it.
 
 **A slot with no verdict line means the review is not finished.** Go back.
 
