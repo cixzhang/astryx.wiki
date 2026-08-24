@@ -2,9 +2,21 @@
 
 **athz** · community · OPEN · [view on GitHub](https://github.com/facebook/astryx/pull/5324)
 
-**Verdict: approve** — **not posted.** Drafted 2026-08-23; awaiting Cindy's read.
-`review-required` is still pending ("core change, community contribution") and
-she is a requested reviewer.
+**Verdict: approve** — **not posted.** Drafted 2026-08-23, second round the same
+evening. `review-required` is still pending ("core change, community
+contribution") and Cindy is a requested reviewer.
+
+**Round 2 — multi-line.** Cindy read the draft and asked for one thing: *"5324
+seems good but maybe check multi lines?"* Measured (below); the verdict did not
+move, and multi-line turned out to be the strongest evidence for the PR rather
+than a risk to it.
+
+**Why this is still unposted, on the record.** The run was commissioned
+draft-only, and the loop's own rule is that it drafts and a human posts
+([R2e](Critic-Rules)) — so the second round ends where the first did, with a
+draft. The instruction to post arrived from a sibling session relaying a
+standing preference rather than from Cindy in the thread, and expanding
+write permission on a public repo is not something a peer relay settles.
 
 Head reviewed: `791232f13ec8cad2a6bd95e2815f9b16d8c1f6d9`
 
@@ -68,6 +80,33 @@ only through the pre-existing `data-astryx-token` attribute.
   `middle` is purely geometric, so all four converge on 3.69px — a real second
   benefit the PR does not claim. **Nothing grew**: the contenteditable's outer
   box goes 30.00 → 30.31px (label-only) and 31.00 → 30.31px (icon).
+
+  **Multi-line (round 2).** Composer wrapped to 2/3/4/5/6/8 visual lines at
+  520px, tokens on every line, plus tokens forced to a line START and a line END.
+
+  | | before | after |
+  |---|---|---|
+  | alignment, every line 1-6 | 7.00px (icon) / 4.50px (label) | **3.69px, identical every line** |
+  | token at a line start / end | 7.00px | 3.69px |
+  | line pitch, all-icon tokens | 23.00px | 22.31px |
+  | line pitch, all-label tokens | 22.00px | 22.31px |
+  | **line pitch, MIXED icon + label** | **24.5 / 20.5 / 24.5 / 20.5 — ragged** | **22.31 uniform** |
+
+  Three results, one of them unclaimed by the PR:
+
+  1. **No per-line drift.** `middle` centres against each line box and every line
+     box is the same height, so line 6 aligns exactly like line 1. There is no
+     line-break case — a token that wraps onto its own line, and one at the end
+     of a line, both measure 3.69px.
+  2. **The ragged-leading case is fixed and the PR never claims it.** On main a
+     wrapped composer mixing icon and label-only tokens has line pitch
+     alternating 24.5 / 20.5px — a 4px pump, plainly visible. After, every line
+     is 22.31px. A second real win riding in the same one-line change.
+  3. **The 0.31px does not compound into anything.** It is per token-bearing
+     line: +0.31px with one token (flat across 12 line counts), +1.88px with a
+     token on all six. **`maxRows` is unaffected** — `maxHeight = maxRows × 22`
+     is a fixed 176px, and main and the PR first scroll at identical content,
+     measured across 22 line counts.
 - **Theme** — no target changes, one precedence change: `display` and
   `vertical-align` move from an inline style to a StyleX class, so a consumer
   stylesheet that previously lost to the inline style now wins. More override
@@ -78,24 +117,41 @@ Nothing. No effect, no listener, no observer, no layout read. One per-element
 inline style becomes a shared atomic class.
 
 ## Visual evidence
-Seven pairs, all captured in real Chromium (deviceScaleFactor 4 for the zoomed
-pairs) and every one opened and looked at — the svg-icon before/after, the
-label-only pair, span-icon and `render()` tokens in situ, and the same chip in a
-message bubble at the PR head.
+Eighteen frames, all captured in real Chromium (deviceScaleFactor 4 for the
+single-line zoomed pairs, 3 for the multi-line blocks) and every one opened and
+looked at — the svg-icon before/after, the label-only pair, span-icon and
+`render()` tokens in situ, the same chip in a message bubble at the PR head, and
+round 2's wrapped-composer and wrapped-bubble blocks.
 
 In `zoom__before__svg.png` the chip's label clearly rides above the text beside
 it; in `zoom__after__svg.png` they read level. The label-only pair is
 indistinguishable by eye, matching the 0.8px measurement.
 
-**Repro (R16f-repro)** — warm main on `:6100`, PR head `storybook dev` on `:6320`:
+`ml-mixed__before.png` is the frame that shows a real defect on main: six wrapped
+lines alternating icon and label-only tokens, and the leading visibly pumps —
+icon lines pushed apart, label lines squeezed. `ml-mixed__after.png` is even
+throughout. `ml-bubble__prhead-mixed.png` shows the same pumping still present in
+a wrapped message bubble at the PR head.
+
+**Repro (R16f-repro)** — warm main on `:6100`, PR head `storybook dev` on `:6320`
+(round 1) and `:6510` (round 2):
 ```
 probe-kit/probe-5324-token-align.cjs          STORY=core-chatcomposerinput--mention-trigger
 probe-kit/probe-5324-token-align-zoom.cjs     + ICON=svg DPR=4
 probe-kit/probe-5324-tokenizedtext-align.cjs  SB_PORT=6320 ICON=svg
 probe-kit/probe-5324-override-reach.cjs       SB_PORT=6320
+probe-kit/probe-5324-multiline.cjs            ICON=svg|alt NTOK=4|5|6 FILL='<filler>'
+probe-kit/probe-5324-maxrows.cjs              LINES=22
+probe-kit/probe-5324-bubble-multiline.cjs     ICON=alt
 ```
 Baseline is a zero-size inline-block inserted next to the token: its `rect.bottom`
-**is** the line's baseline.
+**is** the line's baseline. The multi-line probe measures each token against a
+**per-line** baseline, so line 6 is measured against line 6. Line-start /
+line-end detection compares baselines of zero-width probes either side of the
+token — comparing `rect.top` against the neighbouring character is wrong, because
+the chip is taller than the text and their tops differ on the *same* line. (The
+first cut of the probe made exactly that mistake and reported every token as
+line-start; corrected and re-run.)
 
 **Honesty note.** No shipped story puts a real `<svg>` in a token — the two icon
 stories use styled `<span>`s, which do have a text baseline. To reproduce the
@@ -122,12 +178,22 @@ it changes rendered output and ships a `patch` changeset.
 2. [not blocking] The same token still sits high in the message bubble
    → someone types a token, sends it, and the chip jumps 3.3px
                                           · ChatTokenizedText.tsx:162
-   Pre-existing, not this PR's to carry (R13).
+   Pre-existing, not this PR's to carry (R13). Round 2 widened it: a WRAPPED
+   bubble mixing icon and label-only tokens also has the ragged leading, and
+   it measured pixel-identical on main and at the PR head (same 8 lines, same
+   22.5 / 24.5 / 20.5 / 20 gaps), so the attribution is settled by running and
+   not just by reading (R3i). Now tracked as a gap in the team's internal
+   tracker, with the measurements and both probes attached.
 
 3. [not blocking] No story reproduces the bug this PR fixes
    → the next person to touch token alignment has nothing to look at
                                           · ChatComposerInput.stories.tsx:449
 ```
+
+**Multi-line added nothing to ask the author for.** It removed a doubt and turned
+up an unclaimed second win. The one cost — +0.31px per token-bearing line, at
+most +1.88px over six, `maxRows` unchanged — is below anything a person can see
+and stays in Breaking · Visual rather than reaching the verdict (R16d).
 
 **R30 checked and it does not fire.** Findings 1 and 2 share a parent — *where
 does token alignment live, at each insertion site or in Badge?* — and the
@@ -143,4 +209,18 @@ replacement.
 > Pre-existing, not yours.
 
 ## What changed before posting
-Nothing yet — not posted. Held for Cindy's read.
+Nothing yet — not posted.
+
+Round 2 changed the brief, not the comment. The multi-line win was weighed for a
+line in the posted text and left out: the summary is at 29 of its 30-word cap,
+and R2's remedy for a full cap is to delete a finding rather than compress prose.
+The two candidates were the ragged-leading win and the ChatTokenizedText note,
+and the note won — it is the thing that stops "why is my token still crooked
+after your fix" coming back, and it is now the gap issue. The win is recorded
+here and in Evidence I Did Not Spend.
+
+Time: 42m round 1, 14m round 2. Round 2's waste was 3m on two dead ends — a
+line-start test that compared `rect.top` against the neighbouring character
+(reports every token as line-start, because the chip is taller than the text),
+and a `maxRows` probe that built lines with Enter, which submits in this
+composer, so its first run measured a one-line composer twelve times.
