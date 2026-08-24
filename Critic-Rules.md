@@ -111,6 +111,31 @@ it checked and show they render the same. Otherwise say it is unverified.
 
 ### R1e — Re-review: what a second round does with a NEW finding
 
+**First, and this is the part that gets skipped: if ANY review already exists on
+this PR, read it before you start.** Not only when the author has responded.
+
+The trigger for reading the old review is *a review exists*, not *the author
+answered it*. A PR sitting on a comment nobody ever converted to a verdict has an
+earlier review on it too, and the second pass that does not read it will
+re-derive the same findings from scratch, contradict a colleague without
+noticing, or repeat an ask the author already satisfied. Found on
+[#4229](https://github.com/facebook/astryx/pull/4229): the run never read
+humbertovirtudes' existing review, which had called the exact suppression it was
+narrowing *"exactly right"*. The narrowing was correct — but agreeing or
+disagreeing with a named colleague in public is something you do deliberately,
+not by accident.
+
+So, at the start of every review:
+
+```
+gh api repos/facebook/astryx/pulls/<n>/reviews --jq '.[]|"\(.user.login) \(.state) \(.submitted_at)"'
+gh api repos/facebook/astryx/pulls/<n>/comments --jq '.[]|"\(.user.login) \(.path):\(.line)  \(.body[0:200])"'
+```
+
+If there is prior review, say in your own draft what it concluded and whether you
+are extending it, narrowing it, or contradicting it. **Contradicting a previous
+reviewer is allowed and sometimes necessary — doing it silently is not.**
+
 When the author has pushed and every ask is addressed, the fresh pass **sees the
 old review** (no blind re-derivation) and reviews the new commits. If the push is
 larger than the original diff, treat it as new-but-related and review it fully.
