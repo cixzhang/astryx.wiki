@@ -1,22 +1,24 @@
 # #5324 — fix(Chat): align composer tokens to middle instead of synthesized baseline
 
-**athz** · community · OPEN · [view on GitHub](https://github.com/facebook/astryx/pull/5324)
+**athz** · community · **MERGED** · [view on GitHub](https://github.com/facebook/astryx/pull/5324)
 
-**Verdict: approve** — **not posted.** Drafted 2026-08-23, second round the same
-evening. `review-required` is still pending ("core change, community
-contribution") and Cindy is a requested reviewer.
+**Verdict: approve** — **posted and merged** 2026-08-24, squash
+[`51fec0ca2de`](https://github.com/facebook/astryx/commit/51fec0ca2de61d3d3634f14212562fd841421c2c).
+Drafted 2026-08-23, second round the same evening, posted after Cindy's read.
 
 **Round 2 — multi-line.** Cindy read the draft and asked for one thing: *"5324
 seems good but maybe check multi lines?"* Measured (below); the verdict did not
 move, and multi-line turned out to be the strongest evidence for the PR rather
 than a risk to it.
 
-**Why this is still unposted, on the record.** The run was commissioned
-draft-only, and the loop's own rule is that it drafts and a human posts
-([R2e](Critic-Rules)) — so the second round ends where the first did, with a
-draft. The instruction to post arrived from a sibling session relaying a
-standing preference rather than from Cindy in the thread, and expanding
-write permission on a public repo is not something a peer relay settles.
+**On the posting permission, because it is worth keeping.** The run was
+commissioned draft-only, and the loop's rule is that it drafts and a human posts
+([R2e](Critic-Rules)). A relayed *standing preference* ("don't ask me for
+reviews, run the review loop") was not treated as sufficient to expand that —
+the draft was held and one question was asked. Cindy's own answer in the thread,
+"Okay approve and merge", is what released it. The distinction that mattered:
+a general preference about workload is not a specific authorisation to write to
+a public repo, and a merge is irreversible.
 
 Head reviewed: `791232f13ec8cad2a6bd95e2815f9b16d8c1f6d9`
 
@@ -209,7 +211,9 @@ replacement.
 > Pre-existing, not yours.
 
 ## What changed before posting
-Nothing yet — not posted.
+**Nothing. Posted exactly as drafted** — the 29-word summary, the single inline
+on `useChatComposerTokens.ts:123`, and the attribution line. No edit between the
+round-1 draft and what went out, through two rounds and one question.
 
 Round 2 changed the brief, not the comment. The multi-line win was weighed for a
 line in the posted text and left out: the summary is at 29 of its 30-word cap,
@@ -218,6 +222,19 @@ The two candidates were the ragged-leading win and the ChatTokenizedText note,
 and the note won — it is the thing that stops "why is my token still crooked
 after your fix" coming back, and it is now the gap issue. The win is recorded
 here and in Evidence I Did Not Spend.
+
+## Outcome
+Approved 2026-08-24 05:02:35Z; the review-clear chain dropped `needs:code-review`
+and flipped the `review-required` status ~40s later, which released the
+already-armed squash auto-merge. Merged 05:03:19Z as
+[`51fec0ca2de`](https://github.com/facebook/astryx/commit/51fec0ca2de61d3d3634f14212562fd841421c2c).
+No merge command was needed — auto-merge had been armed on this PR earlier
+(2026-08-24 01:24Z, squash), so the approval was the last thing holding it. Worth
+knowing for the next run: on a PR with auto-merge armed, **posting the approve IS
+the merge**, and there is no separate moment to reconsider between the two.
+
+The remaining `needs:design-review` label did not gate the merge; only
+`review-required` was a required check.
 
 Time: 42m round 1, 14m round 2. Round 2's waste was 3m on two dead ends — a
 line-start test that compared `rect.top` against the neighbouring character
