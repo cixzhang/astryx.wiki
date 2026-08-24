@@ -954,12 +954,7 @@ the component actually has and say which ones this diff moves through:
 | **controlled vs uncontrolled** | both paths, and the one that changed |
 | **boundary** | first, last, single item, one over the max, zero, negative |
 
-**Rubric §4 is this section's checklist, and §9's source half rides with it:**
-**I1** no user-visible string bypasses `useTranslator()` / the catalog — not in a
-text-sink prop, an object field, or a destructure default · **I4** new keys are
-`@astryx.<component>.<leaf>`, ≥2 camelCase segments · **I5** every new key is in
-`packages/core/locales/en.json` **with a non-empty `description`** — that is the
-only context a translator gets, and an unlisted key renders as the raw key.
+**Rubric §4 is this section's checklist.**
 
 **The tell that you owe this section real work: the diff touches a conditional,
 a default, an early return, or a state setter.** A prop that changes when
@@ -1136,18 +1131,6 @@ Two shapes that catch people:
 - **The invisible-by-design change.** "Nothing renders differently" is a strong
   claim and it needs the same rigour: say what you compared, not that you looked.
 
-**Rubric §1 and §9, the half only a browser can answer.** While you are in
-Chromium with the page open, these cost seconds each and are the ones a reading
-pass cannot reach: **A1** every interactive element has an accessible name ·
-**A3** every state (selected, expanded, disabled, invalid, busy, current) is
-exposed via ARIA, never by colour or shape alone · **A4** full keyboard support,
-**with RTL arrow-key flipping** · **A5** focus is never dropped to `<body>` on a
-state change, and a focusable element is never removed from the DOM to express
-state · **I2** AT-facing strings are translated — `aria-label`, announcements,
-hints · **I3** live announcements route through `useAnnounce` with a `t(...)`
-argument. Say which you checked; an unchecked one is "I did not look", not a
-pass.
-
 #### The render matrix — for a layout or CSS change, this slot IS the matrix
 
 A layout change is never proved by one before/after at one width: parents and
@@ -1214,6 +1197,69 @@ invokers — so say so and drive real Chromium when it matters.
 **Skip anything CI already reports.** The PR Analysis Report posts bundle size,
 the a11y audit and the preview links; the description says what the author
 already said. Evidence is gap-filling, and frames are almost always the gap.
+
+### A11Y & I18N  (rubric §1 and §9)
+
+**Its own slot because it is the one that is skipped**, and because half of it is
+already automated — the automated half costs you a sentence and the manual half
+is where real defects live. Never empty: "nothing here is touched, and here is
+what I checked" is the answer for a docs or build PR.
+
+**Say for each line whether it is auto-covered, checked by you, or not looked
+at.** An unchecked BLOCK-severity row is "I did not look", never a pass.
+
+**§1 — the automated half.** `pr-a11y` axe runs in CI, so read its result rather
+than re-running it: **A18** green *without adding baseline entries*, and resolved
+entries deleted — a PR that grows `.github/a11y-baseline.json` is buying silence.
+**A16** AT strings through `useTranslator()` (same rule as I1). **A11** `isDisabled`
+maps to native `disabled` and **busy never disables** — grep `disabled={isLoading}`;
+disabling drops focus. **A12** input ARIA wired from props: `aria-required`,
+`aria-invalid`, `aria-describedby`, `aria-busy`.
+
+**§1 — the half that needs a browser** (do these while VISUAL EVIDENCE has the
+page open): **A1** accessible name on every interactive element · **A2** the APG
+pattern is implemented *and named* — if the PR invents a pattern that has an APG
+answer, that is the finding · **A3** every state exposed via ARIA, never colour
+or shape alone · **A4** full keyboard support **with RTL arrow-key flipping**
+(the shared focus hooks auto-detect direction; a hand-rolled one does not) ·
+**A5** focus never dropped to `<body>`, and a focusable element never removed
+from the DOM to express state · **A8/A9** nothing reachable only by hover;
+reveals use `useContainerReveal`, gated on `any-pointer: coarse`, never
+`display:none` · **A10** targets ≥24×24, ~44px on coarse · **A13** entry/exit
+animation via `useEntryAnimation` or guarded by `prefers-reduced-motion` ·
+**A14** painted state survives `forced-colors: active` · **A15** the focus ring is
+visible in **every** theme and lives on the owner, not inside a replaceable
+indicator.
+
+**A6 and A7 are the announcement traps**, and they are worth naming because they
+fail silently: a live region **born with content announces nothing** — AT reads
+changes, not contents — and an announcement fired from an effect double-fires
+when the effect re-runs. Both want `useAnnounce` on the real transition.
+
+**A17 — composed, not reimplemented.** `VisuallyHidden`, `useAnnounce`,
+`useFocusTrap`, the focus hooks. A bespoke reimplementation is a reject, and it
+is usually visible as a hand-rolled keydown switch beside a hook that already
+does it.
+
+**§9 — strings.** **I1** no user-visible string bypasses the catalog — not in a
+text-sink prop, an object field, or a destructure default · **I4** keys are
+`@astryx.<component>.<leaf>`, ≥2 camelCase segments · **I5** every new key in
+`packages/core/locales/en.json` **with a non-empty `description`**: it is the
+only context a translator gets, and an unlisted key renders as the raw key ·
+**I6** ICU placeholders, never concatenation and never a JS-side plural ·
+**I7** removing a *shipped* key needs a codemod and a `[breaking]` changeset —
+keys are public surface.
+
+**§9 — direction.** **I8/I9** logical properties *and* logical values, both
+autofixable and both lint-covered, so a violation here means the rule is off ·
+**I10** a directional glyph mirrors **exactly once** — `rtlStyles.mirror` on the
+`Icon`, or swap the glyph, never both · **I11** the one lint cannot catch: a
+logical anchor paired with an unflipped physical `translate` puts the element on
+the wrong side in RTL, and each declaration is legal alone · **I12** centre an
+absolute auto-width element with `rtlStyles.centerInline()`.
+
+**If the diff touches direction at all, drive it in RTL.** CI's `pr-rtl` is the
+floor, not the check — it did not catch Schedule's chevrons.
 
 ### JUDGEMENT
 
@@ -1341,7 +1387,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API (with ossification) → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → IMPACT → API (with ossification) → USAGE → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
 
 The ossification answer rides inside API: which class does this serve, and who
 else is in that class. A theming addition is API for this purpose — a target is
