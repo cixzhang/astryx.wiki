@@ -3872,6 +3872,87 @@ Two consequences worth stating:
   argument, and it converts "I think" into "this is how the system works",
   which is the difference between a preference and a finding.
 
+### R31 — The merge step reads a trailer, not prose. No trailer, no merge.
+
+Both bad merges on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321)
+and [#4327](https://github.com/facebook/astryx/pull/4327) — happened with the
+right judgement already written down. #5321's review said *"a deliberate recolour
+in every dark app, so not an unattended post"*; #4327's said *"needs judgement —
+new public API surface"*. **The merge step read the verdict line and merged
+anyway.** The reviewer was not the problem.
+
+So the verdict stops being prose. Every review ends with a machine-readable
+trailer, last line before the attribution:
+
+```
+MERGE: auto
+MERGE: hold(new public API surface — Cindy's call)
+MERGE: hold(recolours every dark app; wants her eyes)
+```
+
+- **`auto`** — the merger may squash-merge on green CI, unattended.
+- **`hold(<reason>)`** — it may not, for any reason, ever. The reason is for the
+  human, not a condition the merger evaluates.
+- **No trailer at all — the merger REFUSES.** Not "merges cautiously": refuses,
+  and says which PR is missing one. A review without a trailer is an unfinished
+  review.
+
+**The reviewer's hold binds the merger.** R18g says accepting a cost is Cindy's,
+not the reviewer's; this is its sibling — **the merge step may never overrule a
+judgement it just read.** It has strictly less information than the reviewer
+did: it did not read the diff, drive the browser, or open the anchors. A merger
+that disagrees escalates; it does not decide.
+
+`hold` is the default when you are unsure. An unattended merge you regret costs a
+revert on `main`; a hold costs one message.
+
+### R31b — Reconcile with our OWN open review before writing a new one
+
+R1e says quote the prior review. **This is the case R1e did not cover: the prior
+review is ours, it is still open, and it said CHANGES_REQUESTED.**
+
+On [#5214](https://github.com/facebook/astryx/pull/5214) a run wrote a fresh
+approval over our own standing CHANGES_REQUESTED from four days earlier. Nothing
+in the kit said what to do, so the default became "write a new judgement", which
+is the worst of the three options — it silently overrides a decision without
+saying it is doing so, and the author never learns which review is live.
+
+When our own review is open on the PR:
+
+1. **Say it is ours and quote it.** "We asked for X" is the opening, not a
+   discovery buried in the middle.
+2. **Walk each ask: satisfied, partly, or not.** Point by point, at the current
+   head.
+3. **If you are reversing us, say so out loud and say why.** A retraction is a
+   perfectly good review — [#4743](https://github.com/facebook/astryx/pull/4743)
+   was one. A silent reversal is not.
+4. **Only the same account can clear a CHANGES_REQUESTED.** Until it is cleared
+   the PR is blocked no matter how green it is, which is how #4412 sat for a
+   month. If your verdict is approve, clearing the block is part of posting it.
+
+### R31c — Check whether `main` invalidated the PR since we last looked
+
+Same [#5214](https://github.com/facebook/astryx/pull/5214) run: it reviewed the
+canvas-ring implementation in detail, hours after
+[#5408](https://github.com/facebook/astryx/pull/5408) had replaced that ring with
+SVG on `main`. **It was reviewing dead code, carefully.**
+
+Before writing findings, on any PR older than a day or where we have reviewed
+before:
+
+```
+git log --oneline <last-review-date>..origin/main -- <the PR's touched files>
+```
+
+If `main` moved under the files this PR changes, that is the first thing the
+review says, and it may be the whole review — a PR whose mechanism no longer
+exists wants a rebase-and-resubmit, not a line-by-line pass. Merge conflicts are
+the loud version of this and the tooling shows them; **a silent semantic
+invalidation shows nothing at all**, which is why it needs its own step.
+
+Corollary for the re-review detector: **a main-merge commit is not an author
+reply.** Counting it as one under-reports who is actually waiting on us.
+
 ### R3k — Before deriving a convention, grep the siblings for it
 
 R3i checks whether `main` already does the thing at *this* line. This is its
