@@ -616,6 +616,33 @@ If the change is invisible to everyone until someone opts in, say that in those
 words. It is the difference between a fix that ships to everybody and a knob
 that ships to nobody.
 
+**Then answer the second question: what does landing this NEWLY EXPOSE?** A fix
+half a system wide leaves the other half visibly wrong. A defect that was
+symmetric — and so read as a quirk — becomes an asymmetry a user can see, at the
+moment this merges and not before.
+
+This is not the pre-existing-findings rule (R13) and it does not override it: the
+sibling defect still is not the contributor's to fix, and it still does not block
+them. **But it is part of the impact of merging, so it belongs in IMPACT, not in
+a footnote under JUDGEMENT.** Filed under "pre-existing, not theirs" it reads as
+background; stated as "merging this makes X visible" it is a thing the person
+approving gets to decide about.
+
+The case that produced this: [#5324](https://github.com/facebook/astryx/pull/5324)
+aligned the composer's tokens and left `ChatTokenizedText` alone. Both were
+7.0px off before, so nothing looked wrong. After the merge the composer is right
+and the bubble is not — **so a token now visibly jumps when you send it**, which
+is a defect that did not exist that morning. The review named the sibling twice
+and never named that consequence, and Cindy heard about it after it had landed.
+
+So when the diff fixes one member of a pair, a family, or a surface:
+
+- Say which members are NOT fixed, and what the user sees because of the gap.
+- Say whether that is new, or merely still-broken. **New is the word that
+  matters** — "still broken" is background, "newly visible" is a decision.
+- If a follow-up exists or is filed, name it here, so approving is a choice about
+  a known gap rather than a discovery afterwards.
+
 ### API
 **Enumerate every change, one line each, with its signature.** Not "added a prop
 to Step" — the reader cannot judge that. Give the name, the exact type, whether
