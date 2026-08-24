@@ -1505,6 +1505,53 @@ every table on every render, and nothing would look wrong — no error, no visua
 tell, just a slow table. When a diff touches a hook's return value, ask what
 memoizes downstream of it.
 
+### R2i — The release-gate mode: a short fix under a deadline
+The kit now runs inside the daily release gate (`release-gate.yml`, 07:10 PT,
+50 minutes before the 08:00 cut). On a non-visual a11y fix, **a loop approval
+plus green CI is what authorises a self-merge** — the verdict has merge
+authority and no other human reads it. That is a real promotion out of shadow
+mode and it changes what the reviewer owes.
+
+**What does NOT change.** Every measurement rule. A five-line fix under a
+deadline is exactly where a wrong `aria-label` or a swapped role ships to npm
+unread, and the deadline is the reason nobody else will catch it. Run the thing.
+
+**What does change — three things.**
+
+**1. The word cap is not the point on a short diff.** R2 exists because a long
+review buries its own finding; a 5-line a11y fix has one finding or none. So:
+
+| the diff | summary cap |
+|---|---|
+| under ~20 runtime lines, one file | **≤ 15 words**, and usually fewer |
+| everything else | R2's table, unchanged |
+
+*"Role's right, label reads on the button. Approving."* is a complete review of
+a five-line fix. **R2 has failed on the first draft of every run so far** — on a
+release-blocking fix that is a wasted pass the release cannot always afford, so
+count the words before the first critique, not after it.
+
+**2. Skip the slots that cannot apply, explicitly.** A one-file a11y fix has no
+API, no theme targets, no ossification and no usage snippet. Write `n/a — <one
+clause>` and move on; do not reason your way to an empty answer. The slots that
+still earn their place on every release fix: PROBLEM (which violation, on which
+element), BREAKING (all three axes — an `aria-label` change is a
+screen-reader-visible break), VISUAL EVIDENCE (the axe result before and after,
+which is the whole proof), and JUDGEMENT.
+
+**3. Say plainly whether the fix is the RIGHT fix, because nobody else will.**
+This is the one place the loop is the last reader. R3c still applies: a role
+changed to silence a checker, rather than because the element is that thing, is
+a wrong fix that passes CI. If the honest answer is *"this satisfies axe and I
+cannot tell whether it is correct"*, that is a request-changes, and the release
+holding until tomorrow is the cheap outcome. Cindy: correctness over speed, holds
+may roll.
+
+**The author is under time pressure and it is a patch to someone else's
+component.** That is the shape the loop has caught a regression in twice —
+audit-fix PRs, both times inside the author's own fix. Be no softer for the
+deadline; be shorter.
+
 ### R19 — The low-risk class, and what it is for
 Cindy: *"The lowest risk PRs are ones that don't change the API surface and don't
 regress behaviors or performance."*
