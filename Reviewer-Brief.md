@@ -628,6 +628,34 @@ the sentence has no person in it, it is a description of the diff and not an
 impact. A measurement with no experience attached is the most common way this
 slot goes wrong — it reads as rigour and answers nothing.
 
+**A number is not an impact, and most numbers have no relationship to one.**
+Cindy: *not "text is x amount", which has no relationship.* "The label moves
+3.31px" tells a reader nothing they can act on — is that invisible, or is it the
+whole bug? **You have to say which, and you can only say it by looking.** The
+same 3.31px is beneath notice on a standalone label and glaring on a chip sitting
+next to text it is supposed to line up with, because a person does not perceive
+distance — they perceive *misalignment against a neighbour*, an overlap, a jump,
+a thing they cannot read or click.
+
+So convert every measurement before it goes in this slot:
+
+| measured | the experience |
+|---|---|
+| chip 7.0px above baseline, 3.7px after | the name you picked sits level with what you're typing, instead of floating above it |
+| line pitch 24.5 / 20.5 alternating | the lines of a message you're writing are unevenly spaced, and it looks wrong without your being able to say why |
+| arc `rgb(255,255,255)` on `rgb(255,255,255)` | you submit the form and nothing tells you it is working |
+| column 108px, longest word 132px | the part name is broken in half mid-word: "Optional/Requ / ired indicator" |
+
+**If you cannot make that conversion, you do not yet know whether the change
+matters** — and that is the finding, not the number. Say you could not tell what
+a person would notice, rather than putting a pixel count in the slot and letting
+it look like an answer.
+
+Sub-perceptual is a real and valuable answer, and it needs the same treatment:
+"label-only tokens move 0.8px — nobody will see this" is a complete IMPACT line
+for that case. It tells the reader to stop thinking about it, which a bare "0.8px"
+does not.
+
 Name the audience concretely: end users of every app on the version that ships
 it, only apps that opt into the new prop, only themes that reach for a target,
 only the next builder who writes one of these. "Nobody yet — nothing consumes
