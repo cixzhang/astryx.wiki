@@ -692,6 +692,30 @@ question, not to add a round trip. This is the stack rule applied to a single
 PR: substance at the bottom, unsettled work on top, and the bottom ships without
 the top.
 
+**The closing ask IS the split. Do not spend it on a design question.**
+Cindy, on the #5353 draft: *"The final ask should be to break it out, but instead
+the review asked about a specific."* The review had named the split in its middle
+and then ended on *"When only one toast fits on screen, should any toast be
+persistent by default?"* — so the last thing the author reads, and the thing they
+answer, is a design debate about a change that should not be in this PR at all.
+
+A review ends on one ask and the author acts on that one. When the verdict is
+"split", the closing line is the split — concrete, naming what to send first:
+
+> Send 1 and 2 as their own PR and they land today; the other four each want
+> their own, with the reason in the body.
+
+**The design questions ride WITH their decision, not ahead of it.** "Should any
+toast be persistent by default?" is exactly the sentence the `isAutoHide` PR's
+description has to answer — say so, and let it be asked there where it can be
+settled without holding the fix. Asking it here invites the author to argue the
+merits and keep the bundle.
+
+Corollary for the ruling: **a split verdict usually has no ruling to hand her.**
+The questions are real, but they are not hers *yet* — they become hers one PR at
+a time, each with its own evidence. Handing her four design questions bundled is
+the same failure as the PR bundling four decisions.
+
 **An R1j finding is a split signal.** A change nobody argued for is a change
 that wanted its own PR, where the argument would have been the description. When
 the R1j audit turns up three of them, the answer is rarely "justify all three
