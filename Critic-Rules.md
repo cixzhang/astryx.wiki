@@ -642,35 +642,48 @@ usually wanted — cannot land without all of them.
 Cindy, 2026-08-23: *"Any solution not part of the stated problem needs its own
 PR."*
 
-This is the test, and it is sharper than counting. **PROBLEM names one
-user-facing failure. Every decision in SOLUTION either fixes that failure or
-belongs somewhere else.** Not "is this change good" — *is this change what the
-problem asked for*.
+This is the test, and it is sharper than counting. And, correcting the first
+draft of this rule — Cindy again: *"I actually don't mind more than one problem
+per PR, but all problems and solutions should be recorded, not piggybacked."*
+
+So the rule is **not** one problem per PR. It is:
+
+> **Every decision in SOLUTION traces to a problem written down in PROBLEM.
+> Anything else is piggybacking, and it needs its own PR.**
+
+A PR may state three problems and fix all three — that is a legitimate PR with
+three problems, and the reader can weigh each one. What is not legitimate is a
+change that arrives with no problem attached, riding on the branch of one that
+has one. **The failure is silence, not plurality.**
 
 It resolves the arithmetic honestly in both directions:
 
-- **Five decisions that all serve one stated problem is one PR**, however many
-  lines. They cannot be separated without shipping a half-fix.
-- **Two decisions where the second does not serve the problem is two PRs**, even
-  though two is under the threshold.
+- **Five decisions that all trace to stated problems is one PR**, however many
+  lines. Nothing is hidden; the reader can judge each.
+- **Two decisions where the second traces to nothing is two PRs**, even though
+  two is under the threshold.
 
-So the SOLUTION enumeration gets a second column in your head: for each decision,
-**which clause of PROBLEM does this answer?** A decision that cannot point at one
-is out of scope by definition — and it is almost always an R1j finding too,
-because a change that does not serve the stated problem rarely has a stated
-reason of its own.
+So the SOLUTION enumeration gets a second column: for each decision, **which
+stated problem does this answer?** A decision that cannot point at one is
+piggybacking by definition — and it is almost always an R1j finding too, because
+a change nobody wrote a problem for rarely has a stated reason either.
+
+**The remedy has two forms, and the cheaper one is usually right.** Either the
+author writes the missing problem down — often a two-line edit to the body, which
+may end the finding entirely — or the change moves to its own PR. Ask for the
+record first; ask for the split when the change is big enough, or contested
+enough, to deserve its own thread. Do not demand a split from someone who simply
+under-described what they did.
 
 On #5353 the PROBLEM is a toast against a notched phone's raw viewport edge. The
-safe-area gutters answer it. The compact queue, the `isAutoHide` default, swipe,
-and the announce rewrite answer something else — and nothing in the body says
-what. **Four of six out of scope; that is the finding, and it is what "six
-decisions" was really pointing at.**
+safe-area gutters answer it. The compact queue, the `isAutoHide` default, swipe
+and the announce rewrite answer nothing written down anywhere in 2,777 lines.
+**Four of six piggybacked; that is the finding, and it is what "six decisions"
+was really pointing at.**
 
-This also tells you what to do when the problem is genuinely plural. A PR that
-opens *"three unrelated things are wrong with Toast"* has not stated a problem,
-it has stated a backlog — ask for the one it wants to fix first. And it explains
-the audit failure mode: a rubric sweep has **no** problem statement, only a
-checklist, so nothing bounds it and everything looks in scope.
+It also explains the audit failure mode: a rubric sweep has **no** problem
+statement, only a checklist of passes — so there is nothing for a change to trace
+to, and every change looks equally in scope.
 
 
 

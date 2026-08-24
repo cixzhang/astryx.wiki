@@ -508,20 +508,22 @@ the decisions is the finding.
 **Count them and put the number in the heading.** Two changes that must ship
 together are one decision; two that could ship in either order are two.
 
-**Then mark each one in scope or out.** PROBLEM names one user-facing failure —
-every decision either answers it or belongs in its own PR. Cindy: *"Any solution
-not part of the stated problem needs its own PR."* Say which clause of PROBLEM
-each decision answers, and mark the ones that answer none:
+**Then mark each one against a stated problem.** Every decision must trace to a
+problem written down in PROBLEM. Cindy: *"I actually don't mind more than one
+problem per PR, but all problems and solutions should be recorded, not
+piggybacked."* More than one problem is fine; an unrecorded one is not. Mark the
+ones that trace to nothing:
 
 ```
-  3. below 640px the viewport shows one toast and FIFO-queues the rest   [OUT OF SCOPE]
+  3. below 640px the viewport shows one toast and FIFO-queues the rest   [NO STATED PROBLEM]
 ```
 
 That test is sharper than the count, and it cuts both ways: five decisions all
-serving one stated problem is one PR, and two decisions where the second serves
-something else is two. A decision that cannot point at a clause of PROBLEM is
-almost always an R1j finding as well — a change that does not serve the stated
-problem rarely has a stated reason of its own. Full protocol in **R29**.
+tracing to stated problems is one PR, and two decisions where the second traces
+to nothing is two. The remedy is either **write the problem down** — often a
+two-line edit — or move the change to its own PR; ask for the record first. A
+decision with no stated problem is almost always an R1j finding as well. Full
+protocol in **R29**.
 
 **Over 2 is a smell, and it is a finding before any of the individual ones.**
 Cindy, 2026-08-23: *"Is it possible to enumerate solutions in the template? >2 is
