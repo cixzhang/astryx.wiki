@@ -1595,6 +1595,48 @@ So the review must *state the class*, not imply it. A PR asserted low-risk that
 turns out to have added a prop is the expensive miss: it is the one that would
 have been auto-posted.
 
+### R18g — A performance judgement is measured, or it is not made
+
+Cindy, on [#5250](https://github.com/facebook/astryx/pull/5250): *"Perf seems
+potentially non negligible since it depends on how many spinners are rendered and
+needs to judge based on usage patterns. More importantly getComputedStyle should
+never be called in render."*
+
+**"Negligible" is a measurement, not an adjective.** The draft that earned this
+rule wrote *"one forced style resolution per spinner mount… Negligible"* and had
+measured nothing. It was wrong in the way this always goes wrong: the cost was
+per-instance, and nobody had asked how many instances a real page mounts.
+
+So the PERFORMANCE slot may say exactly three things about a cost, and the third
+is not optional:
+
+1. **A number, with its reproduction.** What you drove, on what page, with and
+   without the diff (R16f-repro).
+2. **"I did not look."** Always allowed, always said out loud. R18 already
+   forbids silence here.
+3. Nothing else. **"Negligible", "trivial", "cheap", "one extra X" and "should be
+   fine" are all claim 1 without the evidence** — delete the word or go measure.
+
+**Per-instance costs scale by usage, so the count IS the measurement.** A cost
+you can only describe per-element is unjudged until you know how many elements
+land in one frame. Get that number from the repo, not from imagination — the
+stories, the docsite examples, the CLI block templates, the worst table or form
+that ships. Twenty of a thing at once makes a "negligible" per-thing cost a
+twenty-fold one, and that is the case the reviewer exists to catch.
+
+**A pre-existing cost the diff MULTIPLIES is the diff's to answer for.** "Button
+already does this" explains where the pattern came from; it does not price seven
+more call sites. Say which it is — introduced, or spread — because the ask is
+different for each, and only one of them is the author's to fix.
+
+**Bright line: `getComputedStyle` (and `offsetWidth`, `getBoundingClientRect` and
+the rest of the forced-reflow family) is never called during render.** It flushes
+style and layout synchronously, so in a render body it is a defect on sight, no
+measurement needed. In an effect it is a cost to price by the rule above; in a
+layout effect it is a cost paid before paint, which is worse. **Establish which
+of the three you are looking at before you write a word about it** — the
+lifecycle position is the finding, not the call.
+
 ### R18b — Effects, and the "write the DOM, don't re-render" pattern
 Two standing preferences that R18 keeps surfacing. Both are about the same
 thing: **not turning a transient interaction into React state.**
