@@ -606,6 +606,28 @@ next one can be smaller.
 Who this change reaches once it lands, and what changes for them. The impact of
 the CHANGE, not of your findings — those live in JUDGEMENT.
 
+**Always in terms of what a PERSON EXPERIENCES.** Cindy: *"Always frame it in
+terms of what a user would experience."* Not the mechanism, not the property, not
+the measurement — what someone sitting in front of the app sees, hears or cannot
+do. The number is your evidence, the experience is the claim.
+
+```
+no    vertical-align changes from baseline to middle at both insertion sites
+no    the chip's optical centre moves 3.31px
+YES   the name you just picked sits level with what you're typing instead of
+      floating above it — and once you send it, it drops back down again
+```
+
+Two users, and both count: the **end user** of an app built with Astryx, and the
+**builder** writing against the library. A prop rename is invisible to the first
+and a compile error for the second; a colour change is the reverse. Say which
+one you mean.
+
+The test: read your IMPACT and ask *who noticed, and what did they notice?* If
+the sentence has no person in it, it is a description of the diff and not an
+impact. A measurement with no experience attached is the most common way this
+slot goes wrong — it reads as rigour and answers nothing.
+
 Name the audience concretely: end users of every app on the version that ships
 it, only apps that opt into the new prop, only themes that reach for a target,
 only the next builder who writes one of these. "Nobody yet — nothing consumes
