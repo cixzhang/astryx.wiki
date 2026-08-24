@@ -1096,6 +1096,46 @@ The author's own screenshots are the claim under review, not evidence for it.
 And any diff where **BREAKING · Visual is not "no"** must have frames — that
 answer and an empty evidence slot cannot both be true.
 
+#### Every visual difference is labelled intentional or not — and intentional needs a source
+
+**A frame pair is not evidence until you say what the difference means.** Two
+screenshots side by side prove something moved; they do not say whether it was
+supposed to. Go difference by difference:
+
+| verdict | what it needs |
+|---|---|
+| **intentional** | the source it comes from — quoted, not named |
+| **unintentional** | it is a finding, whatever else the PR gets right |
+| **cannot tell** | say so; that is a real answer and it usually means asking the author |
+
+An intentional difference cites **one of three things**, in this order of
+strength:
+
+1. **The problem the PR states.** Quote the sentence from the body. If the PR
+   does not say the change was wanted, do not supply the reason for it — that is
+   R1j, and constructing the rationale yourself is the finding.
+2. **Design Conventions, quoted** (R3l-cite). The page and the line, not the page
+   name. This is what turned the
+   [#5420](https://github.com/facebook/astryx/pull/5420) resting-opacity question
+   from a ruling into a citation.
+3. **The rubric's §5 rows**, for the objective half — spacing scale, state
+   representation, the approved visual for an archetype. Reuse an approved
+   representation before accepting an invented one.
+
+**A difference with no source is not "probably fine".** It is either a finding or
+a question for the author, and which one it is depends on how big it is, not on
+how plausible it looks. The failure mode is a reviewer who sees a 3px shift,
+assumes it was deliberate, and approves — nobody ever wrote down that it was.
+
+Two shapes that catch people:
+
+- **The unclaimed improvement.** [#5324](https://github.com/facebook/astryx/pull/5324)
+  fixed ragged leading in a wrapped composer and never mentioned it. Real, good,
+  and unstated — say so, because an unclaimed change is an unreviewed one, and
+  the next person will not know it was on purpose.
+- **The invisible-by-design change.** "Nothing renders differently" is a strong
+  claim and it needs the same rigour: say what you compared, not that you looked.
+
 **Rubric §1 and §9, the half only a browser can answer.** While you are in
 Chromium with the page open, these cost seconds each and are the ones a reading
 pass cannot reach: **A1** every interactive element has an accessible name ·
