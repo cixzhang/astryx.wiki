@@ -3203,6 +3203,24 @@ This is specifically intended to react to value updates though, so should be
 written to check for value equivalence before activating instead of leaving that
 as an assumption from the callback."*
 
+**Four consecutive gates passed this and Cindy caught it in one read** — the gaps
+loop, running this same kit against its own PRs, reported it back on 2026-08-23.
+Every gate verified the behaviour was correct, because it was. None asked whether
+the dep list named what the code actually reacts to. That is the shape of the
+miss: **the loop is strong on "does this claim hold" and weak on "is this the
+right way to express the intent."**
+
+So this rule is not only about effects. Ask it of every dependency list —
+`useEffect`, `useMemo`, `useCallback`: **does this list name the thing the code
+reacts to, or a proxy that moves when it does?** A proxy passes every behavioural
+test, reads fine in a diff, and fires for reasons that have nothing to do with
+the intent. On #5348 the callback's identity also churned on an unrelated
+`overflow` flip; measured after the fix, 2 `scrollBy` calls became 1.
+
+The remedy is usually to depend on the value and compare it, not to depend on the
+function that closes over it — the intent then lives in the code rather than in a
+dependency chain someone has to reconstruct.
+
 **The comment says "when selection moves". The dep array says "when this function
 is a different object".** Those are not the same trigger, and the gap is
 invisible unless you resolve the chain: `revealSelectedTab` is
