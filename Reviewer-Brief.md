@@ -1064,6 +1064,55 @@ the a11y audit and the preview links; the description says what the author
 already said. Evidence is gap-filling, and frames are almost always the gap.
 
 ### JUDGEMENT
+
+#### First: does this need a human, and for which half?
+
+Answer before the findings. **API and design are two different questions with two
+different authorities, and the commonest mistake is letting one stand in for the
+other** — [#4327](https://github.com/facebook/astryx/pull/4327) merged unattended
+because it had design review, which never asked whether Avatar should grow a
+`shape` prop.
+
+**If the diff adds or changes API** — a prop, an accepted value, an export, a
+type, a default, a theme target:
+
+1. **Read API Conventions and the ossification test**, and quote the line
+   (R3l-cite). If the addition matches a landed pattern and serves a class rather
+   than one case, you may pass it as low risk — say which pattern, with its
+   members.
+2. **A new CONCEPT always goes to a human.** Not a new instance of an existing
+   idea — a new idea. A second spelling of an axis, a new vocabulary, a
+   capability the system did not have. No amount of convention-matching settles
+   that, because the conventions describe what exists.
+3. **A design owner's approval NEVER stands in for API judgement.** It is not
+   what they were asked and not what they looked at.
+
+**If the diff changes design** — colour, spacing, motion, state treatment, what
+something looks like at rest:
+
+1. **Read Design Conventions and quote the line.** Most of these are already
+   answered: the [#5420](https://github.com/facebook/astryx/pull/5420) grey
+   stopped being a ruling the moment someone read the page.
+2. **A design owner's approval DOES stand in for design judgement.** That is
+   exactly what they were asked. Record whose and when.
+3. **Not covered by the page and no design owner has looked → ask.**
+
+**Write the answer as one line before the findings**, so the reader knows what
+kind of decision they are holding:
+
+```
+JUDGEMENT NEEDED: none — defect fix against the existing contract
+JUDGEMENT NEEDED: none — new prop, but API Conventions "boolean-or-config"
+                  covers it; SideNav.collapsible and Banner.collapsible are the class
+JUDGEMENT NEEDED: API — new concept (a second axis for edge alignment). Cindy's.
+JUDGEMENT NEEDED: design — covered by design owner (rubyycheung, 22 Aug)
+JUDGEMENT NEEDED: design — resting treatment, not covered by the page. Cindy's.
+```
+
+Anything but `none` means `MERGE: hold(...)` (R31, R33). **Say what you would
+decide anyway** — a hold with a recommendation costs her one word; a hold without
+one hands her the whole question.
+
 The verdict, then **one numbered entry per finding** — each with the consequence
 and the anchor. Not prose:
 
