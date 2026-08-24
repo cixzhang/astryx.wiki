@@ -486,6 +486,37 @@ Scratch servers get scratch ports. Never `pkill -f storybook` or kill by name �
 other sessions share this machine, and a cleanup once killed a Storybook another
 session was using. Record the PID you spawned and kill that.
 
+## STEP 5b — Convention gate: grep before you write the finding
+
+**Applies to every finding about placement, naming, ownership or convention** —
+which element carries a target, which layer owns a behaviour, what a thing is
+called. Those are the findings the loop gets wrong most expensively, because they
+feel like judgement and are usually already answered.
+
+This is not a step you pass on the way past; it is a **precondition on writing
+the finding at all** (R3k). Before the sentence exists:
+
+```
+git grep -n "<the concept>" origin/main -- packages/core/src | grep -v <this component>
+```
+
+**The hit count goes in your notes, and the finding carries it.** "21 files, one
+real violation" is the shape — the same way R15-gate makes a visual claim carry
+its frame. No count, no finding.
+
+It cuts both ways, which is what makes it cheap:
+
+- **The siblings agree with the author** → your finding is dead. On
+  [#4743](https://github.com/facebook/astryx/pull/4743) twenty components already
+  did it the contributor's way and the review cost him 16 days.
+- **The siblings agree with you** → an argument becomes a citation, and the
+  review gets shorter. "`Button` and `CheckIndicator` already work this way"
+  lands where a paragraph of reasoning does not.
+
+Then read the page that owns the question and quote its sentence (R3l,
+R3l-cite) — Design Conventions, API Conventions, Theming Infrastructure, the
+rubric. A page name is not a citation.
+
 ## STEP 6 — Confidence gate, applied to yourself
 
 Delete any point you cannot back with a **real `file:line` you actually read**.

@@ -3959,6 +3959,21 @@ The axes that have actually caught this, and the question each asks:
 | **states** | empty · loading · error · disabled · controlled and uncontrolled · first/last/single/over-max |
 | **direction and locale** | RTL, and a locale whose digits or casing differ |
 | **the mechanism still exists** | did `main` move under this? (R31c) |
+| **the signal actually ran** | green is not the same as checked — see below |
+
+**Green CI is not evidence that CI ran.** Found on
+[#5001](https://github.com/facebook/astryx/pull/5001): it touches only
+`package.json` and `babel.config.*`, which **every** CI path filter excludes. No
+build, no test, no lint has ever run against it, and the PR page shows all green
+— because nothing ran, not because everything passed. The reviewer's own local
+build diff was the only evidence in existence.
+
+Before treating CI as evidence, check that the jobs you are relying on **ran on
+this head**, not that the page is green. A path-filtered pipeline is silent by
+design, and the diffs most likely to escape it are the ones that change how
+everything is built: `package.json`, lockfiles, babel and vite config, tsconfig,
+CI workflows themselves. Those are precisely the diffs where "CI is green" is
+worth least and a local build is worth most.
 
 **Two members of a class is a class.** If the second one you check also has the
 defect, the finding is not about this component — say so and route it to the
@@ -4003,6 +4018,19 @@ that disagrees escalates; it does not decide.
 
 `hold` is the default when you are unsure. An unattended merge you regret costs a
 revert on `main`; a hold costs one message.
+
+**Prose about merging is not a merge decision.** A review that says "merging as
+is", "good to land", "ship it" and carries no trailer is an **untrailered
+review** — the merger refuses it exactly as if the sentence were absent. Caught
+live on [#5005](https://github.com/facebook/astryx/pull/5005): the reviewer wrote
+*"approve, merging as is"* on a PR that adds a SideNavItem actions slot, which
+R33 holds, and which had another owner's CHANGES_REQUESTED still open. A strict
+merger ignores the sentence; a lenient one reads it as consent, and that is the
+[#4327](https://github.com/facebook/astryx/pull/4327) shape again.
+
+So: **write the trailer, and do not write the sentence.** If you find yourself
+typing an intention to merge into the body, the trailer is what you meant and the
+body is where it will be misread.
 
 ### R31b — Reconcile with our OWN open review before writing a new one
 
