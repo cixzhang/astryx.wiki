@@ -582,6 +582,42 @@ the PR forces.** A 2,000-line diff that asks one question is easy. A 200-line
 diff that changes two defaults, widens a union and rewrites a handler asks four,
 and every one of them has to be right or the whole thing waits.
 
+**Count judgements about RUNTIME BEHAVIOUR, not items in the changelog.** Stories,
+docs, block templates, tests and changesets carry no judgement — they are how a
+decision is evidenced, not another decision. Counting them inflates the number
+and makes the rule fire on well-shaped PRs.
+
+[#5352](https://github.com/facebook/astryx/pull/5352) is the calibration case.
+Its summary lists four bullets and it touches 9 files, but its runtime diff is
+~50 lines in one file and it is **2 decisions**: clamp the standard dialog to the
+viewport (`90vw` → `min(100%, calc(100dvw - 2×gutter))`, and `75vh` → `75dvh`
+with it — one coherent change, not two), and give fullscreen safe-area padding
+plus a fade instead of the translate/scale. The other 550 lines are stories, a
+block recipe and doc updates. It merged in a day. **That is the shape working.**
+Cindy: *"The dialog stuff seems fine compared to toast. Most of it is stuff like
+documentation and visual tuning."*
+
+**SOLUTION enumerates them and states the count** (see the brief's SOLUTION
+slot). **Over 2 is a smell** — Cindy: *">2 is a smell and we should start asking
+the contrib to break it down for smaller decisions."* Two that must ship together
+are one decision; two that could ship in either order are two.
+
+**Size is a SEPARATE signal, and it is also real.** Cindy, on #5353's +2777:
+*"2777 new LOC is a smell for sure."* Decision count and size fail differently
+and both are worth saying:
+
+- **Many decisions, small diff** — the reviewer holds four unrelated judgements
+  at once and the settled one waits on the unsettled one.
+- **Few decisions, huge diff** — nobody can actually read it, so the review
+  becomes spot-checks and a hope. #5353 is ~450 lines of runtime under ~2,300
+  lines of stories, tests and docs; the ratio is what lets six behaviour changes
+  arrive looking like housekeeping.
+
+So report **both** numbers, and say which one is the problem. A big diff whose
+bulk is genuinely evidence (#5352) is fine and should be called fine. A big diff
+whose bulk *hides* the decisions is the finding — and the split fixes both at
+once, because each decision takes its own evidence with it.
+
 The measured pattern in this author's own history, which is the argument:
 
 | PR | size | decisions asked | outcome |

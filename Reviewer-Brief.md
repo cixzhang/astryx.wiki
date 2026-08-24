@@ -485,7 +485,46 @@ what it would do), and **a change whose user is the next maintainer** — dead
 code, a rename, a test. Both are legitimate; neither is "we don't expose X".
 
 ### SOLUTION
-<what the PR does about it, and how. Name the mechanism, not the files.>
+**An enumerated list, one line per independent DECISION.** Not a paragraph, and
+not one line per file — one line per judgement someone has to make and could
+have made the other way.
+
+```
+SOLUTION  (6 decisions · ~450 runtime lines of 2777)
+  1. viewport gutters become max(--spacing-4, env(safe-area-inset-*))     [the fix]
+  2. below 640px the viewport shows one toast and FIFO-queues the rest
+  3. isAutoHide defaults false when endContent is renderable
+  4. touch/pen swipe-to-dismiss, adding 'swipe' to ToastDismissReason
+  5. motion + spacing polish (12px block padding, 8px stack gap, drift)
+  6. role/aria-live removed from the surface; announcement moves to an effect
+```
+
+**Count judgements about runtime behaviour, not items in the changelog.** Stories,
+docs, block templates, tests and changesets are how a decision is evidenced, not
+another decision. Give the runtime-line count beside the total — a diff whose
+bulk is genuine evidence is fine and should be called fine; one whose bulk hides
+the decisions is the finding.
+
+**Count them and put the number in the heading.** Two changes that must ship
+together are one decision; two that could ship in either order are two.
+
+**Over 2 is a smell, and it is a finding before any of the individual ones.**
+Cindy, 2026-08-23: *"Is it possible to enumerate solutions in the template? >2 is
+a smell and we should start asking the contrib to break it down for smaller
+decisions."*
+
+The threshold is deliberately low because the cost is not linear: three
+judgements bundled means the settled one waits on the unsettled one, and the
+person reviewing has to hold all three at once to say anything at all.
+
+At 3 or more, the review's FIRST move is to name the split — which decisions go
+in which PR, and **which one lands now** — before working through the findings.
+Full protocol and the wording in **R29**. Do not omit the individual findings;
+they are what makes the split credible.
+
+The count is not a verdict on its own. A PR with four decisions that are all
+obviously right is not blocked by arithmetic — but say the number anyway, so the
+next one can be smaller.
 
 ### IMPACT
 Who this change reaches once it lands, and what changes for them. The impact of
@@ -519,6 +558,37 @@ return that the barrel does not export is its own finding, and you only see it
 by writing the line out.
 
 If none: say "no API change" in those words.
+
+### USAGE  (only when API is not "none")
+**The smallest snippet that shows someone actually using it.** Not the signature
+again — the call site, as a builder would write it.
+
+```tsx
+const isTouch = useMediaQuery('(max-width: 768px)');
+const Search = isTouch ? PowerSearchMobile : PowerSearch;
+return <Search config={config} filters={filters} onChange={setFilters} />;
+```
+
+Rules:
+
+- **Take it from the PR** — its docs, its stories, its `.doc.mjs` examples. This
+  is what the author is teaching people to write, and reading it back is often
+  where the shape problem becomes obvious. If the PR has no example, that is
+  itself worth a line.
+- **Under ~10 lines.** One realistic call, with the new surface in it. Cut the
+  imports and the surrounding component unless they are the point.
+- **Show the new thing being used, not merely present.** A prop passed and never
+  read teaches nothing.
+- **If the change is a new component or a new public export, show how a consumer
+  reaches it** — the import, and the decision they now have to make. That
+  decision is frequently the reviewable thing (it was, on #5314).
+- **Two snippets at most**, and only when before/after is the finding: what a
+  builder writes today against what they write after.
+
+Why this earns a slot: a signature list says what exists, and a usage snippet
+says what living with it feels like. Reading the call site is the cheapest way
+to tell a good API from a plausible one — and it is what she would write herself
+to decide.
 
 ### THEME TARGETS
 Same treatment — enumerate them, with the element each points at:
@@ -707,7 +777,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → IMPACT → API → USAGE → THEME TARGETS → BREAKING → PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
 
 When API or theme targets is anything but "none", the ossification answer rides
 with it: which class does this serve, and who else is in that class.
