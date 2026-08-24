@@ -135,3 +135,92 @@ needed).
 [#5352](https://github.com/facebook/astryx/pull/5352), same author, same day:
 ~50 runtime lines, 2 decisions, merged within the day. This one: ~480 runtime
 lines, 6 decisions, round two. See [Review-Loop-2026-08-23](Review-Loop-2026-08-23).
+
+---
+
+# Round two — 2026-08-24, head `b889b4c8852f` (+1330/−74, 8 files, undrafted)
+
+**Verdict** request-changes. Run for the 0.5.0 cut at 11:00 PT; recommendation
+was **do not include in this cut**. Read-only — nothing posted.
+Banked at `astryx/release_blocks` **kt-o26i**.
+Frames: [assets/pr-5353](https://github.com/cixzhang/astryx/tree/assets/pr-5353/pr-assets).
+
+## Round one's asks are closed, and that was checked rather than believed
+
+All four unrecorded changes are gone from this head and both defects moved to
+[#5375](https://github.com/facebook/astryx/pull/5375) /
+[#5376](https://github.com/facebook/astryx/pull/5376). `types.ts` is `-5/+1` — a
+prettier reflow of `ToastPosition`, no union member touched. Every one of the six
+"Problem and rationale" bullets now traces to a change and back. **R29's remedy
+worked**: the author wrote the problems down and split what needed splitting, and
+the count going 6 → 6 while the findings went to zero is the point — plural
+problems are fine, unrecorded ones are not.
+
+## The two findings, and where they came from
+
+1. **`Toast.position` is public surface that positions nothing** ·
+   `Toast.tsx:159`. Only picks the motion drift sign and the transform-origin
+   corner; same name and type as `ToastViewport.position`
+   (`ToastViewport.tsx:143`), which really does place things. Dropping it and
+   letting the wrapper set `--_toast-enter-y` and `--_toast-origin` — custom
+   properties inherit — reproduces the entry drift, the scale and the RTL origin
+   exactly, at **−50/+32 lines and no public API**. Built in a scratch worktree,
+   typechecked, measured, reverted.
+2. **The retune is tuned single-line-only** · `Toast.tsx:109`. `align-items:
+   center` unconditionally moves Undo and × off the first line on any wrapped
+   toast (× centre 406→434 at 900px, 586→624 at 375px, against first-line mids of
+   414 and 594). Banner does the opposite deliberately — `flex-start` with
+   `headerCentered` only when single-line (`Banner.tsx:230, :250, :572`) — and
+   keeps the −4px end-area margin this drops.
+
+`paddingBlock` 16→12 folded into (2) under **R30** rather than standing as a
+third finding: on a single-line toast the 8px it frees is taken straight back by
+dropping that −4px margin, so the box is **52px before and after**. The headline
+change of the changeset is invisible in the common case, and visible only on the
+multi-line toast whose controls the same decision displaces.
+
+## `Toast.position` was missed in round one, not added by the split
+
+It is present at the previously reviewed head `c0c6941c9b4b:200`. Round one's API
+slot listed `ToastDismissReason: + 'swipe'` and the `isAutoHide` default and not
+this. **A round that is looking for unrecorded behaviour changes can walk past a
+new public prop** — the API slot has to be enumerated from the source, not from
+the diff's loudest lines.
+
+## The critic overturned the reviewer, and was right
+
+The first draft came in at **approve-with-nits** — internal author, nothing
+broken, escalate the taste call. The independent critic (blind to the code and to
+the reviewer's reasoning) failed it on **R1h** (a measured, reachable visual
+change is a regression, and the bucket has no exception) and **R1g/R1g-api** (a
+prop a consumer can set to something untrue), and called the class
+"not arguable". It was right and the verdict changed.
+
+**R2 passed on the first draft** — 23 words against a 30 cap, inlines 12/13/5.
+First run in the kit's history where length was not the failure. What failed
+instead was **structure**: twelve missing slots, and an unstructured "what I
+verified" list standing in for them. Worth watching whether that trade is a
+pattern — a draft that is short because it dropped the slots is not a short
+draft.
+
+Three catches from the critic that changed the evidence rather than the wording:
+
+- **R14f** — `max(16px, env(…))` had been measured only at the default. Driving
+  the gutter token to `0px` on both builds returns `0px` on both, because `env()`
+  is 0 in Chromium. So the theme axis is *unchanged*, which is a stronger and
+  more honest answer than "inert on every surface I can test".
+- **R2l** — the `--_toast-enter-y` alternative was proposed, not built. Building
+  it turned an opinion into a measurement.
+- **R14h, self-inflicted** — the review nearly reported that this PR would break
+  main's new `apiContractDrift` test, which
+  [#4315](https://github.com/facebook/astryx/pull/4315) added this morning.
+  [#5382](https://github.com/facebook/astryx/pull/5382) **deleted that test the
+  same day.** A confident merge-hazard claim, killed by the check that was
+  supposed to confirm it.
+
+## What nobody has verified, on either round
+
+`env(safe-area-inset-*)` is 0 in Chromium including device emulation, so the
+safe-area path — the PR's own headline — is inert on every surface the loop can
+reach. The author cites an iOS simulator; the loop cannot. Said plainly rather
+than assumed, per the brief.
