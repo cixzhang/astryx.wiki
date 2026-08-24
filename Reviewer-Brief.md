@@ -643,6 +643,12 @@ Rules:
 - **Two snippets at most**, and only when before/after is the finding: what a
   builder writes today against what they write after.
 
+**A call site that does not change, next to behaviour that does, is the loudest
+thing this slot can show.** When the snippet is identical before and after but
+means something different — a widened prop, a changed default — say that in one
+line. It is new surface in everything but the signature, and R1g's second
+exception turns on it.
+
 Why this earns a slot: a signature list says what exists, and a usage snippet
 says what living with it feels like. Reading the call site is the cheapest way
 to tell a good API from a plausible one — and it is what she would write herself

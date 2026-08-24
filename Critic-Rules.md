@@ -818,6 +818,25 @@ the author work on code that is about to change (R23, R29). Say the interaction
 you would rather have, name the seam that already exists for it, and let the
 findings that survive come back in the next round.
 
+**R30 supersedes R1g.** A contributor PR whose mechanism is wrong does not get
+merged-with-a-nit, however livable the code is — merging cements the shape, and
+the redirect gets harder every day it sits on main. R1g's question ("anything I
+cannot live with?") presumes the shape is right; ask R30's question first.
+
+**Look for the component that already solved it before you propose anything.**
+On #5287 the loop pointed at a seam — the `role="presentation"` empty row — which
+was real but still left the author designing. Cindy pointed at `CommandPalette`,
+which had solved the whole problem already: no activation guard at all, an
+`@astryx.commandPalette.loading` announcement through the same `useAnnounce`
+region (`CommandPalette.tsx:380`), and client-filtering of the results it already
+has while the fetch is in flight (`:383`) so the list never goes blank. That last
+part reframed the bug — **the empty panel is a symptom of dropping results we
+already had**, not a state needing a label.
+
+A working sibling beats a seam, and a seam beats a wish. Grep the package for the
+same problem before writing the redirect; the answer is usually already shipped,
+and citing it turns "start over" into "copy that".
+
 **And say which existing seam carries it.** "Say it's loading" is a wish; *"the
 panel already renders `No results found` as a `role="presentation"` row with
 `selector-empty-state` at `Selector.tsx:1317`, announced through the live region
@@ -1034,14 +1053,41 @@ request-changes". That rule was about the review carrying their loop; it was
 never meant to hold a clean PR hostage to a nit. Request-changes on a contributor
 now needs a reason you could state in one sentence to their face.
 
+**Three exceptions, and only three.**
+
+**1. New permanent surface.** "Unlivable" is a lower bar for a new export, prop
+or theme target than for a bug fix, because unshipping an export is a breaking
+change and unshipping a fix is not. R10 beats R1g: a public API whose primary
+consumer cannot reach it is not done, however harmless it looks. Merge the bug
+fix; hold the half-wired export.
+
+**2. A CHANGED MEANING on existing surface — same bar, and easier to miss.**
+A PR that adds nothing can still widen what an existing public prop means for
+every consumer who already passes it. That is unshippable for the same reason a
+new export is: you cannot withdraw it without breaking someone, and unlike a new
+prop, **nobody opted in** — every existing call site is enrolled by the upgrade.
+
+[#5287](https://github.com/facebook/astryx/pull/5287) is the case. It adds no
+surface at all; it widens `isLoading` from "show a spinner in the field" to "the
+control is inert". Under a literal read of exception 1 that is mergeable with a
+nit, and the loop's own draft landed there — it accepted the mechanism and asked
+only that the guard be scoped. The USAGE slot is where this becomes visible:
+*the consumer writes nothing new, and gets something different.* When USAGE shows
+an unchanged call site with changed behaviour, treat it as new surface.
+
+**3. The mechanism is wrong, not incomplete — R30 supersedes R1g.**
+"Can I live with it" presumes the shape is right and asks about polish. It has no
+answer when the finding is *a different interaction entirely*. Merging cements
+the shape: the redirect gets harder every day it is on main, and a contributor
+who lands the wrong mechanism has to be told twice.
+
+So before applying R1g, run R30's question — what interaction did this PR decide
+on, and was that the right one? If the answer is "a different one", R1g does not
+apply, whatever the author bucket. Say the interaction you would rather have,
+name the seam or the sibling component that already does it, and request changes.
+
 Nits on a merged PR still get said — as nits, in the approving comment, marked
 optional.
-
-**The exception is new permanent surface.** "Unlivable" is a lower bar for a new
-export, prop or theme target than for a bug fix, because unshipping an export is
-a breaking change and unshipping a fix is not. R10 beats R1g: a public API whose
-primary consumer cannot reach it is not done, however harmless it looks. Merge
-the bug fix; hold the half-wired export.
 
 ### R14c — Point the confidence gate at SHAPE claims, not just code claims
 R14 is usually read as "verify facts about the code". It applies just as hard to
