@@ -1032,6 +1032,45 @@ Then answer each, and the answers are the finding:
 **Zero effects is the good answer and it takes one line.** Silence is not — an
 unenumerated effect reads as an effect nobody looked at.
 
+#### A measured degradation is request-changes
+
+Not a note, not a tradeoff paragraph, not "acceptable given the benefit". **If
+the diff makes something measurably worse, that is a blocking finding and the
+verdict follows it** — because the alternative is a library that gets slower one
+defensible increment at a time, and nobody ever sees the increment that did it.
+
+What counts as degradation: **a number that goes up and stays up.** More style
+recalcs, more render passes, more layout reads, a listener that outlives the
+interaction, an effect where a handler was, work that grows with N where it did
+not before, a bigger bundle.
+
+Three things this does **not** mean:
+
+- **Not "slower is always a block".** Some work is the feature. A PR that adds a
+  capability costs what the capability costs; the finding is when the same
+  outcome is reached more expensively than before.
+- **Not a licence to guess.** R18g still governs — a number with its
+  reproduction, or "I did not look". **You cannot block on an unmeasured
+  regression**, and you cannot wave one through as negligible either. Measure it
+  or say you did not.
+- **Not the reviewer accepting it.** If the cost is real and the PR should land
+  anyway, that is Cindy's call, not yours (R18g). Block, state the number, and
+  say what you would decide.
+
+**Say who pays**, because it changes the ask, not the verdict: a user paying is
+the strong case; the library paying is still a block, because it is a cost we
+carry forever and it compounds silently. On
+[#5250](https://github.com/facebook/astryx/pull/5250) recalcs went from a flat 4
+to 14 at twenty spinners — +0.31 ms, which nobody experiences — and Cindy's
+answer was *"I'm not proposing we eat this one."* The right resolution was not to
+accept it: it was to notice the mechanism was wrong, which is what a block forces
+and a note does not.
+
+**The ask is the mechanism, not the milliseconds.** A block that says "this is
+0.31 ms slower" invites a haggle. One that says "the effect reads style and then
+writes it, so each instance re-forces what the last invalidated" points at the
+fix.
+
 What this costs at runtime, answered even when the answer is nothing:
 - **Render** — new effects, new subscriptions, work moved into render, a
   dependency that changes identity every render. **Resolve every effect dep to
