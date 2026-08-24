@@ -3546,6 +3546,44 @@ surface waits for its ruling. Ask for that split only when the repair can stand
 alone — here it can, since the attributes depend on the forwarding and not the
 reverse. When it cannot, hold the whole thing and say so.
 
+### R3k — Before deriving a convention, grep the siblings for it
+
+R3i checks whether `main` already does the thing at *this* line. This is its
+radius twin: **when a finding is about where something belongs — which element
+carries a target, which layer owns a behaviour, what a thing is named — the
+answer is usually already shipped in three sibling components, and deriving it
+from first principles will get it wrong.**
+
+Two instances. On [#4707](https://github.com/facebook/astryx/pull/4707) STEP 7c2
+caught it before posting. On [#4743](https://github.com/facebook/astryx/pull/4743)
+it shipped: the loop requested changes asking a contributor to keep a theme
+target on a layout wrapper, when the theming wiki's principle 1 says the
+opposite, [#4838](https://github.com/facebook/astryx/pull/4838) had already
+converted twenty components, and Selector, MultiSelector and ComplexSelector all
+did it the contributor's way. **He had read the precedent and we had not.** It
+cost him 16 days and cost us a public retraction.
+
+The check is one command, and it runs *before* the finding is written:
+
+```
+git grep -n "<the concept>" origin/main -- packages/core/src | grep -v <this component>
+```
+
+**The tell that you owe it:** your finding is about *placement, naming or
+ownership* rather than correctness — and your reasoning for it is an argument
+rather than a citation. If you cannot cite the wiki page, the landed PR or the
+sibling file, you are deriving, and R27's first test applies: an answer that
+binds the next PR is a precedent, and precedents are looked up, not invented.
+
+It cuts both ways, which is what makes it cheap to run. The siblings agreeing
+with the author kills your finding; the siblings agreeing with YOU turns an
+argument into a citation and makes the review shorter — "Button and
+CheckIndicator already work this way" lands where half a paragraph of reasoning
+does not.
+
+7c2 greps the diff for the fix you are about to ask for. **R3k greps the tree for
+the convention you are about to invent.**
+
 ### R3j — If the component can apply it, exposing it instead is the finding
 [#5288](https://github.com/facebook/astryx/pull/5288) emits `data-align` on table
 cells so a consumer can read what the markdown source said. Cindy: *"We should
