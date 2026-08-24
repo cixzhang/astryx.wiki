@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**72 PRs · 78 reviews posted**
+**74 PRs · 78 reviews posted, 2 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,8 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5428](Review-5428) feat(Toast): renderToast — replace the toast surface, and theme the chrome | freddymeta | request-changes (drafted, with Cindy) | 3 | open |
+| [#5385](Review-5385) feat(core): minQueryLength — hold the typeahead search until the query is long enough | freddymeta | request-changes (drafted, with Cindy) | 3 | open, conflicting |
 | [#5407](Review-5407) fix(markdown): keep the streaming cache across open fences | cixzhang | merge (self-gated, 3 passes) | 3 | merged |
 | [#5269](Review-5269) lint: forbid inline mergeRefs calls | nynexman4464 | request-changes | 1 | open |
 | [#5265](Review-5265) docs(core): correct the v0.4.5 StatusDot changelog | bhamodi | approve | 1 | open |
