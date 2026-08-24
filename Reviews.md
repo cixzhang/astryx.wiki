@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**74 PRs · 78 reviews posted, 2 drafted**
+**78 PRs · 82 reviews posted, 2 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,10 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5419](Review-5419) fix(HoverCard): expose rich cards as dialog popups | gonzoblasco | request-changes | 1 | open |
+| [#5414](Review-5414) fix(theme): give syntax punctuation its own AA colour | HelloOjasMutreja | approve | 1 | open |
+| [#5394](Review-5394) fix(core): one platform detection, Unknown is no answer | Astro-Han | approve | 1 | merged |
+| [#5321](Review-5321) fix(Avatar): light-dark() for fallback initials | Abidit | approve | 1 | open |
 | [#5428](Review-5428) feat(Toast): renderToast — replace the toast surface, and theme the chrome | freddymeta | request-changes (drafted, with Cindy) | 3 | open |
 | [#5385](Review-5385) feat(core): minQueryLength — hold the typeahead search until the query is long enough | freddymeta | request-changes (drafted, with Cindy) | 3 | open, conflicting |
 | [#5407](Review-5407) fix(markdown): keep the streaming cache across open fences | cixzhang | merge (self-gated, 3 passes) | 3 | merged |
