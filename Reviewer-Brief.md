@@ -1099,6 +1099,43 @@ and a note does not.
 writes it, so each instance re-forces what the last invalidated" points at the
 fix.
 
+#### The evidence a perf block must carry
+
+**A perf block without a measurement is the worst finding in the set** — it is
+unanswerable, it reads as authoritative, and it costs a contributor a round trip
+on a guess. So the bar is higher here than anywhere else, and it is concrete:
+
+1. **A before number and an after number**, from the same harness in the same
+   run. Not "this looks like it re-renders" — the count.
+2. **Both builds, one session.** Same worktree, same install, same browser, the
+   six files reverted for BEFORE rather than a different checkout. A warm `main`
+   from another commit is not a baseline (it was ~40 commits stale once and the
+   comparison was junk).
+3. **A count, not a clock.** Recalcs, layouts, render passes, blocks rebuilt,
+   listeners attached. Wall-clock ms is noise on a laptop and R18c forbids it as
+   the assertion — quote ms as colour, never as the finding.
+4. **More than one N.** A cost that is flat at N=1 and grows at N=20 is a
+   different finding from one that is constant, and you cannot tell which you
+   have from a single point. Three points is usually enough to see the shape.
+5. **The reproduction, banked.** The probe path and its arguments, in the slot,
+   so the author can run it and so the next reviewer does not rebuild it
+   (R16f-repro). `~/astryx/probe-kit/lib.cjs` has the preamble; add yours back.
+6. **The worst realistic N, from the repo.** Not imagination — grep for how many
+   of these actually mount together. "38 inputs in the largest shipping file"
+   is a fact; "a page could have hundreds" is not.
+
+**If you cannot get the measurement, you do not have the finding.** Say "I did
+not look" and let it merge, or spend the ten minutes. Do not write a hedged perf
+paragraph — it is the shape that has produced the most unearned confidence in
+this loop.
+
+One more, learned the hard way: **check your harness before you trust the
+number.** A probe that injected styles unlayered beat `@layer astryx-theme` and
+reported a clean fix as broken; a dark-mode run through `emulateMedia` instead of
+Storybook's `colorMode` measured a white page twice. Both would have shipped a
+confident, wrong block. When a result surprises you, suspect the instrument
+first.
+
 What this costs at runtime, answered even when the answer is nothing:
 - **Render** — new effects, new subscriptions, work moved into render, a
   dependency that changes identity every render. **Resolve every effect dep to
