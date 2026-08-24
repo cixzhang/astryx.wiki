@@ -13,9 +13,10 @@ posted, and what changed before posting.
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
 
-Merged with something owed afterwards? It goes on
-**[Pre-release debt](Pre-Release-Debt)** — the register of what has to be settled
-before a version is cut, and what merely should be.
+Merged with something owed afterwards? **A promise that must be settled before
+the cut is a knot in [astryx/release_blocks](https://knots.internalmeta.com/astryx/release_blocks); a public defect a contributor
+could pick up is a GitHub issue on `facebook/astryx`.** The wiki no longer carries
+a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|

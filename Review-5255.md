@@ -223,9 +223,9 @@ fix belonged to whoever wrote the sentence that stopped him.
 
 ## The second thing we carried: a promise the compiler does not keep
 
-Gate 3 approved and armed the merge. Before it landed, the
-[pre-release debt](Pre-Release-Debt) register turned out to carry #5255 as a
-**MUST** with a second owed item — a round two *drafted and held*:
+Gate 3 approved and armed the merge. Before it landed, the pre-release debt
+register (retired 2026-08-24 into [astryx/release_blocks](https://knots.internalmeta.com/astryx/release_blocks)) turned out to
+carry #5255 as a **MUST** with a second owed item — a round two *drafted and held*:
 
 > *"either the `banner-collapsible-content` codemod covers the props-object
 > sites it currently skips, or the changeset stops promising the compiler finds

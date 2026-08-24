@@ -47,7 +47,7 @@ end to end, the tiers, and the three things that consume it.
 | **[Loop Mechanics](Loop-Mechanics)** | roles, passes, escalation |
 | **[Aged PRs](Aged-PRs)** | clearing the backlog once, the nightly quota, and holding the line after |
 | **[Rulings](Rulings)** | taste questions the loop cannot settle — the run's last block, and what was decided |
-| **[Pre-release debt](Pre-Release-Debt)** | what we owe before we cut a release, MUST separated from SHOULD |
+| **[Release blocks](https://knots.internalmeta.com/astryx/release_blocks)** *(knots)* | what we owe before we cut a release — one knot per promise. Left the wiki 2026-08-24; the version mechanics stayed, on [Rulings](Rulings) |
 | **[Calibration](Calibration)** | mining your own taste so the critic is yours, not someone else's |
 | **[Retrospective 2026-08-23](Review-Loop-2026-08-23)** | what the loop measured today, the two false-block classes, and the rules that came out of it |
 | **[Rubric-integrated loop](Draft-Rubric-Integrated-Loop)** | PROMOTED 2026-08-23 — now the brief's STEP 1b. Kept as the record of the vibe test and the radius table's origin |

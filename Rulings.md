@@ -163,7 +163,7 @@ and [#5322](https://github.com/facebook/astryx/pull/5322) put a hand-rolled IME
 guard into BottomSheet, one of the six.
 
 - **a** six PRs, one per layer, ordered by risk and tracked on
-  [Pre-release debt](Pre-Release-Debt) ← *recommended — the stack has already
+  this page ← *recommended — the stack has already
   shipped, so an integration branch has nothing left to integrate against*
 - **b** one integration branch (R26b) carrying all six — one migration for
   consumers, one large review
@@ -173,8 +173,9 @@ guard into BottomSheet, one of the six.
 *Raised 2026-08-24 out of ruling 6's unanswered second half. Nothing on GitHub
 tracks the six today — [#3343](https://github.com/facebook/astryx/issues/3343) is
 the umbrella program, [#5168](https://github.com/facebook/astryx/issues/5168) the
-nearest live bug. Recorded on [Pre-release debt](Pre-Release-Debt) either way, so
-it cannot be lost while it waits.*
+nearest live bug. It blocks nothing today, so it is not a
+[release block](https://knots.internalmeta.com/astryx/release_blocks) — this page
+is its record until it is answered.*
 
 ---
 
@@ -185,8 +186,42 @@ it cannot be lost while it waits.*
 | # | question | ruling | the general rule behind it | now decided without asking | still needs asking |
 |---|---|---|---|---|---|
 | **1** | Markdown source position — which spelling does the parser take? | **Offsets, opt-in — option a, not the recommended c.** [#5290](https://github.com/facebook/astryx/pull/5290) merged 2026-08-23 20:51: `range` behind `{sourceRanges: true}`, top-level blocks only, nested children carry none. [#5366](https://github.com/facebook/astryx/pull/5366) reshaped it to `{start, end}` an hour later. [#5154](https://github.com/facebook/astryx/pull/5154) closed | **When two spellings of one concept compete, the one that keeps the existing invariant wins.** Coverage bought with a lost cache is not free coverage. A second unit waits for a consumer the first is *shown* to fail, and new introspection ships opt-in and absent by default | Any "add a second unit for what we already emit" PR — lines beside offsets, ids beside paths: **no**, until the first spelling provably fails someone. And any new introspection surface: opt-in, or it is not additive | The nested case — a blockquote or list child carrying a range means threading a base offset through two recursive parses, a design change and not an addition. And whether `<Markdown>` emits ranges into the DOM at all ([#5290](https://github.com/facebook/astryx/pull/5290) deliberately left `data-md-range` out): new public surface, R1g-surface, a fresh ruling |
-| **2** | The [#4163](https://github.com/facebook/astryx/issues/4163) doc-contract PRs each ship their own hand-written test — keep, or one derived gate? | **Option b**, and she had already answered it hours earlier: *"Docs only good to merge as long as they're correct"*, then *"Docs don't need tests"*. [#4315](https://github.com/facebook/astryx/pull/4315) · [#4317](https://github.com/facebook/astryx/pull/4317) · [#4320](https://github.com/facebook/astryx/pull/4320) merged 01:24, [#4316](https://github.com/facebook/astryx/pull/4316) at 04:14; [#5382](https://github.com/facebook/astryx/pull/5382) deleted all five tautological tests (+0/−263). **The gate was never filed** | **Docs are graded on correctness, not on coverage.** A test written in the same PR as the thing it asserts proves only that the author typed both. Drift is caught by a gate *derived* from the source, or it is not caught | Every "should this docs PR carry a test" question: land it if it is correct. And a hand-written mirror of the source in any PR is a **finding**, not a merit | When the doc file is runtime input — consumed by the CLI or codegen — it is code and takes real tests. And who schedules the derived gate: still unfiled, now on [Pre-release debt](Pre-Release-Debt) |
+| **2** | The [#4163](https://github.com/facebook/astryx/issues/4163) doc-contract PRs each ship their own hand-written test — keep, or one derived gate? | **Option b**, and she had already answered it hours earlier: *"Docs only good to merge as long as they're correct"*, then *"Docs don't need tests"*. [#4315](https://github.com/facebook/astryx/pull/4315) · [#4317](https://github.com/facebook/astryx/pull/4317) · [#4320](https://github.com/facebook/astryx/pull/4320) merged 01:24, [#4316](https://github.com/facebook/astryx/pull/4316) at 04:14; [#5382](https://github.com/facebook/astryx/pull/5382) deleted all five tautological tests (+0/−263). **The gate was never filed** | **Docs are graded on correctness, not on coverage.** A test written in the same PR as the thing it asserts proves only that the author typed both. Drift is caught by a gate *derived* from the source, or it is not caught | Every "should this docs PR carry a test" question: land it if it is correct. And a hand-written mirror of the source in any PR is a **finding**, not a merit | When the doc file is runtime input — consumed by the CLI or codegen — it is code and takes real tests. And who schedules the derived gate: filed 2026-08-24 as [#5421](https://github.com/facebook/astryx/issues/5421) |
 | **6** | Does the dismissal stack ship with the hover-layer machinery, or without? | **Option c — shipped whole.** [#4881](https://github.com/facebook/astryx/pull/4881) merged 2026-08-24 03:50 as `47d5160d`, **+3706/−394 across 22 files** (the ask said +3173/−346, 18 files). Its changeset is `[breaking]`/`minor`, so **the cut is 0.5.0, not 0.4.8**. Cindy: *"just classify it correctly don't try to game the versioning"* | **The changeset category describes what the change does to public meaning; the version follows the category, never the reverse.** A published prop whose name is unchanged and whose meaning is not **is breaking** — no codemod can carry that, so the changeset is the only warning a user gets | Any "can we call this a patch to stay in the line" question: no. Any meaning change to published surface: `[breaking]`, and it lands in the release breaking changes land in | Surface that is merged but **unreleased** is not covered — renaming it before the cut is free, and that is a different call. Release *timing* — which Monday a breaking stack cuts — stays hers |
+
+## How the version is decided
+
+*Reference. Moved here 2026-08-24 from the pre-release debt register, which is
+now [astryx/release_blocks](https://knots.internalmeta.com/astryx/release_blocks).
+[Ruling 6](#decided) is the taste half of this; below is the mechanics.*
+
+**The changeset category picks the version, never the reverse.**
+`scripts/check-changesets.mjs` couples them: a **`[breaking]` changeset must be
+`minor`** (0.x.y → 0.(x+1).0), every other category must be `patch`, and `major`
+is rejected while we are pre-1.0.
+
+Cindy, on exactly that temptation: *"just classify it correctly don't try to game
+the versioning."* Stated intent,
+[2026-08-22](https://github.com/facebook/astryx/pull/5255#issuecomment-5377779670):
+*"we're cutting 0.5.0 Monday and that's the release we're landing breaking
+changes in."*
+
+**The 0.5.0 cut, as it stood on 2026-08-24.** `@astryxdesign/core` published at
+0.4.7 with 29 pending changesets, all `patch` but two:
+[#4881](https://github.com/facebook/astryx/pull/4881) (the dismissal stack) and
+[#5255](https://github.com/facebook/astryx/pull/5255) (Banner `collapsible`),
+both `[breaking]`/`minor`, both merged that morning. **One honest category on one
+merged PR is what moved the release** — not the six feature-shaped changesets
+sitting beside it.
+
+### Codemods owed
+
+| item | codemod owed? |
+|---|---|
+| `MultiSelector.formatTriggerCount` rename | **Not if it happens before the cut** — the prop is unreleased, so there is nobody to migrate. After the cut: yes, plus a `[breaking]` changeset. Tracked as [kt-eo47](https://knots.internalmeta.com/astryx/release_blocks/issues/kt-eo47) |
+| Markdown `range` → any other spelling | **None owed** — [ruling 1](#decided) settled as landed. `range` publishes as `{start, end}` offsets; there is no second spelling to migrate to |
+| Banner `defaultIsExpanded` → `collapsible` | **Shipped.** `banner-collapsible-content` is staged in `transforms/next/` and promotes at the cut (verified end to end by simulating the promotion). It skips props-object sites deliberately; the changeset names the spread hole and says to grep — see [Review 5255](Review-5255) |
+| `hasActiveFocusTrapEscape` meaning change ([#4881](https://github.com/facebook/astryx/pull/4881)) | **No codemod can carry it** — the name is unchanged and the meaning is not. The `[breaking]`/`minor` changeset is the only warning the user gets |
 
 ## What each ruling bought
 
