@@ -903,6 +903,73 @@ The author's own screenshots are the claim under review, not evidence for it.
 And any diff where **BREAKING · Visual is not "no"** must have frames — that
 answer and an empty evidence slot cannot both be true.
 
+#### The render matrix — for a layout or CSS change, this slot IS the matrix
+
+A layout change is never proved by one before/after at one width: parents and
+grandparents change how an element renders. So when the diff touches layout or
+CSS, this slot carries a matrix rather than a list, and it goes in the POSTED
+comment with the frames embedded (R15-gate) — not in a second comment, and not
+left on disk.
+
+Name the containment assumptions first. Each row is a claim someone can
+challenge, and stating them is what makes the frames mean something:
+
+| assumption | this change relies on | verified |
+|---|---|---|
+| parent display | e.g. `flex` row | yes/no |
+| which element shrinks | the `<button>` flex child, not the inner span | yes/no |
+| width source | container-defined / children auto-size | both? |
+| min-size defaults | flex children default `min-width: auto` | yes/no |
+| ancestor constraints | any `overflow`, `contain`, grid track, fixed height above it | yes/no |
+
+The [#5035](https://github.com/facebook/astryx/pull/5035) lesson: `minWidth: 0`
+on the inner span does nothing while its parent flex child is unshrinkable.
+**Always say which box is being constrained.**
+
+Then the cases, before and after, with at least one where the change is visible:
+
+| case | before | after | what changed |
+|---|---|---|---|
+| baseline — short content, wide | ![](url) | ![](url) | identical / … |
+| long content, container-defined width | | | |
+| long content, auto-sized container | | | |
+| the component's own layout variants (`hug` vs `fill`) | | | |
+| narrow viewport (320px) | | | |
+| mixed — one long child, short siblings | | | |
+| RTL | | | |
+| text zoom 200% | | | |
+| forced colors | | | |
+| icon-only / label-hidden path | | | |
+
+**Drop a row that genuinely does not apply and say why. Never silently omit
+one** — a missing row reads as a passing row.
+
+If the change does not achieve its stated goal, add a third frame column showing
+the minimal delta that does, and name the one-line diff. That is what turns
+"this looks wrong" into a review someone can act on.
+
+**Two smaller matrices, same rule** — put them in this slot when they apply, and
+skip the rows that do not:
+
+*API / new surface* — one row per addition:
+
+| added | nearest sibling precedent | matches? |
+|---|---|---|
+| `propName?: Type` | `Sibling.tsx:123` uses `otherName` for the same axis | yes/no |
+
+*Behaviour / interaction* — one row per path:
+
+| path | covered by the change | covered by a test |
+|---|---|---|
+| pointer click · keyboard (Enter/Space/Escape/arrows) · IME composition · paste · AT or synthetic activation · programmatic call | | |
+
+Interaction claims cannot be proved in jsdom — no popover light dismiss, no
+invokers — so say so and drive real Chromium when it matters.
+
+**Skip anything CI already reports.** The PR Analysis Report posts bundle size,
+the a11y audit and the preview links; the description says what the author
+already said. Evidence is gap-filling, and frames are almost always the gap.
+
 ### JUDGEMENT
 The verdict, then **one numbered entry per finding** — each with the consequence
 and the anchor. Not prose:
