@@ -699,6 +699,29 @@ commits go in which PR, and which one lands first:
 > compact queue, the `isAutoHide` default and swipe each need their own argument;
 > one PR each, in whatever order you like.
 
+**Name each one, with its line.** A count is not actionable — the author knows
+what they wrote as a coherent piece of work, not as a list of decisions someone
+else drew boundaries around. "This is six decisions" gets read as a complaint
+about size; four bullets with file:line get read as four things to go write up.
+Cindy: *"Review lists six but the author might not realize which ones you're
+talking about."*
+
+So the closing ask carries the list, and the list is the shortest form that
+identifies each one:
+
+```
+- one toast at a time below 640px, the rest queued          (ToastViewport.tsx:390)
+- isAutoHide now false whenever endContent is set           (:520)
+- swipe-to-dismiss, and 'swipe' on ToastDismissReason       (Toast.tsx:100, types.ts:15)
+- the addToast announce moved into an effect                (:395)
+```
+
+**This is the one place a review may exceed its word cap**, and only by the
+bullets. Prose still counts against the cap; an enumeration the author has to act
+on item by item is not prose. Keep each bullet to one line and let the file:line
+do the work — R2g's rule applies here too, the anchor identifies, the consequence
+lives elsewhere.
+
 **Always say what lands NOW.** A split request that stalls all six is worse than
 reviewing all six. The point is to get the settled part in and leave one open
 question, not to add a round trip. This is the stack rule applied to a single
