@@ -2406,6 +2406,21 @@ whole time. Check for it, because nothing else will:
 gh api "repos/.../actions/runs?head_sha=<sha>" --jq '.workflow_runs[] | "\(.name) \(.conclusion)"'
 ```
 
+**A stacked PR needs a different endpoint entirely.** When a PR's base is
+another open PR's head, both `gh pr merge` and the plain REST merge refuse:
+*"This pull request is part of a stack and must be merged using the asynchronous
+merge REST API."* The one that works, verified on
+[#5266](https://github.com/facebook/astryx/pull/5266):
+
+```
+gh api -X PUT repos/facebook/astryx/pulls/<n>/merge-async -f merge_method=squash
+```
+
+It returns `{"status":"pending"}` and lands within seconds. Note `merge-async`,
+not `async-merge` — the other spelling 404s. Check the base before merging:
+`gh pr view <n> --json baseRefName` naming anything but `main` means a stack, and
+the bottom of the stack merges first.
+
 **The second-order trap: the workflow that CLEARS the gate is itself gated.**
 Hit live on [#5325](https://github.com/facebook/astryx/pull/5325). Every real
 check was green, the approval was posted, and the PR still would not merge —
