@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**65 PRs · 72 reviews posted**
+**66 PRs · 73 reviews posted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -19,6 +19,7 @@ before a version is cut, and what merely should be.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5255](Review-5255) feat(core)!: Banner content is visible by defa | freddymeta | approve (breaking, 0.5.0 cut) | 3 | merged |
 | [#5402](Review-5402) fix(Chat): align message-bubble tokens the way | cixzhang | merge (self-gated) | 6 | merged |
 | [#4743](Review-4743) fix(dropdown-menu): move indicator-icon theme t | athz | approve (retracts our block) | 2 | merged |
 | [#5391](Review-5391) fix(docsite): anatomy guard misses dark rendere | cixzhang | approve (self-gated) | 2 | merged |
