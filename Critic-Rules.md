@@ -111,6 +111,19 @@ it checked and show they render the same. Otherwise say it is unverified.
 
 ### R1e — Re-review: what a second round does with a NEW finding
 
+**This is a GATE, not a reminder. A draft that does not quote the prior review
+does not ship.** R1e was written on 2026-08-23 from
+[#4229](https://github.com/facebook/astryx/pull/4229) — and the very next review
+of #4229 failed it again, silently contradicting humbertovirtudes, who had called
+that exact suppression *"exactly right"*, and re-asking his before/after as if
+nobody had asked. A rule that states a duty gets skipped; a gate that withholds
+the draft does not.
+
+So the check is mechanical: **your draft must contain a sentence naming the prior
+reviewer and what they concluded** — "kentonquatman asked for X; commit 2
+satisfies it, I am extending not contradicting" — or there must be a line saying
+you checked and there is none. No sentence, no post.
+
 **First, and this is the part that gets skipped: if ANY review already exists on
 this PR, read it before you start.** Not only when the author has responded.
 

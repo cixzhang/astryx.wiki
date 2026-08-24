@@ -450,9 +450,9 @@ An inference from a name or a filename is not evidence. Fewer, certain points.
 If the evidence contradicts your earlier verdict, **change the verdict** and say
 so plainly in the comment.
 
-## STEP 7 — Four checks the critic keeps failing. Run them on your own draft.
+## STEP 7 — Five checks the critic keeps failing. Run them on your own draft.
 
-These are not new rules. They are the four that every draft has passed its own
+These are not new rules. They are the five that every draft has passed its own
 critique while getting wrong, so they get their own pass, done in this order,
 before you return anything.
 
@@ -481,6 +481,24 @@ ask. Rewrite the ending, not the middle.
 Every change you are asking about is named, with a `file:line`, in a list they
 can work down. "This is six decisions" fails; four bullets pass (R29).
 
+**7c2. For every finding, grep the diff for the fix you are about to ask for.**
+Before writing "this should route through X" or "this doesn't handle Y",
+`gh pr diff <n> | grep -n X`. If the author already did it, your finding dies
+here instead of on their PR.
+
+The failure is always the same shape: you read the loop your finding is about,
+formed the claim, and stopped — the handling was thirty lines further down, or
+in the sibling file, or in the test that proves it. On
+[#4707](https://github.com/facebook/astryx/pull/4707) the whole block was
+"six templates stop advertising `ResizeHandle`", and the PR's own index folds in
+parent-doc subcomponents; the prescribed remedy was a function the code already
+called. A contributor lost a round trip on a fix that shipped in his diff.
+
+**Read the diff to its end before writing a finding about what it omits.** An
+omission claim is a claim about the *whole* diff, so a partial read cannot
+support it — and it is the most expensive kind of error, because a false block
+costs someone a round trip they never owed.
+
 **7d. Do your findings share a parent?** Read your JUDGEMENT list and ask what
 single choice they are all children of. Three findings about how a guard behaves
 means the review's real subject is *whether to guard at all* (R30). If they do
@@ -488,7 +506,7 @@ share a parent, rewrite the review at that level, name the seam that already
 exists for the alternative, and drop the downstream findings — they are
 consequences of a decision that may not survive.
 
-If any of the four fails, fix it and re-read the others — the rewrite that
+If any of the five fails, fix it and re-read the others — the rewrite that
 fixes one routinely breaks another.
 
 ---
