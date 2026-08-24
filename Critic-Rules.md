@@ -4247,3 +4247,90 @@ queue.
 challenge it rudely.** *"What breaks if this stays in your app?"* is a real
 question with a real answer, and often the author has one — in which case you
 have learned the need is real and lost nothing.
+
+---
+
+### R34 — A finding is filed against the line that CAUSED it, and its severity is the worst outcome it enables
+
+Two failures, one habit. Both shipped on
+[#5428](https://github.com/facebook/astryx/pull/5428) on 2026-08-24, and both
+survived three critic passes, so the critic is where they get caught.
+
+**R34a — file it against the cause, not the description of the cause.** The
+review found that a `renderToast` surface omitting a close leaves an error toast
+the user can never dismiss. It anchored that finding at `Toast.doc.mjs:98` — the
+anatomy line saying the dismiss button is required — because that was the line
+whose *claim* had become untrue. But the doc line is the symptom. The cause is
+the render prop at `ToastViewport.tsx:538`, which is what made the affordance
+optional.
+
+Filing against the description shrinks the finding to the size of the
+description. "The docs are now inaccurate" is a note. "A user cannot close an
+error notification" is a block. **Same defect, and the anchor chose the
+severity.**
+
+Ask, of every finding: *if the author deleted the line I anchored to, would the
+problem be gone?* If deleting a doc line, a comment, or a type annotation would
+not fix it, that is not where the finding lives.
+
+**R34b — severity is the worst outcome the change makes possible, not the size
+of the code that causes it.** A one-line prop that permits an undismissable
+error is a block. A hundred-line refactor that changes nothing a user can
+perceive is a note. **The diff's size and the finding's severity are unrelated,
+and a small clean diff is the usual disguise.**
+
+Cindy, on this review: *"a11y should have blocked and not just note."*
+
+**The critic's check, mechanically:** for every slot verdict of `note` or
+`clear`, read the slot's own prose and look for a sentence describing a user
+who is stuck, cannot reach something, hears nothing, or loses their place. If
+one is there, the verdict is wrong — **FAIL the pass and name the sentence.**
+Do not accept a verdict that contradicts the paragraph above it.
+
+**Why this is the critic's job and not the reviewer's.** The reviewer has just
+written the paragraph and knows what it means; by the time it becomes a verdict
+line the meaning is gone and only the label travels. The critic reads the label
+next to the paragraph and is the only reader positioned to see them disagree.
+
+### R34c — "checked by me" means driven, for anything a consumer's DOM decides
+
+The same review wrote *"F6 reaches a control inside a custom surface exactly as
+it does inside Astryx's card"*, marked **checked by me**, derived by reading
+`getFocusable`'s implementation. It is false: F6 lands outside the viewport,
+because nothing inside it is focusable when the renderer draws no button.
+
+Reading an implementation tells you what it does **to the DOM it is given**. It
+cannot tell you **what DOM a consumer will give it**. Any claim about a render
+prop, a slot, a `children` shape, or an escape hatch is a claim about DOM that
+does not exist yet in the repo — and is unverifiable by reading.
+
+**FAIL any row marked "checked by me" whose evidence is a source read, where the
+claim depends on consumer-supplied markup.** The honest label is
+`not looked at`, and the slot verdict carries it.
+
+
+### R34d — JUDGEMENT reads the sections, not the verdict lines
+
+The verdict table is an index. **A pass that reached its verdict from the labels
+alone is a FAIL**, however well-formed the table is, because two things are
+invisible in a label and both change the answer:
+
+- **A finding filed in the wrong slot.** Each slot judges severity against its
+  own subject, so a defect that A11Y noticed but API caused arrives labelled as
+  A11Y's note. The slot that notices is rarely the slot that owns.
+- **Notes that compound.** Three survivable things that together are not one.
+  No slot can see the other two.
+
+Cindy, 2026-08-24: *"judgement should be able to take in the context and not
+just read verdict per section."*
+
+**Check it by asking the draft one question: does JUDGEMENT reference anything
+from a slot's body that is not in that slot's verdict line?** If every sentence
+of JUDGEMENT could have been written from the table alone, the reading did not
+happen. A verdict that merely restates the labels is unfinished work, not a
+clean review.
+
+**This does not license re-reviewing the code.** The critic's blindness holds:
+grade the artifact. JUDGEMENT reads the slots the reviewer wrote — the same
+document, one level up — and the promotion it makes must cite the slot's own
+sentence, never new evidence.

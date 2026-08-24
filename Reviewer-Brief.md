@@ -1441,14 +1441,54 @@ absolute auto-width element with `rtlStyles.centerInline()`.
 **If the diff touches direction at all, drive it in RTL.** CI's `pr-rtl` is the
 floor, not the check — it did not catch Schedule's chevrons.
 
+#### This slot's verdict is not graded on a curve
+
+**An a11y defect that reaches a user BLOCKS. It is never a `note`.** A note is
+for something a builder should know; a block is for something a person cannot
+work around. If you can finish the sentence *"a user who ... is stuck / cannot
+hear it / cannot reach it / cannot get out"*, the verdict is `BLOCKS`, whatever
+else the slot found and however small the code fix looks.
+
+The three that have shipped past this slot as notes, and must not again:
+
+- **No exit.** Something appears and the user cannot dismiss it — no control, no
+  key, no timeout. Errors are the usual case, because they deliberately do not
+  auto-hide.
+- **Unreachable or unannounced.** An element a keyboard cannot get to, or a
+  state change no AT hears.
+- **Focus lost.** Focus lands on `<body>`, or a focused element is removed to
+  express state.
+
+**Write the verdict against the worst thing the diff makes possible, not against
+the line the diff changed.** #5428 is the case: the slot described, correctly and
+with anchors, an error toast that cannot be closed — then wrote
+`VERDICT: note — the documented anatomy still marks the dismiss button required`,
+because the finding had been filed against `Toast.doc.mjs` rather than against
+the render prop that caused it. The docs line was the *symptom*; the block was
+sitting in the same paragraph. **JUDGEMENT curates and cannot promote, so the
+note carried straight through three critic passes into the verdict.**
+
+**A "checked by me" that was not driven in a browser is `not looked at`.** Same
+PR: the A5 row read *"F6 reaches a control inside a custom surface exactly as it
+does inside Astryx's card"* — asserted from reading `getFocusable`'s source, and
+**false**; F6 lands outside the viewport, because nothing inside it is focusable
+when the renderer draws no button. Reading the implementation tells you what it
+does to the DOM it is given. It cannot tell you what DOM a consumer supplies.
+For A1, A4, A5, A8/A9, A13, A14, A15 — drive it, or mark the row `not looked at`
+and say so in the verdict.
+
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### JUDGEMENT
 
 #### First: collect the verdict lines
 
-**JUDGEMENT curates; it does not re-derive.** Copy the `VERDICT:` line from every
-slot into one table, then read the answer off it:
+**JUDGEMENT reads the slots, not just their labels.** Collect every `VERDICT:`
+line into one table — but the table is an index, not the evidence. **Read each
+slot's body as you collect its line, and check that the line still describes
+what the body says.** A verdict is a summary someone wrote before they knew what
+the review would add up to, and a summary is exactly where a finding goes to
+hide.
 
 ```
 PROBLEM        clear
@@ -1460,6 +1500,36 @@ PERFORMANCE    BLOCKS — recalcs 4 → 14 at N=20
 VISUAL         note — unclaimed leading fix
 A11Y & I18N    not looked at — no RTL run
 ```
+
+**A slot's verdict is a FLOOR, not a ceiling.** JUDGEMENT may raise one and may
+never lower one. If a slot's prose describes something worse than its line
+admits, go back, fix the line where it was written, and carry the higher verdict
+forward. Lowering happens only in the slot, with the evidence that changed your
+mind — see 2 below.
+
+**The check, applied to every `note` and `clear` before you read the table:**
+does the slot's body contain a sentence a user would call a bug? *A user cannot
+close this · cannot reach this · hears nothing · loses their place · loses their
+data.* If yes, the verdict was mis-written, whatever it says.
+
+**Two things only JUDGEMENT can see, and neither is in any verdict line:**
+
+- **A finding filed in the wrong slot.** A11Y writes up a defect the render prop
+  caused; the render prop is API's. The slot that noticed it is rarely the slot
+  that owns it, and each slot judges severity against its own subject — so a
+  block routinely arrives labelled as somebody else's note.
+- **Notes that compound.** Three slots each recording something survivable, which
+  together describe one thing that is not. No slot can see the other two.
+
+This is not hypothetical. On [#5428](https://github.com/facebook/astryx/pull/5428)
+the A11Y slot wrote, with anchors, that a `renderToast` surface without a close
+leaves an error toast the user can never dismiss — and then filed
+`VERDICT: note`, because the finding had been attached to the doc line that
+*described* the dismiss button rather than to the prop that removed it. Nine
+slots, three critic passes, verdict `needs human`. **The finding was never
+missed. It was filed one level too low, and a table of labels could not see
+it.**
+
 
 #### The verdict is one of exactly four
 
