@@ -637,7 +637,42 @@ one branch. Each item is individually defensible; together they are a dozen
 judgements bundled under one title, and the *fix* at the bottom — usually real,
 usually wanted — cannot land without all of them.
 
-#### What the review does about it
+#### The boundary is the PROBLEM statement
+
+Cindy, 2026-08-23: *"Any solution not part of the stated problem needs its own
+PR."*
+
+This is the test, and it is sharper than counting. **PROBLEM names one
+user-facing failure. Every decision in SOLUTION either fixes that failure or
+belongs somewhere else.** Not "is this change good" — *is this change what the
+problem asked for*.
+
+It resolves the arithmetic honestly in both directions:
+
+- **Five decisions that all serve one stated problem is one PR**, however many
+  lines. They cannot be separated without shipping a half-fix.
+- **Two decisions where the second does not serve the problem is two PRs**, even
+  though two is under the threshold.
+
+So the SOLUTION enumeration gets a second column in your head: for each decision,
+**which clause of PROBLEM does this answer?** A decision that cannot point at one
+is out of scope by definition — and it is almost always an R1j finding too,
+because a change that does not serve the stated problem rarely has a stated
+reason of its own.
+
+On #5353 the PROBLEM is a toast against a notched phone's raw viewport edge. The
+safe-area gutters answer it. The compact queue, the `isAutoHide` default, swipe,
+and the announce rewrite answer something else — and nothing in the body says
+what. **Four of six out of scope; that is the finding, and it is what "six
+decisions" was really pointing at.**
+
+This also tells you what to do when the problem is genuinely plural. A PR that
+opens *"three unrelated things are wrong with Toast"* has not stated a problem,
+it has stated a backlog — ask for the one it wants to fix first. And it explains
+the audit failure mode: a rubric sweep has **no** problem statement, only a
+checklist, so nothing bounds it and everything looks in scope.
+
+
 
 **Count the decisions in SOLUTION and say the number.** SOLUTION already
 enumerates the changes; if that enumeration runs past two or three independent

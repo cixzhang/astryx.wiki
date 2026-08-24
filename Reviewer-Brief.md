@@ -508,6 +508,21 @@ the decisions is the finding.
 **Count them and put the number in the heading.** Two changes that must ship
 together are one decision; two that could ship in either order are two.
 
+**Then mark each one in scope or out.** PROBLEM names one user-facing failure —
+every decision either answers it or belongs in its own PR. Cindy: *"Any solution
+not part of the stated problem needs its own PR."* Say which clause of PROBLEM
+each decision answers, and mark the ones that answer none:
+
+```
+  3. below 640px the viewport shows one toast and FIFO-queues the rest   [OUT OF SCOPE]
+```
+
+That test is sharper than the count, and it cuts both ways: five decisions all
+serving one stated problem is one PR, and two decisions where the second serves
+something else is two. A decision that cannot point at a clause of PROBLEM is
+almost always an R1j finding as well — a change that does not serve the stated
+problem rarely has a stated reason of its own. Full protocol in **R29**.
+
 **Over 2 is a smell, and it is a finding before any of the individual ones.**
 Cindy, 2026-08-23: *"Is it possible to enumerate solutions in the template? >2 is
 a smell and we should start asking the contrib to break it down for smaller
