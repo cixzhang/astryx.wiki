@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**64 PRs · 71 reviews posted**
+**64 PRs · 72 reviews posted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -32,7 +32,7 @@ before a version is cut, and what merely should be.
 | [#4839](Review-4839) fix(cli): keep scaffolded video sources playa | AKnassa | close: superseded | 1 | closed |
 | [#4553](Review-4553) fix(cli): sync theme registry with doc targets | AKnassa | close: fixed | 1 | closed |
 | [#4685](Review-4685) fix(a11y): name RichTextEditor/RichTextView surf | AKnassa | close: superseded | 1 | closed |
-| [#4319](Review-4319) docs(core): API contract props, content compone | HelloOjasMutreja | request-changes | 1 | open |
+| [#4319](Review-4319) docs(core): API contract props, content compone | HelloOjasMutreja | approve (blocked, then merged) | 2 | merged |
 | [#4320](Review-4320) docs(core): API contract props for Field | HelloOjasMutreja | approve | 1 | open |
 | [#4316](Review-4316) docs(core): API contract props, 10 complex comp | HelloOjasMutreja | approve | 1 | open |
 | [#4083](Review-4083) feat(docsite): BlogShowcase empty/single post | Unmesh100 | approve | 1 | open |
