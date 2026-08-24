@@ -92,6 +92,13 @@ Answer these first; they change everything downstream.
 **Author bucket** (`.github/ENGOWNERS`, `.github/DESIGNOWNERS`):
 - **Internal** (either file) → **approve-with-nits**. They can merge and are
   expected to follow up. Only request-changes if something ships broken.
+- **Collaborator** — not in either owners file, but has write access, has merged
+  their own PR before, or is a recurring contributor the maintainer works with
+  directly (`freddymeta`, `athz`, `rubyycheung`). Check with
+  `gh api repos/facebook/astryx/collaborators/<login>/permission`. Treat as
+  **internal**: they can merge and follow up, and **no Discord clause** — that
+  line is for someone who has nowhere else to ask, and it reads as distancing to
+  someone who is already inside.
 - **External contributor** → **approve and merge**, unless there is something
   you cannot live with. Waiting for a follow-up means waiting to merge. Two
   things always block: a visible regression, and a footgun in the builder
@@ -394,6 +401,34 @@ Three things it changes for a review specifically:
 And **never run the a11y audit locally** — CI's `pr-a11y` scopes to the changed
 components and the baseline IS the before.
 
+### If the component awaits, drive it with a source that actually takes time
+
+**Every shipped Typeahead story resolves synchronously.** So does most of the
+sandbox. A component whose bug lives in the gap between "started" and "finished"
+has no gap in Storybook, and the defect is invisible to a probe that drives the
+shipped story — it is invisible to CI for the same reason.
+
+**When the diff touches anything asynchronous — a `searchSource`, a fetch, a
+debounce, a timer, a promise, an `isLoading` flag — write a story whose source
+takes 300–800 ms**, then drive the states that only exist while it is in flight:
+
+- **interrupt it.** Backspace, clear, blur, navigate away, unmount — mid-flight.
+- **outrun it.** Fire a second request before the first returns; check the stale
+  one cannot win.
+- **cross the boundary while in flight.** If the diff adds a threshold, a guard
+  or an early return, cross it *during* the request, in both directions.
+- **then look at what is still on screen.** A spinner, an `aria-busy`, a
+  `role="status"`, a disabled control — anything that was turned on and now has
+  no path to be turned off.
+
+**The failure this catches, stated once: an early return added at the top of a
+handler skips the cleanup at the bottom.** The guard is correct about what it
+guards; the state it strands was set by the previous call. This shipped on
+[#5385](https://github.com/facebook/astryx/pull/5385) — below the new threshold
+nothing clears `isLoading`, so backspacing from three characters to two leaves a
+spinner turning forever, and "Loading" in the a11y tree. **Both templates' first
+runs missed it, and both missed it by driving the synchronous story.**
+
 
 Complementary evidence is a **separate bot-attributed comment**, tables only, no
 prose. Templates: `the [Evidence Templates](Evidence-Templates) page`.
@@ -581,8 +616,60 @@ share a parent, rewrite the review at that level, name the seam that already
 exists for the alternative, and drop the downstream findings — they are
 consequences of a decision that may not survive.
 
+**Ask 7d EARLY too — right after SOLUTION, as a hypothesis.** On a
+single-decision PR you usually know the answer before the slots do, and filling
+seven slots to re-derive it wastes the run and buries the thesis. Write the
+one-line hypothesis under SOLUTION (*"everything I find will be a child of: the
+check is at the wrong layer"*), then **answer the remaining slots against it** —
+each becomes "does this confirm, refute, or not touch the thesis", which is
+faster and sharper than an open sweep. Re-run 7d at the end as written above:
+the early pass is a hypothesis and the late pass is the verdict, and **the early
+one is allowed to be wrong** — a slot that refutes it is the most valuable
+result the run can produce, so say so plainly rather than defending it.
+
 If any of the five fails, fix it and re-read the others — the rewrite that
 fixes one routinely breaks another.
+
+---
+
+## Slots that the diff cannot reach: say so once, with the grep
+
+**Never skip a slot. But a slot that cannot apply gets ONE line and its
+evidence, not four sentences of proof by exhaustion.**
+
+A structural diff — one that writes no CSS, adds or removes no element, adds no
+string, and touches no role or ARIA attribute — cannot reach THEMING, most of
+A11Y & I18N, or the render matrix. Establish that once, at the top, with the
+command:
+
+```
+STRUCTURAL ONLY — no styles, no strings, no roles.
+  grep -nE "#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|boxShadow|light-dark\(|stylex\.|xstyle" <changed files>   → 0
+  grep -nE "aria-|role=|useTranslator|t\('@astryx" <changed files>                                       → 0
+```
+
+Then: `THEMING: n/a — structural only (grep above).` One line, `VERDICT: clear`,
+move on. Same for the A11Y rows that depend on rendered output, and for the
+render matrix's RTL / zoom / forced-colors / icon-only / hug-fill rows — **those
+five rows are owed only when the diff touches a style file.**
+
+**This is not permission to skip the slot's real work when the grep is not
+zero.** One non-zero line and the whole slot is owed in full. And it never
+covers behaviour: a structural diff is exactly the kind that breaks behaviour,
+so BREAKING and PERFORMANCE are never n/a.
+
+**On a PR with no API change, API is one line plus ossification.** Do not write
+a call-site snippet of *unchanged* usage to make the slot look answered — say
+`no API change`, then answer ossification for anything internal the diff adds,
+which is where the real question lives (a new helper beside a shipped one that
+already does it).
+
+**BREAKING's behaviour table: only the rows the diff can reach.** Walk all six
+states, list the ones the diff moves through, and close the rest with one line —
+`empty / loading / error / disabled / boundary: not reachable — the diff adds no
+state, no default, no prop.` A table of "n/a" rows is noise; the walk still has
+to happen.
+
 
 ---
 
@@ -867,12 +954,12 @@ judge that. The columns force the four things that are always missed: the exact
 type, whether it is genuinely public, what class it belongs to, and whether it
 needs a human.
 
-| | change | public? | class | verdict |
-|---|---|---|---|---|
-| `+` | `Step.indicator?: StepIndicatorPreset \| ReactNode = 'auto'` | yes — core barrel | `Avatar.fallback`, `Badge.icon` — preset-or-node | ok |
-| `-` | `Step.icon?: ReactNode` | yes — REMOVED | — | breaking, needs a codemod |
-| `~` | `usePopover(): + keepOpenProps: KeepLayerOpenProps` | **return is public, type is NOT in the barrel** | — | finding |
-| `+` | `Avatar.shape?: 'circle' \| 'square' = 'circle'` | yes — core barrel | **none** | `[Needs human judgement]` |
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `Step.indicator?: StepIndicatorPreset \| ReactNode = 'auto'` | yes — core barrel | `Avatar.fallback`, `Badge.icon` — preset-or-node | en+zh | ok |
+| `-` | `Step.icon?: ReactNode` | yes — REMOVED | — | removed from both | breaking, needs a codemod |
+| `~` | `usePopover(): + keepOpenProps: KeepLayerOpenProps` | **return is public, type is NOT in the barrel** | — | en only | finding |
+| `+` | `Avatar.shape?: 'circle' \| 'square' = 'circle'` | yes — core barrel | **none** | **missing** | `[Needs human judgement]` |
 
 `+` added · `-` removed · `~` changed.
 
@@ -885,6 +972,12 @@ Each column earns its place:
   only see it by filling this cell in.
 - **class** — the other members, named. Empty means a new concept (see
   ossification below), and empty is a verdict, not a blank.
+- **doc'd?** — is it in `{Name}.doc.mjs`, in **both** the `docs` and `docsZh`
+  blocks? Public surface that no doc names is unfindable, and the two locales
+  drift one at a time: the usual failure is a new entry added in English with
+  the Chinese table left a row short, or the zh entry present with an English
+  sentence in it. Say `en+zh`, `en only`, or `missing` — and `en only` on a
+  public addition is a finding, cheap to fix in the same push.
 - **verdict** — `ok`, a finding, or `[Needs human judgement]`. Per row, because a
   PR adding four props can be three fine and one escalation.
 
