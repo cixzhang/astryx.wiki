@@ -1000,6 +1000,34 @@ Same treatment — enumerate them, with the element each points at:
 + selector-option-row   → the <li> wrapping each option   (public, permanent)
 ```
 
+**T4b — the name derives from the component, mechanically: `<component-kebab>-<part>`.**
+`CheckboxInput` → `checkbox-input`, and a sub-element appends to that root —
+`checkbox-input-label`. **A compound name run together is a defect**, not a
+style preference: the key a theme author writes is the target minus `astryx-`,
+so `progressbar` means someone who reads `ProgressBar` and writes
+`'progress-bar'` gets a rule that matches nothing, with **no error and no
+warning**. Check the root against the component's own filename before checking
+anything else about the name.
+
+Two exceptions, and neither licenses a run-together spelling:
+- **a plural container names its parts for the part** — `TabList` owns `tab`,
+  `tab-strip`; `Breadcrumbs` owns `breadcrumb-item`; `Stepper` owns `step`
+- **a shared primitive owns the shared name** — `Indicator` owns
+  `checkbox-indicator`; `Field` owns `input-clear-button`, and the components
+  that shipped their own copies deprecate onto it
+
+Rule: [Theming Infrastructure](https://github.com/facebook/astryx/wiki/Theming-Infrastructure)
+principle 8, and API Conventions § Theme Target Naming. **R3l-cite — quote the
+sentence, do not paraphrase it.**
+
+**Whether the target is frozen decides the ask, so establish it first.**
+Merged-but-unreleased is not frozen: check the tag date against the merge
+(`git merge-base --is-ancestor <sha> <latest-tag>`), and if it never shipped the
+ask is a rename in place, one line, before the cut. Once published, the only
+correct fix is emitting both names with `deprecatedFor` on the old one — and
+saying "rename this" on a shipped target is **wrong advice**, because it breaks
+every theme that already selects it.
+
 A target is public surface too: once a theme reaches for it, its name AND the
 element it points at are frozen. If none: say "no new theme targets".
 
