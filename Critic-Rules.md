@@ -2207,6 +2207,58 @@ reject the prescription. Say the defect, then say the remedy is a suggestion, an
 put a real question in the comment — *"is the ref write deliberate?"* would have
 turned this whole review around before a word was posted.
 
+### R16g — A block needs a second, independent confirmation
+The audit of 2026-08-23 read all 17 reviews posted that day and found exactly one
+false blocking claim — [#4707](https://github.com/facebook/astryx/pull/4707),
+where the whole block was wrong and the fix it demanded was already in the diff.
+One in seventeen is not a rate, but a false block is the most expensive error the
+loop makes: it costs a contributor a round trip they never owed, on a PR that in
+that case had already waited sixteen days.
+
+**So a `[BLOCKS]` finding must be confirmed a second way, by a different method
+than the one that found it.** Reading found #4707's; a `grep` would have killed
+it. The pairs that work:
+
+| found by | confirm by |
+|---|---|
+| reading the code | grep the whole diff for the mechanism, and for the fix you would ask for (STEP 7c2) |
+| a probe measurement | revert the one line and re-measure — the number must move |
+| a failing test | check it fails for the reason you think, not an unrelated one |
+| absence ("nothing handles X") | grep the diff AND the sibling files; absence claims are about the whole tree |
+
+Non-blocking findings do not owe this. The cost is asymmetric: a nit that turns
+out to be wrong is a shrug, a block that turns out to be wrong is someone's
+evening.
+
+**Say in JUDGEMENT how each block was confirmed**, in a clause. "Measured, and
+reverting `:313` to `1fr` brings the scroll back" is the confirmation; "measured"
+alone is not.
+
+### R16f-repro — A number nobody can re-run is not evidence to anyone but you
+Same audit, second finding, and it is the quieter one: the auditor could
+re-verify every review's *structure* but not its *measurements*. Six reviews
+quoted numbers — 16px/15px, "no scroll at all", 92→100, 1.8:1 — that nobody could
+re-check without rebuilding the whole setup. Code structure supported all six, so
+they are probably right; "probably" is doing work there that should not be
+needed.
+
+**Every measured claim carries the way to reproduce it.** The probes already get
+banked in `~/astryx/probe-kit/` — cite them:
+
+```
+- gutter gap collapses     28.6px → 0.2px     probe-kit/sticky-gutter-align.cjs
+                                              STORY=core-codeblock--numbered SB_PORT=6402
+```
+
+One line beside the number: the probe, the story or URL, and any env the run
+needed. If the measurement was a one-off shell command, paste the command.
+
+Why it matters beyond tidiness: **a review is audited by re-running it, and an
+unreproducible number cannot be audited at all** — it can only be believed. That
+is also how a wrong number survives: nobody can cheaply show it is wrong. And the
+first person to need the reproduction is usually the author, who wants to see the
+failure for themselves before changing anything.
+
 ### R16e — Name the finding that carries the verdict, and say which ones do not
 A review with three findings and one verdict has not said which finding produced
 the verdict. The author has to guess, and they will usually guess the biggest-
