@@ -707,6 +707,43 @@ The count is not a verdict on its own. A PR with four decisions that are all
 obviously right is not blocked by arithmetic — but say the number anyway, so the
 next one can be smaller.
 
+**A holistic design pass is one decision, however many properties it moves.**
+Cindy: *"for design passes we sometimes ask to split but it doesn't always make
+sense to — for holistic visual changes from our designs we're okay to keep that
+in one PR."*
+
+When a component is being brought to a design — new spacing, new radius, new
+weight, new state treatment, all at once — **the decision is "adopt this
+design", made once.** Splitting it produces PRs that each land the component in a
+state nobody drew: half the old spacing with the new radius is not a smaller
+step, it is a worse one. And the intermediate states have to be reviewed as if
+someone meant them.
+
+The test is **whether the parts can be judged apart**. Six decisions in the Toast
+PR were six because each could have gone the other way independently — auto-hide
+default, queueing, swipe, the announcement mechanism. A design pass moving twelve
+properties is one because the answer to every one of them is "because the design
+says so", and there is no version where you take the padding and decline the
+radius.
+
+So before asking for a split, ask what the second PR would contain and whether
+the first one, alone, is a state we would ship. If it is not, do not ask.
+
+**What still splits out of a design pass**, and this is where the rule keeps its
+teeth:
+
+- **behaviour** — a keyboard change, a new state, a changed default, an effect.
+  Riding along inside a visual pass is exactly how they escape review.
+- **new API** — a prop added to express the design is its own decision and its
+  own `[Needs human judgement]` if it is a new concept.
+- **anything that is not the design** — a refactor, a rename, a test util. The
+  "while I was in here" changes.
+
+And it still needs a source: a design pass cites the design (VISUAL EVIDENCE),
+and the same standard applies to every property it moves. **One decision does not
+mean one unexamined blob** — enumerate what moved, say it is one decision and
+why, then check each difference against the design.
+
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### IMPACT
