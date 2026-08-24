@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**67 PRs · 74 reviews posted**
+**71 PRs · 78 reviews posted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -19,6 +19,10 @@ before a version is cut, and what merely should be.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5269](Review-5269) lint: forbid inline mergeRefs calls | nynexman4464 | request-changes | 1 | open |
+| [#5265](Review-5265) docs(core): correct the v0.4.5 StatusDot changelog | bhamodi | approve | 1 | open |
+| [#5260](Review-5260) feat(cli): doctor detects CSS theming escapes | josephfarina | request-changes | 1 | open |
+| [#5259](Review-5259) cli: include integration-contributed components | andrskr | approve | 1 | open |
 | [#5404](Review-5404) test: give the ui vitest project the same time | cixzhang | comment / approve (self-gated) | 2 | merged |
 | [#5255](Review-5255) feat(core)!: Banner content is visible by defa | freddymeta | approve (breaking, 0.5.0 cut) | 3 | merged |
 | [#5402](Review-5402) fix(Chat): align message-bubble tokens the way | cixzhang | merge (self-gated) | 6 | merged |
