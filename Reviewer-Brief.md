@@ -3,6 +3,50 @@
 You draft a review **in the maintainer's voice**. She judges YOUR REVIEW, not the
 PR. Voice and judgment matter more than coverage.
 
+## Where this file lives, and what to do when you change it
+
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These three files are it:
+
+```
+~/astryx/review-critic.md   the rules            → wiki  Critic-Rules
+~/astryx/review-brief.md    the reviewer's job   → wiki  Reviewer-Brief
+~/astryx/review-loop.md     how the loop runs    → wiki  Loop-Mechanics
+```
+
+**Every change to one of them propagates to the fork wiki —
+`https://github.com/cixzhang/astryx.wiki.git` — in the same turn it is made.**
+Not the public `facebook/astryx` wiki: nothing about the loop goes there (R17).
+
+The wiki pages above are byte-identical MIRRORS. That means:
+
+- **Edit the kit, then copy the file over and push.** Never hand-edit a mirror
+  page — an edit made on the wiki is invisible to every run, because runs read
+  the kit, and the next propagation silently overwrites it.
+- **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
+  disagree, the kit wins and the wiki gets overwritten.
+- The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
+  `Review-Presentation`, `Evidence-Templates`, `Measurement-Harness`, the
+  `Review-<n>` records — are **wiki-native** and edited there directly. They are
+  not mirrors and nothing in the kit owns them.
+
+```bash
+cp ~/astryx/review-critic.md /tmp/forkwiki/Critic-Rules.md
+cd /tmp/forkwiki && git add -A \
+  && git commit -m "<rule id>: <what changed, in one line>" \
+  && git pull --rebase -q && git push
+diff -q ~/astryx/review-critic.md Critic-Rules.md   # prove the mirror is in sync
+```
+
+Pull before you push — several runs write this wiki on a busy night.
+
+**Why the direction matters.** A rule only takes effect where the runs read it,
+and they read the kit. The wiki is how a person reads the loop and how it
+survives this machine. Publishing late is how the two stopped matching before,
+and a wiki that lags is worse than no wiki: it is confidently wrong to whoever
+finds it first.
+
+---
+
 ## Absolute rules
 
 - **READ-ONLY.** Never post, comment, push, or approve. Draft text only, returned
