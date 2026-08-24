@@ -1637,6 +1637,34 @@ layout effect it is a cost paid before paint, which is worse. **Establish which
 of the three you are looking at before you write a word about it** — the
 lifecycle position is the finding, not the call.
 
+**And in `core` at all, it is probably wrong.** Cindy: *"getComputedStyle almost
+certainly wrong inside core. Acceptable in tests or sandbox."* A library
+component reading the resolved cascade is asking the DOM a question it should
+already know the answer to — the value it is reading is one the component, its
+props, or its theme could have told it directly. Tests and the sandbox are
+different: there, reading back what the browser computed is the *point*, and a
+probe that measures the rendered truth is exactly what the loop asks for
+elsewhere.
+
+So a `getComputedStyle` inside `packages/core` needs a reason, and there are only
+a few good ones. The shape that survives is **a browser fact with no other
+source, read lazily at the moment it is needed**: `direction` for arrow-key
+navigation on keydown, a transition duration before waiting on it, a scrollbar
+width. `isRtlElement.ts` states the standard in its own docblock — *"invoke this
+lazily (on keydown, not on render)"* — and `useGridFocus` and `useListFocus` both
+say in comments that they resolve direction lazily for exactly this reason. Those
+are the precedent to cite.
+
+The shape that does not survive is **reading a value the component could own**.
+That is the [#5250](https://github.com/facebook/astryx/pull/5250) case: the
+Spinner reads its own colour out of the cascade because nothing upstream sets it,
+when the fix is for the container to own the colour and pass it. The read is a
+symptom of a missing owner, and *that* is the finding — not the call site.
+
+Grep before judging: 26 non-test call sites in `packages/core/src` today. If the
+PR's use matches one of the lazy-browser-fact precedents, cite it and move on
+(R3k). If it is reading something the system could have told it, say so.
+
 ### R18b — Effects, and the "write the DOM, don't re-render" pattern
 Two standing preferences that R18 keeps surfacing. Both are about the same
 thing: **not turning a transient interaction into React state.**
