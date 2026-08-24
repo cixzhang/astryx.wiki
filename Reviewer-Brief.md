@@ -646,6 +646,8 @@ Two honest exceptions, and say which applies rather than stretching the slot:
 what it would do), and **a change whose user is the next maintainer** — dead
 code, a rename, a test. Both are legitimate; neither is "we don't expose X".
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### SOLUTION
 **An enumerated list, one line per independent DECISION.** Not a paragraph, and
 not one line per file — one line per judgement someone has to make and could
@@ -704,6 +706,8 @@ they are what makes the split credible.
 The count is not a verdict on its own. A PR with four decisions that are all
 obviously right is not blocked by arithmetic — but say the number anyway, so the
 next one can be smaller.
+
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### IMPACT
 Who this change reaches once it lands, and what changes for them. The impact of
@@ -795,6 +799,8 @@ So when the diff fixes one member of a pair, a family, or a surface:
   matters** — "still broken" is background, "newly visible" is a decision.
 - If a follow-up exists or is filed, name it here, so approving is a choice about
   a known gap rather than a discovery afterwards.
+
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### API
 **Enumerate every change, one line each, with its signature.** Not "added a prop
@@ -901,6 +907,8 @@ class and pass on citation.
 
 `no API change` closes this too — nothing new ossifies.
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### USAGE  (only when API is not "none")
 **The smallest snippet that shows someone actually using it.** Not the signature
 again — the call site, as a builder would write it.
@@ -938,6 +946,8 @@ says what living with it feels like. Reading the call site is the cheapest way
 to tell a good API from a plausible one — and it is what she would write herself
 to decide.
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### THEMING
 
 **Rubric §2 — token integrity.** **T1** every colour is a token or derived from
@@ -962,6 +972,7 @@ Same treatment — enumerate them, with the element each points at:
 A target is public surface too: once a theme reaches for it, its name AND the
 element it points at are frozen. If none: say "no new theme targets".
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### BREAKING
 **Four axes, and all four are always answered.** A visual or behavioural break is
@@ -1029,6 +1040,8 @@ cell, a toolbar row, a sidebar, a grid track, a flex row whose siblings now wrap
 before you write "no change", and watch the second-order case: a grown child in a
 scroll container adds a scrollbar, which narrows the content and reflows again.
 Growth also drops the PR out of the low-risk class.
+
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### PERFORMANCE & RESOURCES
 
@@ -1168,6 +1181,8 @@ What this costs at runtime, answered even when the answer is nothing:
 "Nothing" is a fine answer and it is still an answer. If you did not look, say
 you did not look.
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### VISUAL EVIDENCE
 Frames, or a stated reason there are none. **Never empty.**
 
@@ -1302,6 +1317,8 @@ invokers — so say so and drive real Chromium when it matters.
 the a11y audit and the preview links; the description says what the author
 already said. Evidence is gap-filling, and frames are almost always the gap.
 
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### A11Y & I18N  (rubric §1 and §9)
 
 **Its own slot because it is the one that is skipped**, and because half of it is
@@ -1364,6 +1381,8 @@ absolute auto-width element with `rtlStyles.centerInline()`.
 
 **If the diff touches direction at all, drive it in RTL.** CI's `pr-rtl` is the
 floor, not the check — it did not catch Schedule's chevrons.
+
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### JUDGEMENT
 
