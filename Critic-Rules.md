@@ -3606,6 +3606,62 @@ surface waits for its ruling. Ask for that split only when the repair can stand
 alone — here it can, since the attributes depend on the forwarding and not the
 reverse. When it cannot, hold the whole thing and say so.
 
+### R2j — The comment states problems, not their solution back to them
+
+Cindy, on a [#5250](https://github.com/facebook/astryx/pull/5250) draft: *"the
+output review content is a bit hard to digest. We don't need to re explain their
+solution but talk about specific problems/impact from it."*
+
+**The author knows what they built. Every sentence spent describing their change
+back to them is a sentence the reader has to get through before reaching the
+part that is new.** A review is hard to digest almost entirely because of this —
+not because it is long.
+
+Cut on sight:
+- Any sentence restating the mechanism. *"`inherit` reads the colour from the
+  cascade"* — they wrote that.
+- Any recap of the diff, however brief, before the finding.
+- Any explanation of why their approach is reasonable, ahead of the problem with
+  it. Say it once at the top if you mean it — *"the diagnosis is right"* — and
+  never again.
+
+What earns space: **the problem, and what it costs a person.** Mechanism appears
+only where it is load-bearing for the finding — the clause that makes the defect
+comprehensible, not the paragraph that makes it well-explained.
+
+The test: strike every sentence the author could have written themselves. What is
+left is the review.
+
+### R2k — Advice is stated directly, not hedged into a half-statement
+
+Same review, same voice: *"When giving advice don't start with half statements
+like 'smaller than it sounds' be direct — 'You can fix this by…'"*
+
+**Lead with the instruction. The reassurance is the size of the fix, and the fix
+speaks for itself.**
+
+```
+no    Smaller than it sounds — inputWrapperStyles.base is shared chrome for
+      eleven of these, so one color there plus Switch's thumb covers it
+YES   You can fix all eleven in one line: inputWrapperStyles.base
+      (inputStyles.stylex.ts:33) is the shared chrome and sets no color.
+      Switch's thumb and FileInput need their own.
+```
+
+Both say the fix is small. Only the second one *is* small — and the first makes
+the author read a hedge before finding out what to do.
+
+The tells, all of them cuttable openings: *"smaller than it sounds"*, *"this
+might be worth"*, *"it may be that"*, *"one option would be"*, *"perhaps
+consider"*, *"I wonder if"*. **Start the sentence at the verb.** Where you are
+genuinely unsure, say so as a fact — *"I have not built this, so it may cost
+more than I think"* at the END, after the instruction, not as a cushion in front
+of it.
+
+This is not a licence to be curt. R2's warmth stands: thank them, credit what was
+right, keep the ask a question where the answer is genuinely theirs. Directness
+is about the SHAPE of the sentence, not its temperature.
+
 ### R3k — Before deriving a convention, grep the siblings for it
 
 R3i checks whether `main` already does the thing at *this* line. This is its
