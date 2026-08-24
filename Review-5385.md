@@ -181,5 +181,7 @@ means something else one directory away?** Everything else is settled.
 - **The pattern across both:** the confidence gate was being run on the words
   that ship and not on the private brief she reads first.
 
+- **Gate 3 — clean.** *"VIOLATIONS: none. WOULD SHE HAVE POSTED IT: yes — as written."* Anchors re-opened at the head; head unmoved.
+
 ## What Cindy changed before posting
 *(not yet posted — awaiting her read)*

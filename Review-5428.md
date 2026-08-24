@@ -87,8 +87,10 @@ tests assert `generateThemeCSS` output and a comment says the placement is
 
 ## Ossification
 `renderToast` — class holds with a **merged** member: `Tokenizer.renderToken(item,
-onRemove)` is this exact shape, content plus an injected callback, and core
-carries ten render props. The two targets — one real consumer with two needs,
+onRemove)` is this exact shape, content plus an injected callback. Core already
+declares seven distinct render props across 14 declarations (`renderItem` ×6,
+`renderOption` ×2, `renderGroupHeader` ×2, `renderValue`, `renderToken`,
+`renderExpanded`, `renderCell`). The two targets — one real consumer with two needs,
 which is thin; but the alternative to a named target here is not "no surface", it
 is the structural `[data-toast-id] > div` selector that breaks whenever the DOM
 does. `astryx-toast-item` points at the wrapper whose grid-rows collapse *is* the
@@ -204,6 +206,8 @@ than warned about, the ask becomes holding `renderToast` for the Escape PR.
   which was a sentence sitting unquoted in the PR body.
 - **The pattern across both:** the draft disagreeing with itself, which needs no
   new judgement to catch — only reading the draft back against itself.
+
+- **Gate 3 — clean.** *"VIOLATIONS: none. WOULD SHE HAVE POSTED IT: yes — as written."* 22 anchor positions re-opened at the head, all correct; head unmoved. One hand-off round number ("ten render props") corrected to the enumeration above.
 
 ## What Cindy changed before posting
 *(not yet posted — awaiting her read)*
