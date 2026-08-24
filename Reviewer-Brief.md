@@ -586,6 +586,34 @@ fixes one routinely breaks another.
 
 ---
 
+## Every slot ends with its own verdict line
+
+**Each section below closes with one line naming what it found.** Not prose — a
+fixed shape, so JUDGEMENT can curate rather than re-derive, and so a slot that
+found nothing says so out loud instead of trailing off.
+
+```
+VERDICT: clear
+VERDICT: note — the body describes four targets and the diff ships two
+VERDICT: BLOCKS — the ring paints white on white at six hosts
+VERDICT: [Needs human judgement] — new axis, no other component takes a shape
+VERDICT: not looked at — no browser this run
+```
+
+Five values, and only five: **clear · note · BLOCKS · [Needs human judgement] ·
+not looked at.**
+
+- **`clear`** is a real finding and needs its evidence like any other — "clear,
+  and here is what I checked" (R18g's rule generalised: silence never means
+  checked).
+- **`not looked at`** is always allowed and never implied. A slot with no verdict
+  line is an unfinished review, the same way a missing `MERGE:` trailer is
+  (R31).
+- **`BLOCKS`** in any slot means the review is request-changes. JUDGEMENT does
+  not get to soften it.
+- **`[Needs human judgement]`** in any slot forces `MERGE: hold` and names which
+  half — API or design — in JUDGEMENT.
+
 ## Output — return EXACTLY this
 
 ```
@@ -1302,7 +1330,35 @@ floor, not the check — it did not catch Schedule's chevrons.
 
 ### JUDGEMENT
 
-#### First: does this need a human, and for which half?
+#### First: collect the verdict lines
+
+**JUDGEMENT curates; it does not re-derive.** Copy the `VERDICT:` line from every
+slot into one table, then read the answer off it:
+
+```
+PROBLEM        clear
+SOLUTION       note — 3 decisions, one unstated
+API            [Needs human judgement] — new axis
+THEMING        clear
+BREAKING       clear
+PERFORMANCE    BLOCKS — recalcs 4 → 14 at N=20
+VISUAL         note — unclaimed leading fix
+A11Y & I18N    not looked at — no RTL run
+```
+
+The rules are mechanical, which is the point:
+
+- **any `BLOCKS` → request-changes.** JUDGEMENT may not downgrade a slot's block;
+  if you think it is wrong, go back and change the slot, with the evidence that
+  changed your mind.
+- **any `[Needs human judgement]` → `MERGE: hold`**, and name which half below.
+- **all `clear` or `note` → approve**, and the notes become the comment's body.
+- **a `not looked at` on a slot the diff touches** is itself a finding — you are
+  approving something you did not check.
+
+**A slot with no verdict line means the review is not finished.** Go back.
+
+#### Then: does this need a human, and for which half?
 
 Answer before the findings. **API and design are two different questions with two
 different authorities, and the commonest mistake is letting one stand in for the
