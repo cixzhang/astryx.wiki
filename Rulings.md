@@ -179,6 +179,42 @@ is its record until it is answered.*
 
 ---
 
+**10. Is the ChatComposerDrawer's collapsed count a chip, or plain text?**
+Blocks [#5399](https://github.com/facebook/astryx/pull/5399) (athz, +19/-3)
+
+The PR swaps the collapsed `Badge` for `{count} {label}` in one span. The design
+half is genuinely open — Design Conventions has no rule on count indicators, and
+its Design-vs-Structure table only says a change of this kind is **Core**, i.e.
+who owns it, not what the answer is. No design owner has looked.
+
+The mechanism half is **not** open and is already a block: rubric §9 I6 forbids
+JSX-composed interpolation, and the composed form renders "1 Items" at
+`count={1}`, "1 User feedback requested" in the shipped Feedback story, "3 项目"
+where zh-CN ships "3 个项目", and "1234" with no grouping. Driven in Chromium,
+frames on `assets/pr-5399`.
+
+The part that makes this a ruling rather than a fix: **`label` is a free-form
+consumer prop, so no catalog key of the shape `{count} {label}` can be correct** —
+the plural lives in the noun the consumer handed us. Plain text is not
+under-implemented here; it has no correct spelling.
+
+- **a** keep the chip; if the ask is weight, that is a theme call on `.astryx-badge`
+  ← *recommended — costs nothing in grammar and keeps the only theme handle the
+  count had, which this PR removes*
+- **b** plain text, and the drawer stops taking a free-form `label` — it takes a
+  catalog key or an ICU-shaped pair, which is new API and its own decision
+- **c** plain text as written, accepting "1 Items" and no measure word in CJK
+- **d** plain text only when `count` is absent, chip otherwise — two collapsed
+  treatments to design and document
+
+*Raised 2026-08-24 by the review of [#5399](https://github.com/facebook/astryx/pull/5399).
+Exit state is **held for a ruling**, not a nudge: the next mover is Cindy, not
+athz, and the review says so in as many words. The GitHub state will read
+CHANGES_REQUESTED because of the I6 block, which is separate and stands whatever
+the design answer is.*
+
+---
+
 ## Decided
 
 *Answered by Cindy, or answered by what landed. Three moved here on 2026-08-24.*
