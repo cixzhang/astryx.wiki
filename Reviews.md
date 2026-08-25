@@ -20,6 +20,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5491](Review-5491) fix(Card): reflect elevation as a theme target, correct the padding default docs | cixzhang (Night Watch self-review) | approve (loop; merged by the loop) | 3 | merged |
 | [#5420](Review-5420) feat(Table): expose theme targets for the sort and filter affordances | freddymeta | request-changes | 3 | open |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | request-changes | 3 | open |
 | [#5399](Review-5399) fix(chat): replace Badge with plain text in ChatComposerDrawer collapsed state | athz | request-changes (drafted, with Cindy) | 3 | open |
