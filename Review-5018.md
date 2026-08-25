@@ -2,7 +2,7 @@
 
 **cixzhang** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5018)
 
-**Verdict: comment** · 2 rounds
+**Verdict: request changes** · 3 rounds
 
 > These records predate the [Review Presentation](Review-Presentation)
 > format for the most part, so the problem/solution/API/theme-target/breaking
@@ -62,3 +62,60 @@
 > `keepOpenProps` is untouched — your third point (unexported type, two ad-hoc props on `InputClearButton`, five unwired inputs) is an API-scope call, and I did not want to make it on your behalf inside a correctness fix.
 >
 > [Pushed by Robohands]
+
+## Round 3 — request changes · 2026-08-24  (gate on our own PR)
+
+Full artifact: `~/astryx/review-artifacts/pr-5018/gate-r1.md` on the M5.
+Head reviewed `4947e624`, re-verified unmoved immediately before posting.
+
+| slot | |
+|---|---|
+| **problem** | the button of an open menu closes it and it comes straight back — the dismissal and the click are one press, and which half React sees first is a race. Second, stated problem: the clear ✕ and status ⚠ sit on the trigger but outside the popover, so pressing one dismissed the popup |
+| **solution** | 2 decisions: (1) count gestures and absorb the dismissing press inside `show()`, deleting three private 50 ms timers, with the one-shot clear and the `hide()`-before-`hidePopover()` correction riding along; (2) `keepOpenProps` names a control on the trigger an invoker for the press |
+| **API** | `keepOpenProps` + `wasJustDismissed` on `ContextLayerReturn`, `FixedLayerReturn` and `UsePopoverReturn` — all public through the core barrel; `KeepLayerOpenProps` exported from the module but **not** from `Layer/index.ts` or the barrel; two ad-hoc handler props on `InputClearButton`; neither new member in `useLayer.doc.mjs` or `usePopover.doc.mjs` |
+| **theme targets** | none — structural diff, greps for colour/style and for aria/role/strings both zero in runtime source |
+| **ossification** | no other hook in core hands out a "do not dismiss me" props bag, so this is a new concept, and two of seven clearable inputs are wired. `[Needs human judgement]` |
+| **breaking** | API no · visual no · theme no. Behaviour: one change I could not reach from a shipped configuration — a controlled `Popover` whose consumer holds `isOpen` true through a light dismiss now stays closed until the next render (`Popover.tsx:489-497` against the new `show()` guard). Recorded, not filed |
+| **evidence** | real Chromium, both sides in one session, warm main `b0a09a630f5` on :6100 vs the head on `storybook dev` :6337. The re-open reproduces on main and is gone here; clear ✕ and status ⚠ keep the menu open where main closes it; frames published to `assets/pr-5018` on the fork. Probes banked: `probe-5018-trigger-clear.cjs`, `probe-5018-hit-ownership.cjs`, `probe-5018-below-placement.cjs`. WebKit could not be driven — it will not open a page on this host |
+| **R31c** | `main` moved: [#4881](https://github.com/facebook/astryx/pull/4881) landed after the merge-base. It leaves `useLayer.tsx` alone and owns Escape only, so the fix survives — verified by trial merge, 550 green tests on the merged tree, and re-running the Chromium check there |
+| **judgement** | request changes on one a11y block, and the API half held for the maintainer. `MERGE: hold` |
+
+**The block.** `keepOpenProps.onPointerDown` stamps `popovertarget` and removes it from a
+`pointerup` listener only (`useLayer.tsx:691`). A press that ends in `pointercancel` — a touch the
+browser takes over for a scroll, a long-press — leaves it, and Chrome's AX tree then reports the
+clear button `expanded=true`: the exact state the PR body rules out. All four other press
+cleanups in `packages/core` pair `pointerup` with `pointercancel`; this is the fifth and does not.
+`grep -c pointercancel` over the whole diff is 0.
+
+**Held for the maintainer.** Whether `keepOpenProps` ships as public surface now or stays internal
+until the other five clearable inputs are wired — our own ask from round 1, which the author
+deliberately declined to answer inside a correctness fix. The loop's recommendation: keep it
+internal, and land the guard half alone.
+
+### As posted
+
+https://github.com/facebook/astryx/pull/5018#issuecomment-5404962367
+
+> Thanks — the two you took from last round hold up. In Chromium, with the dismissal handed to React before the click, `main` re-opens the menu and this closes it:
+>
+> | | before | after |
+> | --- | --- | --- |
+> | press the trigger of an open menu, dismissal first | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/reopen-before.png" width="330"> | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/reopen-after.png" width="330"> |
+> | press the clear ✕ with the menu open | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/clear-before.png" width="330"> | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/clear-after.png" width="330"> |
+> | press the status ⚠ with the menu open | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/status-before.png" width="330"> | <img src="https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5018/status-after.png" width="330"> |
+>
+> One to fix before it lands: after a touch the browser cancels — a press turned into a scroll, a long-press — Chrome's a11y tree has the clear ✕ as an expanded pop-up button, the state your note rules out. `keepOpenProps` takes the `popovertarget` off on `pointerup` only (`useLayer.tsx:691`), and a press has two ends. Listen for `pointercancel` too; the four other press cleanups in core do (`ResizeHandle.tsx:439`, `useSheetGestures.ts`).
+>
+> `keepOpenProps` is still your call from last round; I'd keep it internal until the date/time inputs are wired. Send the guard on its own once `pointercancel` is covered and it lands today — does the invoker half want to wait for them?
+>
+> MERGE: hold(new public surface on a shipped hook — your call; plus one a11y fix outstanding)
+>
+> [Reviewed by Robohands]
+
+### What changed before posting
+
+Nothing — posted as the second draft stood. The first draft was cut by the loop's own critic for
+two claims wider than its evidence (it credited itself with the author's Popover/Selector rows and
+with an AT-activation check it had not driven) and for 167 words against a 150-word cap; deleting
+the two unearned claims fixed both.
+

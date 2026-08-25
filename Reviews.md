@@ -100,7 +100,7 @@ a debt register.
 | [#5142](Review-5142) docs(banner): backfill two missing dense best- | josephfarina | approve | 1 | merged |
 | [#5110](Review-5110) fix(NumberInput): reject non-numeric character | freddymeta | request-changes | 1 | open |
 | [#5035](Review-5035) fix(SegmentedControl): clamp item labels to a  | ernestt | comment | 2 | merged |
-| [#5018](Review-5018) fix(core): stop popup triggers from fighting t | cixzhang | comment | 2 | open |
+| [#5018](Review-5018) fix(core): stop popup triggers from fighting t | cixzhang | request changes | 3 | open |
 | [#4930](Review-4930) feat(core): conditional theme layer in defineT | cixzhang | comment | 1 | open |
 | [#4881](Review-4881) feat(core): one shared dismissal stack for eve | cixzhang | comment | 2 | open (draft) |
 | [#4865](Review-4865) fix(dialog): close only the top-most modal on  | freddymeta | comment | 1 | closed |
