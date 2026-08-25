@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**82 PRs · 85 reviews posted, 1 drafted**
+**83 PRs · 85 reviews posted, 2 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -22,6 +22,7 @@ a debt register.
 |---|---|---|---|---|
 | [#5420](Review-5420) feat(Table): expose theme targets for the sort and filter affordances | freddymeta | request-changes | 3 | open |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | request-changes | 3 | open |
+| [#5399](Review-5399) fix(chat): replace Badge with plain text in ChatComposerDrawer collapsed state | athz | request-changes (drafted, with Cindy) | 3 | open |
 | [#5434](Review-5434) fix(visual-gate): freeze the clock at capture time | cixzhang | approve (loop; merged by the loop) | 1 | merged |
 | [#5426](Review-5426) feat(CheckboxInput): expose theme targets for the checkbox marks | freddymeta | approve | 1 | merged |
 | [#5419](Review-5419) fix(HoverCard): expose rich cards as dialog popups | gonzoblasco | request-changes | 1 | open |
