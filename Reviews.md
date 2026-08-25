@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**83 PRs · 85 reviews posted, 2 drafted**
+**84 PRs · 86 reviews posted, 2 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5152](Review-5152) fix(NumberInput): commit an out-of-range entry at the nearest bound | cixzhang | approve (loop; merged by the loop) | 2 loops, 4 gates | merged |
 | [#5491](Review-5491) fix(Card): reflect elevation as a theme target, correct the padding default docs | cixzhang (Night Watch self-review) | approve (loop; merged by the loop) | 3 | merged |
 | [#5420](Review-5420) feat(Table): expose theme targets for the sort and filter affordances | freddymeta | request-changes | 3 | open |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | request-changes | 3 | open |
