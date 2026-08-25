@@ -25,6 +25,7 @@ a debt register.
 | [#5399](Review-5399) fix(chat): replace Badge with plain text in ChatComposerDrawer collapsed state | athz | request-changes (drafted, with Cindy) | 3 | open |
 | [#5434](Review-5434) fix(visual-gate): freeze the clock at capture time | cixzhang | approve (loop; merged by the loop) | 1 | merged |
 | [#5426](Review-5426) feat(CheckboxInput): expose theme targets for the checkbox marks | freddymeta | approve | 1 | merged |
+| [#5466](Review-5466) Give NumberInput steppers a dedicated icon slot | rubyycheung | hold(API) → ruled: namespaced ([Rulings](Rulings) #11) | 5 | open |
 | [#5419](Review-5419) fix(HoverCard): expose rich cards as dialog popups | gonzoblasco | request-changes | 1 | open |
 | [#5414](Review-5414) fix(theme): give syntax punctuation its own AA colour | HelloOjasMutreja | approve | 1 | open |
 | [#5394](Review-5394) fix(core): one platform detection, Unknown is no answer | Astro-Han | approve | 1 | merged |
