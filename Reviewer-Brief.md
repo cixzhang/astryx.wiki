@@ -131,6 +131,58 @@ do not create pitch branches or redirect contributors to one.)
 - Higher risk (public API, cross-cutting behavior, many consumers) → those same
   gaps are **required**.
 
+### Fast-lane decision — 5–10 minutes, same evidence bar
+
+At the end of STEP 1, write:
+
+```text
+LANE: fast | full
+WHY: <each eligibility condition, or the first promotion trigger>
+```
+
+**Fast requires ALL of these, established before deep review:**
+
+- one runtime decision and roughly ≤50 runtime lines
+- no new/changed public API, theme target/var/token, behavior default/state,
+  Effect/listener/observer, dependency, or architecture owner
+- no intended visual change; or a behavior-only change whose exact-head visual
+  gate is green and named stories cover both visible endpoints
+- no prior changes-requested left unresolved, no merge conflict, no subsystem,
+  no security/trust/migration concern
+- one decisive test, reproduction, or generated-output comparison can settle
+  the stated goal
+
+**Any uncertainty means full.** Fast is not chosen because the title says docs,
+fix, test, refactor, or CI. It is chosen because the diff and evidence satisfy
+all conditions.
+
+**Fast budget (target 9 minutes, not a timeout):**
+
+```text
+frame/head/history       1m
+body + complete diff     2m
+one decisive check       3m
+compact presentation     2m
+one critic pass          1m
+```
+
+Fast still produces: version pair · PROBLEM · plain-language SOLUTION ·
+ARCHITECTURE routing (`none` is valid) · visual obligation decision · GOAL ·
+DISPOSITION · ADVICE · AUTHOR CAN PROCEED · WORST OUTCOME · public REVIEW.
+Untriggered slots close in one evidenced line; do not fill tables with N/A.
+
+**Promote immediately to full** when reading/measurement finds a second decision,
+new surface/state/default, architecture/system participation, a visual endpoint
+not covered by the gate, performance cost, a user-facing defect beyond the stated
+one, conflicting evidence, prior-review disagreement, or a need for more than
+one decisive check. Record `PROMOTED: <reason>`; no sunk-cost argument keeps a
+review fast.
+
+**Fast verdict authority is unchanged.** It may approve or request changes. It
+may not resolve a human-owned decision; that promotes to full and the pre-post
+human gate applies. If the one critic pass finds a substantive contradiction,
+promote to full rather than adding fast-lane passes.
+
 ---
 
 ## STEP 1b — Select your checks from THREE tables

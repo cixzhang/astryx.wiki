@@ -4443,3 +4443,24 @@ by source.** `behavior-only` does not mean visually inert.
 The critic verifies the coverage claim, not merely the wording. A green visual
 job with no story for the affected state is no evidence. The draft may decide no
 manual frames are needed; it may never silently omit them.
+
+### R40 — Fast lane is eligibility, not optimism
+
+A fast review must show `LANE: fast` and evidence for every eligibility condition
+in STEP 1. **FAIL fast-lane selection** on any new/changed public/theme surface,
+state/default, Effect/listener/observer, architecture owner, intended or
+uncovered visual change, unresolved prior review, conflict, subsystem,
+security/trust/migration concern, multiple runtime decisions, or need for more
+than one decisive check.
+
+The first promotion trigger changes the run to full and records
+`PROMOTED: <reason>`. Do not finish fast because time was already spent. One
+critic pass is the fast maximum; a substantive critic contradiction promotes.
+
+Fast lane still requires the full decision spine: versions, problem, causal
+solution, architecture routing, visual obligation, GOAL, DISPOSITION, ADVICE,
+AUTHOR CAN PROCEED, WORST OUTCOME, and public review. Untriggered slots close in
+one evidenced line. **A missing section is not speed.**
+
+Judge the review by the same correctness bar. Fast may request changes; it may
+not settle a human-owned decision or use an unknown as a pass.

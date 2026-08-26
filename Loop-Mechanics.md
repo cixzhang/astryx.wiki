@@ -72,6 +72,16 @@ separating the populations.
 
 ## 1. The loop
 
+Every run chooses a lane at STEP 1:
+
+- **Fast (target 5–10 minutes):** all eligibility conditions in the reviewer brief
+  hold; one decisive check; one critic pass; same evidence and verdict bar.
+- **Full:** default whenever any condition is uncertain or any promotion trigger
+  appears.
+
+Fast lane is conditional depth, not weaker review. A promoted run records why and
+continues from the evidence already collected.
+
 ```
   ┌──────────┐  draft   ┌────────┐  PASS   ┌──────┐
   │ REVIEWER │────────▶ │ CRITIC │────────▶│ POST │

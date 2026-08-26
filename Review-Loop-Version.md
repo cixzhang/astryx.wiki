@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 1.3.1** · effective 2026-08-26
+**Current: 1.4.0** · effective 2026-08-26
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 1.3.1
+LOOP VERSION: 1.4.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **1.4.0** | 2026-08-26 | Added a 5–10 minute fast lane for one-decision, low-risk changes with no new surface/state/effects/architecture and one decisive check. Any uncertainty or promotion trigger switches to full review. Evidence and verdict standards are unchanged; fast uses one critic pass and compact evidenced closures for untriggered slots. |
 | **1.3.1** | 2026-08-26 | Screenshot receipt operation tightened without changing obligation/severity: mutated arms bank an inspected exact diff, expectations are authored before observation and never loosened to match output, and semantic state reads avoid hidden measurement copies. Same judgement as 1.3.0. |
 | **1.3.0** | 2026-08-26 | Every review makes an evidence-based screenshot obligation decision: manual frames, exact-head visual gate with named endpoint-story coverage, or not applicable with non-rendering path proof. Visual checks may be minimal, but may never be silently omitted or guessed from labels/source. |
 | **1.2.0** | 2026-08-26 | Visual evidence now requires fail-closed screenshot sensor receipts: build, story, rendered theme/mode, direction, viewport/media, semantic state, geometry, settled render, and capture errors. Before/after must match on every sensor except Build; missing receipts make the visual slot `not looked at`. |
