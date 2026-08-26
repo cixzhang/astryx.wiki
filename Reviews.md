@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**110 PRs · 96 reviews posted, 15 drafted**
+**110 PRs · 96 reviews posted, 16 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -94,7 +94,7 @@ a debt register.
 | [#4320](Review-4320) docs(core): API contract props for Field | HelloOjasMutreja | approve | 1 | open |
 | [#4316](Review-4316) docs(core): API contract props, 10 complex comp | HelloOjasMutreja | approve | 1 | open |
 | [#4083](Review-4083) feat(docsite): BlogShowcase empty/single post | Unmesh100 | approve | 1 | open |
-| [#4590](Review-4590) feat(list): add isEdgeAligned | jiunshinn | request-changes + ruling | 1 | open |
+| [#4590](Review-4590) feat(list): add isFullBleed to align list item content with the container edge | jiunshinn | request-changes (round 2 drafted) | full 33m · loop 1.4.0 · 2 rounds | open; conflicting |
 | [#4689](Review-4689) fix(DateRangeInput): expose trigger as combobox | AKnassa | request-changes | 1 | open |
 | [#4072](Review-4072) docs(core): playground examples for 7 component | AKnassa | request-changes | 1 | open |
 | [#5107](Review-5107) fix(Selector, MultiSelector): hide standalone di | HelloOjasMutreja | approve | 1 | merged |
