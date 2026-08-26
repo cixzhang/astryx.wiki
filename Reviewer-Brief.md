@@ -967,7 +967,7 @@ VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — �
 ### ARCHITECTURE
 
 **This is a routing check, not another rubric.** Read the
-[Architecture Cheat Sheet](https://github.com/facebook/astryx/wiki/Architecture-Cheat-Sheet),
+[Architecture Cheat Sheet](Architecture-Cheat-Sheet),
 name the owning system, then route detailed checks to its canonical API and the
 Component Audit rows it cites. Do not reproduce those checklists here.
 

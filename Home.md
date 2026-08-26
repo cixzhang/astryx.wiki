@@ -25,6 +25,7 @@ and the edit is lost on the next sync.
 | [Reviewer Brief](Reviewer-Brief) | `review-brief.md` |
 | [Loop Mechanics](Loop-Mechanics) | `review-loop.md` |
 | [Evidence Templates](Evidence-Templates) | `review-evidence-templates.md` |
+| [Architecture Cheat Sheet](Architecture-Cheat-Sheet) | `review-artifacts/architecture/cheat-sheet-draft.md` |
 
 Every other page below is wiki-native. Corrections to those belong here.
 
@@ -41,6 +42,7 @@ end to end, the tiers, and the three things that consume it.
 |---|---|
 | **[Review Presentation](Review-Presentation)** | **the artifact the loop produces** — every slot it must fill, and the skeleton for its wiki page |
 | **[Reviewer Brief](Reviewer-Brief)** | the reviewer's job — framing, what to look for, what to return |
+| **[Architecture Cheat Sheet](Architecture-Cheat-Sheet)** | the architecture slot's owner map, shared-system routes, and golden component template |
 | **[Critic Rules](Critic-Rules)** | R0–R30. **Where corrections accumulate** — in the kit copy |
 | **[Measurement Harness](Measurement-Harness)** | browser evidence without an hour of scaffolding: warm baseline, dev-mode Storybook, the probe kit, what not to measure |
 | **[Evidence Templates](Evidence-Templates)** | the tables that fill the visual/API/behavior evidence comment |
