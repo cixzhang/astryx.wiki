@@ -47,47 +47,6 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 *Every blocked PR below re-checked against GitHub 2026-08-24 05:00 UTC — all
 still open, all still blocked for the reason stated.*
 
-**3. `isEdgeAligned` on List — what do we call it?**
-Blocks [#4590](https://github.com/facebook/astryx/pull/4590) (jiunshinn, 25 days, pushed 2026-08-25)
-
-**Restated 2026-08-25 after browser work. The old framing — "a per-component prop
-vs an existing container-level mechanism", paired with ruling 4 — was wrong, and
-its option (a) was not an available answer.** Measured inside a real `Card`,
-where the container vars are actually set:
-
-```
---container-padding-inline-start   12px   <- what the container mechanism cancels
---_item-inset-inline                8px   <- what the row insets its text by
-heading -> row text gap             8px   <- the misalignment #2626 reports
-```
-
-Cancelling 12 cannot produce 8. Redone against `--container-padding-inline-*`
-this PR would slide the list 12px out through the card's padding and leave the
-gap exactly as it is — bug unfixed, list hanging off the card.
-
-Everything else dissolved under measurement: it is the **fourth** use of the
-derived-private-var pipeline Theming Infrastructure documents (beside
-`--_field-radius`, `--_button-radius`, `--_dropdown-menu-padding`,
-`--_avatar-radius`), the coupling survives a real `defineTheme` override at
-three densities and in RTL, `Item` is byte-identical two-sided, and API
-Conventions settles `is` vs `has`.
-
-**What is left is one word.**
-
-- **a** `isEdgeAligned`, as written — merges now; two words in the codebase for
-  two genuinely different mechanisms, and a reader has to learn which is which
-  <- *recommended: it is accurate, and Cindy's own [#2626](https://github.com/facebook/astryx/issues/2626)
-  comment said `isFullBleed` is "not quite accurate" here*
-- **b** spell it in the `isFullBleed` family — one word for the visual outcome,
-  at the cost of two mechanisms wearing one name, which is what made the loop
-  pair these two PRs wrongly in the first place
-- **c** hold for a second consumer — costs nothing to defer, leaves our own
-  `detail-page` template wrong and a 25-day-old PR open indefinitely
-
-Free to change today either way: `@astryxdesign/core` is 0.4.7 and the prop has
-never shipped.
-
----
 
 ---
 
@@ -222,6 +181,55 @@ the design answer is.*
 ---
 
 ## Decided
+
+**3. `isEdgeAligned` on List — ANSWERED 2026-08-25. It is `isFullBleed`, and it needs a clamp.**
+
+> *"Full bleed as a component prop is okay. It cancels out container padding.
+> List items are weird though. We technically cancel list item padding but only
+> up to container padding."* … *"I dislike adding another prop naming
+> convention."* … *"Maybe we need to rename the whole thing but I don't want to
+> do breaking changes like that yet."* — Cindy
+
+**One prop name across the family: `isFullBleed`.** Read at the CONTENT level,
+not the box level, it means the same thing everywhere — *your content reaches
+the container's content edge*:
+
+| component | what moves | amount |
+|---|---|---|
+| Divider | the line | the container's full padding (no inset of its own) |
+| List | the row label | its own 8px inset, clamped |
+| TabList | the labels, and the underline to the divider | its own inset, clamped |
+
+The amount differs per component; the promise does not. Additive, no rename of
+anything shipped, no breaking change — which is the constraint.
+
+**THE CLAMP, and it is the part [#4590](https://github.com/facebook/astryx/pull/4590) is missing:**
+
+```
+marginInline: calc(-1 * min(var(--_item-inset-inline), var(--container-padding-inline-start, 0px)))
+```
+
+Cancel the component's own inset **only up to the container's padding**. #4590
+today cancels the inset outright. In a Card that is 8 against 12, so the clamp
+never bites and it looks right — but in a **popover (12px)** or a **0px
+full-bleed area** it over-pulls and the rows hang outside the content edge.
+
+The clamp also makes the design doc's special case disappear: *"Except for 0px
+full bleed, then just render it normally"* falls straight out of
+`min(inset, 0) = 0`. Nothing to special-case.
+
+**Source of truth:** [Layouts and Spacing](https://www.internalfb.com/excalidraw/EX662301),
+"Content spacing compensation". Container padding is 12px for popovers, 16px
+otherwise, 0px full bleed. Per-component rules: buttons and inputs 8px from the
+edge in headers/footers/toolbars/corners; **lists always −8px matching their
+inner padding**; tables and scroll areas flush.
+
+**Noted, not acted on:** the doc says lists do this *always*, where #4590 makes
+it opt-in. Left opt-in for now — making it default is a behaviour change on
+shipped surface and this ruling is deliberately additive. Worth revisiting with
+the rename Cindy says she does not want yet.
+
+---
 
 **4. `isFullBleed` on TabList — ANSWERED 2026-08-25.**
 
