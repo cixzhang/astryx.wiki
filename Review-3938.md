@@ -10,6 +10,7 @@ Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
 |---|---|---|---|
 | 1 | `b765a250fe1` | 2026-08-24 | Changes requested — block-axis gating |
 | 2 | `24893c04872` | 2026-08-26 | Changes requested — edge stops do not compensate |
+| 2a | `24893c04872` | 2026-08-26 | **Correction** — asked for the wrong shape in round 2; see below |
 
 ---
 
@@ -146,4 +147,79 @@ and the first stop's label lands back on it.
 4. Leave `marginBottom: -16` / `marginTop: 12` and `vAlign="center"` in the
    template exactly as they are now.
 5. Replace the three class-name tests with browser geometry assertions.
+6. Rebase.
+
+---
+
+## Round 2a — correction
+
+Round 2 asked for the wrong shape. The diagnosis holds (the branch is a 4px
+regression against main); the remedy does not. **Arm E supersedes D2 as the ask.**
+
+### Arm E
+
+One rule, one file. `TabList` keeps the negative margins on the `nav` and pads
+the **strip** back in by whatever the bleed exceeds a stop's own inline padding:
+
+```ts
+const STOP_INLINE_PADDING = spacingVars['--spacing-3'];
+const EDGE_PAD_START = `max(var(--container-padding-inline-start, 0px) - ${STOP_INLINE_PADDING}, 0px)`;
+const EDGE_PAD_END   = `max(var(--container-padding-inline-end,   0px) - ${STOP_INLINE_PADDING}, 0px)`;
+```
+
+`Tab` and `TabMenu` are untouched. No private var protocol, no child selectors.
+Built as `0584db591b2` on `vis-3938-e`; diffs
+[`main-to-E-core.diff`](assets/pr-3938/armd/main-to-E-core.diff),
+[`D2-to-E.diff`](assets/pr-3938/armd/D2-to-E.diff).
+
+### Why D2 was wrong
+
+Measured across 13 rigs per arm
+([`matrix-D2.json`](assets/pr-3938/armd/matrix-D2.json),
+[`matrix-E.json`](assets/pr-3938/armd/matrix-E.json)):
+
+1. **D2's `TabMenu` rule never fires.** `TabMenu` returns a fragment — the
+   trigger `<button>` plus the popover's `<template>` and a zero-size `<div>`,
+   all strip siblings — so the trigger is never `:last-child`. In
+   `layout="fill"` D2's chevron lands **4px outside** the inset: the exact
+   regression this PR exists to fix, at the other edge. E lands 0.00 and needs
+   no `TabMenu` change.
+2. **Widens stops that are not at an edge.** `:last-child` fires on the last
+   Tab even in `hug`, where it is nowhere near the end — a 4px-wider hover pill
+   on one tab for no reason. Single-tab strips get both rules and grow 8px.
+3. **Regresses `padding={0}`.** The property is published as `0px`, so
+   `max(0px, --spacing-2)` resolves to 8px and the first stop's padding
+   *shrinks* 12 → 8, in a container with no padding to bleed. E is a no-op there.
+
+At rest on this template E and D2 are **pixel-identical** (0 differing pixels);
+the only on-screen difference is a 13px band at the first hover pill, where E
+matches main's −12 and D2 sits at −16.
+
+### What E costs
+
+- **Container padding below 12px** (`padding={2}` → 8px): E's label lands 4px
+  *inside* the inset; D2 is exact. Structural — the strip can add padding, never
+  remove it. Main has the same flaw today (its hardcoded `-12` over-bleeds an
+  8px container), so E is no worse than the status quo, and D2 is strictly
+  better on this one axis.
+- **A restated constant.** E duplicates `--spacing-3` in `TabList` to subtract
+  the stop's own padding; the import would be circular. If a stop's inline
+  padding changes, edge alignment drifts silently. Wants a unit test.
+- `layout="fill"` distributable area is 8px narrower (~1.3px per stop). Not
+  visible.
+
+Everything else measured the same in both: RTL, unpadded containers, scrolling
+strips, `overflow="none"`, and the entire block axis.
+
+Full write-up: [`arm-E-report.md`](assets/pr-3938/armd/arm-E-report.md).
+
+### Revised ask
+
+1. Keep the prop and the name.
+2. Add the strip-padding compensation (arm E). **One file** — `Tab` and
+   `TabMenu` stay untouched.
+3. No block-end rule.
+4. Template keeps `marginBottom: -16`, `marginTop: 12`, `vAlign="center"`.
+5. Browser geometry tests, not class-name assertions. Include a stop-padding
+   coupling test.
 6. Rebase.
