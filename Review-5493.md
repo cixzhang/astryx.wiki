@@ -117,6 +117,10 @@ Needs judgement — this is a small repair, but it changes public core DOM/ARIA 
 
 **VERDICT: approve.** No blocking or advisory finding belongs to this diff.
 
+**DISPOSITION: none.** No negative finding remains to block, follow up, or accept.
+
+**ADVICE: omitted.** The exact-head implementation already meets the required outcome.
+
 **AUTHOR CAN PROCEED: yes.** Nothing further is required; the PR is already merged.
 
 **WORST OUTCOME CHECKED:** a caller-provided label displaces the visible header and assistive technology hears a different name. The exact-head DOM, role-name queries, regression tests, and old-logic mutation all reject that outcome.
