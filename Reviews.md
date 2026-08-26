@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**123 PRs · 98 reviews posted, 27 drafted**
+**124 PRs · 98 reviews posted, 28 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |
 | [#5558](Review-5558) fix(Badge): a long label no longer escapes its container | freddymeta | request-changes (drafted, no public action) | full 34m · loop 1.5.0 · 2 critic passes | open |
 | [#5553](Review-5553) feat(hooks): useScrollableTabStop | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 40m · loop 1.4.1 · 2 critic passes | open |
 | [#5547](Review-5547) fix(Toast): the card's shadow is no longer clipped away | freddymeta | request-changes (drafted, no public action) | full 42m · loop 1.4.1 · 1 critic pass | open |
