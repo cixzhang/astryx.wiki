@@ -54,6 +54,10 @@ finds it first.
 
 ## Absolute rules
 
+- **ONE AGENT, ONE LOOP.** Reviewer and critic are roles this agent performs in
+  this session, not separate agents. Never spawn, delegate, or hand the review
+  to another session. If a parent spawned you to run the loop, you run every
+  pass yourself and return the final artifact directly to that parent.
 - **READ-ONLY.** Never post, comment, push, or approve. Draft text only, returned
   to your parent.
 - Read from `~/astryx/worktrees/main` — **it goes stale**; `git fetch origin` and

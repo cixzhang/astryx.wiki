@@ -17,8 +17,9 @@ One agent per PR. Spawn it with:
 > them. Read `$KIT/measurement-harness.md` before you build anything.
 >
 > Review facebook/astryx PR #NNNN. Do the loop: presentation → gate → new
-> presentation, until a gate comes back clean. Read-only: post nothing, push
-> nothing.
+> presentation, until a gate comes back clean. Reviewer, critic, and evidence
+> are roles you perform in this session: do not spawn, delegate, or hand any
+> pass to another agent or session. Read-only: post nothing, push nothing.
 >
 > Work in a dedicated worktree under `~/astryx/worktrees/<name>` — never `main`,
 > never a shared checkout. No corepack; use `npx --yes pnpm@11.10.0`. Other

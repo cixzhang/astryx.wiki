@@ -72,6 +72,10 @@ separating the populations.
 
 ## 1. The loop
 
+Reviewer, critic, and evidence are phases of **one agent in one session**. They
+are not subagents. The agent that receives the review task performs every pass
+itself; it never spawns, delegates, or hands the review to another session.
+
 Every run chooses a lane at STEP 1:
 
 - **Fast (target 5–10 minutes):** all eligibility conditions in the reviewer brief
