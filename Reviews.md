@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5538](Review-5538) fix(TransferList): clear three audit BLOCKs | ernestt | approve | loop 1.1.0 | open |
 | [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
 | [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | request-changes + human architecture | loop 1.0.0 | open |
