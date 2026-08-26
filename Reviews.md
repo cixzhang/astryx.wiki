@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**98 PRs · 96 reviews posted, 3 drafted**
+**107 PRs · 96 reviews posted, 11 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,15 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5529](Review-5529) fix(theme): a theme declaration always stays one declaration | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
+| [#5528](Review-5528) fix(CodeBlock): only name-shaped token types reach the dynamic highlight rule | bhamodi | request-changes (drafted, with Cindy) | 4 | open |
+| [#5527](Review-5527) fix(apps): harden the embed theme-sync channel and theme lookups | bhamodi | approve (loop) | 3 | open, merging |
+| [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
+| [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | comment (drafted, with Cindy — one decision with [#5531](https://github.com/facebook/astryx/pull/5531)) | 2 | open |
+| [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
+| [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | approve (drafted, held — the workflow half has no CI signal) | 2 | open |
+| [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
+| [#5517](Review-5517) ci: derive PR-comment inputs from the workflow_run context | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5375](Review-5375) feat(Toast): add scroll-safe swipe dismissal | rubyycheung | request-changes (architecture: extract gesture hook) | 3 + driven seam calibration | open |
 | [#5533](Review-5533) fix(scripts): trusted-publishing default points at release.yml | bhamodi | approve (loop) | 2 | open, merging |
 | [#5532](Review-5532) fix(docsite): state the playground page's own framing headers | bhamodi | approve (loop) | 2 | open, merging |
