@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5303](Review-5303) fix(i18n): harden date locale handling | nynexman4464 | needs human (round 2, not posted) | full · loop 1.4.0 · 2 rounds | open |
 | [#5557](Review-5557) docs(slop): replace em dashes and a curly apostrophe in doc prose | josephfarina | approve with body nit (drafted) | fast 12m · loop 1.4.0 | open |
 | [#5507](Review-5507) test(layer): body contexts and xstyle precedence | jiunshinn | approve | fast 7m · loop 1.4.0 | open |
 | [#5509](Review-5509) fix(theme-stone): secondary text contrast | jiunshinn | approve | full 26m · loop 1.4.0 | open |
