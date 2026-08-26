@@ -692,8 +692,15 @@ block recipe and doc updates. It merged in a day. **That is the shape working.**
 Cindy: *"The dialog stuff seems fine compared to toast. Most of it is stuff like
 documentation and visual tuning."*
 
-**SOLUTION enumerates them and states the count** (see the brief's SOLUTION
-slot). **Over 2 is a smell** — Cindy: *">2 is a smell and we should start asking
+**SOLUTION starts with a 2–4 sentence plain-language causal model, then
+enumerates decisions and states the count** (see the brief's SOLUTION slot).
+The explanation answers what notices the situation, what changes, where the
+responsibility lives, and why that solves the problem — without file, hook, or
+variable names. **FAIL a draft whose explanation merely translates the diff
+into prose.** If the reader cannot predict the behavior from it, the reviewer
+does not yet understand the solution.
+
+**Over 2 is a smell** — Cindy: *">2 is a smell and we should start asking
 the contrib to break it down for smaller decisions."* Two that must ship together
 are one decision; two that could ship in either order are two.
 

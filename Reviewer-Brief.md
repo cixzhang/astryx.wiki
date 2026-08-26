@@ -736,6 +736,52 @@ code, a rename, a test. Both are legitimate; neither is "we don't expose X".
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### SOLUTION
+
+#### First: explain it like I’m five
+
+**Before the decision list, explain how the solution works in 2–4 plain
+sentences.** No file names, hook names, internal variable names, standards
+jargon, or implementation sequence. Explain the cause-and-effect model so a
+person who has not read the code can predict what happens.
+
+It must answer:
+
+1. **What notices the situation?**
+2. **What changes because of it?**
+3. **Where does the responsibility live?**
+4. **Why does that solve the stated problem?**
+
+Bad — an implementation inventory:
+
+> `showWhenAnchored` adds a ResizeObserver in four effects and calls
+> `layer.show()` after `getBoundingClientRect()` becomes non-zero.
+
+Good — the model:
+
+> A layer cannot position itself until its trigger is actually part of the
+> page. The layer system waits to open until the trigger can be used, then opens
+> it once from the shared owner. Tooltip, HoverCard, and selectors therefore all
+> get the same behavior without each component managing its own observer.
+
+Bad — repeats the diff:
+
+> Add `minQueryLength`, return early below it, and increment the generation.
+
+Good — makes the boundary predictable:
+
+> Search does not start until the query reaches the minimum length. Falling
+> back below the minimum cancels the active search and clears everything that
+> search turned on, including results and loading state. Creating a custom item
+> remains a separate action rather than silently becoming part of the search
+> threshold.
+
+**This is not a summary and not “ELI5” as a tone.** It is a test of whether the
+reviewer understands the system well enough to state its causal model without
+borrowing the code’s nouns. If the explanation cannot be written simply, the
+solution is not yet understood; mark this slot `not looked at` and keep reading.
+
+#### Then enumerate the decisions
+
 **An enumerated list, one line per independent DECISION.** Not a paragraph, and
 not one line per file — one line per judgement someone has to make and could
 have made the other way.
