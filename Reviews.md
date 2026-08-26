@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5454](Review-5454) fix(Table): frozen-column/grouped-row defects | ernestt | request-changes | loop 1.1.0 | open |
 | [#5538](Review-5538) fix(TransferList): clear three audit BLOCKs | ernestt | approve | loop 1.1.0 | open |
 | [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
