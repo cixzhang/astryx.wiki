@@ -1,0 +1,16 @@
+diff --git a/packages/core/src/List/ListItem.tsx b/packages/core/src/List/ListItem.tsx
+index b230f67b629..81432359bbe 100644
+--- a/packages/core/src/List/ListItem.tsx
++++ b/packages/core/src/List/ListItem.tsx
+@@ -133,8 +133,10 @@ const styles = stylex.create({
+   // is clamped to the container padding so a zero-padding/full-bleed surface
+   // leaves the row in place instead of pulling it outside its content edge.
+   fullBleed: {
+-    marginInline:
++    marginInlineStart:
+       'calc(-1 * min(var(--_item-inset-inline), var(--container-padding-inline-start, 0px)))',
++    marginInlineEnd:
++      'calc(-1 * min(var(--_item-inset-inline), var(--container-padding-inline-end, 0px)))',
+   },
+   withDivider: {
+     borderBlockEndWidth: borderVars['--border-width'],

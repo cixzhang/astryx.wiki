@@ -135,16 +135,37 @@ No effects, listeners, observers, layout reads, or dependencies. One boolean joi
 
 **VISUAL CHECK: manual frames required** — the PR intentionally moves row geometry, and exact-head visual CI had no baseline for the new story.
 
-Six Chromium frames were captured with `captureWithSensors()` and opened. Parent/head receipts matched on every non-Build sensor; exact-head/per-edge-arm receipts matched on every sensor, in both LTR and RTL.
+The four frames that carry the remaining block were captured with `captureWithSensors()`, opened, and published below: one decisive LTR exact-head/control pair and the matching RTL control pair. The prior 0px finding is closed and its boundary pair is intentionally omitted from this minimal published set.
 
-| Case | Exact result |
+| Sensor | Exact head | Per-edge arm | Pass? |
+|---|---|---|---|
+| Build | `f0422bfac22eabd2f710bb650ed1e1274b73f14e` | same SHA + [`per-edge-arm.diff`](assets/pr-4590/round-2/per-edge-arm.diff) | yes |
+| Story | `zzreview-list4590r3--asymmetric` | same | yes |
+| Theme / mode | `review-4590-evidence` / light | same | yes |
+| Direction | LTR pair: LTR; RTL pair: RTL | same per pair | yes |
+| Viewport / media | 920×540@1; forced-colors off; reduced-motion off; fine pointer; hover | same | yes |
+| Rendered state | `asymmetric-16-4:enabled=true:rows=1:selected=1` | same | yes |
+| Subject geometry | `[data-capture]` at x=16, y=16, 888×172.28125; visible and inside viewport | same | yes |
+| Settled / errors | fonts loaded; 0 animations; no Storybook or page error | same | yes |
+| Image | LTR `aa58acea…`; RTL `a65f3365…` | LTR `9a34acf0…`; RTL `b1d9af4a…` | nonblank, 920×540 |
+
+#### Decisive LTR pair — 16px start / 4px end
+
+| Exact head `f0422bf` | Per-edge arm |
 |---|---|
-| 16px symmetric | heading and row label remain aligned; no spill |
-| 0px boundary | parent over-pulled by 6px; exact head applies 0px margin and spills 0 |
-| 16px start / 4px end, LTR | exact head computes −8/−8 and spills 2px; per-edge arm computes −8/−4 and spills 0 |
-| same, RTL | the same logical-end spill mirrors; per-edge arm removes it |
+| ![Exact head: selected row spills past the logical-end border in LTR](assets/pr-4590/round-2/exact-head-ltr.png) | ![Per-edge arm: selected row stays within the logical-end border in LTR](assets/pr-4590/round-2/per-edge-arm-ltr.png) |
+| −8px / −8px margins; label aligned; 2px logical-end spill | −8px / −4px margins; label aligned; spill 0 |
 
-The asymmetric head/control pixel change is confined to a 14×56 strip at logical end (252 pixels) in each direction. Frames were not published because this run allowed no public actions.
+#### RTL control pair
+
+| Exact head `f0422bf` | Per-edge arm |
+|---|---|
+| ![Exact head: logical-end spill mirrored in RTL](assets/pr-4590/round-2/exact-head-rtl.png) | ![Per-edge arm: logical-end spill removed in RTL](assets/pr-4590/round-2/per-edge-arm-rtl.png) |
+| same logical-end spill, mirrored physically | same correction; spill 0 |
+
+Receipts: [exact-head LTR](assets/pr-4590/round-2/exact-head-ltr.sensors.json) · [arm LTR](assets/pr-4590/round-2/per-edge-arm-ltr.sensors.json) · [exact-head RTL](assets/pr-4590/round-2/exact-head-rtl.sensors.json) · [arm RTL](assets/pr-4590/round-2/per-edge-arm-rtl.sensors.json). Full compact receipt and arm provenance: [`assets/pr-4590/round-2/README.md`](assets/pr-4590/round-2/README.md).
+
+The exact-head/control pixel change is confined to a 14×56 strip at logical end (252 pixels) in each direction.
 
 **VERDICT: BLOCKS** — the 0px ask is fixed; the per-edge clamp is not.
 
@@ -224,4 +245,4 @@ Pass 1 failed because JUDGEMENT lacked the numbered anchored consequence and rec
 
 ### WHAT CHANGED BEFORE POSTING
 
-Not posted — this run explicitly allowed no GitHub review, comment, push, merge, auto-merge, workflow approval, or asset publication.
+Wiki evidence publication completed under `assets/pr-4590/round-2`; no GitHub PR review, comment, code push, merge, auto-merge, or workflow approval was performed.

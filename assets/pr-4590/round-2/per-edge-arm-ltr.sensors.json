@@ -1,0 +1,74 @@
+{
+  "label": "per-edge arm \u2014 asymmetric 16px start / 4px end ltr",
+  "identity": "story",
+  "build": {
+    "root": "f0422bfac22eabd2f710bb650ed1e1274b73f14e + per-edge-arm.diff",
+    "expectedSha": "f0422bfac22eabd2f710bb650ed1e1274b73f14e",
+    "observedSha": "f0422bfac22eabd2f710bb650ed1e1274b73f14e"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "review-4590-evidence",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 920,
+      "height": 540,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": [
+      "asymmetric-16-4:enabled=true:rows=1:selected=1"
+    ],
+    "surfaceClass": "light",
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "zzreview-list4590r3--asymmetric",
+    "storyObserved": "zzreview-list4590r3--asymmetric",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "review-4590-evidence",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 920,
+      "height": 540,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 16,
+      "width": 888,
+      "height": 172.28125,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": [
+      "asymmetric-16-4:enabled=true:rows=1:selected=1"
+    ]
+  },
+  "image": {
+    "path": "per-edge-arm-ltr.png",
+    "bytes": 9106
+  }
+}
