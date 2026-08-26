@@ -4348,3 +4348,28 @@ clean review.
 grade the artifact. JUDGEMENT reads the slots the reviewer wrote — the same
 document, one level up — and the promotion it makes must cite the slot's own
 sentence, never new evidence.
+
+### R35 — Complex behavior needs a testable unit; extraction does not settle ownership
+
+A component assembles structure and presentation. A separately nameable state
+machine, gesture, timing protocol or interaction algorithm belongs in a named
+hook or pure utility when that creates a coherent focused-test boundary.
+
+**FAIL the architecture slot when all three hold:**
+1. the behavior has several handlers sharing refs, timers, thresholds or state;
+2. its important boundaries are only tested through the full component DOM;
+3. the draft does not name why inline is still the better test boundary.
+
+Do not demand a hook per callback. Extraction without a coherent contract is
+indirection, not architecture.
+
+**Then grade ownership separately.** A clean `useX` hook can still be invoked
+from the wrong component and disappear at a render prop, portal, slot or custom
+surface. The draft must name both the behavior unit and the lifecycle owner. A
+hook name is never evidence that placement is right.
+
+Toast swipe is the calibration: `useToastGesture` can own gesture state,
+threshold, direction and timer handoff; the per-toast transport layer must invoke
+it if swipe is required to survive `renderToast`. Putting the hook back inside
+the replaceable `Toast` surface improves tests and leaves the architecture bug
+intact.

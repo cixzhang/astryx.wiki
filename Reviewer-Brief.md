@@ -933,14 +933,50 @@ OWNER: <component / primitive that owns this concept>
 TIER 1: <applicable systems + reused APIs, or none>
 TIER 2: <size / semantic icons-indicators / status, or none>
 SEAMS: <wrappers / portals / slots / render props / custom surfaces that must preserve it>
+BEHAVIOR UNIT: <inline | useNamedHook | pure utility> — <why this boundary is testable>
 ```
 
 Then answer one question: **does the implementation live with its owner and
 survive every documented composition seam?**
 
+#### Drive the seams — do not answer this from source
+
+List every documented way the owner can be composed or replaced: wrapper,
+portal, slot, render prop, custom surface, provider, swizzle. **For each seam,
+drive one representative case with the new capability active.** A source-level
+claim that the callback or prop still exists is not evidence that the behavior
+survives the rendered composition.
+
+```
+SEAM                     DRIVEN RESULT
+built-in surface         <behavior works / fails>
+custom render/surface    <behavior works / fails>
+portal/top layer         <behavior works / fails>
+consumer interactive child <behavior works / fails>
+```
+
+A seam named by an open PR counts when the reviewed PR will stack with it or
+when both are active work for the same release. Reconcile against that PR's
+actual API/diff; do not pretend current `main` is the only future the code must
+survive.
+
+**If the behavior disappears when a documented replaceable surface is replaced,
+its owner is outside that surface.** This is a placement block even when the
+built-in path is perfect. Do not accept “the custom renderer can reimplement
+it”—that proves the system behavior was placed in consumer-owned content.
+
 - **Reuse the system.** A fitting component composes the canonical primitive,
   hook, provider, map or protocol. It does not rebuild part of the contract
   locally.
+- **Give complex behavior its own testable unit.** A component assembles
+  structure and presentation; an independent state machine, gesture, timing
+  protocol, or interaction algorithm belongs in a named hook or pure utility
+  with focused tests. Keep behavior inline when it is small and inseparable
+  from rendering—do not extract wrappers for their own sake.
+- **Extraction does not settle ownership.** A well-tested `useX` hook can still
+  be called from the wrong component and die at the same composition seam. Name
+  both: *what unit owns the behavior's implementation*, and *which component /
+  primitive owns the behavior's lifecycle*. They may differ.
 - **React first.** DOM escape needs a named performance or accessibility
   requirement. Never traverse upward, inspect React children, or read
   `data-*`/computed style to recover data React already knows.
@@ -1749,6 +1785,64 @@ slots, three critic passes, verdict `needs human`. **The finding was never
 missed. It was filed one level too low, and a table of labels could not see
 it.**
 
+
+#### Then run the evidence-to-verdict gates
+
+**Do not choose a verdict from the slot table until all three gates pass.**
+Write these three lines into JUDGEMENT. They are part of the presentation, not a
+private mental check.
+
+**GOAL:** `<met | not met | partly met>` — `<measured evidence>`
+
+- Re-read the PR's stated problem and the PROBLEM slot.
+- Name the evidence that shows the solution actually changed that outcome—not
+  merely that the code changed or tests pass.
+- **`not met` cannot approve.** Request changes when the intended fix is
+  repairable; recommend close when the mechanism has no effect on the stated
+  problem.
+- `partly met` names the uncovered member of the class and says why it can or
+  cannot follow separately.
+
+Calibration: [#5490](https://github.com/facebook/astryx/pull/5490) claimed to fix
+an autodocs description, while the review proved that JSDoc never reached the
+autodocs table and before/after rendered identically. That is `GOAL: not met`,
+not “the change is fine.”
+
+**DISPOSITION:** `<finding → blocks now | follow-up <link> | accepted (<reason>)>`
+
+- Every negative finding from every slot appears exactly once.
+- `blocks now` means it reaches the request-changes ask.
+- `follow-up` needs a real public PR/issue link or an owned internal task for
+  private work; “we can do this later” is not a disposition.
+- `accepted` names who pays, why that cost is acceptable, and who made the
+  decision. The reviewer cannot accept a measured degradation or unresolved
+  public API/design debt on Cindy's behalf.
+- **No orphan findings.** A finding mentioned in prose but absent here means the
+  review has not decided what it means.
+
+Calibration: [#5491](https://github.com/facebook/astryx/pull/5491) proved that
+two sibling playgrounds still encoded and documented the wrong default, then
+merged eight seconds later with no ask, follow-up, or accepted reason. The
+finding was real; the missing disposition made the review incomplete.
+
+**WORST OUTCOME:** `“<quote the strongest user-impact sentence>” → <matching verdict>`
+
+- Quote, do not paraphrase, the strongest sentence anywhere in the slot bodies
+  about what a user or builder sees, hears, cannot do, or gets wrong.
+- If no slot contains user/builder harm, write `none found`.
+- Prove the chosen verdict is compatible with that sentence. “Cannot dismiss,”
+  “loses data,” “silently does nothing,” “wrong locale,” or “breaks navigation”
+  cannot coexist with `note` or approve.
+- This gate may promote a slot verdict. Go back and correct the slot line before
+  continuing.
+
+Calibration: [#5428](https://github.com/facebook/astryx/pull/5428) said an error
+toast “cannot be closed” and labelled the section a note. The quote itself
+proves `BLOCKS`; no additional evidence was missing.
+
+**The gates run in this order.** GOAL catches ineffective fixes. DISPOSITION
+prevents good findings from evaporating. WORST OUTCOME prevents softened labels
+from laundering user harm. A draft missing any line is unfinished.
 
 #### The verdict is one of exactly four
 
