@@ -2,7 +2,7 @@
   "label": "B tab row",
   "identity": "route",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/vis-3938-d",
+    "root": "<isolated exact-arm worktree>",
     "expectedSha": "edbc7d8c8ced4f1db1793b59dcd6e759d16a95b5",
     "observedSha": "edbc7d8c8ced4f1db1793b59dcd6e759d16a95b5"
   },
@@ -70,7 +70,7 @@
     }
   },
   "image": {
-    "path": "/Users/cindyxz/astryx/shots-3938-armd/B-row.png",
+    "path": "assets/pr-3938/armd/B-row.png",
     "bytes": 44095
   }
 }

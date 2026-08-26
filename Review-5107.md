@@ -31,7 +31,7 @@ is unreachable from this path.
 One worktree at the PR head merged with today's `main`, `storybook dev`, six
 review-only stories; measured patched, then `git checkout origin/main --` the two
 source files, HMR, measured again. Probe:
-`~/astryx/probe-kit/probe-listbox-a11y.cjs` (new, reusable).
+`{review-root}/probe-kit/probe-listbox-a11y.cjs` (new, reusable).
 
 | story | before | after |
 |---|---|---|

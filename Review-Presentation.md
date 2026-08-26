@@ -5,7 +5,7 @@
 standards. A critic pass returns a corrected presentation in this same shape.
 
 The review kit on the M5 is the source of truth:
-`~/astryx/review-loop-kit/review-presentation.md`.
+`{review-root}/review-loop-kit/review-presentation.md`.
 
 ## Current slot order
 

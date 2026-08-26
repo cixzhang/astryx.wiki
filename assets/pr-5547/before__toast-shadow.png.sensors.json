@@ -2,7 +2,7 @@
   "label": "before: stock Toast shadow",
   "identity": "story",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/review-5547-b962d810",
+    "root": "<isolated exact-arm worktree>",
     "expectedSha": "58f95421362527e586c078b9377b1fcab2274910",
     "observedSha": "58f95421362527e586c078b9377b1fcab2274910"
   },
@@ -82,7 +82,7 @@
     }
   },
   "image": {
-    "path": "/Users/cindyxz/astryx/worktrees/review-5547-b962d810/review-evidence-5547/before__toast-shadow.png",
+    "path": "assets/pr-5547/before__toast-shadow.png",
     "bytes": 3205
   }
 }

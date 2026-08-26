@@ -1,0 +1,76 @@
+{
+  "label": "head themes mobile static HTML",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "3acbde9441de1e4214f0662e2093bd18d0b5b1c3",
+    "observedSha": "3acbde9441de1e4214f0662e2093bd18d0b5b1c3"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "state": {
+      "path": "/themes",
+      "title": "Themes \u00b7 Astryx"
+    }
+  },
+  "observed": {
+    "storyExpected": "/themes",
+    "storyObserved": null,
+    "routeObserved": "/themes",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 6830.1875,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "path": "/themes",
+      "title": "Themes \u00b7 Astryx"
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/head__themes__mobile__static.png",
+    "bytes": 82526,
+    "sha256": "a98eca3e4e8852e94def19da4b623941bf9d87f08f4230fa8c27ec285e1ae9ea",
+    "pixelDimensions": "390x844"
+  }
+}

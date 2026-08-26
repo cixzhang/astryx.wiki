@@ -303,4 +303,4 @@ Not posted. This record is the round-2 draft as handed over.
 ### Time
 44m total — setup 3m (warm main not reused; an in-worktree BEFORE arm is the right baseline when `main` is 55 commits past the merge-base), reading 5m, measuring 12m, writing 10m, critic 14m, waste 3m. Waste: a selection probe that read Storybook's own argstable `<tbody><tr>` instead of the story's table; capturing all frames before asserting `runningAnimations`; and reading the critic file in chunks that truncated mid-file.
 
-Artifacts: `~/astryx/review-artifacts/pr-5454-r2/` — `gate-1..4.md`, `measure-{before,after}.json`, `probe2-{before,unguarded,after}.json`, `pixels.json`, `atrest-diff.json`, `before-arm.diff`, `unguarded-arm.diff`, `shots/` (8 PNGs + receipts).
+Artifacts: `{review-root}/review-artifacts/pr-5454-r2/` — `gate-1..4.md`, `measure-{before,after}.json`, `probe2-{before,unguarded,after}.json`, `pixels.json`, `atrest-diff.json`, `before-arm.diff`, `unguarded-arm.diff`, `shots/` (8 PNGs + receipts).

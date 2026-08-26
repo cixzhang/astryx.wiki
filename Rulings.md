@@ -139,7 +139,7 @@ guard into BottomSheet, one of the six.
 tracks the six today — [#3343](https://github.com/facebook/astryx/issues/3343) is
 the umbrella program, [#5168](https://github.com/facebook/astryx/issues/5168) the
 nearest live bug. It blocks nothing today, so it is not a
-[release block](https://knots.internalmeta.com/astryx/release_blocks) — this page
+internal release block — this page
 is its record until it is answered.*
 
 ---
@@ -253,7 +253,7 @@ The clamp also makes the design doc's special case disappear: *"Except for 0px
 full bleed, then just render it normally"* falls straight out of
 `min(inset, 0) = 0`. Nothing to special-case.
 
-**Source of truth:** [Layouts and Spacing](https://www.internalfb.com/excalidraw/EX662301),
+**Source of truth:** the internal “Layouts and Spacing” design,
 "Content spacing compensation". Container padding is 12px for popovers, 16px
 otherwise, 0px full bleed. Per-component rules: buttons and inputs 8px from the
 edge in headers/footers/toolbars/corners; **lists always −8px matching their
@@ -333,7 +333,7 @@ if Toolbar solves it, #3938 closes as unnecessary and the template gets simpler.
 ## How the version is decided
 
 *Reference. Moved here 2026-08-24 from the pre-release debt register, which is
-now [astryx/release_blocks](https://knots.internalmeta.com/astryx/release_blocks).
+now the internal release-block register.
 [Ruling 6](#decided) is the taste half of this; below is the mechanics.*
 
 **The changeset category picks the version, never the reverse.**
@@ -359,7 +359,7 @@ sitting beside it.
 
 | item | codemod owed? |
 |---|---|
-| `MultiSelector.formatTriggerCount` rename | **Not if it happens before the cut** — the prop is unreleased, so there is nobody to migrate. After the cut: yes, plus a `[breaking]` changeset. Tracked as [kt-eo47](https://knots.internalmeta.com/astryx/release_blocks/issues/kt-eo47) |
+| `MultiSelector.formatTriggerCount` rename | **Not if it happens before the cut** — the prop is unreleased, so there is nobody to migrate. After the cut: yes, plus a `[breaking]` changeset. Tracked in the internal release-block register |
 | Markdown `range` → any other spelling | **None owed** — [ruling 1](#decided) settled as landed. `range` publishes as `{start, end}` offsets; there is no second spelling to migrate to |
 | Banner `defaultIsExpanded` → `collapsible` | **Shipped.** `banner-collapsible-content` is staged in `transforms/next/` and promotes at the cut (verified end to end by simulating the promotion). It skips props-object sites deliberately; the changeset names the spread hole and says to grep — see [Review 5255](Review-5255) |
 | `hasActiveFocusTrapEscape` meaning change ([#4881](https://github.com/facebook/astryx/pull/4881)) | **No codemod can carry it** — the name is unchanged and the meaning is not. The `[breaking]`/`minor` changeset is the only warning the user gets |

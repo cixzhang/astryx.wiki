@@ -210,7 +210,7 @@ Not posted. Public actions were explicitly forbidden. The proposed comment above
 
 ```bash
 # In the dedicated exact-head worktree, after the safety review:
-python3 ~/astryx/tools/fast-install.py <worktree>
+python3 {review-root}/tools/fast-install.py <worktree>
 
 # Parent clean-tree failure; loadThemeOverrides throws the Butter missing-dist error.
 git checkout --detach 41494fcd41310c819f0501df2e798235c4b41135

@@ -128,7 +128,7 @@ VERDICT: note — a scaffolded theme's typecheck breaks on a patch, precedented 
 VERDICT: clear
 
 ### VISUAL EVIDENCE
-Real Chromium, `deviceScaleFactor: 8`, story `core-numberinput--with-number-steppers`, PR head on **port 6212** against warm main on 6100. Every frame opened with the read tool. Probes banked at `~/astryx/probe-kit/stepper-icon-slot.cjs` and `stepper-icon-slot-hidpi.cjs`.
+Real Chromium, `deviceScaleFactor: 8`, story `core-numberinput--with-number-steppers`, PR head on **port 6212** against warm main on 6100. Every frame opened with the read tool. Probes banked at `{review-root}/probe-kit/stepper-icon-slot.cjs` and `stepper-icon-slot-hidpi.cjs`.
 
 ```
 VISUAL EVIDENCE

@@ -75,9 +75,9 @@ before arm the round-2 head rather than `main`.
 ## How to re-run it
 
 ```
-~/astryx/probe-kit/shot-5385-rr2.cjs      SB_PORT=<port> ARM=before|after
-~/astryx/probe-kit/probe-5385-rr2b.cjs    the behaviour read behind the frames
-~/astryx/probe-kit/probe-5385-maxitems.cjs the maxMenuItems count, both arms
+{review-root}/probe-kit/shot-5385-rr2.cjs      SB_PORT=<port> ARM=before|after
+{review-root}/probe-kit/probe-5385-rr2b.cjs    the behaviour read behind the frames
+{review-root}/probe-kit/probe-5385-maxitems.cjs the maxMenuItems count, both arms
 ```
 
 Story `rr-5385--tokenizer-create-gated` is a review-only scratch story with a

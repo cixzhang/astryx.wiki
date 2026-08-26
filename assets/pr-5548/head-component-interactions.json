@@ -1,0 +1,38 @@
+{
+  "flow": {
+    "initial": {
+      "url": "http://127.0.0.1:62454/components/DateInput?foo=keep",
+      "current": "overview"
+    },
+    "properties": {
+      "url": "http://127.0.0.1:62454/components/DateInput?foo=keep&tab=properties",
+      "current": "properties",
+      "preserved": "keep"
+    },
+    "overview": {
+      "url": "http://127.0.0.1:62454/components/DateInput?foo=keep",
+      "current": "overview",
+      "preserved": "keep"
+    },
+    "popstate": {
+      "url": "http://127.0.0.1:62454/components/DateInput?foo=keep&tab=properties",
+      "current": "properties"
+    },
+    "errors": [],
+    "bad": []
+  },
+  "repeats": [
+    {
+      "errors": [],
+      "bad": []
+    },
+    {
+      "errors": [],
+      "bad": []
+    },
+    {
+      "errors": [],
+      "bad": []
+    }
+  ]
+}

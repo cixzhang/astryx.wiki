@@ -1,0 +1,76 @@
+{
+  "label": "head footer desktop static HTML",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "3acbde9441de1e4214f0662e2093bd18d0b5b1c3",
+    "observedSha": "3acbde9441de1e4214f0662e2093bd18d0b5b1c3"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "path": "/components/DateInput",
+      "title": "Date Input \u00b7 Astryx"
+    }
+  },
+  "observed": {
+    "storyExpected": "/components/DateInput",
+    "storyObserved": null,
+    "routeObserved": "/components/DateInput",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 260,
+      "y": 667,
+      "width": 1180,
+      "height": 233,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 6,
+    "storybookError": null,
+    "state": {
+      "path": "/components/DateInput",
+      "title": "Date Input \u00b7 Astryx"
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/head__footer__desktop__static.png",
+    "bytes": 106803,
+    "sha256": "6014452c12db9aa4016e9ac624ad39af5d6e1402ae7196a61eb142c62ffabfbd",
+    "pixelDimensions": "1440x900"
+  }
+}

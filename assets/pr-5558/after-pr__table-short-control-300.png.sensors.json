@@ -2,7 +2,7 @@
   "label": "after-pr table-short-control-300",
   "identity": "story",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate",
+    "root": "<isolated exact-arm worktree>",
     "expectedSha": "1733f9bf784f7a491409e0b59c1d789b83d8ac03",
     "observedSha": "1733f9bf784f7a491409e0b59c1d789b83d8ac03"
   },
@@ -70,7 +70,7 @@
     }
   },
   "image": {
-    "path": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/after-pr__table-short-control-300.png",
+    "path": "assets/pr-5558/after-pr__table-short-control-300.png",
     "bytes": 4249
   }
 }

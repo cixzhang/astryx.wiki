@@ -1,5 +1,5 @@
 {
-  "worktree": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate",
+  "worktree": "<isolated exact-arm worktree>",
   "head": "1733f9bf784f7a491409e0b59c1d789b83d8ac03",
   "baseline": "d4d4fc58b0bd2e21ad7ab23a492edcb4aafa4bc5",
   "probe": "review-evidence/pr-5558/badge-overflow-pr5558.cjs",

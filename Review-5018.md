@@ -65,7 +65,7 @@
 
 ## Round 3 — request changes · 2026-08-24  (gate on our own PR)
 
-Full artifact: `~/astryx/review-artifacts/pr-5018/gate-r1.md` on the M5.
+Full artifact: `{review-root}/review-artifacts/pr-5018/gate-r1.md` on the M5.
 Head reviewed `4947e624`, re-verified unmoved immediately before posting.
 
 | slot | |

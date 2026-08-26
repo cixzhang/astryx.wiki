@@ -30,7 +30,7 @@ API no (new opt-in prop, default false) · Visual no for existing consumers; for
 
 ## EVIDENCE
 
-Chromium, `core-list--edge-aligned` at 900px on the PR head. Default theme: heading text and row text both at x=16 — the feature works. Inject `.astryx-item{padding-inline:var(--spacing-3)}` (the value butter already writes on eight targets): row text moves to x=20, heading stays at 16. Frames `/tmp/b3shots/4590__A-default.png` and `4590__B-theme-item-spacing3.png`, both opened and looked at.
+Chromium, `core-list--edge-aligned` at 900px on the PR head. Default theme: heading text and row text both at x=16 — the feature works. Inject `.astryx-item{padding-inline:var(--spacing-3)}` (the value butter already writes on eight targets): row text moves to x=20, heading stays at 16. Frames `4590__A-default.png` and `4590__B-theme-item-spacing3.png`, both opened and looked at.
 
 ## JUDGEMENT
 

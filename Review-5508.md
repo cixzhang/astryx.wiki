@@ -111,7 +111,7 @@ find the next place the same failure can happen — was run, not reasoned:
   Zero `Unsupported expression` failures anywhere.** The 23 that failed did so
   with `Could not resolve the path to the imported file` — a limitation of my
   standalone harness's module resolution, all in lab/charts/richtext, none of
-  them this defect. Probe banked at `~/astryx/shots-5508/sweep.mjs`.
+  them this defect. Probe banked at `{review-root}/shots-5508/sweep.mjs`.
 - The nearest-looking neighbours are a *different shape*, which is what a
   genuinely scoped fix leaves you looking at: `Step.tsx:618,838` take
   `inlinePad` as a **parameter of a dynamic style function**, which is the
@@ -307,8 +307,8 @@ observed value was copied back into `expected`.
 
 | what it shows | frames | path |
 |---|---|---|
-| Selector sm/md/lg — the only story rendering all three changed values | before/after | `~/astryx/shots-5508/before__size-variants.png` · `~/astryx/shots-5508/after__size-variants.png` |
-| pixel diff of the pair | after only | `~/astryx/shots-5508/diff__size-variants.png` |
+| Selector sm/md/lg — the only story rendering all three changed values | before/after | `{review-root}/shots-5508/before__size-variants.png` · `{review-root}/shots-5508/after__size-variants.png` |
+| pixel diff of the pair | after only | `{review-root}/shots-5508/diff__size-variants.png` |
 
 **Both frames were opened with the read tool and looked at.** They show three
 outlined selector fields labelled Small / Medium / Large, each with its
@@ -484,22 +484,22 @@ arm ran).
 
 ```
 # the guard fires (fails at the parent, passes at the head)
-cd ~/astryx/worktrees/<wt> && git checkout 41494fc -- packages/core/src/Selector/Selector.tsx
+cd {review-root}/worktrees/<wt> && git checkout 41494fc -- packages/core/src/Selector/Selector.tsx
 pnpm exec vitest run packages/core/src/Selector/Selector.source-build.test.mjs --project ui
 git checkout HEAD -- packages/core/src/Selector/Selector.tsx
 
 # extracted-CSS identity across the two arms
-node ~/astryx/shots-5508/css-identity.mjs /tmp/out.txt
+node <review-assets>/css-identity.mjs <output>
 
 # R3d class sweep: the consumer pipeline over every stylex-authoring file
-node ~/astryx/shots-5508/sweep.mjs
+node {review-root}/shots-5508/sweep.mjs
 
 # frames + sensor receipts (reusable, banked in probe-kit)
-ARM=after WT=<worktree> SHA=581fa468 SB_PORT=6508 OUT=~/astryx/shots-5508 \
-  node ~/astryx/probe-kit/selector-sizevariants-frames.cjs
+ARM=after WT=<worktree> SHA=581fa468 SB_PORT=6508 OUT={review-root}/shots-5508 \
+  node {review-root}/probe-kit/selector-sizevariants-frames.cjs
 ```
 
-New reusable probe banked: `~/astryx/probe-kit/selector-sizevariants-frames.cjs`.
+New reusable probe banked: `{review-root}/probe-kit/selector-sizevariants-frames.cjs`.
 
 ## Time
 

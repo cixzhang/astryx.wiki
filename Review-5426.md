@@ -112,7 +112,7 @@ against all four heads merged onto `ea888ef`:
 ✓ reaches  astryx-checkbox-indicator-dash   width  12px → 22px  <span> data-size=md
 ```
 
-Probe banked at `~/astryx/probe-kit/theme-target-reachability.cjs`
+Probe banked at `{review-root}/probe-kit/theme-target-reachability.cjs`
 (`SB_PORT=6610 node …`). It injects the exact shape `Theme.tsx` emits —
 `@layer astryx-theme { .<class> { … } }` — and reads the computed value back.
 

@@ -22,8 +22,8 @@
     "direction": "ltr",
     "arm": "before-main",
     "scenario": "table-long-100",
-    "imagePath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/before-main__table-long-100.png",
-    "receiptPath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/before-main__table-long-100.png.sensors.json"
+    "imagePath": "assets/pr-5558/before-main__table-long-100.png",
+    "receiptPath": "assets/pr-5558/before-main__table-long-100.png.sensors.json"
   },
   {
     "text": "Awaiting security review",
@@ -48,8 +48,8 @@
     "direction": "ltr",
     "arm": "after-pr",
     "scenario": "table-long-100",
-    "imagePath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/after-pr__table-long-100.png",
-    "receiptPath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/after-pr__table-long-100.png.sensors.json"
+    "imagePath": "assets/pr-5558/after-pr__table-long-100.png",
+    "receiptPath": "assets/pr-5558/after-pr__table-long-100.png.sensors.json"
   },
   {
     "text": "Active",
@@ -74,8 +74,8 @@
     "direction": "ltr",
     "arm": "before-main",
     "scenario": "table-short-control-300",
-    "imagePath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/before-main__table-short-control-300.png",
-    "receiptPath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/before-main__table-short-control-300.png.sensors.json"
+    "imagePath": "assets/pr-5558/before-main__table-short-control-300.png",
+    "receiptPath": "assets/pr-5558/before-main__table-short-control-300.png.sensors.json"
   },
   {
     "text": "Active",
@@ -100,8 +100,8 @@
     "direction": "ltr",
     "arm": "after-pr",
     "scenario": "table-short-control-300",
-    "imagePath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/after-pr__table-short-control-300.png",
-    "receiptPath": "/Users/cindyxz/astryx/worktrees/review-pr-5558-badge-truncate/review-evidence/pr-5558/after-pr__table-short-control-300.png.sensors.json"
+    "imagePath": "assets/pr-5558/after-pr__table-short-control-300.png",
+    "receiptPath": "assets/pr-5558/after-pr__table-short-control-300.png.sensors.json"
   },
   {
     "text": "Awaiting security review",

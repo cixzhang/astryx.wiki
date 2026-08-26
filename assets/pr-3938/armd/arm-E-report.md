@@ -4,7 +4,7 @@ Surface: route `/packages/cli/assets/templates/pages/detail-page`, template view
 1440×1000 @dpr 3, theme neutral, `light dark`, LTR. Container padding 16px
 (`--container-padding-inline-*: 16px`), stop padding 12px (`--spacing-3`).
 
-Arm E commit: `0584db591b2` (branch `vis-3938-e`, bare repo `~/astryx/astryx.git`),
+Arm E commit: `0584db591b2` (branch `vis-3938-e`, bare repo `{review-root}/astryx.git`),
 built on arm D2 `b747a345b03`, which sits on main `58f95421362`.
 
 Sign convention: measured against the container's **content inset**.
@@ -144,10 +144,10 @@ unit test if E lands.
 
 | Frame | Receipt row |
 |---|---|
-| `~/astryx/shots-3938-arme/E-hover-row.png` | `E-hover tab row  sha=0584db591b28c78e5d1e6e8710da59fa77be55e6  route=/packages/cli/assets/templates/pages/detail-page  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
-| `~/astryx/shots-3938-arme/D2-hover-row.png` | `D2-hover tab row  sha=b747a345b03f5a577c23f7d1d78580ea2b72887c  route=…  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
-| `~/astryx/shots-3938-arme/A-row.png` (control) | `A tab row  sha=58f95421362527e586c078b9377b1fcab2274910  route=…  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
-| `~/astryx/shots-3938-arme/E-row.png`, `D2-row.png` | rest-state pair, shot first; **0 differing pixels** between them, which is why the pair was re-shot hovered |
+| `{review-root}/shots-3938-arme/E-hover-row.png` | `E-hover tab row  sha=0584db591b28c78e5d1e6e8710da59fa77be55e6  route=/packages/cli/assets/templates/pages/detail-page  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
+| `{review-root}/shots-3938-arme/D2-hover-row.png` | `D2-hover tab row  sha=b747a345b03f5a577c23f7d1d78580ea2b72887c  route=…  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
+| `{review-root}/shots-3938-arme/A-row.png` (control) | `A tab row  sha=58f95421362527e586c078b9377b1fcab2274910  route=…  theme=neutral  mode=light dark  dir=ltr  vp=1440x1000@3  targets=1  state={"tabs":4,"active":"Details","ghost":"present"}` |
+| `{review-root}/shots-3938-arme/E-row.png`, `D2-row.png` | rest-state pair, shot first; **0 differing pixels** between them, which is why the pair was re-shot hovered |
 
 Sensor JSON beside each PNG (`*.png.sensors.json`), receipt summaries in
 `*-receipt-summary.txt`.
@@ -167,22 +167,22 @@ stop's pill edge, and only while it is hovered or focused.
 
 ### Numbers
 
-- `~/astryx/shots-3938-arme/{A,D2,E,E-hover,D2-hover}.json` — the template route.
-- `~/astryx/shots-3938-arme/matrix-{E,D2}.json` — the 14-rig edge-case matrix
+- `{review-root}/shots-3938-arme/{A,D2,E,E-hover,D2-hover}.json` — the template route.
+- `{review-root}/shots-3938-arme/matrix-{E,D2}.json` — the 14-rig edge-case matrix
   (fill, no-menu, single tab, paddings 0/2/3/4/6, unpadded, prop off, RTL,
   `overflow="none"`), plus `-w300` (scrolling) variants.
 
 ### Harnesses
 
-- `~/astryx/probe-kit/tpl-3938-arme.cjs` — the route probe (extends
+- `{review-root}/probe-kit/tpl-3938-arme.cjs` — the route probe (extends
   `tpl-3938-armd.cjs` with the edge-stop metrics; `HOVER=1` paints the pill).
-- `~/astryx/probe-kit/matrix-3938-arme.cjs` — the DOM-only edge-case matrix.
+- `{review-root}/probe-kit/matrix-3938-arme.cjs` — the DOM-only edge-case matrix.
 - `apps/storybook/stories/ZzBleed3938ArmE.stories.tsx` in the worktree —
   scratch rig, deliberately left untracked.
 
 ### The arm diff
 
-`~/astryx/shots-3938-arme/D2-to-E.diff` (also `/tmp/fwr/assets/pr-3938/arme/`).
+[`D2-to-E.diff`](../arme/D2-to-E.diff).
 Reverts `Tab.tsx` and `TabMenu.tsx` to main, and in `TabList.tsx`:
 
 ```js

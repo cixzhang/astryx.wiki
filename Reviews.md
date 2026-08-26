@@ -11,18 +11,19 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**124 PRs · 98 reviews posted, 28 drafted**
+**125 PRs · 98 reviews posted, 29 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
 
 Merged with something owed afterwards? **A promise that must be settled before
-the cut is a knot in [astryx/release_blocks](https://knots.internalmeta.com/astryx/release_blocks); a public defect a contributor
+the cut belongs in the internal release-block register; a public defect a contributor
 could pick up is a GitHub issue on `facebook/astryx`.** The wiki no longer carries
 a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5548](Review-5548) fix(docsite): prerender the whole page — 0.23 CLS to 0 on component and theme pages | imdreamrunner | approve (drafted; no public action) | full 101m · loop 1.4.0 · 2 critic passes | open |
 | [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |
 | [#5558](Review-5558) fix(Badge): a long label no longer escapes its container | freddymeta | request-changes (drafted, no public action) | full 34m · loop 1.5.0 · 2 critic passes | open |
 | [#5553](Review-5553) feat(hooks): useScrollableTabStop | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 40m · loop 1.4.1 · 2 critic passes | open |

@@ -1,8 +1,8 @@
 {
-  "label": "Boundary — header padding={6} — detail-page header",
+  "label": "Boundary \u2014 header padding={6} \u2014 detail-page header",
   "identity": "route",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/r16c-3938",
+    "root": "<isolated exact-arm worktree>",
     "expectedSha": "b5c822e78f2ee21574f23fe111ac83fbea3da03a",
     "observedSha": "b5c822e78f2ee21574f23fe111ac83fbea3da03a"
   },
@@ -70,7 +70,7 @@
     }
   },
   "image": {
-    "path": "/Users/cindyxz/astryx/review-artifacts/pr-3938/r16c/boundary-pad6-header.png",
+    "path": "assets/pr-3938/r16c/boundary-pad6-header.png",
     "bytes": 90903
   }
 }

@@ -12,7 +12,7 @@ One live defect was found and handed off rather than posted:
 for precision *after* clamping, so ArrowUp in a `max={99.99}` field commits
 `100`. Pre-existing, proved on both sides in Chromium.
 
-Gates on the Mac: `~/astryx/review-artifacts/pr-5152/`.
+Gates on the Mac: `{review-root}/review-artifacts/pr-5152/`.
 
 ---
 
@@ -38,7 +38,7 @@ which touches no file this PR touches (R31c: `main` has not moved under it).
 Someone typing a page number past the last page lands on the *first digit they
 typed* instead of the last page. Re-measured on `main` at this head's base,
 `core-numberinput--with-min-max` (1–5): click, type `100`, blur — the field
-reads **1** (`/tmp/pr5152r2-shots/before__blur-100.png`, opened). Every
+reads **1** (`before__blur-100.png`, opened). Every
 keystroke that parses in range commits, so `1` commits, `10` and `100` are
 rejected outright, and the stale `1` survives the blur.
 
@@ -226,12 +226,12 @@ Chromium. **Eleven of the twelve were opened with the read tool**; the twelfth
 (`before__typed-100.png`) is settled by checksum instead, below.
 
 ```
-- 100 into a 1–5 field, blurred      before/after   EMBED   /tmp/pr5152r2-shots/before__blur-100.png · after__blur-100.png
-- the same entry, still typing       before/after           /tmp/pr5152r2-shots/before__typed-100.png · after__typed-100.png
-- the same entry, Enter              before/after   EMBED   /tmp/pr5152r2-shots/before__enter-100.png · after__enter-100.png
-- THE DELTA: isIntegerOnly max 9.5   prev-head/after EMBED  /tmp/pr5152r2-shots/prevhead__intmax95.png · newhead__intmax95.png
-- THE DELTA: isIntegerOnly [0.2,0.8] prev-head/after        /tmp/pr5152r2-shots/prevhead__emptyrange.png · newhead__emptyrange.png
-- pre-existing, NOT this PR: max 99.99, at 99 then ArrowUp  /tmp/pr5152r2-shots/overshoot__at-99.png · overshoot__after-arrowup.png
+- 100 into a 1–5 field, blurred      before/after   EMBED   `before__blur-100.png` · `after__blur-100.png`
+- the same entry, still typing       before/after           `before__typed-100.png` · `after__typed-100.png`
+- the same entry, Enter              before/after   EMBED   `before__enter-100.png` · `after__enter-100.png`
+- THE DELTA: isIntegerOnly max 9.5   prev-head/after EMBED  `prevhead__intmax95.png` · `newhead__intmax95.png`
+- THE DELTA: isIntegerOnly [0.2,0.8] prev-head/after        `prevhead__emptyrange.png` · `newhead__emptyrange.png`
+- pre-existing, NOT this PR: max 99.99, at 99 then ArrowUp  `overshoot__at-99.png` · `overshoot__after-arrowup.png`
 ```
 
 **"Typing is deliberately untouched" is not taken on trust — it is a checksum.**
@@ -287,7 +287,7 @@ rendered moves.
 `.github/a11y-baseline.json` is not in the diff, so nothing was bought with
 silence, but the run itself is pending.
 
-**Checked by me, driven in Chromium** (`/tmp/a11y-blur.cjs`, 6100 vs 6270 — a
+**Checked by me, driven in Chromium** (banked accessibility probe, before vs after — a
 real two-sided measurement, not a source read; R34c):
 
 | | main | this head |
@@ -453,7 +453,7 @@ TIME  total 27m
   which is what the harness prescribes and it cost seconds per swap.
 - **Re-measures: 2** — the bounds table (broken instrument) and the stepper table
   (probe crashed on a legitimately disabled control).
-- **New probes banked in `~/astryx/probe-kit/`:**
+- **New probes banked in `{review-root}/probe-kit/`:**
   `numberinput-stepper-bounds.cjs` (carries the `args=` trap in its header),
   `numberinput-stepper-overshoot.cjs`.
 

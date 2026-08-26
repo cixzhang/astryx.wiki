@@ -134,7 +134,7 @@ on the PR:
 > [Reviewed by Robohands]
 
 ## What the self-gate caught, and what it cost
-Six passes; artifacts `~/astryx/review-artifacts/pr-5402/gate-1.md` … `gate-6.md`.
+Six passes; artifacts `{review-root}/review-artifacts/pr-5402/gate-1.md` … `gate-6.md`.
 
 **Gate 1 → 2** was the substantive round and it was right on all nine points. The draft's
 PROBLEM table had no *after* column — the one number the PR exists to produce. Its

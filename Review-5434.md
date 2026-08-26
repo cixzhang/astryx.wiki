@@ -29,7 +29,7 @@ The person it reaches is the one reading a gate report at the cut. Tomorrow they
 
 **What landing this newly exposes:** exactly four shots move on the first run — `core-calendar--default` and `lab-schedule--monthly`, light and dark. Not "every date-driven shot": the other date components in the daily plan (DateInput ×4, DateRangeInput, DateTimeInput, TimeInput ×4, Timestamp) render an empty closed field or a fixed value, and come out byte-identical either way. Those four are a deliberate rebaseline and the PR body says so plainly.
 
-> Reproduction: `~/astryx/review-5434-evidence/run-three-captures.sh` — three full 516-shot captures of the SAME Storybook build (`~/astryx/worktrees/main/apps/storybook/dist`, build-sha `07f6c334`), the only variable being `capture.mjs` from this head versus `origin/main`; plus a fourth run under `TZ=UTC` to match the runner. Classified with `~/astryx/probe-kit/visual-gate-classify-shots.mjs`. Result: 516 total · 4 moved by the clock · 2 moved only by the timezone pin, and only on a non-UTC host · **0 unstable across two frozen passes**.
+> Reproduction: `{review-root}/review-5434-evidence/run-three-captures.sh` — three full 516-shot captures of the SAME Storybook build (`{review-root}/worktrees/main/apps/storybook/dist`, build-sha `07f6c334`), the only variable being `capture.mjs` from this head versus `origin/main`; plus a fourth run under `TZ=UTC` to match the runner. Classified with `{review-root}/probe-kit/visual-gate-classify-shots.mjs`. Result: 516 total · 4 moved by the clock · 2 moved only by the timezone pin, and only on a non-UTC host · **0 unstable across two frozen passes**.
 
 ### API
 no API change. Nothing in `packages/` is touched, and `.github/scripts/visual-gate/` exports nothing a consumer reaches.
@@ -61,12 +61,12 @@ n/a — no API and no theme targets. The instant is the durable choice here: one
 Every frame captured in real Chromium and opened with the read tool. Durable copies, since the capture directories are in `/tmp`:
 
 ```
-- Schedule at the frozen instant — the new baseline   after    ~/astryx/review-5434-evidence/frames/after__schedule-monthly-light__frozen.png
-- Schedule as CI holds it today                       before   ~/astryx/review-5434-evidence/frames/before__schedule-monthly-light__ci-baseline.png
-- Calendar at the frozen instant                      after    ~/astryx/review-5434-evidence/frames/after__calendar-default-light__frozen.png
-- Calendar as CI holds it today                       before   ~/astryx/review-5434-evidence/frames/before__calendar-default-light__ci-baseline.png
-- Timestamp, real CI baseline — reads 12:00 PM        control  ~/astryx/review-5434-evidence/frames/control__timestamp-light__ci-baseline-utc.png
-- Timestamp on this Mac, unfrozen — reads 5:00 AM     control  ~/astryx/review-5434-evidence/frames/control__timestamp-light__this-mac-unfrozen.png
+- Schedule at the frozen instant — the new baseline   after    {review-root}/review-5434-evidence/frames/after__schedule-monthly-light__frozen.png
+- Schedule as CI holds it today                       before   {review-root}/review-5434-evidence/frames/before__schedule-monthly-light__ci-baseline.png
+- Calendar at the frozen instant                      after    {review-root}/review-5434-evidence/frames/after__calendar-default-light__frozen.png
+- Calendar as CI holds it today                       before   {review-root}/review-5434-evidence/frames/before__calendar-default-light__ci-baseline.png
+- Timestamp, real CI baseline — reads 12:00 PM        control  {review-root}/review-5434-evidence/frames/control__timestamp-light__ci-baseline-utc.png
+- Timestamp on this Mac, unfrozen — reads 5:00 AM     control  {review-root}/review-5434-evidence/frames/control__timestamp-light__this-mac-unfrozen.png
 ```
 
 What the frames settle:

@@ -1,0 +1,26 @@
+{
+  "initial": {
+    "url": "http://127.0.0.1:62454/themes?theme=butter",
+    "trigger": "Butter",
+    "selected": [
+      "Butter"
+    ]
+  },
+  "afterStone": {
+    "url": "http://127.0.0.1:62454/themes?theme=stone",
+    "trigger": "Stone",
+    "selected": [
+      "Stone"
+    ]
+  },
+  "popstate": {
+    "url": "http://127.0.0.1:62454/themes?theme=butter",
+    "trigger": "Butter",
+    "selected": [
+      "Butter"
+    ]
+  },
+  "errors": [],
+  "bad": [],
+  "note": "selection event invoked on the existing desktop card node because the mobile selector is covered by its sticky bar in this synthetic viewport"
+}
