@@ -193,3 +193,114 @@ request changes
 - The selected row and pinned cell resolved identical colors in all 14 shipped theme/mode pairs.
 - The default collapse button moved from −416px off-start to +4px in both LTR and RTL.
 - The reviewed head is mergeable and all 17 substantive CI checks ran green; only `review-required` is pending.
+
+---
+
+## Round 2 — exact-head re-review, 2026-08-26
+
+**Versions:** Review Loop 1.4.0 · Component Audit Rubric 1.12
+**Head reviewed:** `e24ef4c50ab3a5eede328242e9cfdf7f0b9a54d7` (ernestt pushed 17:47:47Z, after our changes-requested at 05:55:24Z)
+**Verdict:** approve · drafted, **not posted**
+**Lane:** full — our own CHANGES_REQUESTED was standing, and the diff is Table interaction + layout.
+
+Title changed since round 1: *three* defects became *two*. The PR is now +179/−9 across 6 files.
+
+### Reconciliation with our own round-1 review (R31b)
+
+All three blockers walked at the exact head. None is a reversal; round 2 extends round 1 with one note that is a consequence of ask 1.
+
+| our ask | at `e24ef4c` | evidence |
+|---|---|---|
+| preserve the custom slot's width | **satisfied** | `renderGroupHeader` inner box 1,404 → 1,408px; the trailing element sits at x=1345 at rest and x=985 scrolled **in both arms**; the scrolled frames share one sha256 |
+| skip unchanged overlay writes | **satisfied** | 3 notifications × 6 rows = 18 row passes → **2 `setProperty` + 1 `removeProperty`**, exactly the rows that moved |
+| split/drop `getGroupTotal` | **satisfied** | prop, changeset, tests, locale key and doc entry all gone; grep for `getGroupTotal\|partialCount` across `packages/ apps/ .changeset/` → 0 hits |
+
+**Did `main` invalidate it (R31c)?** No. 55 commits since the merge-base `cd1a2da`, and `git log cd1a2da..origin/main` is empty for all four touched source files. `mergeable: MERGEABLE`; 19 CI checks green on this head (one skipped: `Anchor review-clear chain`).
+
+### Problem
+A checked row on a table with a frozen first column reads as selected on the scrolling side and unselected under every pinned column. And a grouped table scrolled sideways loses its section headings with the content, leaving unlabelled grey bands and no pointer-reachable collapse control.
+
+### Solution — 2 decisions · 27 runtime lines of 179 added
+1. `useTableSelection` publishes and withdraws `--table-row-overlay` alongside the row wash, both writes guarded on the current value.
+2. The group heading's contents become a sticky, start-inset box carrying the cell's start gutter; `width: fit-content` only when the plugin draws the heading.
+
+Both trace to a stated problem. The rest of the diff is evidence: 62 test lines, two `patch` changesets, a JSDoc pagination section and two `.doc.mjs` descriptions.
+
+### The new finding — the pin is scoped to the built-in heading
+
+Measured, both arms, one build, one Storybook, BEFORE = the two source files reverted to the merge-base in place (`before-arm.diff`, 5,848 B, 81 changed lines, the exact reverse of the PR's own hunks and nothing else):
+
+| case, scrolled 360px | base | `e24ef4c` |
+|---|---:|---:|
+| built-in heading, chevron x | −356, off-screen, `static` | **+4, visible, `sticky`** |
+| built-in heading, RTL, from the logical start | −356, off-screen | **+4, visible** |
+| **custom `renderGroupHeader`**, chevron x | −356, off-screen | **−356, off-screen** |
+
+`custom-scrolled__after.png`, `custom-scrolled__before.png` and `default-scrolled__before.png` are all one sha256 (`74ac3326…`): **with a custom heading, head emits the same bytes as the pre-fix bug.**
+
+Not a regression, and not a block. At rest the two custom arms differ by 267 of 248,320 pixels (0.108%) at a maximum channel delta of 2/255 — text antialiasing from the heading becoming a sticky box — with the chevron at x=4, the trailing element at x=1345 and the cell at 1,420px in both. The collapse control is still keyboard-reachable there (focus pulls it into view, `scrollLeft` 360 → 0, which is what base does for both paths). And it is the direct consequence of round 1's own ask to protect that slot's width.
+
+So: `GOAL: partly met`, and the note exists to stop the changelog reading as unconditional.
+
+### Performance — the guard, driven three ways
+
+Overlay writes over 3 selection notifications × 6 rows = 18 row passes:
+
+| arm | set | remove | total |
+|---|---:|---:|---:|
+| merge-base — no overlay code | 0 | 0 | **0** |
+| round-1 head `e8df392` — unguarded | 4 | 14 | **18** (one per row per notification) |
+| `e24ef4c` — guarded | 2 | 1 | **3** (exactly the rows that moved) |
+
+`unguarded-arm.diff` (1,397 B) removes exactly the three guard conditionals. Zero effects added, moved or deleted.
+
+### Breaking
+API no · Theme no · **Visual yes and intended** on the two default paths, both `patch`-changeset'd; the heading cell's outer box is 1,420px in both arms, so nothing grew and nothing reflows around it · Behaviour: six states walked, the only new conditional is `!renderGroupHeader` and both sides are driven.
+
+### Visual evidence
+Eight frames, real Chromium, every one opened and looked at, every one carrying a `captureWithSensors()` receipt with `runningAnimations: 0`, `fonts: loaded`, no page or Storybook error, and non-generic state sensors matching across arms. The first capture round recorded 7 and 14 running animations (Table's `background-color` transitions); rather than argue the pixels were settled, all frames were re-shot with animations frozen.
+
+- built-in heading scrolled: three unlabelled grey bands become "Design Systems (3)", "Infra (2)", "Growth (1)", each pinned with its chevron — 0.79% of pixels
+- checked row scrolled: frozen checkbox and Name cells `rgb(255,255,255)` → `rgb(241,241,241)`, matching the scrolled side; unselected rows unchanged on both sides — 5.32%
+- custom heading scrolled: 0.00%, same sha as the pre-fix default
+
+No shipped story combines grouped rows or selection with `useTableStickyColumns`, so the green `pr-visual` covers neither endpoint — the PR Analysis Report on this head reads "No visual change across 2 compared shot(s). 46 shot(s) have no baseline yet."
+
+### Judgement
+`approve`. Ten slots: seven `clear`, three `note` (ARCHITECTURE, IMPACT, VISUAL) — and the three are one thing seen from three sides, so the review says one thing. No slot's prose describes a user who is stuck, cannot reach something, or loses their place.
+
+1. The heading pin is conditional on the plugin drawing the heading → a consumer passing `renderGroupHeader` still gets unlabelled bands and a chevron 356px off the start edge when scrolled · `useTableGroupedRows.tsx:390`
+2. Both changesets credit `@ernesttien` → `gh api users/ernesttien` 404s, `@ernestt` is the account and what the other eight landed entries use, so the release notes lose the credit · `.changeset/grouped-rows-pinned-heading.md:21` and `.changeset/table-selection-sticky-overlay.md:18`
+
+`ADVICE: omitted` on 1 — a fix that pins the plugin's chevron while leaving the caller's slot full-width is designable but I did not build it (R2l). `AUTHOR CAN PROCEED: yes`. `JUDGEMENT NEEDED: none` — defect fix against the existing contract, no API, no theme target, no new capability.
+
+Dropped without raising: the two new em dashes in the `.doc.mjs` prose, two days after #5413 and #5488 swept them. 34 of 220 core `.doc.mjs` files still carry one on `main` and no lint enforces it, so the count killed the finding ([#5557](https://github.com/facebook/astryx/pull/5557) is a third open sweep and will take these).
+
+### The review, as drafted — not posted
+
+> Thanks — all three fixed at `e24ef4c`. The pin only applies when the plugin draws the heading, so a custom `renderGroupHeader` still loses its chevron when scrolled. Both changesets need `@ernestt`.
+>
+> [Full review](https://github.com/cixzhang/astryx/wiki/Review-5454)
+
+Inlines:
+- `packages/core/src/Table/plugins/groupedRows/useTableGroupedRows.tsx:390` — Custom headings skip the shrink-wrap, so the chevron can't pin.
+- `.changeset/grouped-rows-pinned-heading.md:21` — `@ernesttien` 404s. `@ernestt` is the account, and both changesets have the wrong one.
+
+**Posting note.** Our round-1 `CHANGES_REQUESTED` is still standing and only the `cixzhang` account can clear it — an approve has to be posted from that account or the PR stays blocked however green it is (R31b.4).
+
+### Critic
+Three passes, all failed-then-fixed except the last.
+
+- **Pass 1** — R2 (47 words against a 30 cap), R2m/R12 (a "nothing to change" framing directly above an inline asking for a change, plus a closing question on an approve), R2h (an inline carrying its own measurement), the GOAL label (`met` where `partly met` was right), R38 (`runningAnimations: 7` in every receipt, unmentioned). All frames re-shot.
+- **Pass 2** — R12b: the trim to 28 words had dropped "when scrolled", which made the posted sentence false at rest. Plus three prose-vs-artifact drifts: 80 changed lines vs 81, an over-stated keyboard row, and a PERFORMANCE column labelled with a head I had cited rather than driven. The unguarded arm was then driven, which turned a cited number into a measured one.
+- **Pass 3** — "would she have posted it: yes", with one violation: R14h, "byte-identical to base in both scroll states" when only the scrolled state had been captured. The missing state was captured rather than the sentence softened, and the critic's doubt was better than its guess — the at-rest frames are *not* byte-identical, they differ by 267 antialiased pixels.
+
+The residual failure class across all three gates was the same: a summary sentence quantifying slightly past the artifact it came from.
+
+### What changed before posting
+Not posted. This record is the round-2 draft as handed over.
+
+### Time
+44m total — setup 3m (warm main not reused; an in-worktree BEFORE arm is the right baseline when `main` is 55 commits past the merge-base), reading 5m, measuring 12m, writing 10m, critic 14m, waste 3m. Waste: a selection probe that read Storybook's own argstable `<tbody><tr>` instead of the story's table; capturing all frames before asserting `runningAnimations`; and reading the critic file in chunks that truncated mid-file.
+
+Artifacts: `~/astryx/review-artifacts/pr-5454-r2/` — `gate-1..4.md`, `measure-{before,after}.json`, `probe2-{before,unguarded,after}.json`, `pixels.json`, `atrest-diff.json`, `before-arm.diff`, `unguarded-arm.diff`, `shots/` (8 PNGs + receipts).
