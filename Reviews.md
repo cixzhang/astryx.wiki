@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
 | [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | request-changes (re-review) | current loop | open |
 | [#5385](Review-5385) feat(core): minQueryLength | freddymeta | request-changes (re-review) | current loop | open |
@@ -38,7 +39,6 @@ a debt register.
 | [#5528](Review-5528) fix(CodeBlock): only name-shaped token types reach the dynamic highlight rule | bhamodi | request-changes (drafted, with Cindy) | 4 | open |
 | [#5527](Review-5527) fix(apps): harden the embed theme-sync channel and theme lookups | bhamodi | approve (loop) | 3 | open, merging |
 | [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
-| [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | comment (drafted, with Cindy — one decision with [#5531](https://github.com/facebook/astryx/pull/5531)) | 2 | open |
 | [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
 | [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | approve (drafted, held — the workflow half has no CI signal) | 2 | open |
 | [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | request-changes (drafted, with Cindy) | 2 | open |

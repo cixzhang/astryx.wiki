@@ -1,151 +1,159 @@
-# #5525 — fix(cli): astryx.theme takes npm package names only
+# Review #5525 — CLI theme config resolution
 
-**bhamodi** · open, comment drafted · reviewed at `68f02280f97` · [view on GitHub](https://github.com/facebook/astryx/pull/5525)
+**Versions:** Review Loop 1.0.0 · Component Audit Rubric 1.10  
+**Verdict:** request changes
 
-**Verdict: comment — the mechanism question is Cindy's call, not the author's**
+### PR
+[#5525](https://github.com/facebook/astryx/pull/5525) fix(cli): astryx.theme takes npm package names only by bhamodi  (bucket: contributor)
 
-The review is a comment rather than an approve or a request for changes: there is no defect in the diff and nothing for the author to change, but the same author has two mechanisms in flight for one problem and only a maintainer can pick. It did not merge because that choice — does the CLI get one execute-project-code boundary, or a grammar per field — binds the next PR immediately, and neither PR can see the other.
+### HEAD REVIEWED
+68f02280f973a1a8f65cb41dded728cef22fcb26   <- every claim below was verified at this commit
 
-**This and [#5531](https://github.com/facebook/astryx/pull/5531) are a set on the same ground, and the decision is one decision, not two.** [#5531](https://github.com/facebook/astryx/pull/5531) puts a gate at the CLI's shared module loader; this narrows one field's grammar. They do not meet: with the gate's environment variable set, `resolveTheme` still loads and executes a checkout-named package, because this resolver has its own `createRequire` and never touches the loader. Deciding one settles the other.
+### VERSIONS
+LOOP VERSION: 1.0.0
+AUDIT RUBRIC: 1.10
 
-## Problem
+### PROBLEM
+A builder following the official Theming Infrastructure guide can set `"astryx": {"theme": "./src/theme.ts"}` so `astryx component` shows that local theme's custom variants. Published `@astryxdesign/cli@0.5.0` loads that file. This head rejects the documented value, silently drops the custom variants from stdout, and exits 0 after a warning; `astryx doctor` can simultaneously report the same field as correctly wired.
 
-Someone inspecting a checkout they have not vetted — a contributor's PR, a triage box, an agent run — types `astryx component Button` to read what the library exposes, and a file that checkout chose executes on their machine. `resolveTheme` reads `astryx.theme` out of the cwd's `package.json` and, if the value starts with `.` or `/`, `require()`s it; `astryx component`'s text path calls it on every invocation (`clients/cli/commands/component/index.mjs:111`). The person wanted to read a component list and instead ran the repo's code.
+The security problem motivating the PR is real but broader: a checkout-controlled package name still executes when the CLI is installed locally. The package-name-only rule removes one route while leaving the same execution class live.
 
-Demonstrated rather than asserted: measured on `origin/main`, `astryx.theme: "./theme.cjs"` executes the file in both install layouts.
+VERDICT: BLOCKS — a documented, released configuration stops working and the stated trust boundary remains open through package resolution
 
-## Solution
+### SOLUTION
+The resolver labels its input as either operator-provided (`ASTRYX_THEME`) or checkout-provided (`package.json`). Operator input keeps every existing path and package form. Checkout input must match a local npm-name regex; rejected values warn and behave as no theme, while accepted names follow the existing package-resolution branches.
 
-*(1 runtime decision · ~8 runtime statements of 41 added lines in the resolver, of 120 total)*
+SOLUTION  (1 runtime decision · ~8 runtime statements of 43 added lines in the resolver; 120 additions across the PR)
+1. Narrow `package.json#astryx.theme` from file paths/package specifiers to bare or scoped package names. Tests and the changeset evidence that decision; docblock and formatting edits are not separate runtime decisions.
 
-1. `astryx.theme` from `package.json` must match an npm package-name grammar; anything else warns and degrades to `null`. The environment variable keeps path support and ships with it, not separably.
-2. A docblock fix — the stale field name, plus the rationale.
-3. A prettier reflow of four pre-existing warn calls and one `if`.
+The decision traces to the stated untrusted-checkout problem, but it does not close that problem: installed package names still execute. It also changes a documented released contract without updating its source-of-truth documentation or release category.
 
-Two things can name a theme, and they are trusted differently. A variable the operator types may point anywhere, files included, because the operator meant it. A field sitting in a file inside the checkout is data the checkout wrote about itself, so it is only allowed to name a published package — never a location on disk. A value shaped like a path is refused with a notice, and the CLI carries on with no theme, exactly as it already does for a theme name it cannot find. Only decision 1 is a judgement about runtime behaviour, and it traces to the stated problem.
+VERDICT: BLOCKS — the field-level grammar is a partial trust fix that breaks the documented path contract
 
-The implementation lives with its owner — `resolve-theme.mjs` is the only reader of the field — and it does not survive the seam question, which is the review. The CLI has one other place that turns checkout-controlled data into executed code, and it is the general one: `foundation/fs/module-loader.mjs`, through which config, integrations, doc modules and codemods all flow. This resolver has its own `createRequire(import.meta.url)` at `:30` and does not go through it, so `astryx.theme` is a fifth instance of that class with its own loader. The same failure has a next home, and it is not hypothetical: the same author, the same night, filed [#5531](https://github.com/facebook/astryx/pull/5531), which puts a gate at exactly that seam and documents it in the CLI README as *"the CLI runs on built-in data only."* Two mechanisms for one problem, from one author, in flight at once, that do not meet — one unmade decision rather than two PRs.
+### ARCHITECTURE
+OWNER: theme selection belongs to `resolveTheme`; the execute-project-code trust boundary belongs to the shared CLI module-loading policy.
+TIER 1: CLI foundation/module loading; no component-system owner applies.
+TIER 2: none.
+SEAMS: `package.json` vs `ASTRYX_THEME`; text vs `--json`; local vs external CLI install; package resolution; `astryx doctor`.
+BEHAVIOR UNIT: pure resolver helper — focused tests are appropriate, but trust policy duplicated here does not cover the package loader or the sibling project-code loaders.
 
-## Impact
+The exact same installed-package probe writes its marker before and after this PR. [#5531](https://github.com/facebook/astryx/pull/5531) is already attempting the cross-cutting gate in the shared loader, though its current head still misses direct imports. The bounded direction is one complete opt-in project-code gate, with this resolver participating, while preserving default documented behavior.
 
-**Builders running the CLI over a checkout they do not control** — the reason the PR exists. Before, a file the checkout ships beside its `package.json` runs when you list components; after, it does not. That is a real improvement and it is the whole win.
+VERDICT: BLOCKS — security policy is placed on one config field instead of the execution boundary
 
-**Everyone else: nothing.** No in-repo `package.json` sets `astryx.theme` at all — the only `"theme"` hits are keyword-array entries in the seven theme packages and the CLI. Nobody's build output changes; `resolveTheme` feeds one thing, the variant list printed by `astryx component`'s text view.
+### IMPACT
+Builders using the documented local custom-theme setup lose their custom variant annotations from text `astryx component` output after upgrading. In a real pnpm install, `file-variant*` appeared under published 0.5.0 and disappeared on this head; the process still exited 0 and `doctor` still said the field was wired when an official theme package was installed.
 
-**Anyone with a file-path theme in `package.json`** loses their theme's variant list in `astryx component`, and sees a notice naming the environment variable as the way back. Loud, one command, recoverable in one line.
+Builders using bare/scoped package names keep working: `probe-theme-pkg`, `@probe/theme`, `neutral`, and `@astryxdesign/theme-neutral` all loaded in the installed-like matrix. Repo-local compatibility search found 0 committed `package.json` files using this field, but the public guide has prescribed the path form since June 2026.
 
-What landing it newly exposes: nothing becomes visibly wrong, but it makes the CLI's answer to "may a checkout name code we execute" *inconsistent* rather than merely absent. After this, one field says no and four other paths still say yes — and a builder who reads the new docblock, *"a JSON field should never be able to name an arbitrary file that then executes"*, will reasonably read that as a property of the CLI when it is a property of this one field.
+VERDICT: BLOCKS — the upgrade breaks the documented custom-theme workflow and gives contradictory diagnostics
 
-## API
+### API
+Real documented call site:
 
-No API change. `resolveTheme(cwd)` keeps its signature and its return shape; nothing is added to or removed from any barrel; no new export, type or default.
-
-What does change is the accepted value space of an existing published config field, which is surface enough to enumerate: `pkg.astryx.theme: string` narrows from *any specifier* to `/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/`. It is public — read from a consumer's `package.json` by a CLI published at a stable `0.5.0` — and it is the only one of the five `pkg.astryx.*` fields to narrow. The one README line documenting it already shows a package name.
-
-One drift note rather than a finding: the hand-written mirror of npm's name grammar at `:37` says in its own docblock that it matches *"closely enough"*, and it rejects legacy uppercase names, which are still installable. No theme package in the ecosystem has one, and the canonical validator is not already a dependency, so adding one to fix a case nobody has is the worse trade.
-
-## Theme targets
-
-n/a — no theme targets, no tokens, no styling. This is a Node resolver, and the style grep returns 0 across all three files. The word "theme" here means an npm package the CLI requires, not a theme target; no `astryx-*` class is rendered, added or removed.
-
-## Ossification
-
-Nothing new is frozen — the change *un*-freezes, by removing a capability. The permanence question runs the other way: re-adding path support later is easy and harmless, so being wrong here is cheap. That is a genuine point in the PR's favour and it is why nothing blocks. The call site is a JSON field, and the only thing a builder can now get wrong is writing a path and getting a warning that tells them exactly what to do instead — the good version of a narrowing.
-
-## Breaking
-
-There is a consumer who can be broken: `packages/cli` has no `private` field and the package is published at a stable `0.5.0`, so this is released surface.
-
-- **API** — no. No signature, export or type changes.
-- **Visual** — no. Nothing renders; the only perceptible difference is one extra warning line in a terminal.
-- **Theme** — no. Existing themes resolve by package name exactly as before.
-- **Behaviour** — yes, one row. A **path-shaped value from `package.json`** was loaded and applied, and now warns and returns `null`.
-
-The rest of the walk is unchanged: no field and no environment variable returns `null` before the new guard; a non-string or empty value hits the pre-existing guard at `:130` first; a well-formed package name reaches resolution, and the PR's own test asserts it fails on *existence* rather than on shape; an unresolvable name gets the same "could not resolve" warning; a path-shaped value from the environment variable is exempt at `:111`, with a test asserting the identical file still loads; and the boundary cases — `.`, `..`, `some/../path.cjs`, a scoped escape, a Windows path — are all rejected by shape, the last three covered by the PR's own test.
-
-Is `patch` the right tier? Defensible. The removed capability is undocumented, reaches one command's text output, fails loudly and names its own workaround. A `minor` would be more honest about the removal, but arguing tier on an unadvertised path is churn.
-
-## Performance & resources
-
-Zero effects — not React. No component, hook, render pass, listener, observer or layout read, and the grep for effects and observers returns 0 across all three files. No bundle change and no dependency added: the regex is a literal, deliberately not the npm validator package. The work added is one regex test against a short string, once per `astryx component` invocation, on a path that has already read and parsed a file from disk and is about to `require()` a package. Not measured, and deliberately so — a regex test next to a synchronous `require()` is below the resolution of any harness worth trusting, and nothing grows with N because there is no N.
-
-## Visual evidence
-
-No frames, and the reason is the acceptable one: not renderable. This is a Node module in a CLI — no geometry, no colour, no DOM, no component. What was checked rather than assumed: 0 style-family matches across all three files, 0 JSX, no `packages/core` file touched, and CI's visual, a11y and RTL jobs all reporting skipped on this head, which is the pipeline agreeing that nothing renders.
-
-The evidence that matters here is executable, so it is a table. Each cell is "did the theme module actually run", detected by the module writing a marker file, with each case in its own process so a cached `require` cannot leak a hit into the next row. *CLI outside* means the CLI is global or npx-cached, so the checkout's `node_modules` is not on its resolution chain; *CLI inside* means the CLI is a dependency of the checkout, the normal local install, where `createRequire(import.meta.url)` at `:30` walks up into the checkout's own `node_modules`.
-
-| case | before — executed | after — executed | after, with the [#5531](https://github.com/facebook/astryx/pull/5531) gate set |
-|---|---|---|---|
-| `"./theme.cjs"`, CLI outside | **yes** | no (warns) | no (warns) |
-| `"./theme.cjs"`, CLI inside | **yes** | no (warns) | no (warns) |
-| `"probe-theme-pkg"`, CLI outside | no | no | no |
-| `"probe-theme-pkg"`, CLI inside | **yes** | **yes** | **yes** |
-
-Rows 1–2 going from yes to no is the change working, in both layouts, and the PR body says so: *"a relative or absolute value meant `require()`ing a file out of whatever checkout the CLI was run in."* Row 4 staying at yes is not a difference — it is the finding: a package name still reaches code the checkout controls whenever the CLI is a local dependency, and the docblock's sentence reads as though it does not. The third column being identical to the second is unintentional in the system rather than in this diff: [[#5531](https://github.com/facebook/astryx/pull/5531)]'s gate is documented to keep the CLI on built-in data and does not reach this resolver.
-
-The harness was checked before the numbers were trusted, twice. The first run reported no warning on every row, because the warning goes to the child's stderr and the runner only surfaces stderr when the child throws; stderr was redirected to a file and every case re-run. And the checkout cannot set the environment variable itself and route around the whole thing: the CLI loads no dotenv, so that source really is operator-only.
-
-## A11y & i18n
-
-Nothing here is touched, and this is what was checked. `aria-|role=|useTranslator|t('@astryx` → 0 across all three files.
-
-- **Rendered surface** — not applicable rather than not looked at. No element is rendered, so there is no accessible name, no focus, no keyboard path, no live region, no contrast, no target size. CI's a11y job reports skipped on this head and adds no baseline entries; the baseline file is untouched by the diff.
-- **Strings** — the one row that could have fired, and it does not. The diff adds one user-visible English string, the warning at `:141`. Checked against its siblings before anything was written: the CLI runtime has **20** raw English `console.warn`/`console.error` strings and **zero** uses of the translator hook, whose only appearance under `packages/cli` is inside a doc asset describing the feature. The CLI has no string catalog by construction, and the new string matches all 20 siblings. The siblings agree with the author; the finding is dead.
-- **Direction** — no CSS, no glyph, no logical or physical property.
-
-One thing the new string does well and is worth not flagging: it prints the offending value and names the way back, so the person who hits it can fix it without reading source.
-
-## Judgement
-
-comment. Nothing blocks, and the review looked for a reason to. Nobody is stuck, nothing is unreachable, no state is stranded, no data is lost; the worst outcome the diff makes possible is a theme not being applied to one command's text output, with a warning saying why.
-
-Three of the four notes are the same note. The docblock stating a CLI-wide property that only this field has, row 4 of the probe table, and the open mechanism question are one observation seen from three angles: **the boundary is being drawn at a field, and the claim being written down is about the CLI.** They compound into a shape — a codebase that says, in a comment a future contributor will cite, that JSON cannot name executable code, when four other paths still let it.
-
-```
-1. A package name still reaches code the checkout controls
-   → someone reading an unvetted checkout with `astryx component` still
-     executes a module that checkout chose, whenever the CLI is a local
-     dependency — which is the normal install
-     · resolve-theme.mjs:30  createRequire(import.meta.url)
-     confirmed twice: by reading :30 and :46-62 (the package branch
-     ignores cwd), and by the probe's row 4, yes before and after
-
-2. Path-shaped astryx.theme stops resolving, on a CLI published at 0.5.0
-   → a consumer with "theme": "./theme.cjs" loses the variant list in
-     `astryx component` and gets a notice naming the env var
-     · resolve-theme.mjs:139
-     Not raised on the PR: zero in-repo instances, undocumented, one
-     command, loud, one-line recovery. Recorded so approving is a choice.
+```json
+{
+  "astryx": {"theme": "./src/theme.ts"}
+}
 ```
 
-**The judgement that is Cindy's**, and it is the whole reason this is a comment: the CLI's trust boundary is a new concept and the system has no position on it. Not "which regex", not "should paths be allowed" — *does the CLI get one execute-project-code boundary, or a grammar per field?* It binds the next PR immediately, since the same author has [#5531](https://github.com/facebook/astryx/pull/5531) open answering it the other way, and there are four more `pkg.astryx.*` fields behind it.
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | `package.json#astryx.theme: string` narrows from file/package specifiers to bare or scoped package names | yes — consumed by published CLI 0.5.0 | existing theme-source selection beside `ASTRYX_THEME` | yes — official Theming Infrastructure guide documents `./src/theme.ts` | breaking; BLOCKS |
 
-**What the review would decide, so the hold costs one word: take it.** It is a strict improvement, it ships no new surface, it is cheap to reverse, and it does not foreclose the gate — the gate can absorb it later. The question put back to the author is only which of his two mechanisms the CLI is adopting, because right now he has built both.
+Ossification: no new surface is added, but existing released surface is narrowed. The old path form shipped in 0.5.0 and was introduced as an explicit resolver strategy in [#790](https://github.com/facebook/astryx/pull/790). The PR's `[fix]`/patch changeset does not match the repo's rule that a changed meaning on published surface is `[breaking]`/minor; preserving the path form avoids that migration entirely.
 
-The author has 17 PRs open from one night and this one carries the repo's code-review label, so silence would cost him more than the comment does. Two things found and not spent: Vercel is red on this head and on four of his other PRs while green on `origin/main`, so it is fork-wide rather than this PR — the other 19 checks are green — and the resolver's own tests pass 11 of 11 locally, matching the PR's test plan.
+VERDICT: BLOCKS — released config meaning changes without the breaking category, synchronized docs, or a coherent migration
 
-Not verified: whether any published consumer actually sets a path-shaped `astryx.theme` — the repo has none, the field is near-undocumented, and downstream `package.json`s cannot be seen — and whether [#5531](https://github.com/facebook/astryx/pull/5531) will land at all. Its gate's reach was measured against *this* head by setting the variable; the two branches were not merged together.
+### THEMING
+No component theme targets, tokens, CSS, or runtime app theming change. This changes only how the CLI discovers a theme object for custom-variant documentation.
 
-## The review, as drafted
+VERDICT: clear — no theme surface is added or removed
 
-> Thanks — the diagnosis is right, and the field really is read on every `astryx component`.
->
-> One gap, and it isn't yours to close: a package name still reaches code the checkout controls — an unvetted checkout can still get a module executed by `astryx component`, it just has to sit in `node_modules` now. Repro: plant a package in the checkout, name it in `astryx.theme`, with the CLI installed locally.
->
-> That plus [#5531](https://github.com/facebook/astryx/pull/5531), which gates the same thing at the module loader this field never goes through — one decision rather than two, and a maintainer's to make. Which of them do you see as the one to carry?
->
-> If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+### BREAKING
+- **API/config:** yes — the documented `./src/theme.ts` value is rejected.
+- **Visual:** no — no rendered component or DOM changes.
+- **Theme:** yes, in CLI introspection only — custom theme variants disappear from text component docs.
+- **Behavior:** yes — a previously loaded file now warns, returns no theme, and exits 0; `--json` is unchanged because it returns before `resolveTheme` on both revisions.
 
-Inline: `packages/cli/clients/cli/lib/resolve-theme.mjs:30` — `createRequire` is bound here, not to `cwd`. Might be worth routing through `module-loader.mjs` instead.
+This is reachable in the current published package: npm reports `@astryxdesign/cli@0.5.0` as latest, its tarball contains path loading, and the official guide tells builders to use the path form.
 
-## Rounds
+VERDICT: BLOCKS — documented released behavior is removed under a patch changeset
 
-One review, two gate passes.
+### PERFORMANCE & RESOURCES
+Effects: zero. No subscriptions, listeners, observers, layout reads, dependency, or bundle-bearing import is added. The only new work is one module-level regex and one string test per text-mode `component` invocation; no work scales with user-controlled N.
 
-- **Gate 1 — failed on three counts, all wording.** The middle paragraph explained the author's own mechanism back to him before reaching the finding; the finding is only the second clause. The inline was the summary's sentence with a line number on it, which is the duplication that makes reviews feel machine-made — an inline carries location and the pattern, the summary carries consequence. And the measured claim reached the author with no way to re-run it: the probe was banked, but on a security finding the author's first move is to see it himself, and one clause of reproduction is the difference between believable and checkable. The verdict and the finding were graded right; the wording cost a rewrite.
-- **Gate 2 — clean.** The mechanism sentence is gone from the summary and lives only in the inline, where the author is looking at the line that causes it; the inline now names the location and points at the shared loader; and the comment carries a one-line reproduction. One further thing the rewrite fixed: round 1 said "one thing before it lands" and "nothing to change on your side" in the same comment, which is one clause implying he is blocked and another saying he is free. Round 2 holds one status honestly and never asks for a change.
+No performance measurement was needed because the blocking findings are contract and architecture defects, not a claimed degradation.
 
-## Status
+VERDICT: clear — no meaningful performance or resource regression
 
-Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inline. The presentation's merge trailer is a hold, and its content is the pairing — [#5525](https://github.com/facebook/astryx/pull/5525) and [#5531](https://github.com/facebook/astryx/pull/5531) are one decision, with the recommendation to take this one. [#5531](https://github.com/facebook/astryx/pull/5531)'s own review is being written in another batch; whoever settles the mechanism settles both pages. If this is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5525)` line goes in before the attribution.
+### VISUAL EVIDENCE
+No frames: this is a Node CLI resolver. The diff contains no JSX, CSS, StyleX, DOM, geometry, or color; visual/a11y/RTL CI jobs correctly skipped on this head.
+
+VERDICT: clear — nothing renderable changed
+
+### A11Y & I18N
+No rendered or assistive-technology surface is reachable. The one new terminal warning is raw English, matching the CLI's existing uncatalogued terminal-output convention, and it names both the invalid value and the migration knob.
+
+Platform forms were exercised as literal CLI inputs: POSIX relative/absolute, Windows relative/drive/UNC, `file:` URL, package subpath, bare package, scoped package, and the `neutral` shorthand. All path-shaped package values were rejected on this head; package names still loaded.
+
+VERDICT: clear — no accessibility or localization regression found
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — documented configuration is removed; package execution remains |
+| SOLUTION | BLOCKS — partial trust fix breaks the public contract |
+| ARCHITECTURE | BLOCKS — policy is below the shared execution boundary |
+| IMPACT | BLOCKS — documented custom variants disappear while doctor reports wired |
+| API | BLOCKS — released config meaning changes under a patch |
+| THEMING | clear |
+| BREAKING | BLOCKS — config/theme-tool behavior |
+| PERFORMANCE | clear |
+| VISUAL EVIDENCE | clear |
+| A11Y & I18N | clear |
+
+GOAL: partly met — path-shaped `package.json` values stopped executing in every probed form, but a package named by the same checkout still executed before and after.
+
+DISPOSITION:
+- documented `./src/theme.ts` stops loading and its custom variant disappears → blocks now; confirmed by the official guide plus published-0.5.0/head CLI runs
+- `doctor` reports the rejected field as wired → blocks with the contract change; confirmed by the independent `doctor` and `component` invocations
+- valid package names still execute checkout-selected code → blocks this as the trust-boundary solution; confirmed in both extracted and real pnpm-installed layouts
+- regex differs from npm's validator on legacy/special/over-214 names → omitted from the public review; no demonstrated theme consumer and no additional user harm beyond resolution failure
+
+ADVICE: bounded direction — preserve default file-path support and finish one explicit project-code gate at the shared execution boundary, including `resolveTheme`. Acceptance: the documented path still prints `file-variant*` by default; with the gate enabled, neither path nor package markers execute and diagnostics agree.
+
+WORST OUTCOME: “a builder following the official theme config loses custom variants while `astryx doctor` says the field is wired” → request changes.
+
+The existing cixzhang comment correctly identified that package names still execute, but it concluded there was no defect in this diff and said every `astryx component` reads the field. This pass reverses the first conclusion because it found the documented/released path contract; it narrows the second because `component --json` returns before `resolveTheme` and never executes the configured theme on either revision.
+
+JUDGEMENT NEEDED: none — the public contract, false diagnostic, and incomplete trust boundary are reproducible defects rather than an API taste call.
+
+request changes
+
+1. [BLOCKS] the documented local-theme config is removed under a patch
+   → a builder following the guide loses custom variants while `doctor` reports the field wired
+   · `packages/cli/clients/cli/lib/resolve-theme.mjs:139` — `if (!fromEnv && !PACKAGE_NAME.test(specifier)) {`
+   confirmed independently by the public guide and before/after installed CLI probes
+
+2. [BLOCKS] package names still execute code selected by the checkout
+   → the untrusted-checkout workflow remains executable under the new accepted grammar
+   · `packages/cli/clients/cli/lib/resolve-theme.mjs:167` — ``mod = tryLoadModule(`@astryxdesign/theme-${specifier}`, cwd);``
+   confirmed independently by source resolution and marker-writing package probes in two install layouts
+
+### REVIEW
+Thanks — I need to correct my earlier comment. I missed that the public [theme guide](https://github.com/facebook/astryx/wiki/Theming-Infrastructure#cli-theme-config) explicitly tells builders to use `"astryx": {"theme":"./src/theme.ts"}`. I ran that exact setup against published 0.5.0 and this head: 0.5.0 prints the custom variant; this head drops it and warns, while `astryx doctor` still reports the field as wired when an official theme package is installed.
+
+The field-level check also leaves the trust problem open: a locally installed package named by the checkout executes before and after. Ideally keep documented path support here and make [#5531](https://github.com/facebook/astryx/pull/5531)'s shared opt-in gate cover this resolver too. Could we take that direction—or talk it through in [Discord](https://discord.com/invite/XnsUcFykEP)?
+
+MERGE: hold(documented config break; trust boundary remains incomplete)
+
+### INLINE
+- `.changeset/cli-theme-package-names-only.md:2` — This removes a documented config value, so `patch` understates the migration.
+- `packages/cli/clients/cli/lib/resolve-theme.mjs:139` — The public theme guide still configures `./src/theme.ts`; this guard rejects its exact example.
+
+### EVIDENCE I DID NOT SPEND
+- `component --json` never calls `resolveTheme` on either revision; the PR body's “every invocation” claim is broader than runtime.
+- Repo search found 0 committed `package.json` instances of `astryx.theme`; this limits in-repo impact but does not erase the shipped documented contract.
+- The regex admits names npm rejects for new publication (`foo~bar`, 215 characters) and rejects some legacy package names; no Astryx theme consumer was found in those cases.
