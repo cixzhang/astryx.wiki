@@ -1,0 +1,76 @@
+{
+  "label": "D tab row",
+  "identity": "route",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/vis-3938-d",
+    "expectedSha": "b9e95feb00bd23ddfd44d5f40ddf970dfc90f443",
+    "observedSha": "b9e95feb00bd23ddfd44d5f40ddf970dfc90f443"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 3
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "observed": {
+    "storyExpected": "/packages/cli/assets/templates/pages/detail-page",
+    "storyObserved": null,
+    "routeObserved": "/packages/cli/assets/templates/pages/detail-page",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 3
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 220,
+      "y": 121.984375,
+      "width": 968,
+      "height": 36,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/shots-3938-armd/D-row.png",
+    "bytes": 45304
+  }
+}

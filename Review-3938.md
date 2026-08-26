@@ -1,0 +1,130 @@
+# Review — PR #3938, `feat(tablist): add isFullBleed to bleed a tab bar to container edges`
+
+LOOP VERSION: 1.3.0
+AUDIT RUBRIC: 1.11.1
+AUTHOR CAN PROCEED: yes
+
+Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
+
+| Round | Head | Date | Outcome |
+|---|---|---|---|
+| 1 | `b765a250fe1` | 2026-08-24 | Changes requested — block-axis gating |
+| 2 | `24893c04872` | 2026-08-26 | Changes requested — edge stops do not compensate |
+
+---
+
+## Round 2
+
+### What changed since round 1
+
+Round 1 blocked on the block-axis gating: `:first-child`/`:last-child` matched the
+strip's own parent rather than the padded container, so the rule meant to prevent
+the strip being pulled up was what pulled it up 16px into the metadata row.
+
+The author fixed it in `24893c04872` and fixed it correctly. `isFullBleed` is now
+inline-only, the docblock says so and says why, and the template keeps its
+block-axis dock with an honest comment explaining that no component prop can
+reach the header's padding edge from inside `StackItem > HStack`. **That blocker
+is resolved and is not re-raised.**
+
+### What remains
+
+The strip's box bleeds, but the first and last stops do not pad back in, so
+their labels land 4px short of the container's content inset. Everything else
+on the row — the metadata line above, the section heading below — sits on that
+inset, so the tab labels are the only thing off it.
+
+This is the second half of the prop's own promise. The docblock says the strip
+extends "out to the container's content edges"; the box does, the content does
+not.
+
+### Measurement
+
+Real `detail-page` template rendered by `apps/template-viewer` (which globs
+`packages/cli/assets/templates/**` and renders `page.tsx` itself, with
+`@astryxdesign/core` aliased to source). Not a repro story.
+
+| arm | build | first tab label vs content inset | ghost centre / tab centre |
+|---|---|---|---|
+| A — main today | `58f95421362` | 0.00px | 133.98 / 133.48 (Δ 0.50) |
+| **B — this branch** | `edbc7d8c8ce` | **−4.00px** | 133.98 / 133.48 (Δ 0.50) |
+| D — + block-end rule as well | `b9e95feb00b` | 0.00px | 131.98 / 139.48 (Δ −7.50) |
+| **D2 — + edge-stop compensation only** | `b747a345b03` | **0.00px** | **133.98 / 133.48 (Δ 0.50)** |
+
+![B vs D2](assets/pr-3938/compare-b-d2.png)
+
+D2 is the shape to ask for. D is recorded because it is the trap: adding a
+block-end cancel *as well* double-docks against the template's own
+`marginBottom: -16`, pushing the strip 9px below the divider and the tab centre
+6px down. The inline-only version leaves the block axis bit-identical to main.
+
+An earlier arm that deleted the whole `tabsRow` object and flipped
+`vAlign="center"` to `"end"` lifted the header's ghost panel-toggle 14px out of
+the row (ghost centre 119.98 vs tab centre 133.48). That regression is
+attributable to the block-axis deletion, **not** to `isFullBleed`; it is the
+reason the template's block margins should stay until a `LayoutHeader` docking
+slot exists.
+
+### Receipts
+
+All four frames carry `<shot>.sensors.json`. Identical on every sensor except
+Build:
+
+```
+route=/packages/cli/assets/templates/pages/detail-page
+theme=neutral · mode=light dark · dir=ltr · 1440x1000@3
+media: forcedColors=false reducedMotion=false coarsePointer=false hover=true
+targets=1 · state={tabs:4, active:"Details", ghost:"present"}
+fonts=loaded · runningAnimations=0 · pageErrors=none
+```
+
+Builds: A `58f95421362` · B `edbc7d8c8ce` · D `b9e95feb00b` · D2 `b747a345b03`.
+Surface luminance reads `unknown` on all four — the header paints no background,
+so `expected.surfaceClass` was omitted rather than loosened.
+
+Frames and raw receipts: [`assets/pr-3938/armd/`](assets/pr-3938/armd/).
+Round-1 evidence set (33 frames, isolated repros and full pages):
+[`assets/pr-3938/`](assets/pr-3938/).
+
+RTL measured identically to LTR in every arm.
+
+### Tests
+
+The three added tests assert `className` contains the string `fullBleed`. StyleX
+emits that class from the object's key, so all three pass against an empty style
+object — they cannot fail for the reason they exist. The third is weaker still:
+it asserts only that the class *count* grew.
+
+This is inherited, not invented: `Divider`'s `isFullBleed` test says so in its own
+comment (`// we verify component renders without error`). Worth not copying
+forward.
+
+jsdom has no layout, so the geometry belongs in a browser test: set
+`--container-padding-inline-start` on a wrapper, assert the strip's box escapes it
+and the first stop's label lands back on it.
+
+### Also noted
+
+- Dropping `marginInline: -12` moves the ghost panel-toggle inline as well:
+  `ghost_box_end_inset` −12 → 0. It now lands on the content inset like
+  everything else. An improvement, but a visible change to that button, and it
+  should be called out rather than discovered.
+- The template moved on main: `packages/cli/templates/` →
+  `packages/cli/assets/templates/`. The branch is ~904 commits behind, so the
+  rebase will not apply cleanly here.
+- Unrelated formatting churn in the template diff (`Icon`, `MetadataListItem`,
+  `Collapsible` re-wrapped). Harmless, but it is noise in a review.
+- Not this PR's: `TabList` renders no `tablist`/`tab` roles at all — plain `nav`
+  plus buttons. Separate issue.
+
+### Ask
+
+1. Keep the prop and the name. Both are right.
+2. Add the edge-stop compensation, inline only — the first and last stops pad
+   back in by the amount the box bled out, clamped so a stop never insets less
+   than its normal padding.
+3. Do **not** add a block-end rule. Arm D shows what it costs.
+4. Leave `marginBottom: -16` / `marginTop: 12` and `vAlign="center"` in the
+   template exactly as they are now.
+5. Replace the three class-name tests with browser geometry assertions.
+6. Rebase.

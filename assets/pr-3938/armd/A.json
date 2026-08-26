@@ -1,0 +1,19 @@
+{
+  "pad": "16/16",
+  "padBlockEnd": 16,
+  "containerPadInlineStart": "16px",
+  "containerPadBlockEnd": "16px",
+  "edgeInsetStart": "(unset)",
+  "firstTabPadStart": "12px",
+  "navMarginBlockEnd": "0px",
+  "navMarginInlineStart": "0px",
+  "box_start": 4,
+  "label_start": 0,
+  "ghost_midY_from_header_top": 133.98,
+  "tab_midY_from_header_top": 133.48,
+  "ghost_box_end_inset": -12,
+  "strip_above_divider": 1,
+  "header_height": 152.98,
+  "arm": "A",
+  "sha": "58f95421362527e586c078b9377b1fcab2274910"
+}
