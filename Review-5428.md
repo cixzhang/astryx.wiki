@@ -142,8 +142,6 @@ the error default and the only state where "no dismiss" is permanent.
    paragraph. Escape in the transport stays its own PR, as he proposed.
 2. [not blocking] the landmark change is a behaviour change to shipped Toast for
    every app, no opt-in, under a renderToast title      · :500
-3. [not blocking] the PR body links an internal URL on a public repo — a squash
-   merge copies the body into permanent history
 4. [not blocking] a custom surface silently loses the per-toast role/aria-live
    that Astryx's card carries, and the body states the opposite in as many
    words                        · Toast.tsx:146-148 vs ToastViewport.tsx:136
@@ -170,10 +168,8 @@ and the dropped role are a11y-tree facts, measured rather than photographed.
 >
 > *(frames embedded — your renderer vs Astryx's card, same toast)*
 >
-> Two smaller ones. The landmark fix is a behaviour change to shipped Toast
-> under a `renderToast` title — send it on its own and it lands today. And the
-> POC link in the description is an internal URL; please drop it, the repo is
-> public.
+> The landmark fix is a behaviour change to shipped Toast under a
+> `renderToast` title — send it on its own and it lands today.
 >
 > Escape in the transport is the durable fix and I agree it's its own PR. Your
 > own agents asked for a dev-mode error rather than a paragraph, and I'd take
@@ -198,7 +194,7 @@ than warned about, the ask becomes holding `renderToast` for the Escape PR.
   anchors written rather than opened — `types.ts:865` and `useToastTimer.ts:1003`
   on 92- and 129-line files. An R18d sentence that contradicted its own
   arithmetic one line earlier. **And two findings missed entirely, neither
-  needing any measurement: the dropped `role="status"` and the internal URL.**
+  needing any measurement: the dropped `role="status"`.**
 - **Gate 2 → 3.** STEP 7b — the closing line was the concession ("Escape is its
   own PR") rather than the ask, so the author reads the hazard as deferred; the
   two sentences are swapped. The dep-chain sentence had overcorrected into the

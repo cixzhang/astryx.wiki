@@ -275,12 +275,19 @@ post, request-changes stays the last permission it earns — an approve that sho
 have been a block costs a review round, a block that should have been an approve
 can cost a fortnight.
 
-### R2d — Nothing internal in a public comment
-`facebook/astryx` is public. A draft containing an internal link, tracker id or
-identifier is a FAIL: no internal tracker links or issue ids, no
-internal URLs or code-review numbers, no usernames or internal wiki paths.
-Internal precedent is cited as "an internal adopter" or "the internal twin",
-never linked. Nine PR bodies had to be scrubbed of `Knot:` lines after the fact.
+### R2d — Nothing internal in a public comment or public review record
+`facebook/astryx` and both GitHub wikis are public. A draft or record that copies,
+quotes, identifies, or repeats an internal link, tracker id, hostname, machine
+identifier, tool output, username, internal team, or private context is a FAIL.
+
+**A private leak found in a PR is reported only to Cindy in the private
+agentcloud conversation.** Do not mention the leak in the public review and do
+not copy it into the public review presentation—the review itself would expose
+it again. Cindy owns the private cleanup path.
+
+Internal precedent may be cited only as "an internal adopter" or "the internal
+twin", with no link or identifier, when the precedent itself is not the leaked
+material.
 
 ### R1g-principle — Think through the FULL experience, both audiences
 
