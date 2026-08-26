@@ -71,7 +71,10 @@ Confirmed three ways: reverting the line in the same session; the cost tracking 
 ## Round 6 — re-review 2026-08-26
 
 **Versions:** Review Loop 1.4.0 · Component Audit Rubric 1.12
-**Lane:** full · **Head:** `42ae22fca045bef8627f833f78957a34967e0a6a` · **Verdict: approve**
+**Lane:** full · **Head:** `42ae22fca045bef8627f833f78957a34967e0a6a` · **Verdict: needs human**
+
+Nothing blocks and nothing was posted. The one live ask is met and driven; the hold is on a
+question of ours, not of the author's.
 
 `freddymeta` pushed the one-parent fix at 05:15:15Z, 28 minutes after our changes-requested at
 04:47:35Z. This round reviews that commit and reconciles everything older against it.
@@ -148,24 +151,35 @@ No new target. Four public vars on the existing one:
 
 Documented in `en` and `zh`, all four, both blocks.
 
-### Ossification — the premise the last three rounds carried is retired
+### Ossification — and the near-miss that changed this round's verdict
 
-Rounds 3, 4 and 5 all treated the colour pair as *the system's first public per-component paint
-override*. **At this head, against this `main`, that is no longer true.**
+Rounds 3, 4 and 5 treated the colour pair as *the system's first public per-component paint
+override*. `git grep` over every `.doc.mjs` on `origin/main` returns five per-component public
+vars: `--button-focus-offset`, `--button-icon-only-aspect`, `--tree-list-indent`,
+`--tree-list-row-gap` — and `--selectable-card-ring-color`, which merged in
+[#5551](https://github.com/facebook/astryx/pull/5551) at 07:10 PT today, two and a half hours
+after our last review, with the identical argument in its doc: *"no token the component could
+pick is guaranteed to contrast with a fill it cannot know."*
 
-`git grep` over every `.doc.mjs` on `origin/main` returns five per-component public vars:
-`--button-focus-offset`, `--button-icon-only-aspect`, `--tree-list-indent`, `--tree-list-row-gap`
-— and `--selectable-card-ring-color`, which merged in
-[#5551](https://github.com/facebook/astryx/pull/5551) at **07:10 PT today**, two and a half hours
-after our last review. It is public, documented at `SelectableCard.doc.mjs:41`, declared at
-`SelectableCard.tsx:61`, and sits on the same `VARS_WITHOUT_DERIVED_MAPPING` list for the same
-reason the Spinner four do. Its doc sentence is the identical argument: *"no token the component
-could pick is guaranteed to contrast with a fill it cannot know."*
+**This round's first draft closed the escalation on that citation. That was wrong, and the critic
+pass caught it.** R22's test is *are the other members merged* — but merged means the system took
+the concept only if a **human** took it, and on `#5551` nobody did:
 
-So the geometry pair matches four landed members and the colour pair matches one. Both are new
-instances of an existing idea rather than a new concept, and they pass on citation. **This is a
-correction of fact, not a ruling** — the direction the author already has is unchanged and
-nothing is reopened.
+```
+gh api repos/facebook/astryx/pulls/5551 → user: cixzhang · merged_by: cixzhang · reviews: 0
+   sole substantive comment, 11:58:36Z, signed "[Reviewed by Robohands]"
+```
+
+Loop-authored, loop-reviewed, loop-merged. Citing it to retire an escalation this page files as
+*"**Cindy's**, still open"* is the loop laundering its own decision. Worse, that `#5551` comment
+argues *against* an explicit paint var — *"`currentColor` gets there for free"* — which is the
+argument this loop made on #5214 at 01:32 on 25 Aug and reversed at 03:40 with *"Keep all four
+vars."* Both positions are live on two PRs on the same day. That is not a class; it is one unmade
+decision showing up twice.
+
+So the **geometry pair passes on citation** — four landed members, none of them ours in this
+sense — and the **colour pair does not**. The question goes over as one line with a
+recommendation attached, and nothing is reopened with the author.
 
 ### Breaking
 
@@ -270,7 +284,13 @@ shipped surface. Not low-risk, and it does not merge unattended.
 
 ### Judgement
 
-approve
+needs human — nothing BLOCKS; one slot is `[Needs human judgement]`. Nothing posted.
+
+**Judgement needed: API — a public per-component *paint* var, first of its kind with a human in
+the loop.** What we would decide: keep all four. `currentColor` resolves against a host cascade a
+theme author does not control, six of our own input hosts set no `color`, and the author has
+already built to the direction he was given; reversing now would be the fourth reversal on this
+PR. Recommendation recorded, not exercised.
 
 ```
 1. [not blocking] the branch will not merge
@@ -287,24 +307,41 @@ request-changes.
 **GOAL: met** — the stated problem was registration landing at first mount. Driven on both arms:
 `""` before, `"0px"` after, with zero spinners in the DOM.
 
-**AUTHOR CAN PROCEED: yes** — merge `main` and keep both sides of the appended list. Acceptance:
-`mergeable` returns to clean and `test` stays green. No decision was withheld from him.
+**AUTHOR CAN PROCEED: yes** — and this is the case that field exists to separate. The verdict is
+`needs human`, but the question is about our own precedent chain, not about him: he was told on
+2026-08-25 03:40 to keep all four vars, he built to that, and nothing here reopens it. His next
+step chooses nothing — merge `main`, keep both sides of the appended list. Acceptance:
+`mergeable` returns to clean and `test` stays green.
 
 **WORST OUTCOME:** *"A spinner is the loading indicator, so that lands on a page that is already
 rendered, with someone already waiting"* — our own round-4 sentence, and it no longer describes
 the code at this head. No slot contains a sentence about a user or builder being harmed.
 
-**Judgement needed: none.** Both var pairs match landed members; the class is established by
-citation rather than settled by taste.
+**Visual evidence** carries `note` rather than `clear`: every sensor passed, but the image
+viewer returned metadata only for every PNG, so the frames were read as per-pixel luminance maps
+instead of opened. The evidence holds; the mechanism did not.
 
-### The review, as drafted
+### The review, as drafted — HELD, not posted
 
 > Thanks — module scope is it: registration lands at import with no spinner mounted, and defaults
-> are pixel-identical. Needs a merge with main; #5551 touched the same list.
+> render identically. Needs a merge with main; #5551 touched the same list.
 >
 > [Reviewed by Robohands]
 
-27 words. Collaborator bucket, so no Discord clause and no full-review link.
+27 words. Collaborator bucket, so no Discord clause and no full-review link. "render identically"
+rather than "pixel-identical": the frames are not byte-identical and an author who re-runs gets a
+non-zero number — what is identical is the render, proved by the state sensor and by the delta
+sitting under the same-arm control.
+
+### What the critic pass changed
+
+One independent code-blind pass. Its central finding stood and moved the verdict from **approve**
+to **needs human**: the draft had retired the escalation by citing a landed member without asking
+who landed it. Also accepted — WORST OUTCOME had claimed no slot described builder harm while
+Impact described it; Visual went to `note`; frames, receipts, the arm diff and the pixel-diff
+command moved out of `/tmp` and were banked with a README; the "no shipped theme sets these"
+claim was anchored with a grep across all eight theme packages; and two rule mis-cites were
+fixed. No finding of the critic's was rejected.
 
 ### What changed before posting
 

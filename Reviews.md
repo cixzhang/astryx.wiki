@@ -33,7 +33,7 @@ a debt register.
 | [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | request-changes + human architecture | loop 1.0.0 | open |
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
-| [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | approve (drafted, round 6) | full 22m · loop 1.4.0 · 6 rounds | open |
+| [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | needs human (round 6, not posted) | full 31m · loop 1.4.0 · 6 rounds | open |
 | [#5385](Review-5385) feat(core): minQueryLength | freddymeta | request-changes (re-review) | current loop | open |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
 | [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
