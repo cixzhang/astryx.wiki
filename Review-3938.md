@@ -613,7 +613,7 @@ its error: the remedy it implied needs one.
 
 > Thanks — the inline half is right, and the strip compensation holds for hug/fill, RTL and a trailing `TabMenu`.
 >
-> An apology first: round 2a asked you to keep `marginTop: 12` and `marginBottom: -16`. That was our mistake — the ruling behind #2622 says the template must need no hand-written CSS at all. You built what we asked for.
+> An apology first: round 2a asked you to keep `marginTop: 12` and `marginBottom: -16`. That was our mistake — the ruling behind [#2622](https://github.com/facebook/astryx/issues/2622) says the template must need no hand-written CSS at all. You built what we asked for.
 >
 > `-16` only cancels a 16px padding by coincidence. At `padding={6}` the underline lands 7px off the divider:
 >
