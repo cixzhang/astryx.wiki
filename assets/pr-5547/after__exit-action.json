@@ -1,0 +1,31 @@
+{
+  "expectedOverflow": "clip",
+  "observedOverflow": "clip",
+  "clipMargin": "32px",
+  "wrapperHeight": 11.9375,
+  "innerRect": {
+    "top": 492.0625,
+    "bottom": 494.796875,
+    "height": 2.734375
+  },
+  "undoRect": {
+    "top": 497.89990234375,
+    "bottom": 525.89990234375,
+    "height": 28
+  },
+  "toastOpacity": 0.229674,
+  "point": {
+    "x": 806.3046875,
+    "y": 511.89990234375
+  },
+  "pointInsideInner": false,
+  "hitTag": "SPAN",
+  "hitLabel": null,
+  "hitText": "Undo",
+  "hitIsUndo": true,
+  "undoConsoleFired": true,
+  "consoleMessages": [
+    "log: Undo!"
+  ],
+  "pageErrors": []
+}

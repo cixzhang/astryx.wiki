@@ -1,0 +1,29 @@
+{
+  "expectedOverflow": "clip",
+  "observedOverflow": "clip",
+  "clipMargin": "0px",
+  "wrapperHeight": 11.4375,
+  "innerRect": {
+    "top": 492.5625,
+    "bottom": 495.078125,
+    "height": 2.515625
+  },
+  "undoRect": {
+    "top": 498.3230285644531,
+    "bottom": 526.3230590820312,
+    "height": 28.000030517578125
+  },
+  "toastOpacity": 0.220067,
+  "point": {
+    "x": 806.3046875,
+    "y": 512.3230438232422
+  },
+  "pointInsideInner": false,
+  "hitTag": "HTML",
+  "hitLabel": null,
+  "hitText": "With button\nWith link\nItem deleted\nUndo\nItem deleted",
+  "hitIsUndo": false,
+  "undoConsoleFired": false,
+  "consoleMessages": [],
+  "pageErrors": []
+}

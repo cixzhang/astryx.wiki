@@ -1,0 +1,146 @@
+{
+  "engine": "webkit",
+  "browserVersion": "26.5",
+  "story": "core-toast--default",
+  "globals": {
+    "astryxTheme": "neutral",
+    "colorMode": "light",
+    "direction": "ltr"
+  },
+  "toast": {
+    "left": 484,
+    "top": 452,
+    "right": 884,
+    "bottom": 504,
+    "width": 400,
+    "height": 52
+  },
+  "overflow": "clip",
+  "clipMargin": "unsupported",
+  "cssSupportsClipMargin": false,
+  "shadow": "oklch(0 0 0 / 0.05) 0px 2px 4px 0px, oklch(0 0 0 / 0.1) 0px 4px 12px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 1px inset",
+  "rowsBelowCard": [
+    {
+      "offset": 1,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 2,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 3,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 4,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 5,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 6,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 7,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 8,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 9,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 10,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 11,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 12,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 13,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 14,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 15,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    }
+  ],
+  "nonWhiteRows": 0,
+  "pageErrors": []
+}

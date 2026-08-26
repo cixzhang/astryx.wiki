@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**120 PRs · 98 reviews posted, 24 drafted**
+**121 PRs · 98 reviews posted, 25 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5547](Review-5547) fix(Toast): the card's shadow is no longer clipped away | freddymeta | request-changes (drafted, no public action) | full 42m · loop 1.4.1 · 1 critic pass | open |
 | [#5570](Review-5570) Storybook: add the missing Probe Theme all-axes page | cixzhang | approve with three nits ([posted](https://github.com/facebook/astryx/pull/5570#pullrequestreview-5035548557)) | full 35m · loop 1.4.1 · 2 critic passes · 1 fix round | merged |
 | [#5516](Review-5516) fix(core): ensure pressed overlays override hover | jiunshinn | approve (critic-confirmed; drafted, not posted) | full 47m · loop 1.4.1 · 1 critic pass | open |
 | [#5545](Review-5545) fix(docsite): server-render the gallery previews above the fold | imdreamrunner | approve with two nits (drafted, not posted) | full 36m · loop 1.4.0 · 1 critic pass | merged |
