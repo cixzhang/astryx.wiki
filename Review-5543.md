@@ -85,11 +85,36 @@ No effects, listeners, observers, layout reads, or runtime JavaScript width chec
 Manual Chromium frames were required because the acceptance claim is rendered width-dependent behavior and no build/test/visual workflow ran on this conflicting head.
 
 - 756px → mobile tier value; 757px → next partition value.
-- The previous inheritance defect reproduces before `f3e521e0` and is fixed at this head.
 - Equal-value explicit pin: 14px outside tiers at 800px, incorrectly regenerated to 16px inside the mobile tier at 600px.
 - Distinct 2rem pin remains 32px in both controls.
 
-Every capture was SHA-pinned and recorded viewport, DPR, theme, color mode, direction, media, target count, semantic state, geometry, font load, and page errors.
+#### Receipt table
+
+| Sensor | Boundary 756 | Boundary 757 | Pin 600 | Pin 800 |
+|---|---|---|---|---|
+| Build | `f3e521e068f597e80222a94dac949c00cc0445f0` | same | same | same |
+| Receipt | [`JSON`](assets/pr-5543/round-2/boundary-756.sensors.json) | [`JSON`](assets/pr-5543/round-2/boundary-757.sensors.json) | [`JSON`](assets/pr-5543/round-2/pin-600.sensors.json) | [`JSON`](assets/pr-5543/round-2/pin-800.sensors.json) |
+| Viewport / DPR | 756×300 @1 | 757×300 @1 | 600×220 @1 | 800×220 @1 |
+| Theme / mode / direction | `tiered` / light / LTR | same | `pin-differs` / light / LTR | same |
+| Media | forced-colors off; reduced-motion off; fine pointer; hover | same | same | same |
+| Targets | 1 | 1 | 2 | 2 |
+| State | accent red | accent green | distinct pin 32px; equal-value pin 16px; pin kept false | distinct pin 32px; equal-value pin 14px; pin kept true |
+| Settled / errors | fonts loaded; 0 animations; no page error | same | same | same |
+| Exact arm diff | [`empty`](assets/pr-5543/round-2/boundary-756-to-757.diff) — same head, viewport only | same pair | [`empty`](assets/pr-5543/round-2/pin-600-to-800.diff) — same head, viewport only | same pair |
+
+Every capture was SHA-pinned and recorded viewport, DPR, theme, color mode, direction, media, target count, semantic state, geometry, font load, and page errors. The complete portable receipt and image hashes are in the [asset README](assets/pr-5543/round-2/README).
+
+#### Boundary pair
+
+| 756px — mobile tier | 757px — next partition |
+|---|---|
+| ![At 756px the responsive theme uses the red mobile-tier accent](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-2/boundary-756.png) | ![At 757px the responsive theme uses the green next-partition accent](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-2/boundary-757.png) |
+
+#### Explicit-pin pair
+
+| 600px — inside mobile tier | 800px — outside tiers, control |
+|---|---|
+| ![Inside the mobile tier the equal-value pin incorrectly becomes 16px while the distinct pin remains 32px](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-2/pin-600.png) | ![Outside tiers the equal-value pin remains 14px and the distinct pin remains 32px](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-2/pin-800.png) |
 
 ### A11y and i18n
 
@@ -149,4 +174,4 @@ Seven critic passes ran. Gate 4's first pass fixed the causal anchor, added fram
 
 ### What changed before posting
 
-Nothing was posted. This run made no GitHub review, comment, code push, merge, auto-merge, workflow approval, or asset publication.
+Nothing was posted to the PR. This run made no GitHub review, comment, code push, merge, auto-merge, or workflow approval. The four decisive frames, portable sensor receipts, and exact empty arm diffs were published only to this fork-wiki record under `assets/pr-5543/round-2/`.

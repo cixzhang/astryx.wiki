@@ -1,0 +1,76 @@
+{
+  "label": "after \u00b7 pinned --font-size-base \u00b7 800px (outside every tier \u2014 the control)",
+  "identity": "route",
+  "build": {
+    "root": "f3e521e068f597e80222a94dac949c00cc0445f0",
+    "expectedSha": "f3e521e068f597e80222a94dac949c00cc0445f0",
+    "observedSha": "f3e521e068f597e80222a94dac949c00cc0445f0"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "pin-differs",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 800,
+      "height": 220,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 2,
+    "state": {
+      "differs": "32px",
+      "equals": "14px",
+      "equalsKeptItsPin": true
+    }
+  },
+  "observed": {
+    "storyExpected": "pin.html",
+    "storyObserved": null,
+    "routeObserved": "pin.html",
+    "globals": {},
+    "themeAttr": "pin-differs",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 800,
+      "height": 220,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 2,
+    "visible": true,
+    "box": {
+      "x": 39,
+      "y": 66.796875,
+      "width": 334,
+      "height": 41.59375,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "differs": "32px",
+      "equals": "14px",
+      "equalsKeptItsPin": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5543/round-2/pin-800.png",
+    "bytes": 13553
+  }
+}

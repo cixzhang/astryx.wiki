@@ -1,0 +1,72 @@
+{
+  "label": "after \u00b7 width partition at 756px",
+  "identity": "route",
+  "build": {
+    "root": "f3e521e068f597e80222a94dac949c00cc0445f0",
+    "expectedSha": "f3e521e068f597e80222a94dac949c00cc0445f0",
+    "observedSha": "f3e521e068f597e80222a94dac949c00cc0445f0"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "tiered",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 756,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "baseAccent": "rgb(255, 0, 0)"
+    }
+  },
+  "observed": {
+    "storyExpected": "boundary.html",
+    "storyObserved": null,
+    "routeObserved": "boundary.html",
+    "globals": {},
+    "themeAttr": "tiered",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 756,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 24,
+      "y": 24,
+      "width": 708,
+      "height": 142,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "baseAccent": "rgb(255, 0, 0)"
+    }
+  },
+  "image": {
+    "path": "assets/pr-5543/round-2/boundary-756.png",
+    "bytes": 3650
+  }
+}
