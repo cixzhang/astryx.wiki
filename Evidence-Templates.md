@@ -86,6 +86,38 @@ is a tautology and earns no evidence.
 
 Before/after pairs must have matching receipts for story, theme, mode, direction, viewport/media and state. **Only Build may differ.** If another sensor differs, the pair is not a comparison.
 
+### Experimental arms must state the exact delta
+
+A valid receipt proves which build rendered; it does not prove that two builds
+differ only in the change being tested. For every hand-built/mutated arm, emit:
+
+```text
+ARM: <label>
+BASE: <commit/worktree>
+DELTA: <exact files + hunks/declarations changed from base>
+UNRELATED DELTA: none | <list>
+```
+
+Bank the arm diff beside the receipts (`<arm>.diff`) and inspect it before
+interpreting pixels. A bundled declaration, removed margin, changed alignment,
+or extra state invalidates attribution even when every screenshot sensor passes.
+Checked-out parent/head pairs may use the reviewed PR diff; mutation/spike arms
+always need their own delta.
+
+### Never change expected values to make a sensor pass
+
+Sensor expectations come from the intended contract **before** observing the
+page. A failure is evidence: inspect the DOM/state or fix the capture. Do not
+copy the observed value into `expected`, derive `targetCount` from the page, or
+weaken the selector until it passes.
+
+State sensors use semantic/user-observable values: role/name/ARIA/value,
+`innerText`, or an accessibility query. Avoid `textContent`: components may
+render `aria-hidden` sizer/measurement copies (`DetailsDetails`) that a user and
+AT perceive once. When the DOM contains intentional duplicates, the state
+receipt records the accessible value and separately records the expected DOM
+shape if that shape matters.
+
 Fail closed:
 
 - unknown Storybook globals are ignored silently, so assert their rendered effect

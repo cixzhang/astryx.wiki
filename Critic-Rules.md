@@ -4406,6 +4406,18 @@ sensor except Build, or when the state sensor is generic** (`#storybook-root *`,
 it. Byte-identical light/dark images are a sensor failure unless the draft proves
 identical output is the expected contract.
 
+For every hand-built or mutated arm, require an inspected `<arm>.diff` stating
+the exact delta and any unrelated changes. A correct SHA proves identity, not
+that the experiment changed one variable; an unrecorded extra declaration
+invalidates attribution even when every screenshot sensor passes.
+
+**FAIL expectation laundering:** expected values are written from the contract
+before observing the page. The reviewer may not copy an observed target count,
+text, geometry, theme or state back into `expected` to make a failed sensor pass.
+Investigate the mismatch. State sensors use accessible role/name/ARIA/value or
+`innerText`; `textContent` is invalid when hidden sizer/measurement copies may
+exist.
+
 A failed sensor makes VISUAL EVIDENCE `not looked at`, never `clear`. The
 reviewer must recapture rather than explain why the pixels are probably right.
 
