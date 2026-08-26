@@ -83,6 +83,22 @@ Surface luminance reads `unknown` on all four — the header paints no backgroun
 so `expected.surfaceClass` was omitted rather than loosened.
 
 Frames and raw receipts: [`assets/pr-3938/armd/`](assets/pr-3938/armd/).
+
+**Arm isolation.** A receipt proves a frame is of the surface and conditions it
+claims; it does not prove the build is the change it claims. Arms D and D2 were
+hand-built, so the exact diffs are recorded beside the frames:
+[`A-to-B.diff`](assets/pr-3938/armd/A-to-B.diff),
+[`B-to-D2.diff`](assets/pr-3938/armd/B-to-D2.diff),
+[`D2-to-D.diff`](assets/pr-3938/armd/D2-to-D.diff).
+
+B→D2 is functionally three things and nothing else: `TabList` publishes
+`--_tab-edge-inset-{start,end}` from the container padding, clamped
+`max(…, --spacing-2)`; `Tab` and `TabMenu` consume them at `:first-child` /
+`:last-child`. The rest of that diff is comment churn from the two arms having
+been cut from different bases — inert, and inspected to confirm it.
+
+D2→D adds exactly one rule, `fullBleedBlockEnd`. That is the whole cost of the
+6px push in arm D.
 Round-1 evidence set (33 frames, isolated repros and full pages):
 [`assets/pr-3938/`](assets/pr-3938/).
 
@@ -122,7 +138,10 @@ and the first stop's label lands back on it.
 1. Keep the prop and the name. Both are right.
 2. Add the edge-stop compensation, inline only — the first and last stops pad
    back in by the amount the box bled out, clamped so a stop never insets less
-   than its normal padding.
+   than its normal padding. This is three files, not one: `TabList` publishes
+   the amount, and **both** `Tab` and `TabMenu` consume it. In this template the
+   last stop is the `TabMenu` ("More ⌄"), so the end edge does not move without
+   it.
 3. Do **not** add a block-end rule. Arm D shows what it costs.
 4. Leave `marginBottom: -16` / `marginTop: 12` and `vAlign="center"` in the
    template exactly as they are now.
