@@ -225,41 +225,53 @@ the design answer is.*
 
 **4. `isFullBleed` on TabList — ANSWERED 2026-08-25.**
 
-> *"I don't want breaking the current default behavior. We can add a new prop
-> that works with container padding."* — Cindy
+**On a component with content of its own, `isFullBleed` does BOTH halves.**
 
-**`isFullBleed` means box-at-the-edge, and keeps meaning that.** It cancels the
-container's padding with negative margins, exactly as `Divider.isFullBleed`
-does, and it takes on nothing else. [#3938](https://github.com/facebook/astryx/pull/3938)
-ships as written.
+> *"I don't want breaking the current default behavior."* … *"The template
+> shouldn't need extra css if we're adding the prop — that's the whole point of
+> adding it."* … *"Yeah that seems okay to do both actually."* — Cindy
 
-**Content alignment is a SEPARATE, future prop** — the thing `Table` does with
-`containerEdgeStyles` (`table.stylex.ts:73`), padding its first and last cells
-to `max(var(--container-padding-inline-start, …), --spacing-2)` so cell text
-lands on the container's content inset. Whoever needs a tab strip both bled and
-aligned gets a second opt-in prop; they do not get it silently folded into this
-one.
+The two halves, and why one is not enough:
 
-**Consequences, applied:**
-- The `detail-page` template keeps its current alignment — the
-  `marginInline: -12` hunk comes back out of the PR. Removing it moved the tab
-  labels 4px outside the content column, measured, in the template the PR ships
-  as its own proof. That is the "breaking the current default behavior" the
-  ruling refuses.
-- `isFullBleed` does **not** grow a second responsibility, so the next reader
-  learns one meaning per prop.
-- The 4px case is not lost: it becomes the motivating consumer for the new prop
-  whenever someone needs it.
+| | what it does | computed from |
+|---|---|---|
+| **bleed** | pulls the box out through the container's padding so the strip spans edge to edge — this is what makes the active-tab underline meet the header divider | `calc(-1 * var(--container-padding-inline-start/end))` |
+| **compensate** | pads the first and last tab back in by that same amount, so the *label* lands on the container's content inset | `max(var(--container-padding-inline-start, <fallback>), --spacing-2)` — Table's `containerEdgeStyles`, `table.stylex.ts:73` |
 
-**The standing rule this establishes:** *bleeding the box and aligning the
-content are different amounts and get different props.* A prop that cancels a
-container's padding never also compensates a component's own inset.
+They cancel at the box level and do not at the content level. That gap is the
+measured 4px: the box moves 16, the label was already inset 12, so it lands 4px
+past the body text below it.
 
-**And ruling 3 is unpaired from this.** They are different families — bleed
-cancels the container's padding, edge compensation cancels a component's own.
-Treating them as one question is what produced a recommendation to redo #3938
-against a mechanism that structurally cannot see it (`edgeCompensation.stylex.ts`
-needs a direct-child `:has()` opt-in that no Layout container implements).
+**Divider only ever needs the first half** — it is a line, it has no content to
+align. Copying Divider's prop onto a component that has labels gets you half a
+feature, which is exactly what [#3938](https://github.com/facebook/astryx/pull/3938)
+shipped.
+
+**The acceptance test is the template.** `detail-page`'s `tabsRow` must lose ALL
+its hand-written CSS — not shrink, disappear. A template still carrying a
+`style={{marginInline: -12}}` after the prop lands is the prop failing its
+purpose. The `-12` is also a magic number: the container publishes 16, and
+`Section.tsx:66` already shows the right spelling
+(`calc(-1 * var(--container-padding-inline-start, 0px))`).
+
+**Everything is computed from the container system vars.** No hardcoded amount
+anywhere — not in the prop, not in the template. That is what makes it correct
+at any container padding and any density, and it is why the 4px cannot come back.
+
+**Not `--container-padding-*`-blind:** a standalone TabList, where those vars are
+unset, keeps its current geometry via the fallback. Same shape Table uses so a
+standalone table is unchanged.
+
+**Ruling 3 stays unpaired from this.** Different families: bleed cancels the
+*container's* padding; edge compensation cancels a *component's own* inset. #4590
+is the second, and its measurement (12px vs 8px in a Card) is what proved the two
+are not one question.
+
+**Open, for whoever implements it:** `Toolbar` is already a landed member of the
+edge-compensation family (`edgeCompSlot.inset(...)`, four call sites) and its own
+docs show a TabList inside it. The template hand-rolls `<HStack style={tabsRow}>`
+where a Toolbar may already do this. Worth measuring before building the prop —
+if Toolbar solves it, #3938 closes as unnecessary and the template gets simpler.
 
 ---
 
