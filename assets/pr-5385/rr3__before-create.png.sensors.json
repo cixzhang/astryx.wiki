@@ -1,0 +1,77 @@
+{
+  "label": "before \u2014 hasCreate + minQueryLength={3}, query \"QA\"",
+  "identity": "story",
+  "build": {
+    "root": "<local review worktree, redacted>",
+    "expectedSha": "94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10",
+    "observedSha": "94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 520,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "query": "QA",
+      "focused": true,
+      "searchCalls": 0
+    }
+  },
+  "observed": {
+    "storyExpected": "rr-5385--tokenizer-create-gated",
+    "storyObserved": "rr-5385--tokenizer-create-gated",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 520,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 49,
+      "y": 70,
+      "width": 294,
+      "height": 20,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "query": "QA",
+      "focused": true,
+      "searchCalls": 0
+    }
+  },
+  "image": {
+    "path": "assets/pr-5385/rr3__before-create.png",
+    "bytes": 3613
+  },
+  "_note": "Local absolute paths redacted for publication; every sensor value, the expected/observed pair and the build SHA are unmodified."
+}

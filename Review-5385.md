@@ -144,7 +144,9 @@ Frames on `assets/pr-5385` of `cixzhang/astryx`. Probe banked as
 > setIsLoading(false);
 > ```
 >
-> *(before/after frames embedded)*
+> | interrupted mid-search | search allowed to finish |
+> |---|---|
+> | ![stuck](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5385/final__strand-interrupted.png) | ![clean](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5385/final__strand-control-settled.png) |
 >
 > Both at `"Ap"`, after backspacing from four characters mid-search.
 >
@@ -341,12 +343,14 @@ worktree, and its diff was **read hunk by hunk**, not just SHA-checked: 99 lines
 across 2 files, every hunk the Create path, leaving `minQueryLength`,
 `isBelowMinQueryLength`, `setIsLoading(false)` and the ArrowDown gate intact.
 
-| what it shows | frames |
+| before — menu closed, Enter inert | after — `Create "QA"` offered and committable |
 |---|---|
-| `hasCreate` + `minQueryLength={3}`, query `"QA"` — menu closed and Enter inert, vs a highlighted `Create "QA"` row | before/after |
+| ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr3__before-create.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr3__after-create.png) |
 
 Both opened and looked at. The field's box is pixel-identical between them; the
-menu is the only difference.
+menu is the only difference. Published with both sensor receipts and their
+checksums under [`assets/pr-5385/`](assets/pr-5385/README.md); every URL above
+was checked anonymously, without credentials.
 
 ### A11y
 
@@ -408,7 +412,9 @@ so a rename before the next cut costs nothing.
 
 > Thanks — the create fix is right, and derived-not-fetched is the right shape. Drove it at 600ms: `QA` offers `Create "QA"`, Enter commits, the source is never called, and the 3→2 backspace still clears loading.
 >
-> *(before/after frames embedded)*
+> | before | after |
+> |---|---|
+> | ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr3__before-create.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr3__after-create.png) |
 >
 > `"QA"` in both, with `hasCreate` and `minQueryLength={3}`.
 >
@@ -437,8 +443,11 @@ No `[Full review]` link and no Discord clause — collaborator bucket.
 - **A visual sentence with no frame.** Finding 2 read "14 matches now render 11
   rows"; the run is fixed at one decisive pair and that pair belongs to the
   create endpoint. Reworded to the option count actually measured.
-- **The frames were listed by path, not embedded.** Added to the review block,
-  with publication to `assets/pr-5385` on the fork made a condition of posting.
+- **The frames were listed by path, not embedded.** Added to the review block.
+  The critic made publication a posting precondition; that precondition is now
+  discharged — both frames and both receipts are published under
+  `assets/pr-5385/` on this wiki and every embed resolves anonymously, so the
+  review text above is postable as it stands.
 - The runtime-line ratio was estimated; replaced with the measured +144/−30.
 - Three notes tracing to one mechanism collapsed into one finding.
 
