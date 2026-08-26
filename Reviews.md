@@ -24,7 +24,7 @@ a debt register.
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
 | [#5516](Review-5516) fix(core): ensure pressed overlays override hover | jiunshinn | approve (critic-confirmed; drafted, not posted) | full 47m · loop 1.4.1 · 1 critic pass | open |
-| [#5545](Review-5545) fix(docsite): server-render the gallery previews above the fold | imdreamrunner | approve with two nits (drafted, not posted) | full 36m · loop 1.4.1 · 1 critic pass | merged |
+| [#5545](Review-5545) fix(docsite): server-render the gallery previews above the fold | imdreamrunner | approve with two nits (drafted, not posted) | full 36m · loop 1.4.0 · 1 critic pass | merged |
 | [#5567](Review-5567) feat(Collapsible): animate the content reveal, and rewrite the block examples | ernestt | request-changes ([posted](https://github.com/facebook/astryx/pull/5567#pullrequestreview-5035424010)) | full 24m · loop 1.4.1 · 3 critic passes | open |
 | [#5513](Review-5513) fix(core): make BottomSheet text keyboard-scrollable | jiunshinn | request-changes (drafted, not posted) | full 46m · loop 1.4.0 · 3 critic passes | open |
 | [#5515](Review-5515) perf(markdown): bound incremental parsing to stream tail | jiunshinn | request-changes (drafted, not posted) | full 27m · loop 1.4.1 · 2 critic passes | open |

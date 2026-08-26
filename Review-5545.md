@@ -3,10 +3,10 @@
 **imdreamrunner** · MERGED · [view on GitHub](https://github.com/facebook/astryx/pull/5545)
 
 **Head reviewed:** [`7ca2a3d63f75364d86fbd5862fc84695973d5e32`](https://github.com/facebook/astryx/commit/7ca2a3d63f75364d86fbd5862fc84695973d5e32)
-**Versions:** Review Loop 1.4.1 · Component Audit Rubric 1.12
+**Versions:** Review Loop 1.4.0 · Component Audit Rubric 1.12
 **Lane:** full · **Time:** 36 minutes · **Verdict:** approve with two non-blocking notes
 
-The requested 1.4.0 was superseded before gate 1 by 1.4.1; the patch changed execution rules only, not judgement or evidence standards.
+This review began under 1.4.0 at gate 1 and retained that version through its critic pass.
 
 ## Problem
 
