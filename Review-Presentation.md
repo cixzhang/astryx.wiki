@@ -1,280 +1,229 @@
 # Review presentation format
 
-**This is what the loop produces.** The review fills these slots — following the
-rules and the component audit — and the filled document is what the critic passes
-then grade. A gate does not return a critique of it; it returns a **new
-presentation**. `gate-1.md`, `gate-2.md`, and on a hard one `gate-r5`, all under
-`~/astryx/review-artifacts/pr-<NNNN>/`. See [Running It](Running-It) for where
-this sits in the pipeline.
+**This is what the loop produces.** It mirrors the current output contract in
+[Reviewer Brief](Reviewer-Brief); that brief owns the detailed rules and evidence
+standards. A critic pass returns a corrected presentation in this same shape.
 
-Every one is handed to the maintainer in the same slots, in this order. She reads
-dozens of these; the shape has to be identical every time so she never has to
-hunt for where the verdict went.
+The review kit on the M5 is the source of truth:
+`~/astryx/review-loop-kit/review-presentation.md`.
 
-> *"when we do review the important pieces are: what problem, what was solution,
-> did API update and how, any breaking considerations (API, visual, theme),
-> review judgement — please present these to me in a consistent format we
-> remember."*
+## Current slot order
 
----
+**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
+PERFORMANCE & RESOURCES → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → REVIEW →
+TIME.**
+
+Each substantive slot ends with exactly one of:
+
+```text
+VERDICT: clear
+VERDICT: note — <non-blocking fact>
+VERDICT: BLOCKS — <proven defect>
+VERDICT: [Needs human judgement] — <one human-owned decision>
+VERDICT: not looked at — <missing evidence>
+```
+
+A slot verdict is a floor, not a ceiling. JUDGEMENT may promote it after reading
+the body and the combined evidence; it may not silently lower it.
 
 ## The template
 
 ```markdown
-**#<number> — <title>** (<author>, <bucket>)
+### PR
+#<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
 
-**Versions.** Review Loop `<version>` · Component Audit Rubric `<version>`.
-Read both at gate 1; do not infer historical versions from dates.
+### HEAD REVIEWED
+<full SHA>
 
-**Problem.** The **user-facing failure** — a person, doing something, getting a
-worse outcome. *The absence of a mechanism is never a problem*: "we don't expose
-the alignment" is a fact about the code; "an RTL reader sees a column the author
-left-aligned rendered right" is a problem. If it restates as "the library doesn't
-have X", you have written the solution twice. Name the person and what goes wrong
-for them.
+### VERSIONS
+LOOP VERSION: <current Review Loop version>
+AUDIT RUBRIC: <current Component Audit Rubric version>
 
-**Solution.** *(N decisions · ~M runtime lines of T)* An enumerated list, **one
-line per independent DECISION** — not a paragraph, and not one line per file.
-Count judgements about runtime behaviour; stories, docs and tests are how a
-decision is evidenced, not more decisions. **Mark any decision that traces to no
-stated problem** `[NO STATED PROBLEM]` — that test is sharper than the count, and
-it cuts both ways. **Over 2 is a smell and it is a finding before any of the
-individual ones**; at 3 or more the review's first move is to name the split. See
-**R29**.
+### LANE
+LANE: <fast | full>
+WHY: <each fast-lane condition, or the first promotion trigger>
 
-**Impact.** Who the CHANGE reaches once it lands, and what changes for them.
-Everyone on the next release · only apps that opt in · only themes reaching for
-a target · nobody yet. "Invisible until someone opts in" is a real answer.
+### PROBLEM
+<The user-facing failure: a person, doing something, getting a worse outcome.
+If this is preventative or maintainer-facing work, say so directly.>
 
-**API.** One line per change, with the signature — never a summary:
-`+ Step.indicator?: StepIndicatorPreset | ReactNode = 'auto' (public, core barrel)`.
-`+` added · `-` removed · `~` changed. Say whether each is genuinely reachable
-from the barrel. Or "no API change".
+VERDICT: <...>
 
-**Usage.** *(only when API is not "none")* The smallest snippet showing someone
-actually using it, taken from the PR's own docs, stories or `.doc.mjs` — under
-~10 lines, the new surface actually read and not merely passed. **A call site
-that does not change next to behaviour that does is the loudest thing this slot
-can show**: unchanged snippet, different meaning, is new surface in everything
-but the signature. See **R1g** exception 2.
+### SOLUTION
+<In 2–4 plain sentences: what notices the situation, what changes, where the
+responsibility lives, and why that solves the stated problem. Do not use file,
+hook, or variable names.>
 
-**Theme targets.** Same treatment, naming the element each points at:
-`+ selector-option-row → the <li> wrapping each option`. Or "no new theme targets".
+SOLUTION (<N> decisions · ~<runtime lines> of <total lines>)
+1. <independent runtime decision and the problem it serves>
+2. <decision> [NO STATED PROBLEM, when applicable]
 
-**Ossification.** *(only when either of the two above is not "none")* Which class
-of problems does this serve, and who else is in that class?
+VERDICT: <...>
 
-**Breaking.** API: … · Visual: … · Theme: … — anything not "no" must appear in
-Judgement, as a finding or as one line saying why not. Test the far side of any
-`max()`/`min()`/`clamp()`/new default: a bound is invisible at the default value.
+### ARCHITECTURE
+OWNER: <component or primitive that owns the concept>
+TIER 1: <applicable shared systems and reused APIs, or none>
+TIER 2: <size / semantic icons-indicators / status, or none>
+SEAMS: <wrappers / portals / slots / render props / custom surfaces to preserve>
+BEHAVIOR UNIT: <inline | useNamedHook | pure utility> — <why it is testable>
 
-**Performance.** Render · Listeners · Layout · Bundle — or "nothing".
+| seam | driven result |
+|---|---|
+| <documented composition seam> | <works / fails + evidence> |
 
-**Visual evidence.** The frames, one line each — what it shows, before/after or
-after-only, the path. Or one line saying why there are none. Never empty, and
-never the author's own screenshots: those are the claim under review. Capture
-them with the [Measurement Harness](Measurement-Harness); the table formats for
-a layout, API or behavior evidence comment are on
-[Evidence Templates](Evidence-Templates).
+<Does the implementation live with its owner and survive every documented seam?
+Name reuse, React/DOM ownership, behavior-unit, or extension-mechanism findings.>
 
-**Risk class.** low-risk | needs judgement — low-risk means *all four*: no new
-API surface, no behavior regression, no performance regression, nothing grew.
+VERDICT: <...>
 
-**Judgement: <verdict>** — then one numbered entry per finding, each with a `→`
-consequence and an anchor. A finding whose arrow you cannot write is not a
-finding.
+### IMPACT
+<Who the change reaches and what that person sees, hears, or can no longer do.
+Name any newly visible gap in a sibling or paired surface.>
 
----
-<the review comment, quoted, ready to post>
----
+VERDICT: <...>
 
-<inlines, if any: `file:line` — ≤20 words each>
+### API
+<If changed, begin with the smallest real call site from a story, doc, or test.
+Otherwise: no API change.>
 
-**Time.** total, then where it went — setup · reading · measuring · writing ·
-**waste**. Minutes, not ranges. Say whether warm main was reused and count the
-re-measures. `waste` is the line the whole slot exists for. See **R20**.
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+/-/~` | `<exact signature, optionality, default>` | <barrel/internal> | <landed siblings or none> | <en+zh/en only/missing> | <ok/finding/Needs human> |
+
+OSSIFICATION: <For every changed line: class or single case; nearest existing
+mechanism; cost of being wrong. A genuinely new concept needs human judgement.>
+
+VERDICT: <...>
+
+### THEMING
+<Enumerate changed targets, tokens, variables, and style contracts. Name the
+painting element for each target. Verify `<component-kebab>-<part>`, stability,
+documentation, token use, and whether an old target has shipped. Otherwise: no
+theming change.>
+
+VERDICT: <...>
+
+### BREAKING
+BEHAVIOR: <changed reachable states/defaults/conditionals, or evidenced no>
+API: <yes/no + evidence>
+VISUAL: <yes/no + evidence, including constrained-neighbor checks for growth>
+THEME: <yes/no + evidence>
+
+VERDICT: <...>
+
+### PERFORMANCE & RESOURCES
+EFFECTS: <enumerate every added/kept/moved Effect with deps and cost, or zero>
+RENDER: <measured delta or no reachable change>
+LISTENERS/OBSERVERS: <lifetime and cleanup>
+LAYOUT: <reads/writes/reflow/compositor evidence>
+BUNDLE: <dependency or size delta>
+
+<Any degradation claim includes before/after counts, multiple realistic N values,
+one reproducible harness, and who pays. Otherwise say not looked at.>
+
+VERDICT: <...>
+
+### VISUAL EVIDENCE
+VISUAL CHECK: <manual frames required | visual gate sufficient | not applicable>
+WHY: <evidence-based obligation decision>
+
+| what it proves | frames or exact-head gate | sensor receipt |
+|---|---|---|
+| <one finding pair> | <before/after paths> | <receipt paths> |
+| <control/far-side pair, only if needed> | <paths> | <receipt paths> |
+
+<Receipts prove build SHA, story/route, theme, color mode, direction,
+viewport/DPR/media, semantic state, target geometry, settled fonts/animation,
+and no page/Storybook errors. Mutated arms also bank an exact arm diff.>
+
+VERDICT: <...>
+
+### A11Y & I18N
+<Run only applicable Component Audit checks. Drive keyboard, focus, dismissal,
+announcement, and composition-sensitive behavior in a browser. Verify translated
+whole utterances, locale formatting, direction, and logical layout as applicable.>
+
+VERDICT: <...>
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | <...> |
+| SOLUTION | <...> |
+| ARCHITECTURE | <...> |
+| IMPACT | <...> |
+| API | <...> |
+| THEMING | <...> |
+| BREAKING | <...> |
+| PERFORMANCE | <...> |
+| VISUAL | <...> |
+| A11Y & I18N | <...> |
+
+GOAL: <met | not met | partly met> — <measured evidence>
+DISPOSITION: <each negative finding → blocks now | follow-up link | accepted reason>
+ADVICE: <proven remedy | bounded direction | omitted> — <evidence>
+AUTHOR CAN PROCEED: <yes | no> — <acceptance criteria or exact human decision>
+WORST OUTCOME: “<strongest user-impact sentence>” → <matching verdict>
+
+JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
+
+<comment | request changes | needs human | approve and merge>
+
+1. <finding>
+   → <who hits it, in what state, and what they experience> · <file:line>
+
+### REVIEW
+<Public review comment, in Cindy's voice, ready to post. It contains review
+substance only.>
+
+### INLINE (0–3, only when genuinely line-anchored)
+- <path:line> — <one sentence>
+
+### EVIDENCE I DID NOT SPEND
+- <at most three relevant facts omitted from the public comment>
+
+### TIME
+TIME  total <N>m
+  setup      <N>m  <worktree/build; warm main reused: yes/no>
+  reading    <N>m
+  measuring  <N>m  <probe count and re-measures>
+  writing    <N>m
+  waste      <N>m  <work that should not be repeated>
+
+### WHAT I COULD NOT VERIFY
+<one or two bullets, or nothing>
 ```
 
-## Rules
+## Verdict rules
 
-1. **Two to four sentences per slot, at most.** This is the summary, not the brief.
-2. **Never skip a slot.** "No API change" and "nothing breaks" are answers and
-   carry information. Silence does not — it is indistinguishable from not having
-   checked.
-3. **The API slot is an enumeration, not a summary.** "Adds a prop to Step" is
-   unjudgeable and lets the draft skip the work. Writing the signature out IS
-   the check — `Step.icon` and `Step.indicator` on adjacent lines is how a
-   duplicate axis becomes obvious, and "type NOT in barrel" beside a public
-   return is a finding in itself. See **R16b**.
-4. **New surface must earn itself.** Props and theme targets both ossify the
-   system: once shipped, a prop cannot quietly change meaning and a theme target
-   cannot quietly move. The bar is a **class of problems, not one problem** —
-   name another real member of the class or the answer is "not yet, wait for the
-   second case". A single-case addition becomes the precedent cited for the next
-   one, and the surface ratchets. Theme targets get their own slot precisely
-   because they look free: no runtime behavior, so nobody counts them. See
-   **R1g-surface**.
-5. **Performance is a slot, not a footnote.** Render, listeners, layout, bundle.
-   "Nothing" is an answer; **"I didn't look" is also an answer** and must be said
-   — silence reads as "checked and clean", which is the one thing it must never
-   mean. See **R18**.
-6. **State the risk class.** A PR is low-risk only when it adds no API surface,
-   regresses no behavior, and regresses no performance. Not size, not file count:
-   a 500-line change touching 20 files can be low-risk, and a 6-line change
-   adding one prop is not. This class is the graduation path — the set the loop
-   may eventually post unattended, because the only thing left to get wrong is
-   communication style. A PR wrongly called low-risk is the expensive miss.
-   See **R19**.
-7. **Visual evidence is a slot, not an attachment.** Frames, or a stated reason
-   there are none — and the reason has to be real: nothing rendered changes (say
-   what you checked), not renderable at all, or the build failed at this head.
-   "The change is small" and "the tests cover it" are not reasons. Every frame is
-   captured in real Chromium and opened with the read tool; a frame you did not
-   look at is not evidence. **Visual not "no" plus an empty evidence slot cannot
-   both be true.** This binds our own PRs too. See **R15e**.
-8. **Breaking is three axes, always all three:**
+- **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
+- **request changes** — any slot says `BLOCKS`, or GOAL is not met.
+- **needs human** — one genuine human-owned API/design/cost decision remains and
+  nothing already blocks. Nothing is posted publicly until that decision is
+  incorporated and JUDGEMENT is rerun.
+- **approve and merge** — every touched slot is evidenced and is `clear` or
+  `note`; every negative fact has a disposition; the author can proceed.
+- A touched slot marked `not looked at`, a missing verdict, unsupported advice,
+  or a mismatch between WORST OUTCOME and the final verdict means the review is
+  unfinished.
 
-   | axis | the question |
-   |---|---|
-   | **API** | does an existing call site stop compiling, or change meaning? |
-   | **Visual** | does anything already on screen move, resize, recolor? |
-   | **Theme** | do existing theme targets, tokens and overrides still resolve? |
+## Fast lane
 
-   On **Visual**, growth is the asymmetric case. Something getting smaller mostly
-   hides inside the footprint it already had; something getting **bigger** pushes
-   on everything around it, and the component's own story is the one place that
-   never shows it, because there it is alone on the page. If any outer dimension
-   grew, "Visual: no change" is unproven until it has been rendered with real
-   neighbours in a constrained parent. See **R15d** — and note it also drops the
-   PR out of the low-risk class.
+Fast and full use the same template and evidence bar. Fast is available only for
+one runtime decision of roughly 50 lines or fewer, with no changed public/theme
+surface, state/default, Effect/listener/observer, dependency, architecture owner,
+uncovered visual endpoint, unresolved review, conflict, subsystem, or trust
+issue. One decisive check must settle the goal. Any uncertainty promotes to full.
 
-   Visual and theme are the two a reviewer forgets to ask about, and they are
-   exactly the ones that reach a user with no compiler saying anything.
-9. **The review text comes last**, quoted — so the summary is judged before the
-   wording.
-10. **Everything else comes after, or not at all.** Evidence, what was run, what
-   could not be verified: only if asked.
+## Recording the review
 
-## Why this order
-
-Problem before solution, because a solution to the wrong problem is the
-expensive mistake and it should be visible in the first line. API, theme
-targets and breaking before judgement, because those are what usually move a
-verdict — and because new surface is the most expensive thing a PR can contain. Judgement
-before the review text, because if the verdict is wrong the wording does not
-matter.
-
-Enforced by **R16** in [Critic Rules](Critic-Rules); the reviewer's own output
-block is in the [Reviewer Brief](Reviewer-Brief).
-
----
-
-## The wiki page
-
-The same slots, saved. Every reviewed PR gets a `Review-<number>` page and a row
-in **[All reviews](Reviews)** — that is [R17](Critic-Rules), not a nicety. Copy
-this skeleton:
+After the review is settled, save this filled presentation as `Review-<number>`
+and add it to [All reviews](Reviews). Keep the same slots and append:
 
 ```markdown
-# #<number> — <title>
-
-**<author>** · <state> · [view on GitHub](https://github.com/facebook/astryx/pull/<number>)
-
-**Verdict: <verdict>**
-
-## Problem
-<the user-facing failure: a person, doing something, getting a worse outcome.
- NOT "the library doesn't expose X" — that is the solution restated>
-
-## Solution
-<one line per independent DECISION, with the count and the runtime-line ratio in
-the heading; mark any that traces to no stated problem>
-
-## Impact
-<who the change reaches once it lands, and what changes for them. "Nobody yet —
-nothing consumes it" is a real answer.>
-
-## API
-```
-+ Component.prop?: ExactType = default        (public | internal, where exported)
-- Component.oldProp?: Type                    (REMOVED)
-~ hookName(): + member: Type                  (note if the type is not in the barrel)
-```
-Or "no API change".
-
-## Usage
-<only when API is not "none": the smallest snippet a builder would actually
-write, taken from the PR's own docs or stories. An unchanged call site next to
-changed behaviour is itself the finding.>
-
-## Theme targets
-```
-+ target-name → the element it points at      (public, permanent)
-```
-Or "no new theme targets".
-
-## Ossification
-<only when either of the two above is not "none": which class, and who else is in it>
-
-## Breaking
-- **API** — …
-- **Visual** — …
-- **Theme** — …
-
-Anything not "no" must reach Judgement. A bound (`max`, `min`, `clamp`, a new
-default, a breakpoint) is invisible at the default value — test past it.
-
-## Performance & resources
-- **Render** — new effects, subscriptions, work in render, unstable deps. An
-  effect earns the question "could a handler have done this?" every time.
-- **Value ownership** — direct DOM writes for transient per-element state
-  (roving `tabindex`, drag position, `data-` keys CSS reads) are a deliberate
-  pattern, not a smell. The finding is two owners, not the write itself.
-- **Listeners** — document/window, observers, and whether they are torn down
-- **Layout** — forced sync reflow, animation off the compositor
-- **Bundle** — new dependency or size delta
-- **Perf test** — required when the work is O(N) in something a user can grow
-  AND sits on a flow they hit constantly. Convention: `*-perf.test.tsx`,
-  colocated, asserting render counts rather than milliseconds.
-
-## Visual evidence
-| what it shows | frames | path |
-|---|---|---|
-| the bug, 375px | before/after | `shots/before__375.png` · `shots/after__375.png` |
-| the 640/641 snap | after | `shots/after__640.png` · `shots/after__641.png` |
-| in a real container | after | `shots/after__docs-column-500.png` |
-
-Or, when there are none: one line saying which reason applies.
-
-## Risk class
-<low-risk | needs judgement> — low-risk requires all four: no new API surface,
-no behavior regression, no performance regression, and nothing grew (R15d).
-
-## Judgement
-<verdict>
-
-```
-1. <the finding>
-   → <who hits it, in what state, and what they see>   · file:line
-```
-
-A finding whose arrow cannot be written is not a finding — cut it.
-
-## The review, as posted
-> <the comment text, verbatim>
-
-<inlines, if any>
-
 ## What changed before posting
 <the maintainer's edits, verbatim — or "posted as drafted">
 ```
 
-**The last slot is the one that earns the page.** The gap between what the loop
-drafted and what actually went out is the only honest record of where its taste
-is still wrong; everything else is recoverable from GitHub. A page that says
-"posted as drafted" is a scored point, and a page that quotes an edit is the
-next rule waiting to be written.
-
-Rounds stack: a second review appends `## Round 2` rather than replacing round
-one, because [R1e](Critic-Rules) asks whether earlier findings were addressed
-and that is unanswerable without them.
+A later round appends `## Round N`; it does not replace earlier evidence.
