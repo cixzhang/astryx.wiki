@@ -9,6 +9,40 @@ anything the PR description already says. Post only what is missing.
 
 ---
 
+### Screenshot sensor receipt — required for every frame
+
+A screenshot is not evidence until the capture proves it is the intended render. **Emit this table with every screenshot matrix**; one row may cover a batch only when every value except state is identical.
+
+| Sensor | Expected | Observed | Pass? |
+|---|---|---|---|
+| Build | before/head SHA + server/worktree | | |
+| Story | exact Storybook story id | | |
+| Theme | `astryxTheme` global + rendered `data-astryx-theme` | | |
+| Color mode | `colorMode` global + computed root `color-scheme` + surface luminance class | | |
+| Direction | `direction` global + computed direction on the subject | | |
+| Viewport/media | CSS width×height, DPR, forced-colors, reduced-motion, pointer/hover mode | | |
+| Rendered state | role/name/value/ARIA/text/count that uniquely identifies the intended state | | |
+| Subject geometry | selector count, visible, non-zero box, intended clipping/viewport relationship | | |
+| Settled render | fonts loaded; expected animation state; no Storybook error screen/page error | | |
+| Image | output path, pixel dimensions, non-blank hash | | |
+
+**The state sensor is the most important row.** `#storybook-root *` or “a button exists” is not a state sensor. Assert something unique to the build and case: the error toast is persistent and has exactly one dismiss control; the selected row has `aria-selected=true`; the narrow card actually wraps; the theme override moved the target property.
+
+Before/after pairs must have matching receipts for story, theme, mode, direction, viewport/media and state. **Only Build may differ.** If another sensor differs, the pair is not a comparison.
+
+Fail closed:
+
+- unknown Storybook globals are ignored silently, so assert their rendered effect
+- a URL parameter is not evidence that the decorator applied it
+- `networkidle` is not readiness under Storybook dev
+- a generic DOM selector can match the previous HMR render
+- byte-identical light/dark frames require proving that identical output is expected; otherwise treat them as a sensor failure
+- a screenshot captured during an unintended transition is invalid; either wait for stable pixels or record the exact animation time/state intentionally captured
+
+Use `captureWithSensors()` from `~/astryx/probe-kit/lib.cjs`; it writes a `.sensors.json` receipt beside the PNG and throws before capture when a required expectation does not match.
+
+---
+
 ## Template: LAYOUT / CSS change
 
 A layout change is never proved by one before/after at one width. Parents and

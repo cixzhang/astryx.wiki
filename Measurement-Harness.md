@@ -148,6 +148,12 @@ Write your probe into
 `~/astryx/probe-kit/` when it is reusable, and say so in your report — 29
 one-off probes had accumulated before this existed.
 
+## 3b. Every screenshot gets a sensor receipt
+
+Use `captureWithSensors()` from `~/astryx/probe-kit/lib.cjs`. It asserts the capture's build/worktree, story, rendered theme and color mode, computed direction, viewport/media, semantic state, visible geometry, settled render, and page errors before writing the PNG. It writes `<shot>.sensors.json` beside the image.
+
+The canonical table is [Evidence Templates — Screenshot sensor receipt](Evidence-Templates#screenshot-sensor-receipt). Before/after receipts match on every sensor except Build. A generic readiness selector is invalid.
+
 ## 4. NEVER run the a11y audit locally
 
 CI's `pr-a11y` runs on every PR touching components, reuses the Storybook

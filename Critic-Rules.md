@@ -4390,3 +4390,21 @@ released documented config regression and incomplete trust boundary are proven.
 The review can ask to preserve documented behavior and prove all project-code
 load paths share an explicit opt-in without telling the contributor whether this
 PR or another PR owns the shared loader design.
+
+### R38 — A screenshot without a sensor receipt is not evidence
+
+Every visual frame must carry the canonical Evidence Templates screenshot sensor
+receipt: build/worktree SHA, exact story id, rendered theme and color mode,
+computed direction, viewport/DPR/media, semantic rendered state, visible subject
+geometry, settled fonts/animation state, and error-free capture. The JSON receipt
+written by `captureWithSensors()` sits beside the PNG; the presentation embeds
+the table before its visual matrix.
+
+**FAIL the pass when any frame lacks a receipt, when before/after differ on any
+sensor except Build, or when the state sensor is generic** (`#storybook-root *`,
+"a button exists"). A URL/global request is not evidence that Storybook applied
+it. Byte-identical light/dark images are a sensor failure unless the draft proves
+identical output is the expected contract.
+
+A failed sensor makes VISUAL EVIDENCE `not looked at`, never `clear`. The
+reviewer must recapture rather than explain why the pixels are probably right.

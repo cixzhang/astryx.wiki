@@ -1503,6 +1503,10 @@ Every frame is captured in real Chromium, **opened with the read tool**, and
 listed by path so whoever posts can publish it. A frame you did not look at is
 not evidence.
 
+**Every frame also carries the canonical [Screenshot sensor receipt](Evidence-Templates#screenshot-sensor-receipt).** Embed the receipt table immediately before the screenshot matrix; do not duplicate or paraphrase its columns here. `captureWithSensors()` writes the JSON receipt beside each PNG and fails before capture when build, story, rendered theme/mode, direction, viewport/media, semantic state, geometry, readiness, or error sensors disagree.
+
+**No receipt means `not looked at`, not `clear`.** A screenshot can be visually plausible while showing the previous HMR render, an ignored Storybook global, the wrong direction, a fallback/error screen, or the wrong component state. Before/after receipts must match on every sensor except Build.
+
 If there are none, say which and why, in one line — and the reason has to be a
 real one:
 
