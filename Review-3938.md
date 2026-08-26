@@ -1,7 +1,7 @@
 # Review — PR #3938, `feat(tablist): add isFullBleed to bleed a tab bar to container edges`
 
-LOOP VERSION: 1.3.0
-AUDIT RUBRIC: 1.11.1
+LOOP VERSION: 1.4.0
+AUDIT RUBRIC: 1.12
 AUTHOR CAN PROCEED: yes
 
 Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
@@ -11,6 +11,7 @@ Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
 | 1 | `b765a250fe1` | 2026-08-24 | Changes requested — block-axis gating |
 | 2 | `24893c04872` | 2026-08-26 | Changes requested — edge stops do not compensate |
 | 2a | `24893c04872` | 2026-08-26 | **Correction** — asked for the wrong shape in round 2; see below |
+| 3 | `8a18544aaed` | 2026-08-26 | Changes requested — geometry guard is not CI-enforced |
 
 ---
 
@@ -223,3 +224,135 @@ Full write-up: [`arm-E-report.md`](assets/pr-3938/armd/arm-E-report.md).
 5. Browser geometry tests, not class-name assertions. Include a stop-padding
    coupling test.
 6. Rebase.
+
+---
+
+## Round 3
+
+LOOP VERSION: 1.4.0
+AUDIT RUBRIC: 1.12
+HEAD REVIEWED: `8a18544aaed20fe7760f16fb96eda7e87b6ffcf9`
+AUTHOR CAN PROCEED: yes
+
+### Reconciliation
+
+Every code/layout finding from rounds 1, 2, and 2a is resolved at this head.
+The block-axis cancel is gone; arm E's one-file strip compensation is present;
+`Tab` and `TabMenu` remain untouched; the template removes only its inline
+margin and keeps the measured block dock. This round extends 2a with one finding
+about whether the replacement browser assertion is actually enforced.
+
+### Problem
+
+A builder placing TabList at the bottom of a padded header otherwise needs a
+fixed negative margin to make the strip meet the header edge. That workaround
+does not follow container padding and drags the adjacent panel-toggle button
+outside the content inset.
+
+### Solution — 2 decisions, about 18 runtime lines
+
+1. `isFullBleed` expands TabList through the logical container padding and pads
+   the strip back only by the amount a tab stop does not already provide.
+2. `detail-page` adopts the prop and removes `marginInline`; its measured
+   `marginTop`, `marginBottom`, and `vAlign="center"` block dock stay intact.
+
+### Architecture
+
+TabList owns the opt-in inline behavior; Layout publishes the padding values.
+The implementation uses the existing logical container vars and spacing token,
+with no child selector or per-stop protocol.
+
+The ruling's Toolbar alternative was also driven on the real template and is
+not a smaller replacement: without `isFullBleed` it shrank the strip
+968→316px, left the first label 4px inside, put the ghost action 8px outside,
+and left the rail 10px above the header edge; adding the prop over-pulled the
+label 8px. Current Toolbar would need new slot-fill and docking behavior.
+
+### Impact
+
+Existing callers do not move because the prop defaults false. On `detail-page`,
+the label remains aligned, the strip reaches the header box edge, the panel
+toggle returns from 12px outside to the content inset, and the block axis is
+unchanged.
+
+The accepted arm-E boundary remains: 16/24px padding is exact; at 8px the normal
+12px tab-stop inset leaves content 4px inside; 0px and unset are matching no-ops.
+
+### API
+
+```tsx
+<TabList value={activeTab} onChange={setActiveTab} isFullBleed>
+  <Tab value="details" label="Details" />
+  <TabMenu label="More" options={moreTabs} />
+</TabList>
+```
+
+| change | public? | class | documented | verdict |
+|---|---|---|---|---|
+| `+ TabList.isFullBleed?: boolean = false` | core subpath + root barrel | existing full-bleed family; ruling 4 settles TabList | JSDoc + typed docs + usage | accepted |
+
+No new theme targets, vars, or tokens.
+
+### Breaking
+
+- **API** — no; additive and default false.
+- **Visual** — existing TabList callers do not move. The template intentionally
+  moves its panel toggle to the content inset and extends the strip 4px to the
+  header box edge.
+- **Theme** — no; existing targets and overrides still resolve.
+- **Behaviour** — no interaction/state/default change.
+
+### Performance and accessibility
+
+No effect, listener, observer, dependency, or O(N) work is added. Exact-head
+unit, build, a11y, RTL, and visual jobs are green; a fresh Chromium matrix also
+matched logical LTR/RTL geometry.
+
+### Visual evidence
+
+Manual capture was required because pixels intentionally change. Fresh
+sensor-backed Chromium frames on the real template showed only the intended
+panel-toggle shift; labels, underline, type, spacing, and block alignment were
+visually coherent. Geometry measured:
+
+| case | result |
+|---|---|
+| real template, current main → exact head | label 0→0px vs inset; nav box 4→0px from edge; ghost −12→0px; tab/ghost centres and header height unchanged |
+| exact head 16/24px | both logical edges exact |
+| exact head 8px | both logical edges +4px inside, accepted clamp |
+| exact head 0px / unset | matching no-ops with normal 12px stop inset |
+| RTL, hug, fill + trailing TabMenu | match LTR and pass |
+
+### Tests
+
+The old class-name assertions are gone and `FullBleedGeometry.play` contains
+real 16px hug/fill/TabMenu geometry assertions. But no CI test target enforces
+that play result: Vitest collects only `*.test.*`, and the visual/a11y loaders
+wait for rendered DOM without observing and failing on play outcomes. A broken
+geometry assertion can therefore leave required checks green.
+
+### Judgement
+
+**Request changes.** The implementation and intended layout are correct; the
+remaining blocker is regression protection, not another API or layout redesign.
+
+1. Wire the existing assertions into a CI-enforced browser check.
+2. Include the accepted far side: 8px preserves the 12px stop inset; 0px/unset
+   is a no-op.
+
+AUTHOR CAN PROCEED: yes — the acceptance criterion is fully specified and no
+human-owned API/design choice remains.
+
+### The review, as drafted
+
+> Thanks — the one-file strip compensation is the right shape, and this head now holds the intended geometry for hug/fill, RTL, and a trailing `TabMenu`.
+>
+> One blocker remains: `FullBleedGeometry.play` (`apps/storybook/stories/TabList.stories.tsx:103`) is not an enforced test. Vitest never collects stories, and the visual/a11y jobs load this story without waiting for or failing on its play result, so a broken geometry assertion can stay green.
+>
+> Could you wire these assertions into a CI-enforced browser check and include the clamp's far side (8px preserves the 12px stop inset; 0/unset is a no-op)? If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+>
+> [Reviewed by Robohands]
+
+### What changed before posting
+
+Not posted — this was a read-only re-review; Cindy has not judged the draft.
