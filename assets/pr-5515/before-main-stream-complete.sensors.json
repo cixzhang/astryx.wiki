@@ -1,0 +1,88 @@
+{
+  "label": "before-main-stream-complete",
+  "identity": "story",
+  "build": {
+    "root": "baseline main",
+    "expectedSha": "7bd80db9929787c45e18c0f6aa27584bb7c9da78",
+    "observedSha": "7bd80db9929787c45e18c0f6aa27584bb7c9da78"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1100,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "status": "Complete",
+      "firstHeading": "Setting Up a Design System",
+      "hasFinalSentence": true,
+      "documentCount": 1
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "core-markdown--streaming",
+    "storyObserved": "core-markdown--streaming",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1100,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 56,
+      "width": 1068,
+      "height": 1504,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "status": "Complete",
+      "firstHeading": "Setting Up a Design System",
+      "hasFinalSentence": true,
+      "documentCount": 1
+    }
+  },
+  "image": {
+    "path": "assets/pr-5515/before-main-stream-complete.png",
+    "bytes": 170832
+  }
+}
