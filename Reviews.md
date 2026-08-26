@@ -4,6 +4,9 @@ Every PR this loop has reviewed, newest first. One page each: what the PR
 did, what the review said, and how it was judged.
 
 New reviews are recorded here as they are drafted — **[R17](Critic-Rules)**.
+Every review starting with loop 1.0.0 records both its
+[Review Loop version](Review-Loop-Version) and Component Audit Rubric version;
+older records remain unversioned rather than being guessed from dates.
 The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.

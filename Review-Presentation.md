@@ -23,6 +23,9 @@ hunt for where the verdict went.
 ```markdown
 **#<number> — <title>** (<author>, <bucket>)
 
+**Versions.** Review Loop `<version>` · Component Audit Rubric `<version>`.
+Read both at gate 1; do not infer historical versions from dates.
+
 **Problem.** The **user-facing failure** — a person, doing something, getting a
 worse outcome. *The absence of a mechanism is never a problem*: "we don't expose
 the alignment" is a fact about the code; "an RTL reader sees a column the author

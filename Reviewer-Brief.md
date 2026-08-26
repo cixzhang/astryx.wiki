@@ -5,13 +5,17 @@ PR. Voice and judgment matter more than coverage.
 
 ## Where this file lives, and what to do when you change it
 
-**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These three files are it:
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These four files are it:
 
 ```
-~/astryx/review-critic.md   the rules            → wiki  Critic-Rules
-~/astryx/review-brief.md    the reviewer's job   → wiki  Reviewer-Brief
-~/astryx/review-loop.md     how the loop runs    → wiki  Loop-Mechanics
+~/astryx/review-loop-version.md  one version for the whole kit → wiki Review-Loop-Version
+~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
+~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
+~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
 ```
+
+**Read `review-loop-version.md` first.** Every gate and every `Review-*` record
+names the version active when gate 1 starts; never infer it from the date.
 
 **Every change to one of them propagates to the fork wiki —
 `https://github.com/cixzhang/astryx.wiki.git` — in the same turn it is made.**
@@ -753,6 +757,15 @@ not looked at.**
 
 ### HEAD REVIEWED
 <full sha>   <- every claim below was verified at this commit
+
+### VERSIONS
+LOOP VERSION: <read from ~/astryx/review-loop-version.md>
+AUDIT RUBRIC: <read Current from the official Component Audit Rubric>
+
+**Record both at gate 1.** Keep them unchanged through critic rewrites; a fresh
+rerun reads current versions again. A missing or stale field means the review is
+unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
+than guessed from its date.
 
 ### PROBLEM
 <the user-facing failure. A person, doing something, getting a worse outcome.>

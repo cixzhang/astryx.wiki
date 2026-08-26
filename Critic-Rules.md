@@ -10,13 +10,17 @@ Each rule cites what she actually said.
 
 ## Where this file lives, and what to do when you change it
 
-**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These three files are it:
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These four files are it:
 
 ```
-~/astryx/review-critic.md   the rules            → wiki  Critic-Rules
-~/astryx/review-brief.md    the reviewer's job   → wiki  Reviewer-Brief
-~/astryx/review-loop.md     how the loop runs    → wiki  Loop-Mechanics
+~/astryx/review-loop-version.md  one version for the whole kit → wiki Review-Loop-Version
+~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
+~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
+~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
 ```
+
+**Read `review-loop-version.md` first.** Every gate and every `Review-*` record
+names the version active when gate 1 starts; never infer it from the date.
 
 **Every change to one of them propagates to the fork wiki —
 `https://github.com/cixzhang/astryx.wiki.git` — in the same turn it is made.**
@@ -4390,3 +4394,18 @@ threshold, direction and timer handoff; the per-toast transport layer must invok
 it if swipe is required to survive `renderToast`. Putting the hook back inside
 the replaceable `Toast` surface improves tests and leaves the architecture bug
 intact.
+
+### R36 — Every review names the loop and audit versions it actually used
+
+At gate 1, read `~/astryx/review-loop-version.md` and the `Current` line in the
+official Component Audit Rubric. The presentation and its `Review-*` record must
+contain both exact values near HEAD REVIEWED.
+
+**FAIL when either field is absent, stale, guessed from the date, or changed
+mid-run.** Critic rewrites keep the gate-1 pair. A fresh rerun reads current
+versions. Historical reviews before loop 1.0.0 stay `unversioned`; never relabel
+them retroactively.
+
+Version pairs are measurement boundaries. Agreement, bad-approval and
+bad-rejection rates are compared within a pair; cross-version changes are
+reported separately, not attributed to reviewer drift.
