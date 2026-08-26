@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
 | [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | request-changes + human architecture | loop 1.0.0 | open |
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
@@ -42,7 +43,6 @@ a debt register.
 | [#5527](Review-5527) fix(apps): harden the embed theme-sync channel and theme lookups | bhamodi | approve (loop) | 3 | open, merging |
 | [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
-| [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | approve (drafted, held — the workflow half has no CI signal) | 2 | open |
 | [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5517](Review-5517) ci: derive PR-comment inputs from the workflow_run context | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5375](Review-5375) feat(Toast): add scroll-safe swipe dismissal | rubyycheung | request-changes (architecture: extract gesture hook) | 3 + driven seam calibration | open |
