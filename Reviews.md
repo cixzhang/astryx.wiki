@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**97 PRs · 95 reviews posted, 3 drafted**
+**98 PRs · 96 reviews posted, 3 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5375](Review-5375) feat(Toast): add scroll-safe swipe dismissal | rubyycheung | request-changes (architecture: extract gesture hook) | 3 + driven seam calibration | open |
 | [#5533](Review-5533) fix(scripts): trusted-publishing default points at release.yml | bhamodi | approve (loop) | 2 | open, merging |
 | [#5532](Review-5532) fix(docsite): state the playground page's own framing headers | bhamodi | approve (loop) | 2 | open, merging |
 | [#5530](Review-5530) docs(vega): document that specs are programs, with the untrusted-spec wiring | bhamodi | approve (loop) | 5 | open, merging |
