@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5548](Review-5548) fix(docsite): prerender the whole page — 0.23 CLS to 0 on component and theme pages | imdreamrunner | approve (drafted; no public action) | full 101m · loop 1.4.0 · 2 critic passes | open |
+| [#5548](Review-5548) fix(docsite): prerender the whole page — 0.23 CLS to 0 on component and theme pages | imdreamrunner | approve at `3acbde9` (drafted; no public action) | full 101m · loop 1.4.0 · 2 critic passes | open; head advanced |
 | [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |
 | [#5558](Review-5558) fix(Badge): a long label no longer escapes its container | freddymeta | request-changes (drafted, no public action) | full 34m · loop 1.5.0 · 2 critic passes | open |
 | [#5553](Review-5553) feat(hooks): useScrollableTabStop | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 40m · loop 1.4.1 · 2 critic passes | open |

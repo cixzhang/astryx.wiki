@@ -8,6 +8,8 @@
 
 **Head reviewed.** `3acbde9441de1e4214f0662e2093bd18d0b5b1c3` — every claim below is against this exact commit. Merge-base: `c78ac8f46bcbe8418baa5b390297393dd2dad733`.
 
+**Post-review head movement.** GitHub advanced the PR to `1bd9da727745cf014cfd44df19b81f081dcc39bc` after this review and its cleanup completed. That newer head was not reviewed; this verdict remains pinned to `3acbde9441de1e4214f0662e2093bd18d0b5b1c3`.
+
 **Lane.** Full. The diff has three runtime decisions, two effects with `popstate` listeners, SSR architecture, intentional first-paint changes, responsive layout, and a performance claim.
 
 **Safety.** The five changed paths are docsite source and a test. No dependency, lockfile, workflow, package script, executable tool, credential, environment, or build-network change appears. The exact fork head matched the requested SHA before any install or build.
@@ -181,7 +183,7 @@ The page-state effects move neither focus nor announcements. Three fresh compone
 
 **ADVICE: omitted.** No code remedy is required. The nearest nits are a stale themes-page comment, a narrow media-query guard, and a `TabName` cast; none has a user-facing consequence in this change.
 
-**AUTHOR CAN PROCEED: yes.** The exact head can land after the normal repository gate. No API, design, ownership, boundary, or accepted-degradation decision remains.
+**AUTHOR CAN PROCEED: yes for the reviewed head.** `3acbde9441de1e4214f0662e2093bd18d0b5b1c3` can land after the normal repository gate. The newer `1bd9da727745cf014cfd44df19b81f081dcc39bc` head is outside this review and needs fresh validation before this verdict is applied to it.
 
 **WORST OUTCOME: none found.** The remaining 29px→35px mobile theme-heading handoff measured 0 standards CLS and 0.006629 inclusive; deep links were no worse than bare routes.
 
