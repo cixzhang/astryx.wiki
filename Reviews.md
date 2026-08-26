@@ -8,7 +8,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**84 PRs · 86 reviews posted, 2 drafted**
+**97 PRs · 95 reviews posted, 3 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -20,6 +20,12 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5533](Review-5533) fix(scripts): trusted-publishing default points at release.yml | bhamodi | approve (loop) | 2 | open, merging |
+| [#5532](Review-5532) fix(docsite): state the playground page's own framing headers | bhamodi | approve (loop) | 2 | open, merging |
+| [#5530](Review-5530) docs(vega): document that specs are programs, with the untrusted-spec wiring | bhamodi | approve (loop) | 5 | open, merging |
+| [#5522](Review-5522) fix(Markdown): apply the URL safety rule to every image path | bhamodi | approve (loop; owner's signature given) | 2 | open |
+| [#5521](Review-5521) ci: render report fields in the PR comment as literal text | bhamodi | approve (loop) | 2 | open, merging |
+| [#5519](Review-5519) ci: re-deploy previews from CI artifacts instead of rebuilding | bhamodi | approve (loop) | 3 | open, merging |
 | [#5152](Review-5152) fix(NumberInput): commit an out-of-range entry at the nearest bound | cixzhang | approve (loop; merged by the loop) | 2 loops, 4 gates | merged |
 | [#5491](Review-5491) fix(Card): reflect elevation as a theme target, correct the padding default docs | cixzhang (Night Watch self-review) | approve (loop; merged by the loop) | 3 | merged |
 | [#5420](Review-5420) feat(Table): expose theme targets for the sort and filter affordances | freddymeta | request-changes | 3 | open |
