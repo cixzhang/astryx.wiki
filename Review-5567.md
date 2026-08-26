@@ -2,7 +2,7 @@
 
 **ernestt** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5567)
 
-**Verdict: request changes** (ready to post)
+**Verdict: request changes** ([posted review](https://github.com/facebook/astryx/pull/5567#pullrequestreview-5035424010))
 
 ### PR
 #5567 feat(Collapsible): animate the content reveal, and rewrite the block examples by ernestt  (bucket: internal)
@@ -162,4 +162,4 @@ TIME  total 24m
 
 ## What changed before posting
 
-Pending public post; this record is the clean-gate draft.
+Posted as drafted. The required teammate [Full review](https://github.com/cixzhang/astryx/wiki/Review-5567) line was appended before the attribution. [View the posted review](https://github.com/facebook/astryx/pull/5567#pullrequestreview-5035424010).
