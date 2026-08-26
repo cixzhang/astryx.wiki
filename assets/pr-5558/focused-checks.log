@@ -1,0 +1,7 @@
+--- check-use-client ---
+✅ 264 client-API files checked — all have "use client" as their first statement.
+--- check changesets ---
+$ node scripts/check-changesets.mjs
+✓ check:changesets — 29 changeset(s) valid (0.x: [breaking] -> minor, else patch)
+--- git status ---
+?? storybook-6258.pid

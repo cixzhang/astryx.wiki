@@ -1,0 +1,7 @@
+Review signal status=completed conclusion=skipped event=pull_request_review
+Internal Registry status=completed conclusion=success event=pull_request
+Lint status=completed conclusion=success event=pull_request
+CLI Smoke Test status=completed conclusion=success event=pull_request
+CI status=completed conclusion=success event=pull_request
+Review signal status=completed conclusion=success event=pull_request_target
+Re-request review on update status=completed conclusion=success event=pull_request_target

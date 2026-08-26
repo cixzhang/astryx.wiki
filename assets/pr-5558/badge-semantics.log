@@ -1,0 +1,52 @@
+{
+  "badges": [
+    {
+      "index": 0,
+      "text": "Awaiting security review",
+      "badgeWidth": 92,
+      "labelClientWidth": 76,
+      "labelScrollWidth": 140,
+      "labelBoxWidth": 76,
+      "isTruncated": true,
+      "title": null,
+      "labelTitle": null,
+      "ariaLabel": null,
+      "tabIndexAttr": null,
+      "tabIndex": -1,
+      "hovered": true
+    },
+    {
+      "index": 1,
+      "text": "⚠\nAwaiting security review",
+      "badgeWidth": 132,
+      "labelClientWidth": 100,
+      "labelScrollWidth": 140,
+      "labelBoxWidth": 100.38,
+      "isTruncated": true,
+      "title": null,
+      "labelTitle": null,
+      "ariaLabel": null,
+      "tabIndexAttr": null,
+      "tabIndex": -1,
+      "hovered": false
+    },
+    {
+      "index": 2,
+      "text": "Active",
+      "badgeWidth": 51.98,
+      "labelClientWidth": 36,
+      "labelScrollWidth": 36,
+      "labelBoxWidth": 35.98,
+      "isTruncated": false,
+      "title": null,
+      "labelTitle": null,
+      "ariaLabel": null,
+      "tabIndexAttr": null,
+      "tabIndex": -1,
+      "hovered": false
+    }
+  ],
+  "tooltipCount": 2,
+  "active": "sb-main-fullscreen sb-show-main",
+  "errors": []
+}
