@@ -23,6 +23,14 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | request-changes (re-review) | current loop | open |
+| [#5385](Review-5385) feat(core): minQueryLength | freddymeta | request-changes (re-review) | current loop | open |
+| [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
+| [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
+| [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | request-changes (re-review) | current loop | open |
+| [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | request-changes | current loop | open |
+| [#5494](Review-5494) fix(Toast): viewport landmark only while populated | freddymeta | approve | current loop | open |
+| [#5495](Review-5495) feat(Stepper): reflect segment on connector target | freddymeta | approve once undrafted | current loop | draft |
 | [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
 | [#5531](Review-5531) fix(cli): ASTRYX_NO_PROJECT_CODE=1 keeps the CLI on built-in data | bhamodi | request-changes (drafted, with Cindy — one decision with [#5525](https://github.com/facebook/astryx/pull/5525)) | 2 | open |
 | [#5529](Review-5529) fix(theme): a theme declaration always stays one declaration | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
@@ -43,8 +51,6 @@ a debt register.
 | [#5519](Review-5519) ci: re-deploy previews from CI artifacts instead of rebuilding | bhamodi | approve (loop) | 3 | open, merging |
 | [#5152](Review-5152) fix(NumberInput): commit an out-of-range entry at the nearest bound | cixzhang | approve (loop; merged by the loop) | 2 loops, 4 gates | merged |
 | [#5491](Review-5491) fix(Card): reflect elevation as a theme target, correct the padding default docs | cixzhang (Night Watch self-review) | approve (loop; merged by the loop) | 3 | merged |
-| [#5420](Review-5420) feat(Table): expose theme targets for the sort and filter affordances | freddymeta | request-changes | 3 | open |
-| [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | request-changes | 3 | open |
 | [#5399](Review-5399) fix(chat): replace Badge with plain text in ChatComposerDrawer collapsed state | athz | request-changes (drafted, with Cindy) | 3 | open |
 | [#5434](Review-5434) fix(visual-gate): freeze the clock at capture time | cixzhang | approve (loop; merged by the loop) | 1 | merged |
 | [#5426](Review-5426) feat(CheckboxInput): expose theme targets for the checkbox marks | freddymeta | approve | 1 | merged |
@@ -53,8 +59,6 @@ a debt register.
 | [#5414](Review-5414) fix(theme): give syntax punctuation its own AA colour | HelloOjasMutreja | approve | 1 | open |
 | [#5394](Review-5394) fix(core): one platform detection, Unknown is no answer | Astro-Han | approve | 1 | merged |
 | [#5321](Review-5321) fix(Avatar): light-dark() for fallback initials | Abidit | approve | 1 | open |
-| [#5428](Review-5428) feat(Toast): renderToast — replace the toast surface, and theme the chrome | freddymeta | request-changes (drafted, with Cindy) | 3 | open |
-| [#5385](Review-5385) feat(core): minQueryLength — hold the typeahead search until the query is long enough | freddymeta | request-changes (drafted, with Cindy) | 3 | open, conflicting |
 | [#5407](Review-5407) fix(markdown): keep the streaming cache across open fences | cixzhang | merge (self-gated, 3 passes) | 3 | merged |
 | [#5269](Review-5269) lint: forbid inline mergeRefs calls | nynexman4464 | request-changes | 1 | open |
 | [#5265](Review-5265) docs(core): correct the v0.4.5 StatusDot changelog | bhamodi | approve | 1 | open |

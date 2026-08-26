@@ -185,3 +185,24 @@ means something else one directory away?** Everything else is settled.
 
 ## What Cindy changed before posting
 *(not yet posted — awaiting her read)*
+
+---
+
+## Re-review — 2026-08-25
+
+**Versions:** Review Loop unversioned (pre-1.0) · Component Audit Rubric 1.10  
+**Head:** `57cde40f` · **Verdict:** request changes
+
+**Problem.** The prior loading-state strand is fixed, but `minQueryLength` still disables Tokenizer's independent `hasCreate` capability below the threshold.
+
+**Evidence.** A 600 ms remote search clears loading immediately after backspace 3→2. With `hasCreate`, `QA` + Enter creates normally but silently does nothing with `minQueryLength={3}`.
+
+**Review as posted:**
+
+> Thanks for fixing the stranded loading state — I re-ran the 600ms remote search, backspaced 3→2, and loading now clears immediately and stays clear after settlement.
+>
+> One API interaction remains: with `hasCreate`, `QA` + Enter creates a token by default, but `minQueryLength={3}` makes Enter do nothing. `minQueryLength` is a search threshold, so it should not suppress the separate create capability.
+>
+> Current main also fixes this head’s visual-gate failure; the merge added unrelated DateInput formatting. Could you keep creation available below the threshold, add that Tokenizer combination test, refresh main, and drop the DateInput noise?
+>
+> [Reviewed by Robohands]

@@ -207,3 +207,24 @@ than warned about, the ask becomes holding `renderToast` for the Escape PR.
 
 ## What Cindy changed before posting
 *(not yet posted — awaiting her read)*
+
+---
+
+## Re-review — 2026-08-25
+
+**Versions:** Review Loop unversioned (pre-1.0) · Component Audit Rubric 1.10  
+**Head:** `6fb67677` · **Verdict:** request changes
+
+The non-painting targets are gone, landmark behavior is split into #5494, and static omission falls back to a dismiss control. Two runtime issues remain: a nested custom layout can unmount its dismiss control without rerendering Toast, and the bookkeeping increases unchanged default-toast commits from one to three.
+
+**Review as posted:**
+
+> Thanks — my earlier review asked for the non-painting targets to come out, the landmark change to split, and persistent toasts to keep an exit. The targets are gone, the landmark is now [#5494](https://github.com/facebook/astryx/pull/5494), and omission now falls back correctly.
+>
+> Two blockers remain.
+>
+> `DismissButton` only reports presence when `Toast` commits. A nested custom layout can remove it from its own state without rerendering `Toast`; Chromium went from one close to zero on a persistent error toast, and F6 stayed outside. The same bookkeeping takes an unchanged default toast from one commit to three; an A/B guard returned it to one.
+>
+> Could the slot own mount/unmount registration, stay inactive without `renderContent`, and get a focused child-only toggle test?
+>
+> [Reviewed by Robohands]

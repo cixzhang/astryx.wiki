@@ -44,3 +44,24 @@ Confirmed three ways: reverting the line in the same session; the cost tracking 
 `#5410` split the compiled CSS into `astryx-base` and the product layer, so a component declaration now loses to `@layer astryx-theme`. The four "inert public vars" claimed twice in this thread — `--button-focus-offset`, `--button-icon-only-aspect`, `--tree-list-indent`, `--tree-list-row-gap` — are reachable again. That item is closed.
 
 **Risk class: needs judgement** — new public surface, a declared behaviour change on shipped surface, a measured perf regression. Never merges unattended.
+
+---
+
+## Re-review — 2026-08-25
+
+**Versions:** Review Loop unversioned (pre-1.0) · Component Audit Rubric 1.10  
+**Head:** `d18ef06c` · **Verdict:** request changes
+
+**Problem.** Spinner theming now has the right SVG shape and all four semantic public variables, but theme registration still happens when the first spinner mounts, adding work to the moment a loading indicator appears.
+
+**Solution.** Move the static registration to module initialization; keep the four variables, SVG behavior, rail-zero semantics, flex-shrink split, and sizing-precedence changeset.
+
+**Evidence.** Real-browser A/B measured 21.7 ms first-mount recalculation versus 0.7 ms at module scope; defaults changed zero pixels and 119 targeted tests passed.
+
+**Review as posted:**
+
+> Thanks — I previously asked for the SVG rebase, all four vars, rail-0 semantics, the flex-shrink split, and a separate sizing-precedence changeset; those are resolved.
+>
+> One thing still blocks: first-mount registration adds a 21.7 ms style recalculation on a populated page while its loading indicator appears. The same registration takes 0.7 ms at module scope with zero changed pixels. Could you move it there?
+>
+> [Reviewed by Robohands]

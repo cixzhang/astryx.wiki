@@ -305,3 +305,20 @@ If nothing has moved in two days, this is the nudge ladder (R24) — one nudge.
   been hiding it.
 - Whether `color="inherit"` changes anything under forced-colors. Both resolve
   through the cascade, so I expect not, and I did not drive it.
+
+---
+
+## Re-review — 2026-08-25
+
+**Versions:** Review Loop unversioned (pre-1.0) · Component Audit Rubric 1.10  
+**Head:** `df3dc14f` · **Verdict:** request changes
+
+The runtime work satisfies every prior ask. The remaining hold is the browser contract: the guard is not invoked by CI, reads before Storybook renders, and checks inherited `color` rather than the SVG's painted stroke/fill.
+
+**Review as posted:**
+
+> Thanks — my last review asked for one target per affordance, button-owned color, inherited SVG paint, no resting opacity, and a browser guard. The runtime work now matches all five asks.
+>
+> The guard is still the hold. It is not called by CI, and on this head it reads before Storybook renders and fails both cases. After waiting, it checks `svg.color`, so a fixed stroke still passes while the glyph paints the wrong color. Could a maintainer wire it into the Storybook Chromium job, wait for each target, and assert the painted stroke/fill?
+>
+> [Reviewed by Robohands]

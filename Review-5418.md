@@ -233,3 +233,18 @@ If #5418 merges without the follow-up, that needs its own issue or it evaporates
   is the follow-up's design.
 - `mechanism-b__tracks.png` is a hand-written approximation of the token reads,
   not the shipped component. The numeric table is the faithful evidence.
+
+---
+
+## Re-review — 2026-08-25
+
+**Versions:** Review Loop unversioned (pre-1.0) · Component Audit Rubric 1.10  
+**Head:** `e167021d` · **Verdict:** approve; hold merge until required CI reruns
+
+All prior architecture asks are satisfied: the size axis is gone, targets sit only on painting elements, and names follow the component-part convention. Five hundred tests passed; default main/head renders were byte-identical; new targets worked in Chromium.
+
+**Review as posted:**
+
+> Thanks — the requested size axis is gone and the target architecture is right. Please refresh the stale body; syncing main will also pick up the visual-job fix.
+>
+> [Reviewed by Robohands]
