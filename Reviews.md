@@ -25,6 +25,7 @@ a debt register.
 |---|---|---|---|---|
 | [#5513](Review-5513) fix(core): make BottomSheet text keyboard-scrollable | jiunshinn | request-changes (drafted, not posted) | full 46m · loop 1.4.0 · 3 critic passes | open |
 | [#5515](Review-5515) perf(markdown): bound incremental parsing to stream tail | jiunshinn | request-changes (drafted, not posted) | full 27m · loop 1.4.1 · 2 critic passes | open |
+| [#5478](Review-5478) fix(cli): resolve component and hook names case-exactly on case-insensitive filesystems | cixzhang | approve (not posted — GitHub blocks self-review; merged on green CI) | full 39m · loop 1.4.0 · 2 rounds | merged |
 | [#5512](Review-5512) build(themes): emit standalone icons as ESM only | jiunshinn | approve (drafted, not posted; CI hold) | full 28m · loop 1.4.0 · 1 round | open; CI hold |
 | [#5510](Review-5510) fix(NumberInput): keep stepped values within fractional bounds | jiunshinn | approve (drafted; no public action) | full 36m · loop 1.4.0 · 2 rounds | open |
 | [#5514](Review-5514) ci(visual-gate): build the theme dists the gate needs instead of crashing | cixzhang | comment — semantic approve (drafted, not posted) | full 17m · loop 1.4.0 · 2 critic passes | open |
