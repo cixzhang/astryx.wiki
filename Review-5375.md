@@ -1,5 +1,5 @@
 ### PR
-#5375 feat(Toast): add scroll-safe swipe dismissal by rubyycheung  (bucket: collaborator)
+#5375 feat(Toast): add scroll-safe swipe dismissal by rubyycheung  (bucket: internal teammate — DESIGNOWNERS)
 
 ### HEAD REVIEWED
 06067bcba4a595e5ea2466f1bd47b16ae6959bc6   <- every claim below was verified at this commit

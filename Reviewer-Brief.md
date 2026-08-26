@@ -94,7 +94,7 @@ Answer these first; they change everything downstream.
   expected to follow up. Only request-changes if something ships broken.
 - **Collaborator** — not in either owners file, but has write access, has merged
   their own PR before, or is a recurring contributor the maintainer works with
-  directly (`freddymeta`, `athz`, `rubyycheung`). Check with
+  directly (`freddymeta`, `athz`). Check with
   `gh api repos/facebook/astryx/collaborators/<login>/permission`. Treat as
   **internal**: they can merge and follow up, and **no Discord clause** — that
   line is for someone who has nowhere else to ask, and it reads as distancing to
@@ -1820,6 +1820,29 @@ not “the change is fine.”
 - **No orphan findings.** A finding mentioned in prose but absent here means the
   review has not decided what it means.
 
+**ADVICE:** `<proven remedy | bounded direction | omitted>` — `<evidence>`
+
+- **Verdict confidence and remedy confidence are separate.** A proven defect may
+  block even when the correct fix is not yet known. State the required outcome;
+  do not invent implementation to make the review feel complete.
+- Give a specific remedy only when it is **cited from a landed sibling/system
+  rule** or **built and driven against the affected class and composition
+  seams**. A plausible patch read from source is not proof.
+- If ownership is settled but mechanics are not, give a **bounded direction**:
+  name the owner, invariant, and acceptance test—not the code to write.
+- If ownership itself is unsettled, use `[Needs human judgement]` or a focused
+  question. Do not turn uncertainty into an authoritative prescription.
+- **A correct rejection with bad advice is still a failed review.** It creates a
+  needless round trip and may replace one defect with another. The critic fails
+  unsupported remedies even when it agrees with the verdict.
+
+The calibration is [#5375](https://github.com/facebook/astryx/pull/5375): source
+inspection suggested moving swipe out of Toast so it would survive custom
+content. Driving the combined custom-render seam proved Toast's stable root
+already survives; that advice would have moved correct lifecycle ownership. The
+validated direction was narrower: extract a focused gesture hook while keeping
+it attached to the Toast root.
+
 Calibration: [#5491](https://github.com/facebook/astryx/pull/5491) proved that
 two sibling playgrounds still encoded and documented the wrong default, then
 merged eight seconds later with no ask, follow-up, or accepted reason. The
@@ -1870,6 +1893,32 @@ blocks.* Approve nothing, reject nothing. Name which half (API or design), state
 what you would decide and the tradeoff in one line, and set
 `MERGE: hold(<reason>)`. R33: a new capability always lands here; a design
 question already answered by a design owner does not.
+
+**This is a safety valve, not a parking lot. Minimize it—but prefer it to a
+false approval.** It is valid only when the review has finished all verifiable
+work, found no defect that should be request-changes, and isolated one narrow
+decision whose authority genuinely belongs to a human: accepting a new public
+concept, making an uncovered design choice, or knowingly accepting a measured
+cost.
+
+Before using it, prove all four:
+
+1. **The code and evidence cannot answer it.** Search landed siblings,
+   conventions, history, the component audit, and prior rulings first.
+2. **It is a decision, not missing investigation.** `not looked at`, no browser,
+   unknown performance, or an unclear problem is unfinished work—not human
+   judgement.
+3. **It is not a defect.** A reproducible bug gets request-changes; do not route
+   correctness back to Cindy.
+4. **The question is singular and decision-shaped.** State the exact choice,
+   your recommended answer, and what each answer changes. No bundle of open
+   questions.
+
+A good handoff removes the human as blocker from everything else: all other
+findings have dispositions, the PR is otherwise ready, and the answer can be
+applied without another review pass. Track how often this bucket fires; repeated
+questions in one class mean a missing convention or ruling that the loop should
+learn.
 
 **4. approve and merge** — *every slot is `clear` or `note`.* The notes become
 the comment's body, `MERGE: auto`, and it merges unattended on green CI.

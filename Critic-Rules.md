@@ -3752,7 +3752,7 @@ This is not a licence to be curt. R2's warmth stands: thank them, credit what wa
 right, keep the ask a question where the answer is genuinely theirs. Directness
 is about the SHAPE of the sentence, not its temperature.
 
-### R2l — A cited fix is a review. An invented fix is authorship, and it hides the real question.
+### R2l — A cited or driven fix is review. An invented fix is authorship, and it hides the real question.
 
 Cindy, watching three gates of [#5250](https://github.com/facebook/astryx/pull/5250)
 converge on a fix nobody had built: *"how do we think about this for the
@@ -3761,10 +3761,12 @@ reviewer. We ended up solutionizing."*
 R2k says state advice directly. **This is its boundary: directness is about how
 you say a fix, not about whether you are entitled to one.**
 
-**The line is citation.** A fix you can point at — a sibling that already works
+**The line is evidence.** A fix you can point at — a sibling that already works
 this way, a wiki principle, a landed PR — is review: you are telling the author
-what the system already decided (R3k). A fix you designed while reading the diff
-is authorship. It carries two costs the review never prices:
+what the system already decided (R3k). A fix you designed may also become review
+**after you build it and drive the affected class and composition seams**. Until
+then it is authorship, however plausible it sounds. It carries two costs the
+review never prices:
 
 1. **It is unverified.** You did not build it. Gate 3 recommended one `color`
    line on `inputWrapperStyles.base` and had to admit at the bottom that it was
@@ -3910,6 +3912,14 @@ case, which filters the obviously-wrong ones; it does not tell you that a
 well-formed, class-serving prop is one we want.
 
 **So: a PR that adds capability never merges unattended.** It gets a full review
+that settles everything verifiable, then one narrow API or design decision. But
+**Needs human is a safety valve, not a parking lot**: use it only after proving
+the answer is not in landed siblings, conventions, history, the audit, or prior
+rulings; that the uncertainty is a decision rather than missing evidence; and
+that no reproducible defect belongs in request-changes. State one exact choice,
+your recommended answer, and what changes either way. Repeated human questions
+in one class are evidence of a missing convention the loop must learn.
+
 and `MERGE: hold(new capability — wants a want-it decision)` (R31). Concretely,
 any of:
 
