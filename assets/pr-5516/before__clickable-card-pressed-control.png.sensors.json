@@ -1,0 +1,80 @@
+{
+  "label": "before · clickable-card-pressed-control · simultaneous hover+active",
+  "identity": "story",
+  "build": {
+    "root": "exact PR base worktree",
+    "expectedSha": "41494fcd41310c819f0501df2e798235c4b41135",
+    "observedSha": "41494fcd41310c819f0501df2e798235c4b41135"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "hiddenButtonName": "Open modal",
+      "hover": true,
+      "active": true,
+      "ariaDisabled": null
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "core-clickablecard--with-on-click",
+    "storyObserved": "core-clickablecard--with-on-click",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 16,
+      "width": 300,
+      "height": 68,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "hiddenButtonName": "Open modal",
+      "hover": true,
+      "active": true,
+      "ariaDisabled": null
+    }
+  },
+  "image": {
+    "path": "assets/pr-5516/before__clickable-card-pressed-control.png",
+    "bytes": 3160
+  }
+}

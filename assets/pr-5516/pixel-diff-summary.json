@@ -1,0 +1,29 @@
+{
+  "button-primary-pressed": {
+    "size": [
+      156,
+      67
+    ],
+    "changedPixels": 3573,
+    "totalPixels": 10452,
+    "changedPercent": 34.1848,
+    "diffBounds": [
+      17,
+      16,
+      138,
+      48
+    ],
+    "byteIdentical": false
+  },
+  "clickable-card-pressed-control": {
+    "size": [
+      336,
+      104
+    ],
+    "changedPixels": 0,
+    "totalPixels": 34944,
+    "changedPercent": 0,
+    "diffBounds": null,
+    "byteIdentical": true
+  }
+}

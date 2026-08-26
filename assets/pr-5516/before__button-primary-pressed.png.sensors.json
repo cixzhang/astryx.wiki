@@ -1,0 +1,82 @@
+{
+  "label": "before · button-primary-pressed · simultaneous hover+active",
+  "identity": "story",
+  "build": {
+    "root": "exact PR base worktree",
+    "expectedSha": "41494fcd41310c819f0501df2e798235c4b41135",
+    "observedSha": "41494fcd41310c819f0501df2e798235c4b41135"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "name": "Primary Button",
+      "hover": true,
+      "active": true,
+      "disabled": false,
+      "ariaDisabled": null
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "dark"
+  },
+  "observed": {
+    "storyExpected": "core-button--primary",
+    "storyObserved": "core-button--primary",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(38, 38, 38)",
+    "surfaceLuminance": 0.14901960784313725,
+    "surfaceClass": "dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 300,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 17.23031234741211,
+      "y": 16.31999969482422,
+      "width": 120.57061767578125,
+      "height": 31.360000610351562,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "name": "Primary Button",
+      "hover": true,
+      "active": true,
+      "disabled": false,
+      "ariaDisabled": null
+    }
+  },
+  "image": {
+    "path": "assets/pr-5516/before__button-primary-pressed.png",
+    "bytes": 2093
+  }
+}
