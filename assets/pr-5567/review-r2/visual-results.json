@@ -1,0 +1,80 @@
+{
+  "theme": {
+    "main": [
+      {
+        "expanded": "true",
+        "height": 72,
+        "display": "block",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      },
+      {
+        "expanded": "false",
+        "height": 0,
+        "display": "none",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      },
+      {
+        "expanded": "false",
+        "height": 0,
+        "display": "none",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      }
+    ],
+    "head": [
+      {
+        "expanded": "true",
+        "height": 76,
+        "display": "block",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      },
+      {
+        "expanded": "false",
+        "height": 32,
+        "display": "block",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      },
+      {
+        "expanded": "false",
+        "height": 32,
+        "display": "block",
+        "paddingBlockStart": "16px",
+        "paddingBlockEnd": "16px",
+        "targetElementChildren": 1
+      }
+    ]
+  },
+  "focus": {
+    "main": {
+      "overflow": "visible",
+      "panelBottom": 113,
+      "linkBottom": 113,
+      "ringBottom": 118,
+      "ringBeyondPanelPx": 5,
+      "clippedByOverflow": false
+    },
+    "head": {
+      "overflow": "hidden",
+      "panelBottom": 140,
+      "linkBottom": 140,
+      "ringBottom": 145,
+      "ringBeyondPanelPx": 5,
+      "clippedByOverflow": true
+    }
+  },
+  "browserFindUI": {
+    "expanded": "false",
+    "hidden": "until-found",
+    "inert": true,
+    "height": 0
+  }
+}

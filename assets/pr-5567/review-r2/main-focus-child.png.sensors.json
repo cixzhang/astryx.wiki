@@ -1,0 +1,77 @@
+{
+  "label": "main focused last child inside open Collapsible",
+  "identity": "story",
+  "build": {
+    "root": "<MAIN_WORKTREE>",
+    "expectedSha": "f4aab4c2532b3cbf2c80ca7f46eb3a36c3b82663",
+    "observedSha": "f4aab4c2532b3cbf2c80ca7f46eb3a36c3b82663"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 3,
+    "runningAnimations": 0,
+    "state": {
+      "expanded": "true",
+      "focusedChild": true,
+      "outline": "2px + 3px offset"
+    }
+  },
+  "observed": {
+    "storyExpected": "core-collapsible--single-mode",
+    "storyObserved": "core-collapsible--single-mode",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 640,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 3,
+    "visible": true,
+    "box": {
+      "x": 52,
+      "y": 69,
+      "width": 536,
+      "height": 44,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "expanded": "true",
+      "focusedChild": true,
+      "outline": "2px + 3px offset"
+    }
+  },
+  "image": {
+    "path": "/tmp/pr-5567-evidence/main-focus-child.png",
+    "bytes": 19688
+  }
+}

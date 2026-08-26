@@ -1,0 +1,227 @@
+{
+  "endpointMain": {
+    "metrics": [
+      {
+        "text": "General Settings",
+        "height": 17,
+        "minHeight": "0px"
+      },
+      {
+        "text": "Privacy Settings",
+        "height": 17,
+        "minHeight": "0px"
+      },
+      {
+        "text": "Notification Settings",
+        "height": 17,
+        "minHeight": "0px"
+      }
+    ],
+    "receipt": "/tmp/pr-5567-evidence/main-single-mode.png"
+  },
+  "endpointHead": {
+    "metrics": [
+      {
+        "text": "General Settings",
+        "height": 24,
+        "minHeight": "24px"
+      },
+      {
+        "text": "Privacy Settings",
+        "height": 24,
+        "minHeight": "24px"
+      },
+      {
+        "text": "Notification Settings",
+        "height": 24,
+        "minHeight": "24px"
+      }
+    ],
+    "receipt": "/tmp/pr-5567-evidence/head-single-mode.png"
+  },
+  "toggleMain": {
+    "label": "main N=3 group toggle",
+    "counts": {
+      "Layout": 1,
+      "UpdateLayoutTree": 8,
+      "Paint": 8,
+      "CompositeLayers": 0,
+      "FireAnimationFrame": 4
+    },
+    "state": {
+      "commits": 1,
+      "adds": {},
+      "removes": {},
+      "active": {
+        "transitionend": 2
+      },
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "panels": [
+        {
+          "hidden": null,
+          "inert": false,
+          "h": 0
+        },
+        {
+          "hidden": null,
+          "inert": false,
+          "h": 24
+        },
+        {
+          "hidden": null,
+          "inert": false,
+          "h": 0
+        }
+      ],
+      "supportsInterpolateSize": true
+    },
+    "errors": []
+  },
+  "toggleHead": {
+    "label": "head N=3 group toggle",
+    "counts": {
+      "Layout": 30,
+      "UpdateLayoutTree": 33,
+      "Paint": 43,
+      "CompositeLayers": 0,
+      "FireAnimationFrame": 8
+    },
+    "state": {
+      "commits": 2,
+      "adds": {
+        "transitionend": 1,
+        "beforematch": 5
+      },
+      "removes": {
+        "beforematch": 5
+      },
+      "active": {
+        "transitionend": 3,
+        "beforematch": 3
+      },
+      "expanded": [
+        "false",
+        "true",
+        "false"
+      ],
+      "panels": [
+        {
+          "hidden": "until-found",
+          "inert": true,
+          "h": 0
+        },
+        {
+          "hidden": null,
+          "inert": false,
+          "h": 24
+        },
+        {
+          "hidden": "until-found",
+          "inert": true,
+          "h": 0
+        }
+      ],
+      "supportsInterpolateSize": true
+    },
+    "errors": []
+  },
+  "scale2": {
+    "label": "head N=2",
+    "collapsibles": 2,
+    "active": {
+      "transitionend": 2,
+      "beforematch": 2
+    },
+    "adds": {
+      "transitionend": 2,
+      "beforematch": 2
+    },
+    "errors": []
+  },
+  "scale4": {
+    "label": "head N=4",
+    "collapsibles": 4,
+    "active": {
+      "transitionend": 2,
+      "beforematch": 4
+    },
+    "adds": {
+      "transitionend": 2,
+      "beforematch": 4
+    },
+    "errors": []
+  },
+  "scale6": {
+    "label": "head N=6",
+    "collapsibles": 6,
+    "active": {
+      "transitionend": 2,
+      "beforematch": 6
+    },
+    "adds": {
+      "transitionend": 2,
+      "beforematch": 6
+    },
+    "errors": []
+  },
+  "find": {
+    "before": {
+      "expanded": "false",
+      "hidden": "until-found",
+      "inert": true,
+      "display": "block",
+      "contentVisibility": "hidden"
+    },
+    "windowFindReturned": false,
+    "afterWindowFind": {
+      "expanded": "false",
+      "hidden": "until-found",
+      "inert": true,
+      "height": 0
+    },
+    "afterTextFragment": {
+      "expanded": "false",
+      "hidden": "until-found",
+      "inert": true,
+      "height": 0,
+      "hash": ""
+    },
+    "errors": []
+  },
+  "rapidReduced": {
+    "rapid": {
+      "expanded": "false",
+      "hidden": "until-found",
+      "inert": true,
+      "h": 0,
+      "active": {
+        "transitionend": 3,
+        "beforematch": 2
+      }
+    },
+    "rapidErrors": [],
+    "reduced": {
+      "duration": "0.001s",
+      "expanded": "false",
+      "hidden": "until-found",
+      "animations": 1,
+      "elapsedMs": 130
+    },
+    "reducedErrors": []
+  },
+  "themeTargetAndFocusClip": {
+    "state": {
+      "targetPaddingBlockStart": "16px",
+      "targetPaddingBlockEnd": "16px",
+      "trackOverflow": "hidden",
+      "focused": true,
+      "ringExtendsBelowTrack": false,
+      "clippedPx": -11
+    },
+    "shot": "/tmp/pr-5567-evidence/head-theme-target-focus-clip.png"
+  }
+}
