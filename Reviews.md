@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**115 PRs · 96 reviews posted, 21 drafted**
+**116 PRs · 96 reviews posted, 22 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5513](Review-5513) fix(core): make BottomSheet text keyboard-scrollable | jiunshinn | request-changes (drafted, not posted) | full 46m · loop 1.4.0 · 3 critic passes | open |
 | [#5515](Review-5515) perf(markdown): bound incremental parsing to stream tail | jiunshinn | request-changes (drafted, not posted) | full 27m · loop 1.4.1 · 2 critic passes | open |
 | [#5512](Review-5512) build(themes): emit standalone icons as ESM only | jiunshinn | approve (drafted, not posted; CI hold) | full 28m · loop 1.4.0 · 1 round | open; CI hold |
 | [#5510](Review-5510) fix(NumberInput): keep stepped values within fractional bounds | jiunshinn | approve (drafted; no public action) | full 36m · loop 1.4.0 · 2 rounds | open |
