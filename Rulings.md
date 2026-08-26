@@ -47,41 +47,47 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 *Every blocked PR below re-checked against GitHub 2026-08-24 05:00 UTC — all
 still open, all still blocked for the reason stated.*
 
-**3. Does the edge-adjustment family take a second mechanism, and what is it called?**
-Blocks [#4590](https://github.com/facebook/astryx/pull/4590) (jiunshinn, `isEdgeAligned` on List)
+**3. `isEdgeAligned` on List — what do we call it?**
+Blocks [#4590](https://github.com/facebook/astryx/pull/4590) (jiunshinn, 25 days, pushed 2026-08-25)
 
-Your [#2626](https://github.com/facebook/astryx/issues/2626) comment said follow
-Divider/Table and that this *"depends on container awareness"*. The PR argues for
-a different mechanism and argues it well: measured, the Cancel margin mirrors
-Item's inset — x=16 aligned by default, x=20 with `item` on `--spacing-3`, and
-butter already does that on eight targets.
+**Restated 2026-08-25 after browser work. The old framing — "a per-component prop
+vs an existing container-level mechanism", paired with ruling 4 — was wrong, and
+its option (a) was not an available answer.** Measured inside a real `Card`,
+where the container vars are actually set:
 
-- **a** container awareness as originally called, one mechanism — the PR is redone against it
-- **b** take the PR's mechanism, name it consistently with Divider/Table's spelling ← *recommended if the measurements hold, it is already the shape in use*
-- **c** both, explicitly scoped — a second mechanism on a public prop, permanently
-- **d** hold until a second consumer needs edge alignment
+```
+--container-padding-inline-start   12px   <- what the container mechanism cancels
+--_item-inset-inline                8px   <- what the row insets its text by
+heading -> row text gap             8px   <- the misalignment #2626 reports
+```
 
-*Raised 2026-08-23 by the batch-3 aged sweep. [#4590](https://github.com/facebook/astryx/pull/4590) still open, request-changes standing, last touched 2026-08-23 20:58 UTC.*
+Cancelling 12 cannot produce 8. Redone against `--container-padding-inline-*`
+this PR would slide the list 12px out through the card's padding and leave the
+gap exactly as it is — bug unfixed, list hanging off the card.
+
+Everything else dissolved under measurement: it is the **fourth** use of the
+derived-private-var pipeline Theming Infrastructure documents (beside
+`--_field-radius`, `--_button-radius`, `--_dropdown-menu-padding`,
+`--_avatar-radius`), the coupling survives a real `defineTheme` override at
+three densities and in RTL, `Item` is byte-identical two-sided, and API
+Conventions settles `is` vs `has`.
+
+**What is left is one word.**
+
+- **a** `isEdgeAligned`, as written — merges now; two words in the codebase for
+  two genuinely different mechanisms, and a reader has to learn which is which
+  <- *recommended: it is accurate, and Cindy's own [#2626](https://github.com/facebook/astryx/issues/2626)
+  comment said `isFullBleed` is "not quite accurate" here*
+- **b** spell it in the `isFullBleed` family — one word for the visual outcome,
+  at the cost of two mechanisms wearing one name, which is what made the loop
+  pair these two PRs wrongly in the first place
+- **c** hold for a second consumer — costs nothing to defer, leaves our own
+  `detail-page` template wrong and a 25-day-old PR open indefinitely
+
+Free to change today either way: `@astryxdesign/core` is 0.4.7 and the prop has
+never shipped.
 
 ---
-
-**4. `isFullBleed` on TabList — component prop, or the container mechanism we already have?**
-Blocks [#3938](https://github.com/facebook/astryx/pull/3938) (jiunshinn, 40 days old)
-
-Same family as ruling 3 and probably the same answer: a container-driven bleed
-mechanism already exists, and this adds a per-component prop instead.
-
-- **a** the existing container mechanism — the PR is redone against it, no new surface
-- **b** take the prop, name it consistently with the family ← *recommended only if the container mechanism genuinely cannot reach a tab bar*
-- **c** both, scoped — a second spelling on public surface, permanently
-- **d** close it; not enough demand to settle the mechanism yet
-
-[#3938](https://github.com/facebook/astryx/pull/3938) still open, request-changes standing, last touched 2026-08-24 01:08 UTC.
-
-**Rule 3 and rule 4 are the same question twice** — a per-component prop vs an
-existing container-level mechanism, for edge/bleed alignment. Answer them
-together and the answer is a standing default that closes the category (see
-*What each ruling bought*).
 
 ---
 
@@ -216,6 +222,46 @@ the design answer is.*
 ---
 
 ## Decided
+
+**4. `isFullBleed` on TabList — ANSWERED 2026-08-25.**
+
+> *"I don't want breaking the current default behavior. We can add a new prop
+> that works with container padding."* — Cindy
+
+**`isFullBleed` means box-at-the-edge, and keeps meaning that.** It cancels the
+container's padding with negative margins, exactly as `Divider.isFullBleed`
+does, and it takes on nothing else. [#3938](https://github.com/facebook/astryx/pull/3938)
+ships as written.
+
+**Content alignment is a SEPARATE, future prop** — the thing `Table` does with
+`containerEdgeStyles` (`table.stylex.ts:73`), padding its first and last cells
+to `max(var(--container-padding-inline-start, …), --spacing-2)` so cell text
+lands on the container's content inset. Whoever needs a tab strip both bled and
+aligned gets a second opt-in prop; they do not get it silently folded into this
+one.
+
+**Consequences, applied:**
+- The `detail-page` template keeps its current alignment — the
+  `marginInline: -12` hunk comes back out of the PR. Removing it moved the tab
+  labels 4px outside the content column, measured, in the template the PR ships
+  as its own proof. That is the "breaking the current default behavior" the
+  ruling refuses.
+- `isFullBleed` does **not** grow a second responsibility, so the next reader
+  learns one meaning per prop.
+- The 4px case is not lost: it becomes the motivating consumer for the new prop
+  whenever someone needs it.
+
+**The standing rule this establishes:** *bleeding the box and aligning the
+content are different amounts and get different props.* A prop that cancels a
+container's padding never also compensates a component's own inset.
+
+**And ruling 3 is unpaired from this.** They are different families — bleed
+cancels the container's padding, edge compensation cancels a component's own.
+Treating them as one question is what produced a recommendation to redo #3938
+against a mechanism that structurally cannot see it (`edgeCompensation.stylex.ts`
+needs a direct-child `:has()` opt-in that no Layout container implements).
+
+---
 
 *Answered by Cindy, or answered by what landed. Three moved here on 2026-08-24.*
 
