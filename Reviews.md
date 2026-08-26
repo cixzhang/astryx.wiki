@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
 | [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | request-changes (re-review) | current loop | open |
 | [#5385](Review-5385) feat(core): minQueryLength | freddymeta | request-changes (re-review) | current loop | open |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
