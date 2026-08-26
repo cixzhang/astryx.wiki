@@ -465,6 +465,46 @@ close, and whenever an answer routes a decision to a maintainer. **Leave it out*
 of an approve, and out of anything to an internal author. Never use it to dodge a
 question the review owes an answer to (R12e).
 
+## Full review link — teammate reviews only
+
+**Reviews for internal teammates in `.github/ENGOWNERS` or
+`.github/DESIGNOWNERS` link to the full review presentation in Cindy's public
+fork wiki.** The presentation already contains the `REVIEW` block, and that
+block remains the exact text posted to GitHub—do not author a second version for
+the PR. The link lets teammates inspect the surrounding evidence and help debug
+the reviewer.
+
+**Do not include this link** for external contributors, the collaborator bucket,
+Cindy's own PRs, closes/declines, or any author not in those two owner files
+unless Cindy explicitly asks for that review. Those reviews are still recorded
+in the wiki under R17; the record simply is not linked from the PR.
+
+For an eligible teammate review, put this line after the ask, then leave a blank
+line before the attribution:
+
+```md
+[Full review](https://github.com/cixzhang/astryx/wiki/Review-<number>)
+
+[Reviewed by Robohands]
+```
+
+The link is public and safe for a public GitHub PR. **Never substitute an
+internal artifact, session, diff, task, or local path.**
+
+Publication order for an eligible teammate review:
+
+1. Cindy judges the draft—ship, edit, or kill.
+2. Write/update `Review-<number>` in `cixzhang/astryx.wiki` with the exact final
+   review text and "what Cindy changed before posting".
+3. Scan the page for internal URLs, ids, hostnames, package names, and private
+   context; remove them.
+4. Push the wiki and verify the public URL resolves.
+5. Add the `[Full review]` line and post the PR review.
+6. If the posted text differs, update the wiki in the same turn.
+
+A missing or stale page means **omit the link**, not delay a correct review. The
+wiki record is still repaired in the same turn under R17.
+
 ## Attribution
 
 Every posted review ends with exactly this line, on its own, after a blank line:

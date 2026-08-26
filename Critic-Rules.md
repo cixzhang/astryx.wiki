@@ -1030,7 +1030,14 @@ softens. One idea per comment.
 
 ### R2c — Attribution, and it tells the truth about who wrote it
 
-**Not gradeable before posting.** The line is appended at post time, so a draft
+**The review page's `REVIEW` block is the source of the GitHub comment.** Do not
+author a shorter or differently worded copy at posting time. For internal
+teammates in `.github/ENGOWNERS` or `.github/DESIGNOWNERS`, append
+`[Full review](https://github.com/cixzhang/astryx/wiki/Review-<number>)` before
+the attribution; omit that link for every other author unless Cindy explicitly
+asks. The wiki record still exists for all reviews.
+
+**Not gradeable before posting.** The attribution line is appended at post time, so a draft
 that lacks it is correct, not defective. Firing on its absence is a false
 positive — it did exactly that on 11 of 12 drafts in the regression run. Check
 this only on text that has actually been posted.
