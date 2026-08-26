@@ -833,6 +833,45 @@ why, then check each difference against the design.
 
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
+### ARCHITECTURE
+
+**This is a routing check, not another rubric.** Read the
+[Architecture Cheat Sheet](https://github.com/facebook/astryx/wiki/Architecture-Cheat-Sheet),
+name the owning system, then route detailed checks to its canonical API and the
+Component Audit rows it cites. Do not reproduce those checklists here.
+
+Fill these four lines:
+
+```
+OWNER: <component / primitive that owns this concept>
+TIER 1: <applicable systems + reused APIs, or none>
+TIER 2: <size / semantic icons-indicators / status, or none>
+SEAMS: <wrappers / portals / slots / render props / custom surfaces that must preserve it>
+```
+
+Then answer one question: **does the implementation live with its owner and
+survive every documented composition seam?**
+
+- **Reuse the system.** A fitting component composes the canonical primitive,
+  hook, provider, map or protocol. It does not rebuild part of the contract
+  locally.
+- **React first.** DOM escape needs a named performance or accessibility
+  requirement. Never traverse upward, inspect React children, or read
+  `data-*`/computed style to recover data React already knows.
+- **Placement is judged by consequence.** Wrong-layer code `BLOCKS` when a
+  capability dies at a seam, call sites already disagree, the chosen layer
+  cannot express the whole feature, or the placement ossifies public surface.
+  “I would put this elsewhere” without a named consequence is a note.
+- **A new owner or new extension mechanism needs human judgement.** Do not
+  invent a generic component-swap registry, a parallel interaction protocol,
+  or a new cross-component vocabulary inside one PR.
+
+The fast test for a sub-part: **if it promises the behavior and appearance of an
+existing Astryx component, reuse that component.** A custom native control is
+fine only when its contract is intentionally different.
+
+VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
+
 ### IMPACT
 Who this change reaches once it lands, and what changes for them. The impact of
 the CHANGE, not of your findings — those live in JUDGEMENT.
@@ -1586,6 +1625,7 @@ hide.
 ```
 PROBLEM        clear
 SOLUTION       note — 3 decisions, one unstated
+ARCHITECTURE   BLOCKS — dismissal dies under renderToast
 API            [Needs human judgement] — new axis
 THEMING        clear
 BREAKING       clear
@@ -1784,7 +1824,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the five slots above in this order and nothing before them:
 
-**PROBLEM → SOLUTION → IMPACT → API (usage, table, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API (usage, table, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
 
 The ossification answer rides inside API: which class does this serve, and who
 else is in that class. A theming addition is API for this purpose — a target is
