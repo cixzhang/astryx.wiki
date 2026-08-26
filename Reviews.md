@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**110 PRs · 96 reviews posted, 16 drafted**
+**111 PRs · 96 reviews posted, 17 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5508](Review-5508) fix(Selector): preserve StyleX evaluation in source builds | jiunshinn | approve (drafted, not posted) | full 27m · loop 1.4.0 · 1 round | open |
 | [#5454](Review-5454) fix(Table): two defects surfaced by frozen columns and grouped rows | ernestt | approve (round 2, drafted; round 1 was request-changes) | full 44m · loop 1.4.0 · 2 rounds | open |
 | [#5493](Review-5493) fix(TreeList): forward BaseProps attributes to the tree element | gonzoblasco | approve (round 4 independent re-review; no public action) | full 20m · loop 1.4.0 · 4 rounds | merged |
 | [#3938](Review-3938) feat(tablist): add isFullBleed to bleed a tab bar to container edges | jiunshinn | request-changes (round 3a — **supersedes round 3**, drafted) · 1 ruling held | full · loop 1.4.0 · 3 rounds + 2 corrections | open |
