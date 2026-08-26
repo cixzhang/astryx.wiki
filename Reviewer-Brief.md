@@ -501,8 +501,7 @@ Publication order for an eligible teammate review:
 1. Cindy judges the draft—ship, edit, or kill.
 2. Write/update `Review-<number>` in `cixzhang/astryx.wiki` with the exact final
    review text and "what Cindy changed before posting".
-3. Scan the page for internal URLs, ids, hostnames, package names, and private
-   context; remove them.
+3. Apply the local-only private delivery policy before publishing the page.
 4. Push the wiki and verify the public URL resolves.
 5. Add the `[Full review]` line and post the PR review.
 6. If the posted text differs, update the wiki in the same turn.
