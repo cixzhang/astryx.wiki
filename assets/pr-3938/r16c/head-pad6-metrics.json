@@ -1,0 +1,30 @@
+{
+  "arm": "head-pad6",
+  "sha": "217409e59b6577f3c14b8ce432ee9901c7482208",
+  "deltas": {
+    "a": 0,
+    "b": 7,
+    "c": 0
+  },
+  "metrics": {
+    "headerPad": "24/24",
+    "headerPadBlockEnd": 24,
+    "containerVarInlineStart": "24px",
+    "containerVarBlockEnd": "24px",
+    "navBoxStartFromContainerBox": 0,
+    "navBoxEndFromContainerBox": 32,
+    "firstLabelVsContentInset": 0,
+    "lastStopIsMenu": true,
+    "stopCount": 4,
+    "underlineToDividerGap": 7,
+    "stripBottomToDividerGap": 8,
+    "ghostMidY": 141.98,
+    "tabMidY": 141.98,
+    "ghostVsTabMidDelta": 0,
+    "ghostEndVsContentInset": 0,
+    "indicatorFound": "astryx-tab-indicator selected Tab__style",
+    "headerHeight": 168.98,
+    "tabRowTopFromHeaderTop": 123.98,
+    "lastLabelVsContentInset": 660.11
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "label": "Boundary — header padding={6} — detail-page header",
+  "identity": "route",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/r16c-3938",
+    "expectedSha": "b5c822e78f2ee21574f23fe111ac83fbea3da03a",
+    "observedSha": "b5c822e78f2ee21574f23fe111ac83fbea3da03a"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 2
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "observed": {
+    "storyExpected": "/packages/cli/assets/templates/pages/detail-page",
+    "storyObserved": null,
+    "routeObserved": "/packages/cli/assets/templates/pages/detail-page",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 2
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 220,
+      "y": 111.984375,
+      "width": 968,
+      "height": 36,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-3938/r16c/boundary-pad6-header.png",
+    "bytes": 90903
+  }
+}

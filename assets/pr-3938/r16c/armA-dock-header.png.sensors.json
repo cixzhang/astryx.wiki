@@ -1,0 +1,76 @@
+{
+  "label": "Proposed zero-CSS design — detail-page header",
+  "identity": "route",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/r16c-3938",
+    "expectedSha": "4fe97cd2e1bba1b25ea4999a4b55a98eb6fa5b7f",
+    "observedSha": "4fe97cd2e1bba1b25ea4999a4b55a98eb6fa5b7f"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 2
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "observed": {
+    "storyExpected": "/packages/cli/assets/templates/pages/detail-page",
+    "storyObserved": null,
+    "routeObserved": "/packages/cli/assets/templates/pages/detail-page",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1000,
+      "dpr": 2
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 220,
+      "y": 103.984375,
+      "width": 968,
+      "height": 36,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "tabs": 4,
+      "active": "Details",
+      "ghost": "present"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-3938/r16c/armA-dock-header.png",
+    "bytes": 98461
+  }
+}

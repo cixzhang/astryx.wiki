@@ -180,6 +180,61 @@ the design answer is.*
 
 ---
 
+**12. Which tier owns a header's block-end dock?**
+Blocks [#3938](https://github.com/facebook/astryx/pull/3938) (jiunshinn) ·
+[ruling 4](#decided) answered the prop, not this
+
+[Ruling 4](#decided) settled `isFullBleed` and made the template the acceptance test:
+*"`detail-page`'s `tabsRow` must lose ALL its hand-written CSS — not shrink,
+disappear"*, and *"no hardcoded amount anywhere — not in the prop, not in the
+template."* `isFullBleed` delivers the inline half. Nothing yet delivers the block
+half, and `tabsRow`'s surviving `marginBottom: -16` is exactly the hardcoded amount
+that ruling forbids — it cancels a 16px padding by coincidence of value, so at header
+`padding={6}` the underline lands **7.00px** off the divider.
+
+The verifiable part is done, so this is a tier question and nothing else. Six arms
+driven on the real `detail-page` route, full write-up and frames in
+[Review 3938 round 3a](Review-3938#round-3a--correction):
+
+| arm | new API | @ `padding={4}` | @ `padding={6}` |
+|---|---|---|---|
+| `LayoutHeader.paddingBlockEnd` | 1 optional prop | 5/5 targets | 5/5 |
+| `LayoutHeader bottom` slot | new slot + its own gap rule | 5/5 | not driven |
+| TabList owns block docking | 1 prop, wrong owner | underline +5.00, ghost −8.00 | — |
+| existing `Section` bleed seam | **none** | 5/5 | label −8.00, ghost −8.00 |
+
+Two things the measurement settles so they are not part of the question. **TabList
+cannot own this** — it sees neither the header's padding nor its divider through
+`StackItem > HStack > VStack`, and its negative block-end margin stops the row sizing
+to the strip, which is what moves the ghost. **The zero-API option was tried** —
+`Section` already cancels container padding on all four edges, and wrapping the row in
+one works at `padding={4}` and puts the label and the ghost 8px outside the inset at
+`{6}`, because its `paddingInline={4}` is the same restated 16 in prop clothing.
+
+What is left is genuinely yours: whether `LayoutHeader` grows public surface at all.
+
+- **a** `LayoutHeader.paddingBlockEnd?: SpacingStep` — the second member of the
+  per-edge padding override class `Section` already publishes in full
+  (`Section.tsx:191-226`), using helpers `LayoutHeader` already imports, under
+  `Section`'s own name so there is no naming decision ← *recommended — smallest
+  surface that reaches the edge, and it is correct at any header padding because it
+  reads the one the container publishes*
+- **b** a `LayoutHeader bottom` docking slot — same geometry, but a new slot concept
+  that needs its own block-start gap rule and restructures the template's JSX
+- **c** neither — the template keeps hand-written CSS, and ruling 4's acceptance test
+  is relaxed to "shrink" rather than "disappear"
+
+**What it costs either way, so it is not a surprise later:** with the hand-tuned
+`marginTop: 12` gone the tab row sits on the header stack's own `gap={3}`, so the
+header is 140.98px tall instead of 152.98px. That is the price of "no replacement
+magic numbers"; it is recorded, not restored.
+
+*Raised 2026-08-26 by the corrected re-review of
+[#3938](https://github.com/facebook/astryx/pull/3938). The PR's exit state is
+**request-changes**, which stands whichever way this goes — its two blocks are
+separate from the design answer. If a follows, `LayoutFooter` has the mirror problem
+(`paddingBlockStart`) and is deliberately not in this question.*
+
 ## Decided
 
 **3. `isEdgeAligned` on List — ANSWERED 2026-08-25. It is `isFullBleed`, and it needs a clamp.**

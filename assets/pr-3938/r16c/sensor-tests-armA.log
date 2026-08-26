@@ -1,0 +1,80 @@
+PASS  T1 box reaches the container edge — real template · pad=16 · ltr
+PASS  T1 first label lands on the content inset — real template · pad=16 · ltr
+PASS  T2 underline docked on the header divider — real template · pad=16 · ltr
+PASS  T3 ghost stays centred on the tab row — real template · pad=16 · ltr
+PASS  T3 ghost keeps the content inset — real template · pad=16 · ltr
+PASS  fixture still ends in a TabMenu — real template · pad=16 · ltr
+PASS  T1 box reaches the container edge — real template · pad=16 · rtl
+PASS  T1 first label lands on the content inset — real template · pad=16 · rtl
+PASS  T2 underline docked on the header divider — real template · pad=16 · rtl
+PASS  T3 ghost stays centred on the tab row — real template · pad=16 · rtl
+PASS  T3 ghost keeps the content inset — real template · pad=16 · rtl
+PASS  fixture still ends in a TabMenu — real template · pad=16 · rtl
+PASS  T1 box reaches the container edge — real template · pad=0 · ltr
+PASS  T1 first label lands on the content inset — real template · pad=0 · ltr
+PASS  T2 underline docked on the header divider — real template · pad=0 · ltr
+PASS  T3 ghost stays centred on the tab row — real template · pad=0 · ltr
+PASS  T3 ghost keeps the content inset — real template · pad=0 · ltr
+PASS  fixture still ends in a TabMenu — real template · pad=0 · ltr
+PASS  T1 box reaches the container edge — real template · pad=8 · ltr
+PASS  T1 first label lands on the content inset — real template · pad=8 · ltr
+PASS  T2 underline docked on the header divider — real template · pad=8 · ltr
+PASS  T3 ghost stays centred on the tab row — real template · pad=8 · ltr
+PASS  T3 ghost keeps the content inset — real template · pad=8 · ltr
+PASS  fixture still ends in a TabMenu — real template · pad=8 · ltr
+PASS  T1 box reaches the container edge — real template · pad=24 · ltr
+PASS  T1 first label lands on the content inset — real template · pad=24 · ltr
+PASS  T2 underline docked on the header divider — real template · pad=24 · ltr
+PASS  T3 ghost stays centred on the tab row — real template · pad=24 · ltr
+PASS  T3 ghost keeps the content inset — real template · pad=24 · ltr
+PASS  fixture still ends in a TabMenu — real template · pad=24 · ltr
+PASS  T5 RTL equals LTR — navBoxStartFromContainerBox
+PASS  T5 RTL equals LTR — firstLabelVsContentInset
+PASS  T5 RTL equals LTR — underlineToDividerGap
+PASS  T5 RTL equals LTR — ghostVsTabMidDelta
+PASS  T5 RTL equals LTR — ghostEndVsContentInset
+PASS  T5 RTL equals LTR — headerHeight
+PASS  T1 box reaches the container edge — fixture hug · pad=0 · ltr
+PASS  T1 first label on the content inset — fixture hug · pad=0 · ltr
+PASS  T1 box reaches the container edge — fixture fill · pad=0 · ltr
+PASS  T1 first label on the content inset — fixture fill · pad=0 · ltr
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=0 · ltr
+PASS  T1 box reaches the container edge — fixture hug · pad=8 · ltr
+PASS  T1 first label on the content inset — fixture hug · pad=8 · ltr
+PASS  T1 box reaches the container edge — fixture fill · pad=8 · ltr
+PASS  T1 first label on the content inset — fixture fill · pad=8 · ltr
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=8 · ltr
+PASS  T1 box reaches the container edge — fixture hug · pad=16 · ltr
+PASS  T1 first label on the content inset — fixture hug · pad=16 · ltr
+PASS  T1 box reaches the container edge — fixture fill · pad=16 · ltr
+PASS  T1 first label on the content inset — fixture fill · pad=16 · ltr
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=16 · ltr
+PASS  T1 box reaches the container edge — fixture hug · pad=24 · ltr
+PASS  T1 first label on the content inset — fixture hug · pad=24 · ltr
+PASS  T1 box reaches the container edge — fixture fill · pad=24 · ltr
+PASS  T1 first label on the content inset — fixture fill · pad=24 · ltr
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=24 · ltr
+PASS  T1 box reaches the container edge — fixture hug · pad=0 · rtl
+PASS  T1 first label on the content inset — fixture hug · pad=0 · rtl
+PASS  T1 box reaches the container edge — fixture fill · pad=0 · rtl
+PASS  T1 first label on the content inset — fixture fill · pad=0 · rtl
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=0 · rtl
+PASS  T1 box reaches the container edge — fixture hug · pad=8 · rtl
+PASS  T1 first label on the content inset — fixture hug · pad=8 · rtl
+PASS  T1 box reaches the container edge — fixture fill · pad=8 · rtl
+PASS  T1 first label on the content inset — fixture fill · pad=8 · rtl
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=8 · rtl
+PASS  T1 box reaches the container edge — fixture hug · pad=16 · rtl
+PASS  T1 first label on the content inset — fixture hug · pad=16 · rtl
+PASS  T1 box reaches the container edge — fixture fill · pad=16 · rtl
+PASS  T1 first label on the content inset — fixture fill · pad=16 · rtl
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=16 · rtl
+PASS  T1 box reaches the container edge — fixture hug · pad=24 · rtl
+PASS  T1 first label on the content inset — fixture hug · pad=24 · rtl
+PASS  T1 box reaches the container edge — fixture fill · pad=24 · rtl
+PASS  T1 first label on the content inset — fixture fill · pad=24 · rtl
+PASS  T1 fill far edge is a real TabMenu on the inset — pad=24 · rtl
+PASS  T4 isFullBleed absent leaves the nav box untouched
+PASS  T4 isFullBleed absent leaves the strip padding untouched
+
+78/78 sensor assertions passed
