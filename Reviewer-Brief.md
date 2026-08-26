@@ -800,7 +800,30 @@ unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
 
 ### PROBLEM
-<the user-facing failure. A person, doing something, getting a worse outcome.>
+
+WHY 1: <Why does the author want this change? Name the immediate failure, not the mechanism.>
+WHY 2: <Why does that failure hurt the person doing the task?>
+WHY 3: <Why does that harm matter in the job this component or system exists to support?>
+
+USER-FACING PROBLEM: <Synthesize the chain: a person, doing something, getting a worse outcome.>
+PROBLEM SEVERITY: <broken task | harmful friction | missing capability | polish> — <what the person cannot do, loses, or merely experiences less smoothly>
+
+Use the lowest severity the evidence supports:
+
+- **broken task** — the person cannot complete, recover, perceive, or safely use the task
+- **harmful friction** — the task completes, but users lose context, repeat work, or face a meaningful accessibility/performance cost
+- **missing capability** — a demonstrated job has no supported path
+- **polish** — the task already works; the change improves feel, rhythm, motion, or visual refinement
+
+Do not inflate polish into broken experience. “Abrupt” and “less smooth” are not
+“cannot use”; reserve the stronger class for a demonstrated blocked or harmful
+outcome.
+
+**Ask why three times even when the first answer sounds plausible.** Each answer
+must move one level closer to the person and their outcome; repeating the same
+mechanism in broader words does not count. Stop early only for the two honest
+exceptions below, and label the exception directly. A PROBLEM slot without all
+three answers (or a named exception) is unfinished.
 
 **The absence of a mechanism is never a problem.** "We don't expose the
 alignment" is a fact about the code. "An RTL reader sees a column the author
@@ -910,6 +933,25 @@ to nothing is two. The remedy is either **write the problem down** — often a
 two-line edit — or move the change to its own PR; ask for the record first. A
 decision with no stated problem is almost always an R1j finding as well. Full
 protocol in **R29**.
+
+#### Match solution burden to problem severity
+
+After the decision list, write:
+
+```
+BURDEN: <low | medium | high> — <runtime state, Effects/listeners/timers,
+         shared-system coupling, public surface, and maintenance/test burden>
+BURDEN MATCH: <proportionate | disproportionate | [Needs human judgement]> — <why>
+```
+
+A polish problem starts with a low burden budget. It does not justify a new state
+machine, multiple Effects, timers/listeners, shared reset/global coupling, or new
+public surface unless the PR separately states and proves a higher-severity
+problem that machinery solves. **If high-burden machinery serves only polish,
+SOLUTION is `[Needs human judgement] — burden exceeds the stated problem`,
+AUTHOR CAN PROCEED is no, and nothing posts or merges until Cindy decides whether
+we want that tradeoff at all.** A simpler mechanism that meets the polish goal is
+an ordinary review direction; inventing one is not required.
 
 **Over 2 is a smell, and it is a finding before any of the individual ones.**
 Cindy, 2026-08-23: *"Is it possible to enumerate solutions in the template? >2 is
@@ -1022,6 +1064,13 @@ it”—that proves the system behavior was placed in consumer-owned content.
   protocol, or interaction algorithm belongs in a named hook or pure utility
   with focused tests. Keep behavior inline when it is small and inseparable
   from rendering—do not extract wrappers for their own sake.
+- **The behavior-unit threshold is mechanical.** Two or more Effects coordinating
+  any of refs, rAF, timers, transition events, observers, native attributes, or
+  imperative listeners are an independent state machine. If that machinery is
+  inline in the component OR lacks focused browser tests against the unit,
+  `VERDICT: BLOCKS — complex behavior has no testable unit`. Individual Effect
+  justification does not lower this architecture verdict; it answers a different
+  question.
 - **Extraction does not settle ownership.** A well-tested `useX` hook can still
   be called from the wrong component and die at the same composition seam. Name
   both: *what unit owns the behavior's implementation*, and *which component /
@@ -1419,18 +1468,39 @@ line each, with its deps and what it costs:
 - useEffect  (deleted)                    Field.tsx:88
 ```
 
-Then answer each, and the answers are the finding:
+Then fill one row per added or changed Effect. A prose inventory is not proof:
+
+| Effect + deps | external system synchronized | why render/handler cannot do it | state/render cost | listener/layout lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| `<kind> [deps] file:line` | `<DOM/browser/network/widget — React state is not external>` | `<specific trigger not owned by an event handler>` | `<measured before/after render counts>` | `<when attached/read/written; exact cleanup>` | `<test that fails if this Effect is removed or moved>` |
+
+Apply these gates to every row:
 
 1. **Could a handler have done it?** An effect that re-derives whether something
    happened, when the handler knew, is a regression unless argued (R18b).
-2. **Does it set state?** That is a second render pass per trigger — price it as
-   a number, not an adjective (R18e).
-3. **Is the dep array a true claim about when it fires?** Read it against the
-   comment above it; a dep naming a proxy rather than the trigger is a bug that
-   passes review (R18d).
-4. **Layout effect?** It runs before paint, so its cost is on the critical path.
-5. **`eslint-disable` for `set-state-in-effect`?** The repo's own lint already
+2. **Is it actually synchronizing an external system?** Mirroring React state to
+   React state is not. Derive during render or update at the originating event.
+3. **Does it set state?** That is a second render pass per trigger — measure it as
+   a number at realistic N, not an adjective (R18e).
+4. **Is the dep array a true claim about when it fires?** Resolve callback deps
+   transitively; a proxy dep is not the trigger (R18d).
+5. **Layout effect?** It runs before paint. Measure render/layout counts and name
+   why ordinary `useEffect` is too late.
+6. **Is the behavior now a state machine?** Two Effects coordinating refs, rAF,
+   timers, transition events, observers, or native DOM state are presumptively a
+   named hook or pure utility with focused browser tests. Inline is allowed only
+   with evidence that the behavior is small and inseparable from rendering.
+7. **`eslint-disable` for `set-state-in-effect`?** The repo's own lint already
    made this call and the diff is overriding it. Flag, never formality.
+
+**Added/changed Effects create a mandatory evidence gate.** PERFORMANCE may not
+end `not looked at`. Measure render passes, layout/style work, listener lifetime,
+and realistic-N scaling. If the measurement cannot be obtained, write
+`VERDICT: [Needs human judgement] — Effect cost unmeasured` and set
+`AUTHOR CAN PROCEED: no`; nothing posts or merges until Cindy accepts the cost.
+When another proven defect already requires changes, keep that request-changes
+verdict but carry the unresolved performance decision explicitly — it does not
+become safe because a different slot already blocks.
 
 **Zero effects is the good answer and it takes one line.** Silence is not — an
 unenumerated effect reads as an effect nobody looked at.
@@ -1499,10 +1569,12 @@ on a guess. So the bar is higher here than anywhere else, and it is concrete:
    of these actually mount together. "38 inputs in the largest shipping file"
    is a fact; "a page could have hundreds" is not.
 
-**If you cannot get the measurement, you do not have the finding.** Say "I did
-not look" and let it merge, or spend the ten minutes. Do not write a hedged perf
-paragraph — it is the shape that has produced the most unearned confidence in
-this loop.
+**If you cannot get a measurement for a speculative cost, you do not have a
+performance finding.** For code with zero added/changed Effects, say `not looked
+at` rather than inventing one. For any added/changed Effect, the mandatory gate
+above applies instead: unmeasured is `[Needs human judgement]`, never permission
+to merge. Do not write a hedged perf paragraph — it is the shape that has
+produced the most unearned confidence in this loop.
 
 One more, learned the hard way: **check your harness before you trust the
 number.** A probe that injected styles unlayered beat `@layer astryx-theme` and
@@ -1717,6 +1789,15 @@ invokers — so say so and drive real Chromium when it matters.
 **Skip anything CI already reports.** The PR Analysis Report posts bundle size,
 the a11y audit and the preview links; the description says what the author
 already said. Evidence is gap-filling, and frames are almost always the gap.
+
+**The filled presentation embeds the actual evidence, not filenames or a
+description of them.** Put the before and after images inline side by side; add
+the diff image when it helps locate a subtle change. Put the sensor receipt and
+exact-head link directly below the images. A path such as `before.png`, a table
+saying what the frame showed, or “the frames were opened” is metadata, not visual
+evidence. If the images cannot be embedded in the durable Review page, this slot
+is unfinished: `VERDICT: not looked at`, and the review may not approve, post, or
+merge until the images are visible there.
 
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 

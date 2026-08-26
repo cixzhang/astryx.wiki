@@ -1729,15 +1729,22 @@ rule wrote *"one forced style resolution per spinner mount… Negligible"* and h
 measured nothing. It was wrong in the way this always goes wrong: the cost was
 per-instance, and nobody had asked how many instances a real page mounts.
 
-So the PERFORMANCE slot may say exactly three things about a cost, and the third
-is not optional:
+For a cost not introduced by an added or changed Effect, PERFORMANCE may say
+exactly two things:
 
 1. **A number, with its reproduction.** What you drove, on what page, with and
    without the diff (R16f-repro).
-2. **"I did not look."** Always allowed, always said out loud. R18 already
-   forbids silence here.
-3. Nothing else. **"Negligible", "trivial", "cheap", "one extra X" and "should be
-   fine" are all claim 1 without the evidence** — delete the word or go measure.
+2. **"I did not look."** Say it out loud rather than implying safety.
+
+**Added or changed Effects are the exception: measurement is mandatory.** The
+review measures render passes, layout/style work, listener lifetime, and
+realistic-N scaling. If that cannot be measured, PERFORMANCE is
+`[Needs human judgement] — Effect cost unmeasured` and AUTHOR CAN PROCEED is no.
+A separate correctness block does not erase this unresolved cost decision.
+
+Nothing else is allowed. **"Negligible", "trivial", "cheap", "one extra X" and
+"should be fine" are measurement claims without evidence** — delete the word or
+go measure.
 
 **Per-instance costs scale by usage, so the count IS the measurement.** A cost
 you can only describe per-element is unjudged until you know how many elements
@@ -4240,6 +4247,7 @@ have learned the need is real and lost nothing.
 
 ---
 
+
 ### R34 — A finding is filed against the line that CAUSED it, and its severity is the worst outcome it enables
 
 Two failures, one habit. Both shipped on
@@ -4331,7 +4339,14 @@ A component assembles structure and presentation. A separately nameable state
 machine, gesture, timing protocol or interaction algorithm belongs in a named
 hook or pure utility when that creates a coherent focused-test boundary.
 
-**FAIL the architecture slot when all three hold:**
+**The threshold is mechanical.** Two or more Effects coordinating any of refs,
+rAF, timers, transition events, observers, native attributes, or imperative
+listeners are an independent state machine. **FAIL ARCHITECTURE** when that state
+machine is inline in the component OR lacks focused browser tests against its
+own named unit. Individual Effect justification does not lower this verdict; it
+answers whether the Effects are legitimate, not whether the behavior is testable.
+
+For other shapes, fail when all three hold:
 1. the behavior has several handlers sharing refs, timers, thresholds or state;
 2. its important boundaries are only tested through the full component DOM;
 3. the draft does not name why inline is still the better test boundary.
@@ -4421,6 +4436,13 @@ exist.
 A failed sensor makes VISUAL EVIDENCE `not looked at`, never `clear`. The
 reviewer must recapture rather than explain why the pixels are probably right.
 
+**The durable Review page must embed the pixels.** Show before and after inline
+(and the diff when useful), then put the sensor receipt and exact-head link
+directly below. Filenames, paths, a table describing the frame, and “the frames
+were opened” are provenance, not visual evidence. **FAIL the presentation** when
+the images are not visible there; VISUAL stays `not looked at`, and the review
+cannot approve, post, or merge.
+
 ### R39 — Screenshot necessity is a judgement with evidence
 
 Every VISUAL EVIDENCE slot starts with:
@@ -4464,3 +4486,41 @@ one evidenced line. **A missing section is not speed.**
 
 Judge the review by the same correctness bar. Fast may request changes; it may
 not settle a human-owned decision or use an unknown as a pass.
+
+### R41 — Ask why three times before naming the problem
+
+PROBLEM answers a causal chain before it evaluates any mechanism:
+
+1. **WHY 1:** why does the author want this change? Name the immediate failure.
+2. **WHY 2:** why does that failure hurt the person doing the task?
+3. **WHY 3:** why does that harm matter in the job this surface exists to support?
+4. **USER-FACING PROBLEM:** synthesize person + task + worse outcome.
+
+Each answer moves one level closer to the person and outcome. Repeating the same
+mechanism in broader words does not count. A missing answer fails PROBLEM and
+makes the review unfinished. The only honest exceptions are preventative work
+(name the reachable defect) and maintainer-facing work (name the future
+maintainer’s failure); label the exception instead of fabricating a user.
+
+### R42 — Problem severity sets the solution burden budget
+
+Every PROBLEM classifies itself as **broken task, harmful friction, missing
+capability, or polish**, using the lowest class the evidence supports. “Abrupt”,
+“less smooth”, and “more polished” do not become broken experience without a
+person who cannot complete, recover, perceive, or safely use the task.
+
+Every SOLUTION then states BURDEN and BURDEN MATCH. Burden includes runtime state,
+Effects/listeners/timers/observers, shared-system or global CSS coupling, public
+surface, maintenance ownership, and the focused-test matrix the mechanism now
+requires.
+
+**FAIL inflated impact and hidden tradeoffs.** A polish problem starts with a low
+burden budget. High-burden machinery serving only polish is not an automatic code
+block and not the reviewer’s tradeoff to accept: SOLUTION becomes `[Needs human
+judgement] — burden exceeds the stated problem`, AUTHOR CAN PROCEED is no, and
+nothing posts or merges until Cindy decides whether the system should buy it.
+
+A separately stated and demonstrated higher-severity problem may justify the
+same machinery; trace each decision to that problem rather than letting polish
+borrow its importance. The review may point to a simpler existing mechanism, but
+it need not invent a replacement to expose the mismatch.

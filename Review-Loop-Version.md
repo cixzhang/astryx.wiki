@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 1.4.1** · effective 2026-08-26
+**Current: 1.5.0** · effective 2026-08-26
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 1.4.1
+LOOP VERSION: 1.5.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **1.5.0** | 2026-08-26 | PROBLEM now requires three whys plus an evidence-based severity class; SOLUTION must show burden proportionality, with high-burden machinery for polish becoming a human gate; an inline multi-Effect state machine or one without focused browser tests is an architecture block; every added/changed Effect requires justification and measured cost; VISUAL EVIDENCE must embed durable pixels. |
 | **1.4.1** | 2026-08-26 | Made review execution explicitly self-contained: reviewer, critic, and evidence are phases of the one spawned agent, which must never recursively spawn or delegate any pass. Judgement and evidence standards are unchanged. |
 | **1.4.0** | 2026-08-26 | Added a 5–10 minute fast lane for one-decision, low-risk changes with no new surface/state/effects/architecture and one decisive check. Any uncertainty or promotion trigger switches to full review. Evidence and verdict standards are unchanged; fast uses one critic pass and compact evidenced closures for untriggered slots. |
 | **1.3.1** | 2026-08-26 | Screenshot receipt operation tightened without changing obligation/severity: mutated arms bank an inspected exact diff, expectations are authored before observation and never loosened to match output, and semantic state reads avoid hidden measurement copies. Same judgement as 1.3.0. |

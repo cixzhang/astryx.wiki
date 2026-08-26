@@ -44,8 +44,12 @@ LANE: <fast | full>
 WHY: <each fast-lane condition, or the first promotion trigger>
 
 ### PROBLEM
-<The user-facing failure: a person, doing something, getting a worse outcome.
-If this is preventative or maintainer-facing work, say so directly.>
+WHY 1: <why the author wants this; immediate failure, not mechanism>
+WHY 2: <why that failure hurts the person doing the task>
+WHY 3: <why that harm matters in the job this surface exists to support>
+USER-FACING PROBLEM: <synthesize person + task + worse outcome>
+PROBLEM SEVERITY: <broken task | harmful friction | missing capability | polish> — <evidence>
+<For preventative or maintainer-facing work, name that exception directly.>
 
 VERDICT: <...>
 
@@ -58,6 +62,11 @@ SOLUTION (<N> decisions · ~<runtime lines> of <total lines>)
 1. <independent runtime decision and the problem it serves>
 2. <decision> [NO STATED PROBLEM, when applicable]
 
+BURDEN: <low | medium | high> — <state, Effects/listeners/timers, shared coupling,
+public surface, maintenance and test burden>
+BURDEN MATCH: <proportionate | disproportionate | [Needs human judgement]> — <why>
+<High-burden machinery serving only polish is a human decision; AUTHOR CAN PROCEED: no.>
+
 VERDICT: <...>
 
 ### ARCHITECTURE
@@ -66,6 +75,8 @@ TIER 1: <applicable shared systems and reused APIs, or none>
 TIER 2: <size / semantic icons-indicators / status, or none>
 SEAMS: <wrappers / portals / slots / render props / custom surfaces to preserve>
 BEHAVIOR UNIT: <inline | useNamedHook | pure utility> — <why it is testable>
+<If 2+ Effects coordinate refs/rAF/timers/events/observers/native DOM state,
+inline or missing focused browser tests is an automatic ARCHITECTURE BLOCK.>
 
 | seam | driven result |
 |---|---|
@@ -112,14 +123,21 @@ THEME: <yes/no + evidence>
 VERDICT: <...>
 
 ### PERFORMANCE & RESOURCES
-EFFECTS: <enumerate every added/kept/moved Effect with deps and cost, or zero>
+EFFECTS: <enumerate every added/changed/kept/moved Effect, or zero>
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| `<kind> [deps] file:line` | `<DOM/browser/network/widget>` | `<why>` | `<before/after counts at realistic N>` | `<attach/read/write/cleanup>` | `<test>` |
+
 RENDER: <measured delta or no reachable change>
 LISTENERS/OBSERVERS: <lifetime and cleanup>
 LAYOUT: <reads/writes/reflow/compositor evidence>
 BUNDLE: <dependency or size delta>
 
-<Any degradation claim includes before/after counts, multiple realistic N values,
-one reproducible harness, and who pays. Otherwise say not looked at.>
+<Added/changed Effects may not end `not looked at`. Missing measurement is
+`[Needs human judgement] — Effect cost unmeasured`, AUTHOR CAN PROCEED: no. Two
+Effects coordinating refs/rAF/timers/listeners/native DOM state require a named
+behavior unit and focused browser tests; otherwise ARCHITECTURE is BLOCKS.>
 
 VERDICT: <...>
 
@@ -127,14 +145,20 @@ VERDICT: <...>
 VISUAL CHECK: <manual frames required | visual gate sufficient | not applicable>
 WHY: <evidence-based obligation decision>
 
-| what it proves | frames or exact-head gate | sensor receipt |
-|---|---|---|
-| <one finding pair> | <before/after paths> | <receipt paths> |
-| <control/far-side pair, only if needed> | <paths> | <receipt paths> |
+#### <claim proved>
 
-<Receipts prove build SHA, story/route, theme, color mode, direction,
+| Before | After | Diff when useful |
+|---|---|---|
+| ![Before](<durable image URL>) | ![After](<durable image URL>) | ![Diff](<durable image URL>) |
+
+SENSOR RECEIPT: <build SHA, story/route, theme, color mode, direction,
 viewport/DPR/media, semantic state, target geometry, settled fonts/animation,
-and no page/Storybook errors. Mutated arms also bank an exact arm diff.>
+zero page/Storybook errors, and exact-head link. Mutated arms also bank an exact
+arm diff.>
+
+<Repeat only for decisive/control pairs. Filenames and prose descriptions alone
+are not evidence. If durable images are not embedded here, `VERDICT: not looked
+at` and the review may not approve, post, or merge.>
 
 VERDICT: <...>
 
