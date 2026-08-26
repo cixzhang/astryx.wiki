@@ -78,7 +78,6 @@ Head reviewed `4947e624`, re-verified unmoved immediately before posting.
 | **breaking** | API no · visual no · theme no. Behaviour: one change I could not reach from a shipped configuration — a controlled `Popover` whose consumer holds `isOpen` true through a light dismiss now stays closed until the next render (`Popover.tsx:489-497` against the new `show()` guard). Recorded, not filed |
 | **evidence** | real Chromium, both sides in one session, warm main `b0a09a630f5` on :6100 vs the head on `storybook dev` :6337. The re-open reproduces on main and is gone here; clear ✕ and status ⚠ keep the menu open where main closes it; frames published to `assets/pr-5018` on the fork. Probes banked: `probe-5018-trigger-clear.cjs`, `probe-5018-hit-ownership.cjs`, `probe-5018-below-placement.cjs`. WebKit could not be driven — it will not open a page on this host |
 | **R31c** | `main` moved: [#4881](https://github.com/facebook/astryx/pull/4881) landed after the merge-base. It leaves `useLayer.tsx` alone and owns Escape only, so the fix survives — verified by trial merge, 550 green tests on the merged tree, and re-running the Chromium check there |
-| **judgement** | request changes on one a11y block, and the API half held for the maintainer. `MERGE: hold` |
 
 **The block.** `keepOpenProps.onPointerDown` stamps `popovertarget` and removes it from a
 `pointerup` listener only (`useLayer.tsx:691`). A press that ends in `pointercancel` — a touch the
@@ -108,7 +107,6 @@ https://github.com/facebook/astryx/pull/5018#issuecomment-5404962367
 >
 > `keepOpenProps` is still your call from last round; I'd keep it internal until the date/time inputs are wired. Send the guard on its own once `pointercancel` is covered and it lands today — does the invoker half want to wait for them?
 >
-> MERGE: hold(new public surface on a shipped hook — your call; plus one a11y fix outstanding)
 >
 > [Reviewed by Robohands]
 

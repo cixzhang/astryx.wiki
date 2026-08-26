@@ -149,7 +149,6 @@ In Chromium, the centering commit changes zero pixels under shipped styles in li
 
 Could we keep `banner-description` and drop `banner-actions` plus the centering commit?
 
-MERGE: hold(banner-actions exposes private layout machinery)
 
 [Reviewed by Robohands]
 

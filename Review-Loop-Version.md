@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 1.0.0** · effective 2026-08-25
+**Current: 1.1.0** · effective 2026-08-25
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 1.0.0
+LOOP VERSION: 1.1.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,5 +37,6 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **1.1.0** | 2026-08-25 | Human-owned decisions are a hard pre-post gate; `AUTHOR CAN PROCEED` separates missing direction from proven outcome-based asks; advice must be cited or driven; private merge controls and private-residue handling moved to the local-only companion and are excluded from public review text/records. |
 | **1.0.0** | 2026-08-25 | First versioned baseline: plain-language SOLUTION model; per-slot verdicts; ARCHITECTURE routing and driven seam checks; behavior-unit/lifecycle ownership; GOAL, DISPOSITION, ADVICE, and WORST OUTCOME gates; narrow Needs-human safety valve; teammate review-presentation links; reviewer→critic loop with up to three passes. |
 | pre-1.0 | 2026-08-16–2026-08-25 | Unversioned calibration and rule development. Existing review records remain unversioned. |

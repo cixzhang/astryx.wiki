@@ -147,7 +147,6 @@ Thanks — I need to correct my earlier comment. I missed that the public [theme
 
 The field-level check also leaves the trust problem open: a locally installed package named by the checkout executes before and after. Ideally keep documented path support here and make [#5531](https://github.com/facebook/astryx/pull/5531)'s shared opt-in gate cover this resolver too. Could we take that direction—or talk it through in [Discord](https://discord.com/invite/XnsUcFykEP)?
 
-MERGE: hold(documented config break; trust boundary remains incomplete)
 
 ### INLINE
 - `.changeset/cli-theme-package-names-only.md:2` — This removes a documented config value, so `patch` understates the migration.

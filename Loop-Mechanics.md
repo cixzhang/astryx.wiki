@@ -19,6 +19,7 @@ what it said.
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
+~/astryx/review-private.md       private delivery controls     → LOCAL ONLY; never mirrored
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record

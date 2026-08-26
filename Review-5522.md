@@ -125,7 +125,6 @@ The two breaking axes that are not "no", each answered rather than stepped over:
 
 Nothing blocks. The one finding was confirmed a second way: found by reading the two patterns, confirmed by rendering a real 8×8 PNG data URI in Chromium and reading back an empty `imgs` array with the text `[chart]`.
 
-This is not the low-risk class — it changes rendered behaviour. The repo agrees for its own reason: `review-signal.yml` labels any runtime change under `core/src` as needing code review and emits a `review-required` commit status that only an eng owner's approval clears, and that status was `pending` on this head. **That is the whole of the presentation's `MERGE: hold`** — not a doubt about the change, and nothing for the author to do. Cindy is the owner whose signature the gate wants, and she has given it, so the approval stands and the gate is satisfied.
 
 CI on `428cc07`: 19 checks, all green except Vercel, which is failing on **every** open PR sampled ([#5521](https://github.com/facebook/astryx/pull/5521), [#5523](https://github.com/facebook/astryx/pull/5523), [#5524](https://github.com/facebook/astryx/pull/5524), [#5515](https://github.com/facebook/astryx/pull/5515), [#5444](https://github.com/facebook/astryx/pull/5444)) and succeeding on `main` — not this PR's, and not something to tell the author to fix.
 
@@ -152,4 +151,3 @@ One review, two gate passes.
 
 ## What changed before posting
 
-Posted as drafted, with a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5522)` line appended before the attribution. The presentation's `MERGE: hold` is not part of the comment and was never posted: it recorded that the repo's `review-required` status needs an eng owner's approval, which Cindy has given.

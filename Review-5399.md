@@ -3,7 +3,6 @@
 **athz** · collaborator (treated as internal, no Discord clause) · **OPEN** · [view on GitHub](https://github.com/facebook/astryx/pull/5399)
 
 **Verdict: request changes** — **drafted, not posted.** Commissioned draft-only.
-`MERGE: hold`. Three critic passes: FAIL on 5, FAIL on 1, clean.
 
 Head reviewed: `92524b9b936e96f6e8bcc79b68b507a279bb468c` (merge-base `581f8444eda`)
 
@@ -85,7 +84,6 @@ affordance**: no role, no aria, no live region, not focusable. So the answer to
 is I6 alone.
 
 ## Judgement
-`request changes` + `MERGE: hold`. Two things only JUDGEMENT could see (R34d):
 
 1. **The block is filed one slot below its cause (R34a).** Deleting a catalog
    entry fixes nothing; deleting `:303` fixes everything. So the cause is

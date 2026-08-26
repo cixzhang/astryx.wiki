@@ -167,7 +167,6 @@ The resolver also changes an unchanged child theme: at 600px its inherited expli
 
 The barrel adds 12 names, 11 unused; neutral’s no-tier module grows 141B gzip. Can we hold this until Cindy decides whether `defineTheme` should own fixed `mobile/tablet/desktop/wide` bands, then keep only the surface she chooses?
 
-MERGE: hold(inheritance regression and new responsive-theme architecture)
 
 ### INLINE (0-3, only if genuinely line-anchored)
 - `packages/core/src/theme/defineTheme.ts:616` — This drops inherited explicit overrides when the tier re-resolves; the saved repro loses both token and component values.

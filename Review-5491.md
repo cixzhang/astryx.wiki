@@ -106,7 +106,6 @@ Finding 1 was **not** taken into the PR despite being four lines: both files are
 
 ## Round 1
 
-Gate 1 failed three rules (R12d insider phrasing, R16 unfilled TIME, R14e unverified anchors); gate 2 clean, approve, `MERGE: auto`.
 
 Two non-blocking findings. The one that changed the PR: **`padding ?? 4` and four `effectivePadding !== 4` guards still encoded 4 as the default**, so the code contradicted the doc the PR had just corrected — and the `?? 4` branch was unreachable, since `effectivePadding` is only read when `padding` is non-null. Fixed in `df10143` after proving the four guarded style objects dead: `container()` already sets every variable they set. The other finding was the Button/Banner/ChatComposer gap, escalated.
 
@@ -114,7 +113,6 @@ Two candidate findings were killed by grep before they were written: the new bar
 
 ## Round 2
 
-Three gate passes; the first failed six rules, the second one, the third clean. Approve, `MERGE: auto`.
 
 One finding that changed the PR: **the padding docs named `butter` as the one theme out of step** — true on the day, in three files, with nothing failing when it stops being true. Reworded in `04e9ad1` to say what stays true: omitting the prop takes the theme's card padding, passing a step overrides it.
 

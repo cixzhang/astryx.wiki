@@ -123,7 +123,6 @@ request changes
 2. [covered by the same ask] Toast reads placement direction back from private CSS
    → `useToastGesture` should take the resolved edge direction as React data from the placement owner
 
-MERGE: hold(request-changes — extract the swipe protocol into a focused hook while keeping lifecycle ownership on Toast)
 
 ### REVIEW
 Thanks, this is good, and I checked it against the custom `renderContent` branch: the card still owns the gesture, so custom layouts keep swipe dismissal.

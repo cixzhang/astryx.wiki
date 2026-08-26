@@ -123,7 +123,6 @@ JUDGEMENT NEEDED: none — defect fix against the existing theme-scoped icon con
 
 > Thanks, this fixes the hydration failure and keeps neutral icons scoped to preview themes. Agree with your existing note to remove the implementation comment.
 >
-> MERGE: auto
 
 ### INLINE
 None — the author's existing inline already identifies the only nit.

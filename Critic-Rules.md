@@ -17,6 +17,7 @@ Each rule cites what she actually said.
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
+~/astryx/review-private.md       private delivery controls     → LOCAL ONLY; never mirrored
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -279,19 +280,11 @@ post, request-changes stays the last permission it earns — an approve that sho
 have been a block costs a review round, a block that should have been an approve
 can cost a fortnight.
 
-### R2d — Nothing internal in a public comment or public review record
-`facebook/astryx` and both GitHub wikis are public. A draft or record that copies,
-quotes, identifies, or repeats an internal link, tracker id, hostname, machine
-identifier, tool output, username, internal team, or private context is a FAIL.
+### R2d — Apply the local-only private delivery policy
 
-**A private leak found in a PR is reported only to Cindy in the private
-agentcloud conversation.** Do not mention the leak in the public review and do
-not copy it into the public review presentation—the review itself would expose
-it again. Cindy owns the private cleanup path.
-
-Internal precedent may be cited only as "an internal adopter" or "the internal
-twin", with no link or identifier, when the precedent itself is not the leaked
-material.
+Before public delivery, apply `~/astryx/review-private.md`. It is intentionally
+not mirrored. **FAIL any public `REVIEW` block containing private control fields
+or material reserved for the private handoff.**
 
 ### R1g-principle — Think through the FULL experience, both audiences
 
@@ -3923,15 +3916,15 @@ case, which filters the obviously-wrong ones; it does not tell you that a
 well-formed, class-serving prop is one we want.
 
 **So: a PR that adds capability never merges unattended.** It gets a full review
-that settles everything verifiable, then one narrow API or design decision. But
-**Needs human is a safety valve, not a parking lot**: use it only after proving
-the answer is not in landed siblings, conventions, history, the audit, or prior
-rulings; that the uncertainty is a decision rather than missing evidence; and
-that no reproducible defect belongs in request-changes. State one exact choice,
-your recommended answer, and what changes either way. Repeated human questions
-in one class are evidence of a missing convention the loop must learn.
-
-and `MERGE: hold(new capability — wants a want-it decision)` (R31). Concretely,
+that settles everything verifiable, then one narrow API or design decision.
+**No PR review is posted while that decision is unresolved.** Phrases such as
+"maintainer's decision", "Cindy's call", "not yours to own/decide", "we'll
+decide", or "ours to call" are mechanical evidence the reviewer tried to post
+past a human hold. **FAIL the draft, mark the owning slot `[Needs human
+judgement]`, and bring the presentation to Cindy privately.** After she answers,
+rerun JUDGEMENT and post only the resolved direction; never ask a contributor to
+wait on or arbitrate a decision the review says is not theirs.
+and a private merge hold (R31). Concretely,
 any of:
 
 - a new prop, or a new accepted value on an existing one
@@ -4020,52 +4013,14 @@ This is R1b's order of consequence with teeth: *is this the right thing at all*
 is answered by asking what class the problem is in, and a fix at the wrong layer
 is a level-2 finding no amount of level-3 measurement can rescue.
 
-### R31 — The merge step reads a trailer, not prose. No trailer, no merge.
+### R31 — Private merge state never enters public review text
 
-Both bad merges on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321)
-and [#4327](https://github.com/facebook/astryx/pull/4327) — happened with the
-right judgement already written down. #5321's review said *"a deliberate recolour
-in every dark app, so not an unattended post"*; #4327's said *"needs judgement —
-new public API surface"*. **The merge step read the verdict line and merged
-anyway.** The reviewer was not the problem.
-
-So the verdict stops being prose. Every review ends with a machine-readable
-trailer, last line before the attribution:
-
-```
-MERGE: auto
-MERGE: hold(new public API surface — Cindy's call)
-MERGE: hold(recolours every dark app; wants her eyes)
-```
-
-- **`auto`** — the merger may squash-merge on green CI, unattended.
-- **`hold(<reason>)`** — it may not, for any reason, ever. The reason is for the
-  human, not a condition the merger evaluates.
-- **No trailer at all — the merger REFUSES.** Not "merges cautiously": refuses,
-  and says which PR is missing one. A review without a trailer is an unfinished
-  review.
-
-**The reviewer's hold binds the merger.** R18g says accepting a cost is Cindy's,
-not the reviewer's; this is its sibling — **the merge step may never overrule a
-judgement it just read.** It has strictly less information than the reviewer
-did: it did not read the diff, drive the browser, or open the anchors. A merger
-that disagrees escalates; it does not decide.
-
-`hold` is the default when you are unsure. An unattended merge you regret costs a
-revert on `main`; a hold costs one message.
-
-**Prose about merging is not a merge decision.** A review that says "merging as
-is", "good to land", "ship it" and carries no trailer is an **untrailered
-review** — the merger refuses it exactly as if the sentence were absent. Caught
-live on [#5005](https://github.com/facebook/astryx/pull/5005): the reviewer wrote
-*"approve, merging as is"* on a PR that adds a SideNavItem actions slot, which
-R33 holds, and which had another owner's CHANGES_REQUESTED still open. A strict
-merger ignores the sentence; a lenient one reads it as consent, and that is the
-[#4327](https://github.com/facebook/astryx/pull/4327) shape again.
-
-So: **write the trailer, and do not write the sentence.** If you find yourself
-typing an intention to merge into the body, the trailer is what you meant and the
-body is where it will be misread.
+The merger follows the local-only decision protocol in
+`~/astryx/review-private.md`. The `REVIEW` block and public `Review-*` record
+never contain that control field. **FAIL a public draft containing private merge
+control syntax.**
+A missing private decision makes the merger refuse; it does not make the public
+comment incomplete.
 
 ### R31b — Reconcile with our OWN open review before writing a new one
 
@@ -4409,3 +4364,29 @@ them retroactively.
 Version pairs are measurement boundaries. Agreement, bad-approval and
 bad-rejection rates are compared within a pair; cross-version changes are
 reported separately, not attributed to reviewer drift.
+
+### R37 — Can the author proceed without a decision we withheld?
+
+Every JUDGEMENT records `AUTHOR CAN PROCEED: yes|no`.
+
+- **Yes** when the defect and acceptance criteria are proven, even if the review
+  wisely omits implementation advice. A reviewer does not owe code design.
+- **No** when the next step requires choosing a new owner, public API/concept,
+  system boundary, uncovered design, or accepted measured cost. That is Needs
+  human: do not post, ask Cindy privately, apply her answer, rerun JUDGEMENT.
+
+**FAIL any public draft that asks the contributor which architecture/PR should
+own the solution, offers competing system directions for them to arbitrate, or
+says the decision is not theirs while leaving it open.** The review handed a
+maintainer decision to the person it said should not make it.
+
+Low remedy confidence alone is not Needs human. Remove the speculative remedy
+and state outcome-based acceptance criteria: what must be preserved/fixed and
+which evidence will prove it. A correct rejection with no prescription is better
+than a correct rejection with wrong advice.
+
+[#5525](https://github.com/facebook/astryx/pull/5525) is the calibration: the
+released documented config regression and incomplete trust boundary are proven.
+The review can ask to preserve documented behavior and prove all project-code
+load paths share an explicit opt-in without telling the contributor whether this
+PR or another PR owns the shared loader design.

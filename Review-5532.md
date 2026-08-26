@@ -120,4 +120,3 @@ One review, two gate passes.
 
 ## What changed before posting
 
-Posted as drafted, with a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5532)` line appended before the attribution — and the stray `MERGE: auto` line removed from the posted text. A merge trailer is the loop's own instruction to itself and is never part of the comment.

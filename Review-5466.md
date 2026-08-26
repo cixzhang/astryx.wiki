@@ -1,7 +1,6 @@
 # Review 5466 — Give NumberInput steppers a dedicated icon slot
 
 Author `rubyycheung` · full loop, 5 gates, 32m · read-only.
-**Verdict: `MERGE: hold(API)` → escalated → ruled.**
 
 **Ruling (Cindy, 2026-08-24):** namespaced key, not an `IconName` member —
 [Rulings](Rulings) #11. Enabling change: [#5475](https://github.com/facebook/astryx/pull/5475).
@@ -190,7 +189,6 @@ JUDGEMENT NEEDED: API — new concept (a second mechanism for a component-scoped
 
 **What I would decide:** hold the union member and take the same outcome through `getExtendedIcon('numberInput:stepperDown', <caret/>)`. The theme author gets the independent mapping either way; the extension route costs no permanent union surface, no required key on every downstream `IconRegistry`, and no precedent for the other 13 chevron consumers. The tradeoff is one line from us first — widening `Icon`'s prop to `IconType | ExtendedIconName` — and until that lands the union is the only route that keeps `size`/`color`/`xstyle`. If the downstream timeline can't wait for that line, taking the union member is defensible; it is just not free.
 
-MERGE: hold(API — first component-scoped key in the core IconName union)
 
 needs human
 

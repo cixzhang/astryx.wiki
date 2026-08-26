@@ -2,7 +2,6 @@
 
 **Merged** as `60cea48a97ad` — squashed to `main` 25 Aug 2026, all 18 checks green.
 Two loops: the first (`gate-1`, `gate-2`) returned approve-with-nits and
-`MERGE: hold`; the author closed all three findings and rebased, and the second
 loop (`round2-gate-1`, `round2-gate-2`) returned **approve, no findings**. The
 remaining hold reason — `min`/`max` changing meaning for every caller with
 nobody opted in — was the maintainer's own stated intent for the change, so it
@@ -401,7 +400,6 @@ second needs a merge (R11).
 > Thanks — drove the integer-only bound and the empty range in Chromium; both
 > land inside the field's own rules now. Approve, comment only because it's mine.
 >
-> MERGE: hold(min/max change meaning for every existing caller — nobody opted in)
 
 *(25 words, counted. The three pairs marked EMBED go in with it.)*
 
@@ -465,7 +463,6 @@ TIME  total 27m
   reported. So gate-2's open question — three visual shots CI attributed to the
   old head that neither round could reproduce locally — is still open, and the
   a11y row above is my own Chromium run rather than `pr-a11y`'s. Nothing should
-  merge before those land, which the `MERGE: hold` covers anyway.
 - Whether any consumer outside this repo passes a fractional bound to an
   `isIntegerOnly` field, or a fractional `max` with an integral `step`. In-repo
   the count is zero for both; `PowerSearchValueEditor.tsx:212-215` hands
