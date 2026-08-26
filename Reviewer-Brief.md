@@ -1518,6 +1518,13 @@ This decision is never guessed from labels such as `fix`, `behavior-only`, or
 The obligation decision itself appears in JUDGEMENT. A reviewer may conclude
 that no manual screenshots are necessary; they may not silently omit them.
 
+When frames are required, start with **one finding before/after pair**. Add **one
+control/far-side pair only when attribution or a boundary needs proving**—the
+same case outside the failing container, 641px for a 640px condition, LTR for an
+RTL fix, an ordinary toast for a persistent-error fix. Do not build a gallery;
+every additional frame must settle a separate visual claim or seam. See
+[Evidence Templates — Minimal manual frame set](Evidence-Templates#minimal-manual-frame-set).
+
 Frames, or a stated reason there are none. **Never empty.**
 
 ```

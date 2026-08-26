@@ -29,6 +29,31 @@ names the changed paths that prove it.
 The decision is part of the review evidence; screenshots are never silently
 omitted.
 
+### Minimal manual frame set
+
+When manual frames are required, start with:
+
+1. **One finding pair** — before/after of the exact visual claim.
+2. **One control or far-side pair only when needed** — the nearest case that
+   should remain unchanged, or the first value just outside the fix's condition.
+
+Examples:
+
+- hidden/modal ancestor bug → same component outside the Dialog
+- `max-width: 640px` fix → 641px
+- error/persistent-toast fix → ordinary auto-hiding info toast
+- RTL fix → LTR
+- selected-state fix → unselected state
+
+The control proves attribution: the change acts where expected without becoming
+a general regression. **Do not build a gallery.** Add another frame only when it
+settles a separate visual claim, boundary, theme, or composition seam that the
+first two pairs cannot.
+
+All frames still require sensor receipts. A single receipt may cover a batch
+whose non-state sensors are identical, but every semantic state has its own
+state assertion.
+
 ### Screenshot sensor receipt — required for every frame
 
 A screenshot is not evidence until the capture proves it is the intended render. **Emit this table with every screenshot matrix**; one row may cover a batch only when every value except state is identical.
