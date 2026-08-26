@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
 | [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | request-changes + human architecture | loop 1.0.0 | open |
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
