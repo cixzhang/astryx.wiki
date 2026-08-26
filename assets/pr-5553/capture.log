@@ -1,0 +1,2 @@
+sensors        label=exact-head overflowing region focused  story=hooks-usescrollabletabstop--overflowing-and-fitting  theme=neutral  mode=light  dir=ltr  viewport=900x400@1  state=pass
+sensors        label=exact-head fitting region skipped  story=hooks-usescrollabletabstop--overflowing-and-fitting  theme=neutral  mode=light  dir=ltr  viewport=900x400@1  state=pass

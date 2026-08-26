@@ -1,0 +1,2 @@
+focus-shrink   held={"active":true,"tabIndex":"0","overflows":false}  afterLeave={"activeId":"next","tabIndex":null,"overflows":false}  errors=0
+focus-disable  state={"active":true,"tabIndex":null}  errors=0

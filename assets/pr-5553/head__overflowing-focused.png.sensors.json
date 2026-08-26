@@ -1,0 +1,87 @@
+{
+  "label": "exact-head overflowing region focused",
+  "identity": "story",
+  "build": {
+    "root": "exact-head worktree (removed after review)",
+    "expectedSha": "8427b7e64f7a8a2fd368cf7f93988fcf8de38b03",
+    "observedSha": "8427b7e64f7a8a2fd368cf7f93988fcf8de38b03"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 400,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "runningAnimations": 0,
+    "state": {
+      "name": "Overflowing region",
+      "tabIndex": "0",
+      "focused": true,
+      "actuallyOverflows": true
+    }
+  },
+  "observed": {
+    "storyExpected": "hooks-usescrollabletabstop--overflowing-and-fitting",
+    "storyObserved": "hooks-usescrollabletabstop--overflowing-and-fitting",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 400,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 40,
+      "y": 40,
+      "width": 280,
+      "height": 140,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "name": "Overflowing region",
+      "tabIndex": "0",
+      "focused": true,
+      "actuallyOverflows": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5553/head__overflowing-focused.png",
+    "bytes": 19930
+  }
+}

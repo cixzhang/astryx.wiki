@@ -1,0 +1,6 @@
+transitions    before={"tabIndex":null,"overflow":"hidden"}  autoNoSignal={"tabIndex":null,"overflow":"auto"}  autoResize={"tabIndex":"0","overflow":"auto"}  hiddenNoSignal={"tabIndex":"0","overflow":"hidden"}  hiddenResize={"tabIndex":null,"overflow":"hidden"}
+focusables     dom={"tabIndex":"0","inside":true}  tab1={"id":null,"label":"overflow: auto"}  tab2={"id":"inside-scroll","label":null}
+ownership      initial=0  consumer=-1  afterHookMeasure=null
+scale-20       n=20  targetStyleReads=20  tabIndex=0
+scale-50       n=50  targetStyleReads=50  tabIndex=0
+scale-200      n=200  targetStyleReads=200  tabIndex=0
