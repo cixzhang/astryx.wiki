@@ -50,8 +50,9 @@ The presentation is the product, not a formatting step at the end.
 ### 1. The review produces the presentation
 
 Every slot filled, in this order:
-**PROBLEM → SOLUTION → IMPACT → API → USAGE → THEME TARGETS → BREAKING →
-PERFORMANCE → VISUAL EVIDENCE → JUDGEMENT → the review text → TIME.**
+**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
+PERFORMANCE & RESOURCES → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → REVIEW →
+TIME.**
 
 What each slot owes, and the skeleton for the wiki page:
 **[Review Presentation](Review-Presentation)**. A missing slot is a fail — "no
@@ -92,7 +93,7 @@ evidence.
 ### 3. The gate reads the presentation, not the diff
 
 The critic never re-reviews the code. It grades the artifact against
-[Critic Rules](Critic-Rules) **R0–R30**, plus the brief's **STEP 7** — the five
+[Critic Rules](Critic-Rules) **R0–R42**, plus the brief's **STEP 7** — the five
 checks every draft has passed its own critique while getting wrong:
 
 | | check |
