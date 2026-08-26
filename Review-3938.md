@@ -2,16 +2,15 @@
 
 LOOP VERSION: 1.4.0
 AUDIT RUBRIC: 1.12
-AUTHOR CAN PROCEED: partly — see [round 3a](#round-3a--correction)
+AUTHOR CAN PROCEED: yes — see [round 3b](#round-3b--ruling-ratified)
 
 Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
 
-> **Read round 3a, not round 3.** Rounds 2a and 3 asked the author to keep the
-> template's `marginTop: 12` and `marginBottom: -16` and remove only `marginInline`.
-> That criterion contradicted [ruling 4](Rulings#decided) and is withdrawn. The
-> current ask is round 3a: the whole `tabsRow` object goes, with no replacement
-> constant. Round 3's block (the unenforced geometry assertion) survives; its verdict
-> on the layout does not.
+> **Read round 3b.** Rounds 2a and 3 asked the author to keep the template's
+> negative margins; round 3a corrected that criterion and proved the LayoutHeader
+> arm. Cindy has now ratified the ownership split: TabList owns inline full bleed;
+> LayoutHeader owns the block-end dock through `paddingBlockEnd={0}`. No design choice
+> remains. The current ask is two implementation changes.
 
 | Round | Head | Date | Outcome |
 |---|---|---|---|
@@ -20,6 +19,7 @@ Author: jiunshinn · branch `feat/2622-tablist-bleed` · issue #2622
 | 2a | `24893c04872` | 2026-08-26 | **Correction** — asked for the wrong shape in round 2; see below |
 | 3 | `8a18544aaed` | 2026-08-26 | ~~Changes requested — geometry guard is not CI-enforced~~ **superseded by 3a** |
 | 3a | `8a18544aaed` | 2026-08-26 | **Correction** — round 3 graded against round 2a's obsolete criterion; see below |
+| 3b | `8a18544aaed` | 2026-08-26 | **Ruling ratified** — ownership settled; two implementation changes remain |
 
 ---
 
@@ -383,6 +383,9 @@ Not posted — this was a read-only re-review; Cindy has not judged the draft.
 
 ## Round 3a — correction
 
+> **Superseded by [round 3b](#round-3b--ruling-ratified).** The held API
+> question below is resolved: Cindy accepted `LayoutHeader.paddingBlockEnd={0}`.
+
 LOOP VERSION: 1.4.0
 AUDIT RUBRIC: 1.12
 HEAD REVIEWED: `8a18544aaed20fe7760f16fb96eda7e87b6ffcf9` (same head as round 3)
@@ -639,3 +642,56 @@ the record's own table (the verdict now names what was not driven); "Second, sma
 demoted a finding marked `BLOCKS`; the comment never told jiunshinn the loop had asked
 for the opposite two rounds ago (it now opens with the retraction); and the rebase and
 the formatting churn were listed open and then dropped from the ask (both are back).
+
+---
+
+## Round 3b — ruling ratified
+
+LOOP VERSION: 1.4.0
+
+AUDIT RUBRIC: 1.12
+
+HEAD REVIEWED: `8a18544aaed20fe7760f16fb96eda7e87b6ffcf9`
+
+AUTHOR CAN PROCEED: yes
+
+Cindy ratified [ruling 12](Rulings#decided): **TabList owns inline full bleed;
+LayoutHeader owns the block-end dock.** The existing `isFullBleed` implementation is
+accepted as an improvement over current behavior. The only API addition is
+`LayoutHeader.paddingBlockEnd?: SpacingStep`, using the per-edge family `Section`
+already publishes. There is no remaining choice about TabList, a docking slot, or
+whether to retain template CSS.
+
+### Remaining work
+
+1. Delete the whole `tabsRow` object and `style={tabsRow}`; add the LayoutHeader
+   per-edge prop and pass `paddingBlockEnd={0}`. Arm A is the accepted implementation:
+   78/78 sensor assertions, 195/195 targeted tests, typecheck and all checks green.
+2. Put the geometry assertion in required Chromium CI. `FullBleedGeometry.play` is
+   still unobserved: Vitest does not collect stories and the visual gate does not await
+   `play`.
+
+The redline remains the decisive visual evidence. At `padding={6}`, current head is
+**+7.00px** from the divider; the LayoutHeader arm is **−1.00px** (docked).
+
+![Redline of current head and LayoutHeader arm](assets/pr-3938/r16c/pr3938-boundary-pad6.png)
+
+Request changes. Both remaining items are proceedable; no human judgement is held.
+
+### Exact final public review — not posted
+
+> Thanks — Cindy accepted the ownership split: TabList owns inline full bleed, and LayoutHeader owns the block-end dock. `isFullBleed` is an improvement and needs no further design change.
+>
+> Two changes remain:
+>
+> 1. Delete `tabsRow` and `style={tabsRow}`; add `LayoutHeader.paddingBlockEnd?: SpacingStep` in `Section`'s existing per-edge family and use `paddingBlockEnd={0}`.
+>
+> ![Redline of current head and LayoutHeader arm](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-3938/r16c/pr3938-boundary-pad6.png)
+>
+> At `padding={6}`, current head leaves the underline **+7.00px** above the divider; the LayoutHeader arm is docked at **−1.00px**.
+>
+> 2. Move `FullBleedGeometry.play` into required Chromium CI. Vitest never collects stories and the visual job never awaits `play`, so the current guard cannot fail CI.
+>
+> Sorry for the contradictory round-2a direction; you built exactly what we asked for. [Full review and measurements](https://github.com/cixzhang/astryx/wiki/Review-3938).
+>
+> [Reviewed by Robohands]
