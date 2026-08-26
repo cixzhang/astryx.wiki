@@ -4408,3 +4408,26 @@ identical output is the expected contract.
 
 A failed sensor makes VISUAL EVIDENCE `not looked at`, never `clear`. The
 reviewer must recapture rather than explain why the pixels are probably right.
+
+### R39 — Screenshot necessity is a judgement with evidence
+
+Every VISUAL EVIDENCE slot starts with:
+
+```text
+VISUAL CHECK: manual frames required | visual gate sufficient | not applicable
+WHY: <evidence>
+```
+
+**FAIL when the decision is absent, inferred from a PR label, or supported only
+by source.** `behavior-only` does not mean visually inert.
+
+- `visual gate sufficient` requires the exact-head visual job to be green and
+  named stories to cover both visible endpoints of the changed behavior.
+- `manual frames required` applies to intended pixel changes, unchanged-pixels
+  claims despite render/style work, visible acceptance behavior, uncovered
+  endpoints, or missing/red/skipped visual CI.
+- `not applicable` names genuinely non-rendering changed paths.
+
+The critic verifies the coverage claim, not merely the wording. A green visual
+job with no story for the affected state is no evidence. The draft may decide no
+manual frames are needed; it may never silently omit them.

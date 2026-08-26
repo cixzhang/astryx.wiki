@@ -1490,6 +1490,34 @@ you did not look.
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
 ### VISUAL EVIDENCE
+
+**First decide the obligation, with evidence:**
+
+```text
+VISUAL CHECK: <manual frames required | visual gate sufficient | not applicable>
+WHY: <the exact visual claim, covered endpoint stories, visual-gate result, or non-rendering proof>
+```
+
+This decision is never guessed from labels such as `fix`, `behavior-only`, or
+`refactor`, and never from source alone.
+
+- **Manual frames required** when pixels are intended to change; the review
+  claims unchanged pixels despite CSS/layout/paint/DOM work; visible behavior is
+  the acceptance evidence; or the changed visible endpoint is absent from the
+  visual gate's stories.
+- **Visual gate sufficient** for a behavior-only change only when the required
+  visual job ran green on the exact head **and** the reviewer names the stories
+  covering both visible endpoints. Confirm those stories actually render the
+  affected state; a preview link or green check alone is not coverage evidence.
+- **Not applicable** only for a genuinely non-rendering change—types, build/CI,
+  or prose—with the changed-file/path evidence stated. “No CSS changed” is not
+  enough when behavior can add/remove/move visible content.
+- A missing/red/skipped visual job, an uncovered endpoint, or uncertainty about
+  what state it renders promotes the decision to **manual frames required**.
+
+The obligation decision itself appears in JUDGEMENT. A reviewer may conclude
+that no manual screenshots are necessary; they may not silently omit them.
+
 Frames, or a stated reason there are none. **Never empty.**
 
 ```

@@ -9,6 +9,26 @@ anything the PR description already says. Post only what is missing.
 
 ---
 
+### Screenshot obligation decision
+
+Before choosing frames, record:
+
+```text
+VISUAL CHECK: manual frames required | visual gate sufficient | not applicable
+WHY: <evidence>
+```
+
+A behavior-only change may use the visual gate instead of manual frames only
+when that job is green on the exact head and named stories cover both visible
+endpoints. A green check without endpoint-story coverage is not enough. Pixels
+changing intentionally, a claim of no visual change despite render/style work,
+an uncovered visible endpoint, or a missing/red/skipped gate requires manual
+frames. `not applicable` is reserved for genuinely non-rendering changes and
+names the changed paths that prove it.
+
+The decision is part of the review evidence; screenshots are never silently
+omitted.
+
 ### Screenshot sensor receipt — required for every frame
 
 A screenshot is not evidence until the capture proves it is the intended render. **Emit this table with every screenshot matrix**; one row may cover a batch only when every value except state is identical.
@@ -27,6 +47,17 @@ A screenshot is not evidence until the capture proves it is the intended render.
 | Image | output path, pixel dimensions, non-blank hash | | |
 
 **The state sensor is the most important row.** `#storybook-root *` or “a button exists” is not a state sensor. Assert something unique to the build and case: the error toast is persistent and has exactly one dismiss control; the selected row has `aria-selected=true`; the narrow card actually wraps; the theme override moved the target property.
+
+**Concrete Storybook failure:** `core-button--primary` contains three injected,
+zero-size `button` controls before the real component. `target: 'button'`
+selected a 0×0 decoy while the actual `.astryx-button` was the fourth match at
+123×32. A viewport screenshot still looked correct. The geometry sensor failed
+it; the old “a button exists” readiness check would have accepted it.
+
+`targetCount` is an authored expectation, not a discovery query. State the count
+from the component contract (for example, exactly one primary Button), then let
+the sensor compare it. Reading the count first and feeding the same value back
+is a tautology and earns no evidence.
 
 Before/after pairs must have matching receipts for story, theme, mode, direction, viewport/media and state. **Only Build may differ.** If another sensor differs, the pair is not a comparison.
 
