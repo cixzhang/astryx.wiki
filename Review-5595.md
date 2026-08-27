@@ -2,7 +2,7 @@
 
 **cixzhang** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5595)
 
-**Verdict: comment — semantic approve** · exact head `081cd498eb40b6b68d7ca8a4fb46caa60d3eb0e2` · do not merge automatically; visual-governance process change
+**Verdict: comment — semantic approve** ([exact-head review](https://github.com/facebook/astryx/pull/5595#pullrequestreview-5039417825)) · exact head `081cd498eb40b6b68d7ca8a4fb46caa60d3eb0e2` · do not merge automatically; visual-governance process change
 
 # Gate 2 — PR #5595
 
