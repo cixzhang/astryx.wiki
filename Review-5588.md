@@ -2,13 +2,13 @@
 
 **cixzhang** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5588)
 
-**Verdict: comment — semantic approve** ([final posted review](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5037891337)) · do not merge automatically; CI/release process change
+**Verdict: comment — semantic approve** ([final posted review](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5038050277)) · do not merge automatically; CI/release process change
 
 ### PR
 [#5588](https://github.com/facebook/astryx/pull/5588) fix(ci): restore visual acceptance publication by cixzhang  (bucket: the maintainer)
 
 ### HEAD REVIEWED
-aa619316ef86334d32688af7a07d6c11b3dbb46e
+ff779be30e7bf986e15e827c7ff8122c26a6660b
 
 ### VERSIONS
 LOOP VERSION: 1.5.0
@@ -30,11 +30,11 @@ VERDICT: clear
 ### SOLUTION
 The initializer only classifies the PR and writes the required status. The trusted publisher now owns label invalidation and PR projections with the permission those PR mutations need. Trusted recapture carries the source CI identity in non-reserved `ASTRYX_*` variables, so published evidence is checked against the run that produced the Storybook artifact. Clean captures can succeed without an acceptance record because there is no pixel delta to accept.
 
-SOLUTION (4 decisions · ~71 runtime/workflow changed lines of 184)
-1. Move `visual-approved` invalidation out of the `pull_request_target` initializer and into the trusted `workflow_run` publisher.
-2. Use `pull-requests: write` for PR label/comment projections instead of `issues: write`.
-3. Carry trusted capture identity through `ASTRYX_CAPTURE_SHA`, `ASTRYX_SOURCE_RUN_ID`, and `ASTRYX_SOURCE_RUN_ATTEMPT`, centralized in `captureContext()`.
-4. Treat a trusted clean capture as `success: clean` without requiring `/accept-visual`.
+SOLUTION (2 decisions · 91 additions / 41 deletions total)
+1. Move `visual-approved` invalidation out of the `pull_request_target` initializer and into the trusted `workflow_run` publisher; mutating jobs keep `pull-requests: write`.
+2. Reuse #5587’s `ASTRYX_VISUAL_RUN_ID` / `ASTRYX_VISUAL_RUN_ATTEMPT` implementation and add `ASTRYX_VISUAL_SHA`, so trusted recapture records the PR head without duplicating identity logic.
+
+The existing clean-capture state remains covered: a trusted pass resolves `success: clean` without `/accept-visual`.
 
 BURDEN: medium — privileged workflow permissions and required-status projection change, but no public package API, no dependency, no persistent runner, and the identity mapping is isolated in one pure helper.
 BURDEN MATCH: proportionate — the broken task is the required status itself, and the fix stays inside the workflow owner with focused tests.
@@ -46,13 +46,13 @@ OWNER: visual acceptance workflow plus the visual-gate CLI evidence publisher.
 TIER 1: GitHub Actions `pull_request_target`/`workflow_run`, commit statuses, PR labels/comments, gh-pages immutable visual evidence.
 TIER 2: none.
 SEAMS: initializer, trusted publisher, trusted recapture, acceptance comment, clean/no-scope evidence states.
-BEHAVIOR UNIT: pure utility — `captureContext()` is the identity boundary and is unit-tested; workflow placement is covered by workflow architecture tests.
+BEHAVIOR UNIT: pure CLI/workflow glue — `captureIdentity()` extends #5587’s landed identity boundary and is covered by `gate-context`; workflow placement is covered by workflow architecture tests.
 
 | seam | driven result |
 |---|---|
 | initializer | no PR-write permission and no label mutation; workflow test asserts read/status-only shape |
 | trusted publisher invalidation | pending status precedes label removal; workflow test asserts the order and permission |
-| trusted recapture | `captureContext()` prefers `ASTRYX_*` source identity; unit test covers publisher and normal PR paths |
+| trusted recapture | `captureIdentity()` prefers `ASTRYX_VISUAL_SHA` plus #5587’s source run/attempt variables; unit tests cover publisher and normal PR paths |
 | acceptance/comment projection | PR-write projection shape remains in the mutating jobs; workflow test covers the routing |
 | clean trusted evidence | `visual-acceptance state` returns `success: clean`; targeted test covers it |
 
@@ -98,7 +98,7 @@ RENDER: no rendered React path changed.
 LISTENERS/OBSERVERS: none.
 LAYOUT: none.
 BUNDLE: no dependency or shipped package bundle change.
-Workflow cost is unchanged in kind: one status write and one label deletion move into an already-running trusted job; the expanded visual-gate suite passed 116 tests.
+Workflow cost is unchanged in kind: one status write and one label deletion move into an already-running trusted job; the post-rebase visual-gate plus visual-scope suite passed 128 tests.
 
 VERDICT: clear
 
@@ -128,7 +128,7 @@ VERDICT: clear
 | VISUAL | clear |
 | A11Y & I18N | clear |
 
-GOAL: met — diff moves label invalidation to the trusted publisher, centralizes source-run identity in `captureContext()`, adds clean-capture success, and the visual-gate suite passed 116 tests plus actionlint on both changed workflows.
+GOAL: met — diff moves label invalidation to the trusted publisher, extends #5587’s source-run identity with `ASTRYX_VISUAL_SHA`, preserves clean-capture success, and the post-rebase suite passed 128 tests plus actionlint and `check:repo`.
 DISPOSITION: no negative findings.
 ADVICE: omitted — no remedy needed.
 AUTHOR CAN PROCEED: yes — CI is green and no human-owned API/design/cost decision remains.
@@ -139,7 +139,7 @@ JUDGEMENT NEEDED: none — infrastructure defect fix against the existing visual
 approve and merge
 
 ### REVIEW
-Thanks, this looks good. The trusted publisher now owns label writes, and `ASTRYX_*` keeps recapture identity tied to the source CI run.
+Thanks, still looks good after the [#5587](https://github.com/facebook/astryx/pull/5587) rebase.
 
 [Reviewed by Robohands]
 
@@ -151,12 +151,12 @@ Thanks, this looks good. The trusted publisher now owns label writes, and `ASTRY
 - I picked Storybook port 6268 and left it unused.
 
 ### TIME
-TIME  total 8m
-  setup      2m   worktree + fast-install donor clone; warm main reused: yes; Storybook port 6268 picked but not started
-  reading    2m   brief/critic excerpts, PR body, complete diff, changed workflows/scripts
-  measuring  2m   actionlint, 24-test targeted run, then 116-test visual-gate suite; 0 re-measures
-  writing    2m   presentation + critic pass + gate file
-  waste      1m   first `$KIT` env lookup failed, and the 24-test run was subsumed by the later full visual-gate suite
+TIME  total 18m
+  setup       4m   exact-head worktree + fast-install donor clone; warm main reused: yes
+  reading     6m   full kit, prior reviews, PR body, #5587 overlap, complete diff
+  measuring   5m   128 tests, actionlint, check:repo, exact-head CI/status checks
+  writing     3m   presentation + clean critic pass
+  waste       2m   one glob retry, one visual-scope fixture retry, one known runner-label retry
 
 ### WHAT I COULD NOT VERIFY
 - The accepted-label add path only runs after a real `/accept-visual` comment; locally I verified the workflow route and tests, not a live GitHub mutation.
@@ -164,4 +164,4 @@ TIME  total 8m
 
 ## What changed before posting
 
-The first pass was clean and suggested one optional PR-body clarification. The body now states that clean/no-scope captures remain successful without acceptance. A fresh second full pass reviewed the ready exact head, reran the 116-test visual-gate suite and workflow lint, and returned a clean semantic approve. Both public comments were posted verbatim; no code findings required a fix round.
+The original clean review was invalidated when #5587 landed overlapping workflow and gate code. The PR was rebased onto `c0c7f8b991c`, duplicate run-identity logic was removed, and only the missing source-SHA and least-privilege publisher ownership remained. A fresh full pass reviewed exact head `ff779be30e7bf986e15e827c7ff8122c26a6660b`, reran 128 tests, actionlint, `check:repo`, and exact-head CI, and returned a clean semantic approve.
