@@ -1,0 +1,94 @@
+{
+  "label": "creatable-paste-list after",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/refresh-4329-87f0ba34",
+    "expectedSha": "54cd11e3b1e13ef890baa5242f45cfe347e404c6",
+    "observedSha": "54cd11e3b1e13ef890baa5242f45cfe347e404c6"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "inputValue": "",
+      "expanded": "false",
+      "tokens": [
+        "a@x.com",
+        "b@y.com",
+        "c@z.com"
+      ],
+      "live": [
+        "Added 3 items"
+      ],
+      "options": [],
+      "rootText": "Tags\na@x.com\nb@y.com\nc@z.com\n\n3 tags added. Type a comma or paste a comma-separated list to add several at once.\n\nAdded 3 items"
+    }
+  },
+  "observed": {
+    "storyExpected": "core-tokenizer--creatable",
+    "storyObserved": "core-tokenizer--creatable",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 40,
+      "width": 400,
+      "height": 32,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "inputValue": "",
+      "expanded": "false",
+      "tokens": [
+        "a@x.com",
+        "b@y.com",
+        "c@z.com"
+      ],
+      "live": [
+        "Added 3 items"
+      ],
+      "options": [],
+      "rootText": "Tags\na@x.com\nb@y.com\nc@z.com\n\n3 tags added. Type a comma or paste a comma-separated list to add several at once.\n\nAdded 3 items"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-4329/creatable-paste-list-after.png",
+    "bytes": 13356
+  }
+}
