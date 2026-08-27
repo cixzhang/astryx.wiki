@@ -1,0 +1,2763 @@
+{
+  "sha": "1bd9da727745cf014cfd44df19b81f081dcc39bc",
+  "staticFrames": [],
+  "loadedFrames": [],
+  "clss": [
+    {
+      "height": 5922,
+      "shifts": [
+        {
+          "value": 0.00010877503734192851,
+          "startTime": 2013.9000000953674,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 24,
+                "y": 366,
+                "width": 342,
+                "height": 14,
+                "top": 366,
+                "right": 366,
+                "bottom": 380,
+                "left": 24
+              },
+              "currentRect": {
+                "x": 24,
+                "y": 367,
+                "width": 342,
+                "height": 14,
+                "top": 367,
+                "right": 366,
+                "bottom": 381,
+                "left": 24
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 5557,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00010877503734192851,
+      "inclusiveSessionWindow": 0.00010877503734192851,
+      "elapsedMs": 17807,
+      "errors": [],
+      "route": "/components/DateInput",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    {
+      "height": 5766,
+      "shifts": [
+        {
+          "value": 0.00010877503734192851,
+          "startTime": 2105.7999999523163,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 24,
+                "y": 366,
+                "width": 342,
+                "height": 14,
+                "top": 366,
+                "right": 366,
+                "bottom": 380,
+                "left": 24
+              },
+              "currentRect": {
+                "x": 24,
+                "y": 367,
+                "width": 342,
+                "height": 14,
+                "top": 367,
+                "right": 366,
+                "bottom": 381,
+                "left": 24
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 5401,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00010877503734192851,
+      "inclusiveSessionWindow": 0.00010877503734192851,
+      "elapsedMs": 18082,
+      "errors": [],
+      "route": "/components/DateInput?tab=properties",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    {
+      "height": 6826,
+      "shifts": [
+        {
+          "value": 0.00028171576622728885,
+          "startTime": 2525.5,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 54.3125,
+                "y": 809,
+                "width": 281.359375,
+                "height": 35,
+                "top": 809,
+                "right": 335.671875,
+                "bottom": 844,
+                "left": 54.3125
+              },
+              "currentRect": {
+                "x": 49,
+                "y": 809,
+                "width": 292,
+                "height": 35,
+                "top": 809,
+                "right": 341,
+                "bottom": 844,
+                "left": 49
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 282.25,
+                "y": 735,
+                "width": 82.75,
+                "height": 32,
+                "top": 735,
+                "right": 365,
+                "bottom": 767,
+                "left": 282.25
+              },
+              "currentRect": {
+                "x": 277.5625,
+                "y": 735,
+                "width": 87.4375,
+                "height": 32,
+                "top": 735,
+                "right": 365,
+                "bottom": 767,
+                "left": 277.5625
+              }
+            },
+            {
+              "node": "A",
+              "previousRect": {
+                "x": 227.671875,
+                "y": 735,
+                "width": 54.578125,
+                "height": 32,
+                "top": 735,
+                "right": 282.25,
+                "bottom": 767,
+                "left": 227.671875
+              },
+              "currentRect": {
+                "x": 223.875,
+                "y": 735,
+                "width": 53.6875,
+                "height": 32,
+                "top": 735,
+                "right": 277.5625,
+                "bottom": 767,
+                "left": 223.875
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 6461.1875,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00028171576622728885,
+      "inclusiveSessionWindow": 0.00028171576622728885,
+      "elapsedMs": 2643,
+      "errors": [],
+      "route": "/themes",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    {
+      "height": 6775,
+      "shifts": [],
+      "footerTop": 6410.328125,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0,
+      "inclusiveSessionWindow": 0,
+      "elapsedMs": 2705,
+      "errors": [],
+      "route": "/themes?theme=butter",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    {
+      "height": 4523,
+      "shifts": [
+        {
+          "value": 0.00017962869191529495,
+          "startTime": 2146.2000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 4290,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00017962869191529495,
+      "inclusiveSessionWindow": 0.00017962869191529495,
+      "elapsedMs": 16880,
+      "errors": [],
+      "route": "/components/DateInput",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "height": 3454,
+      "shifts": [
+        {
+          "value": 0.00017962869191529495,
+          "startTime": 2309.2000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 3221,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00017962869191529495,
+      "inclusiveSessionWindow": 0.00017962869191529495,
+      "elapsedMs": 17425,
+      "errors": [],
+      "route": "/components/DateInput?tab=properties",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "height": 2761,
+      "shifts": [
+        {
+          "value": 0.0009320832261659807,
+          "startTime": 2571,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 721.3125,
+                "y": 257,
+                "width": 281.359375,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1002.671875,
+                "bottom": 344.96875,
+                "left": 721.3125
+              },
+              "currentRect": {
+                "x": 712.609375,
+                "y": 257,
+                "width": 298.765625,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1011.375,
+                "bottom": 344.96875,
+                "left": 712.609375
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              },
+              "currentRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 451.03125,
+                "y": 802.625,
+                "width": 224.578125,
+                "height": 40,
+                "top": 802.625,
+                "right": 675.609375,
+                "bottom": 842.625,
+                "left": 451.03125
+              },
+              "currentRect": {
+                "x": 456.953125,
+                "y": 802.625,
+                "width": 212.75,
+                "height": 40,
+                "top": 802.625,
+                "right": 669.703125,
+                "bottom": 842.625,
+                "left": 456.953125
+              }
+            }
+          ]
+        },
+        {
+          "value": 6.744510352366255e-06,
+          "startTime": 3077.7000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 4.3209876543209875e-06,
+          "startTime": 3970.4000000953674,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2527.625,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.0009431487241726679,
+      "inclusiveSessionWindow": 0.0009431487241726679,
+      "elapsedMs": 35603,
+      "errors": [],
+      "route": "/themes",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "height": 2795,
+      "shifts": [
+        {
+          "value": 0.00011748649691358025,
+          "startTime": 2630.5,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            }
+          ]
+        },
+        {
+          "value": 6.744510352366255e-06,
+          "startTime": 2860.199999809265,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0032713413568190588,
+          "startTime": 3099,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 741.0625,
+                "y": 264,
+                "width": 243,
+                "height": 104.984375,
+                "top": 264,
+                "right": 984.0625,
+                "bottom": 368.984375,
+                "left": 741.0625
+              },
+              "currentRect": {
+                "x": 618.796875,
+                "y": 264,
+                "width": 487,
+                "height": 105.984375,
+                "top": 264,
+                "right": 1105.796875,
+                "bottom": 369.984375,
+                "left": 618.796875
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.00020295357409818673,
+          "startTime": 3682.399999856949,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 994.484375,
+                "y": 193,
+                "width": 412.515625,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 994.484375
+              },
+              "currentRect": {
+                "x": 989.15625,
+                "y": 193,
+                "width": 417.84375,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 989.15625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 729.5,
+                "y": 197,
+                "width": 264.984375,
+                "height": 32,
+                "top": 197,
+                "right": 994.484375,
+                "bottom": 229,
+                "left": 729.5
+              },
+              "currentRect": {
+                "x": 734.828125,
+                "y": 197,
+                "width": 254.328125,
+                "height": 32,
+                "top": 197,
+                "right": 989.15625,
+                "bottom": 229,
+                "left": 734.828125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 1044.890625,
+                "y": 840.609375,
+                "width": 231.515625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1276.40625,
+                "bottom": 875.515625,
+                "left": 1044.890625
+              },
+              "currentRect": {
+                "x": 1052.625,
+                "y": 840.609375,
+                "width": 216.0625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1268.6875,
+                "bottom": 875.515625,
+                "left": 1052.625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              },
+              "currentRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 749.140625,
+                "y": 840.625,
+                "width": 225.703125,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 974.84375,
+                "bottom": 875.515625,
+                "left": 749.140625
+              },
+              "currentRect": {
+                "x": 756.5625,
+                "y": 840.625,
+                "width": 210.84375,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 967.40625,
+                "bottom": 875.515625,
+                "left": 756.5625
+              }
+            }
+          ]
+        },
+        {
+          "value": 4.3209876543209875e-06,
+          "startTime": 3841,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2562.328125,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.003602846925837513,
+      "inclusiveSessionWindow": 0.003602846925837513,
+      "elapsedMs": 31836,
+      "errors": [],
+      "route": "/themes?theme=butter",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "height": 4875,
+      "shifts": [
+        {
+          "value": 0.00013472151893647121,
+          "startTime": 2237.100000143051,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 4642,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00013472151893647121,
+      "inclusiveSessionWindow": 0.00013472151893647121,
+      "elapsedMs": 13578,
+      "errors": [],
+      "route": "/components/DateInput",
+      "viewport": {
+        "name": "tall",
+        "width": 1440,
+        "height": 1200
+      }
+    },
+    {
+      "height": 3454,
+      "shifts": [
+        {
+          "value": 0.00013472151893647121,
+          "startTime": 2679.0999999046326,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 3221,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.00013472151893647121,
+      "inclusiveSessionWindow": 0.00013472151893647121,
+      "elapsedMs": 15214,
+      "errors": [],
+      "route": "/components/DateInput?tab=properties",
+      "viewport": {
+        "name": "tall",
+        "width": 1440,
+        "height": 1200
+      }
+    },
+    {
+      "height": 2761,
+      "shifts": [
+        {
+          "value": 0.0007562045878343621,
+          "startTime": 2734.5999999046326,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 721.3125,
+                "y": 257,
+                "width": 281.359375,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1002.671875,
+                "bottom": 344.96875,
+                "left": 721.3125
+              },
+              "currentRect": {
+                "x": 712.609375,
+                "y": 257,
+                "width": 298.765625,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1011.375,
+                "bottom": 344.96875,
+                "left": 712.609375
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              },
+              "currentRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 451.03125,
+                "y": 802.625,
+                "width": 224.578125,
+                "height": 40,
+                "top": 802.625,
+                "right": 675.609375,
+                "bottom": 842.625,
+                "left": 451.03125
+              },
+              "currentRect": {
+                "x": 456.953125,
+                "y": 802.625,
+                "width": 212.75,
+                "height": 40,
+                "top": 802.625,
+                "right": 669.703125,
+                "bottom": 842.625,
+                "left": 456.953125
+              }
+            }
+          ]
+        },
+        {
+          "value": 5.7838571807484565e-05,
+          "startTime": 3623.0999999046326,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 129.75,
+                "y": 1167.59375,
+                "width": 48.5,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 178.25,
+                "bottom": 1196.390625,
+                "left": 129.75
+              },
+              "currentRect": {
+                "x": 106.171875,
+                "y": 1167.59375,
+                "width": 95.65625,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 201.828125,
+                "bottom": 1196.390625,
+                "left": 106.171875
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 127.890625,
+                "y": 1039.59375,
+                "width": 52.21875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 180.109375,
+                "bottom": 1068.390625,
+                "left": 127.890625
+              },
+              "currentRect": {
+                "x": 132.15625,
+                "y": 1039.59375,
+                "width": 43.6875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 175.84375,
+                "bottom": 1068.390625,
+                "left": 132.15625
+              }
+            }
+          ]
+        },
+        {
+          "value": 3.240740740740741e-06,
+          "startTime": 4225.899999856949,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        },
+        {
+          "value": 9.317129629629631e-06,
+          "startTime": 5565.299999952316,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 108.203125,
+                "y": 911.59375,
+                "width": 91.578125,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 199.78125,
+                "bottom": 940.390625,
+                "left": 108.203125
+              },
+              "currentRect": {
+                "x": 107.703125,
+                "y": 911.59375,
+                "width": 92.59375,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 200.296875,
+                "bottom": 940.390625,
+                "left": 107.703125
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2527.625,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.0008172839003825874,
+      "inclusiveSessionWindow": 0.0008172839003825874,
+      "elapsedMs": 38938,
+      "errors": [],
+      "route": "/themes",
+      "viewport": {
+        "name": "tall",
+        "width": 1440,
+        "height": 1200
+      }
+    },
+    {
+      "height": 2795,
+      "shifts": [
+        {
+          "value": 8.811487268518519e-05,
+          "startTime": 2786.100000143051,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            }
+          ]
+        },
+        {
+          "value": 5.058382764274691e-06,
+          "startTime": 3107.300000190735,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 2.4959611304012346e-06,
+          "startTime": 3212.5,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 127.890625,
+                "y": 1039.59375,
+                "width": 52.21875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 180.109375,
+                "bottom": 1068.390625,
+                "left": 127.890625
+              },
+              "currentRect": {
+                "x": 132.15625,
+                "y": 1039.59375,
+                "width": 43.6875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 175.84375,
+                "bottom": 1068.390625,
+                "left": 132.15625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.002581262094003183,
+          "startTime": 3324.7000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 741.0625,
+                "y": 264,
+                "width": 243,
+                "height": 104.984375,
+                "top": 264,
+                "right": 984.0625,
+                "bottom": 368.984375,
+                "left": 741.0625
+              },
+              "currentRect": {
+                "x": 618.796875,
+                "y": 264,
+                "width": 487,
+                "height": 105.984375,
+                "top": 264,
+                "right": 1105.796875,
+                "bottom": 369.984375,
+                "left": 618.796875
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 129.75,
+                "y": 1167.59375,
+                "width": 48.5,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 178.25,
+                "bottom": 1196.390625,
+                "left": 129.75
+              },
+              "currentRect": {
+                "x": 106.171875,
+                "y": 1167.59375,
+                "width": 95.65625,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 201.828125,
+                "bottom": 1196.390625,
+                "left": 106.171875
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.00017507962827329284,
+          "startTime": 4027.300000190735,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 994.484375,
+                "y": 193,
+                "width": 412.515625,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 994.484375
+              },
+              "currentRect": {
+                "x": 989.15625,
+                "y": 193,
+                "width": 417.84375,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 989.15625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 729.5,
+                "y": 197,
+                "width": 264.984375,
+                "height": 32,
+                "top": 197,
+                "right": 994.484375,
+                "bottom": 229,
+                "left": 729.5
+              },
+              "currentRect": {
+                "x": 734.828125,
+                "y": 197,
+                "width": 254.328125,
+                "height": 32,
+                "top": 197,
+                "right": 989.15625,
+                "bottom": 229,
+                "left": 734.828125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 1044.890625,
+                "y": 840.609375,
+                "width": 231.515625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1276.40625,
+                "bottom": 875.515625,
+                "left": 1044.890625
+              },
+              "currentRect": {
+                "x": 1052.625,
+                "y": 840.609375,
+                "width": 216.0625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1268.6875,
+                "bottom": 875.515625,
+                "left": 1052.625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              },
+              "currentRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 749.140625,
+                "y": 840.625,
+                "width": 225.703125,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 974.84375,
+                "bottom": 875.515625,
+                "left": 749.140625
+              },
+              "currentRect": {
+                "x": 756.5625,
+                "y": 840.625,
+                "width": 210.84375,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 967.40625,
+                "bottom": 875.515625,
+                "left": 756.5625
+              }
+            }
+          ]
+        },
+        {
+          "value": 3.240740740740741e-06,
+          "startTime": 4113.5,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        },
+        {
+          "value": 9.317129629629631e-06,
+          "startTime": 5390.800000190735,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 108.203125,
+                "y": 911.59375,
+                "width": 91.578125,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 199.78125,
+                "bottom": 940.390625,
+                "left": 108.203125
+              },
+              "currentRect": {
+                "x": 107.703125,
+                "y": 911.59375,
+                "width": 92.59375,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 200.296875,
+                "bottom": 940.390625,
+                "left": 107.703125
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2562.328125,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.0028552516795970775,
+      "inclusiveSessionWindow": 0.0028552516795970775,
+      "elapsedMs": 35571,
+      "errors": [],
+      "route": "/themes?theme=butter",
+      "viewport": {
+        "name": "tall",
+        "width": 1440,
+        "height": 1200
+      }
+    },
+    {
+      "height": 4523,
+      "shifts": [
+        {
+          "value": 0.00012630142400294175,
+          "startTime": 2257.4000000953674,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.04865451388888889,
+          "startTime": 18525.10000014305,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 260,
+                "y": 1204,
+                "width": 1180,
+                "height": 76,
+                "top": 1204,
+                "right": 1440,
+                "bottom": 1280,
+                "left": 260
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 4290,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.04865451388888889,
+      "inclusiveSessionWindow": 0.04865451388888889,
+      "elapsedMs": 19348,
+      "errors": [],
+      "route": "/components/DateInput",
+      "viewport": {
+        "name": "tall1280",
+        "width": 1440,
+        "height": 1280
+      }
+    },
+    {
+      "height": 3454,
+      "shifts": [
+        {
+          "value": 0.00012630142400294175,
+          "startTime": 2504,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.609375,
+                "y": 72,
+                "width": 486.390625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.609375
+              },
+              "currentRect": {
+                "x": 937.9375,
+                "y": 72,
+                "width": 494.0625,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.9375
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.390625,
+                "y": 72,
+                "width": 451.21875,
+                "height": 32,
+                "top": 72,
+                "right": 945.609375,
+                "bottom": 104,
+                "left": 494.390625
+              },
+              "currentRect": {
+                "x": 502.0625,
+                "y": 72,
+                "width": 435.875,
+                "height": 32,
+                "top": 72,
+                "right": 937.9375,
+                "bottom": 104,
+                "left": 502.0625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 394,
+                "y": 246,
+                "width": 912,
+                "height": 14,
+                "top": 246,
+                "right": 1306,
+                "bottom": 260,
+                "left": 394
+              },
+              "currentRect": {
+                "x": 394,
+                "y": 247,
+                "width": 912,
+                "height": 14,
+                "top": 247,
+                "right": 1306,
+                "bottom": 261,
+                "left": 394
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.04865451388888889,
+          "startTime": 13493.299999952316,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 260,
+                "y": 1204,
+                "width": 1180,
+                "height": 76,
+                "top": 1204,
+                "right": 1440,
+                "bottom": 1280,
+                "left": 260
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 3221,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.04865451388888889,
+      "inclusiveSessionWindow": 0.04865451388888889,
+      "elapsedMs": 14401,
+      "errors": [],
+      "route": "/components/DateInput?tab=properties",
+      "viewport": {
+        "name": "tall1280",
+        "width": 1440,
+        "height": 1280
+      }
+    },
+    {
+      "height": 2761,
+      "shifts": [
+        {
+          "value": 0.0515478515625,
+          "startTime": 1806.3000001907349,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 0,
+                "y": 1208,
+                "width": 1440,
+                "height": 72,
+                "top": 1208,
+                "right": 1440,
+                "bottom": 1280,
+                "left": 0
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0007361755371093749,
+          "startTime": 2460.9000000953674,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 721.3125,
+                "y": 257,
+                "width": 281.359375,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1002.671875,
+                "bottom": 344.96875,
+                "left": 721.3125
+              },
+              "currentRect": {
+                "x": 712.609375,
+                "y": 257,
+                "width": 298.765625,
+                "height": 87.96875,
+                "top": 257,
+                "right": 1011.375,
+                "bottom": 344.96875,
+                "left": 712.609375
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              },
+              "currentRect": {
+                "x": 582,
+                "y": 361.96875,
+                "width": 560,
+                "height": 37,
+                "top": 361.96875,
+                "right": 1142,
+                "bottom": 398.96875,
+                "left": 582
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 451.03125,
+                "y": 802.625,
+                "width": 224.578125,
+                "height": 40,
+                "top": 802.625,
+                "right": 675.609375,
+                "bottom": 842.625,
+                "left": 451.03125
+              },
+              "currentRect": {
+                "x": 456.953125,
+                "y": 802.625,
+                "width": 212.75,
+                "height": 40,
+                "top": 802.625,
+                "right": 669.703125,
+                "bottom": 842.625,
+                "left": 456.953125
+              }
+            }
+          ]
+        },
+        {
+          "value": 4.742233841507522e-06,
+          "startTime": 2941.300000190735,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 2.3399635597511574e-06,
+          "startTime": 3026.7000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 127.890625,
+                "y": 1039.59375,
+                "width": 52.21875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 180.109375,
+                "bottom": 1068.390625,
+                "left": 127.890625
+              },
+              "currentRect": {
+                "x": 132.15625,
+                "y": 1039.59375,
+                "width": 43.6875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 175.84375,
+                "bottom": 1068.390625,
+                "left": 132.15625
+              }
+            }
+          ]
+        },
+        {
+          "value": 2.3878309461805554e-05,
+          "startTime": 3179.100000143051,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 129.75,
+                "y": 1167.59375,
+                "width": 48.5,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 178.25,
+                "bottom": 1196.390625,
+                "left": 129.75
+              },
+              "currentRect": {
+                "x": 106.171875,
+                "y": 1167.59375,
+                "width": 95.65625,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 201.828125,
+                "bottom": 1196.390625,
+                "left": 106.171875
+              }
+            }
+          ]
+        },
+        {
+          "value": 3.0381944444444447e-06,
+          "startTime": 3803.2000000476837,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        },
+        {
+          "value": 8.734809027777777e-06,
+          "startTime": 5170.800000190735,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 108.203125,
+                "y": 911.59375,
+                "width": 91.578125,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 199.78125,
+                "bottom": 940.390625,
+                "left": 108.203125
+              },
+              "currentRect": {
+                "x": 107.703125,
+                "y": 911.59375,
+                "width": 92.59375,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 200.296875,
+                "bottom": 940.390625,
+                "left": 107.703125
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0515478515625,
+          "startTime": 37615.5,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 0,
+                "y": 1208,
+                "width": 1440,
+                "height": 72,
+                "top": 1208,
+                "right": 1440,
+                "bottom": 1280,
+                "left": 0
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2527.625,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.052318025800916886,
+      "inclusiveSessionWindow": 0.052318025800916886,
+      "elapsedMs": 38625,
+      "errors": [],
+      "route": "/themes",
+      "viewport": {
+        "name": "tall1280",
+        "width": 1440,
+        "height": 1280
+      }
+    },
+    {
+      "height": 2795,
+      "shifts": [
+        {
+          "value": 0.0534033203125,
+          "startTime": 1678.8999998569489,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 0,
+                "y": 1208,
+                "width": 1440,
+                "height": 72,
+                "top": 1208,
+                "right": 1440,
+                "bottom": 1280,
+                "left": 0
+              },
+              "currentRect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              }
+            }
+          ]
+        },
+        {
+          "value": 8.260769314236111e-05,
+          "startTime": 2635.899999856949,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 945.21875,
+                "y": 72,
+                "width": 486.78125,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 945.21875
+              },
+              "currentRect": {
+                "x": 937.90625,
+                "y": 72,
+                "width": 494.09375,
+                "height": 32,
+                "top": 72,
+                "right": 1432,
+                "bottom": 104,
+                "left": 937.90625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 494.765625,
+                "y": 72,
+                "width": 450.453125,
+                "height": 32,
+                "top": 72,
+                "right": 945.21875,
+                "bottom": 104,
+                "left": 494.765625
+              },
+              "currentRect": {
+                "x": 502.078125,
+                "y": 72,
+                "width": 435.828125,
+                "height": 32,
+                "top": 72,
+                "right": 937.90625,
+                "bottom": 104,
+                "left": 502.078125
+              }
+            }
+          ]
+        },
+        {
+          "value": 4.742233841507522e-06,
+          "startTime": 2971.5999999046326,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 119.328125,
+                "y": 783.59375,
+                "width": 69.328125,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 188.65625,
+                "bottom": 812.390625,
+                "left": 119.328125
+              },
+              "currentRect": {
+                "x": 125.75,
+                "y": 783.59375,
+                "width": 56.484375,
+                "height": 28.796875,
+                "top": 783.59375,
+                "right": 182.234375,
+                "bottom": 812.390625,
+                "left": 125.75
+              }
+            }
+          ]
+        },
+        {
+          "value": 2.3399635597511574e-06,
+          "startTime": 3004.199999809265,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 127.890625,
+                "y": 1039.59375,
+                "width": 52.21875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 180.109375,
+                "bottom": 1068.390625,
+                "left": 127.890625
+              },
+              "currentRect": {
+                "x": 132.15625,
+                "y": 1039.59375,
+                "width": 43.6875,
+                "height": 28.796875,
+                "top": 1039.59375,
+                "right": 175.84375,
+                "bottom": 1068.390625,
+                "left": 132.15625
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.0024199332131279836,
+          "startTime": 3097.899999856949,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 741.0625,
+                "y": 264,
+                "width": 243,
+                "height": 104.984375,
+                "top": 264,
+                "right": 984.0625,
+                "bottom": 368.984375,
+                "left": 741.0625
+              },
+              "currentRect": {
+                "x": 618.796875,
+                "y": 264,
+                "width": 487,
+                "height": 105.984375,
+                "top": 264,
+                "right": 1105.796875,
+                "bottom": 369.984375,
+                "left": 618.796875
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 129.75,
+                "y": 1167.59375,
+                "width": 48.5,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 178.25,
+                "bottom": 1196.390625,
+                "left": 129.75
+              },
+              "currentRect": {
+                "x": 106.171875,
+                "y": 1167.59375,
+                "width": 95.65625,
+                "height": 28.796875,
+                "top": 1167.59375,
+                "right": 201.828125,
+                "bottom": 1196.390625,
+                "left": 106.171875
+              }
+            }
+          ]
+        },
+        {
+          "value": 0.00016820510228474935,
+          "startTime": 3883.699999809265,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 994.484375,
+                "y": 193,
+                "width": 412.515625,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 994.484375
+              },
+              "currentRect": {
+                "x": 989.15625,
+                "y": 193,
+                "width": 417.84375,
+                "height": 40,
+                "top": 193,
+                "right": 1407,
+                "bottom": 233,
+                "left": 989.15625
+              }
+            },
+            {
+              "node": "DIV",
+              "previousRect": {
+                "x": 729.5,
+                "y": 197,
+                "width": 264.984375,
+                "height": 32,
+                "top": 197,
+                "right": 994.484375,
+                "bottom": 229,
+                "left": 729.5
+              },
+              "currentRect": {
+                "x": 734.828125,
+                "y": 197,
+                "width": 254.328125,
+                "height": 32,
+                "top": 197,
+                "right": 989.15625,
+                "bottom": 229,
+                "left": 734.828125
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 1044.890625,
+                "y": 840.609375,
+                "width": 231.515625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1276.40625,
+                "bottom": 875.515625,
+                "left": 1044.890625
+              },
+              "currentRect": {
+                "x": 1052.625,
+                "y": 840.609375,
+                "width": 216.0625,
+                "height": 34.90625,
+                "top": 840.609375,
+                "right": 1268.6875,
+                "bottom": 875.515625,
+                "left": 1052.625
+              }
+            },
+            {
+              "node": null,
+              "previousRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              },
+              "currentRect": {
+                "x": 439,
+                "y": 841.609375,
+                "width": 248.65625,
+                "height": 32.453125,
+                "top": 841.609375,
+                "right": 687.65625,
+                "bottom": 874.0625,
+                "left": 439
+              }
+            },
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 749.140625,
+                "y": 840.625,
+                "width": 225.703125,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 974.84375,
+                "bottom": 875.515625,
+                "left": 749.140625
+              },
+              "currentRect": {
+                "x": 756.5625,
+                "y": 840.625,
+                "width": 210.84375,
+                "height": 34.890625,
+                "top": 840.625,
+                "right": 967.40625,
+                "bottom": 875.515625,
+                "left": 756.5625
+              }
+            }
+          ]
+        },
+        {
+          "value": 3.0381944444444447e-06,
+          "startTime": 3940.5999999046326,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": "SPAN",
+              "previousRect": {
+                "x": 121.546875,
+                "y": 655.59375,
+                "width": 64.90625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 186.453125,
+                "bottom": 684.390625,
+                "left": 121.546875
+              },
+              "currentRect": {
+                "x": 117.546875,
+                "y": 655.59375,
+                "width": 72.890625,
+                "height": 28.796875,
+                "top": 655.59375,
+                "right": 190.4375,
+                "bottom": 684.390625,
+                "left": 117.546875
+              }
+            }
+          ]
+        },
+        {
+          "value": 8.734809027777777e-06,
+          "startTime": 5194.099999904633,
+          "hadRecentInput": false,
+          "sources": [
+            {
+              "node": null,
+              "previousRect": {
+                "x": 108.203125,
+                "y": 911.59375,
+                "width": 91.578125,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 199.78125,
+                "bottom": 940.390625,
+                "left": 108.203125
+              },
+              "currentRect": {
+                "x": 107.703125,
+                "y": 911.59375,
+                "width": 92.59375,
+                "height": 28.796875,
+                "top": 911.59375,
+                "right": 200.296875,
+                "bottom": 940.390625,
+                "left": 107.703125
+              }
+            }
+          ]
+        }
+      ],
+      "footerTop": 2562.328125,
+      "componentStatus": 0,
+      "themeStatus": 0,
+      "standardsCLS": 0.0560841867129008,
+      "inclusiveSessionWindow": 0.0560841867129008,
+      "elapsedMs": 35507,
+      "errors": [],
+      "route": "/themes?theme=butter",
+      "viewport": {
+        "name": "tall1280",
+        "width": 1440,
+        "height": 1280
+      }
+    }
+  ],
+  "responses": [
+    {
+      "route": "/components/DateInput",
+      "status": 200,
+      "cacheControl": "s-maxage=86400, stale-while-revalidate=518400",
+      "rawBytes": 998680,
+      "gzipBytes": 274637,
+      "title": "Date Input \u00b7 Astryx",
+      "canonical": "https://astryx.atmeta.com/components/DateInput",
+      "componentFallback": true,
+      "themeFallback": false
+    },
+    {
+      "route": "/components/DateInput?tab=properties",
+      "status": 200,
+      "cacheControl": "s-maxage=86400, stale-while-revalidate=518400",
+      "rawBytes": 998680,
+      "gzipBytes": 274637,
+      "title": "Date Input \u00b7 Astryx",
+      "canonical": "https://astryx.atmeta.com/components/DateInput",
+      "componentFallback": true,
+      "themeFallback": false
+    },
+    {
+      "route": "/themes",
+      "status": 200,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "rawBytes": 318815,
+      "gzipBytes": 54145,
+      "title": "Themes \u00b7 Astryx",
+      "canonical": "https://astryx.atmeta.com/themes",
+      "componentFallback": false,
+      "themeFallback": true
+    },
+    {
+      "route": "/themes?theme=butter",
+      "status": 200,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "rawBytes": 322199,
+      "gzipBytes": 54296,
+      "title": "Themes \u00b7 Astryx",
+      "canonical": "https://astryx.atmeta.com/themes",
+      "componentFallback": false,
+      "themeFallback": true
+    }
+  ]
+}

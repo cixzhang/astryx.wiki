@@ -241,3 +241,282 @@ TIME  total 101m
 
 - The author’s exact `0.2281` and `0.2061` magnitudes, because viewport and cache state were not named and Chromium’s `hadRecentInput` classification changed the standards result. The outcome and near-zero head were verified independently.
 - No second browser engine was run; the fix depends on Next prerendering and CSS media queries, not an engine-specific API.
+
+---
+
+# Round 2 — current-head replacement revalidation
+
+**Current title:** fix(docsite): stabilize PPR loading states
+**Head reviewed:** `1bd9da727745cf014cfd44df19b81f081dcc39bc`
+**Current PR base:** `824a181dba0ba57c89a52e84f818a5d1f096e930`
+
+**Post-review head movement.** After all checks below completed, GitHub advanced the PR to `6bfd9a8a67c3361878e73033f400bffea4ef450d`. That newer head is not reviewed; every Round 2 verdict and measurement remains pinned to `1bd9da727745cf014cfd44df19b81f081dcc39bc`.
+
+**Verdict: approve with one non-blocking tall-viewport nit (drafted; no public action)**
+
+## Versions
+
+```text
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.12
+```
+
+The original Round 1 gate, version, evidence, and wording above are preserved unchanged. This is a fresh correction under the current loop because the branch was force-rebased and replaced: `3acbde9` is not an ancestor of `1bd9da7`.
+
+## Lane and safety
+
+**LANE: full.** The replacement changes SSR/PPR ownership and the intended loading pixels on two routes; one check cannot settle it.
+
+Step 0 passed before install/build. The current PR patch changes four docsite source/test files only. No package manifest, lockfile, workflow, lifecycle script, executable tool, dependency, credential, environment read, or build-network path changed.
+
+The apparent large `3acbde9..1bd9da7` history is the rebase, not this PR. The review compared the old patch (`c78ac8..3acbde9`) with the replacement patch (`824a181..1bd9da7`). [Current patch](assets/pr-5548/r2-1bd9da7/exact-current-pr.patch) SHA-256: `0a9161d9efeb409f054e96d9bee0db3f071f1c76384323ad83e5d9fe0b900bec`. [Revision content delta](assets/pr-5548/r2-1bd9da7/revision-content.diff) SHA-256: `f83e25adc663cdc616236ff8ceeb713f93ed7db69bd9afd6d94ae49d6f23413e`.
+
+## Delta from Round 1
+
+The current patch is one commit, four files, **+341/−123**. Relative to the previously reviewed file contents it is four files, **+333/−251**:
+
+- component pages restore `useSearchParams`, keep the title/package line static, and put only tabs/panel behind a named Skeleton fallback;
+- themes restore server `searchParams` resolution and add a responsive Skeleton fallback;
+- the two client URL-sync Effects/listeners introduced by `3acbde9` are removed;
+- the regression gate changes from a repo-wide hook allowlist to three source-shape assertions;
+- `SiteFooter.tsx` is byte-identical to `3acbde9`; because its Section padding dependency changed underneath it, the critic remeasured the exact deployed current head: the prior 1180×233 desktop geometry/tracks and 390×365 mobile stack still match;
+- metadata helpers, component route metadata, and the root layout are byte-identical to `3acbde9`.
+
+One base-only change reached `ComponentDetailClient`: Anatomy content and hook typedefs landed on main between revisions. It changes settled article size, so old page-height/bundle numbers were not reused; the exact current base was rebuilt and remeasured.
+
+## Description and test plan
+
+The current body accurately describes the replacement architecture, native deep-link preservation, named fallbacks, and test surface. Its remaining precision issue is the unqualified **“CLS 0”**: it holds to rounding on the measured mobile and 1440×900/1200 paths, but not once a CSS viewport is tall enough to expose the fixed-height fallback’s footer.
+
+## Problem
+
+**WHY 1:** Empty PPR holes put the footer where the article will arrive, and mobile initially receives desktop footer geometry.
+**WHY 2:** When streamed content arrives, the reader’s page moves while they are orienting or reaching for content.
+**WHY 3:** A reference site exists for scanning and acting on documentation; losing visual position during load adds repeat work and makes the surface feel unreliable.
+
+**USER-FACING PROBLEM:** A reader opening component or theme documentation sees an empty/overlapping shell and then loses visual position when the requested content arrives.
+
+**PROBLEM SEVERITY: harmful friction.** The task remains completable, but the exact current base measured component CLS **0.589 mobile / 0.212 desktop** and themes **0.135–0.138 desktop**, well beyond the good band.
+
+**VERDICT: clear**
+
+## Solution
+
+The page keeps URL state in Next, where direct links and soft navigation already live. Static content above the query boundary renders immediately; an existing Skeleton pattern reserves the query-dependent region until its exact panel arrives. CSS continues to own footer responsiveness, so no viewport-dependent markup waits for hydration.
+
+```text
+SOLUTION (2 changed runtime decisions in this revalidation)
+1. replace the full component-page/static-default approach with a narrow query PPR boundary and matched fallback
+2. replace client theme-query adoption with server query resolution and a responsive PPR fallback
+```
+
+**BURDEN: medium.** Two fixed-geometry fallbacks and two narrow Suspense boundaries add maintenance and visual-test burden, but the revision removes two state-sync Effects/listeners, adds no state or public surface, and uses existing Next/Skeleton/StyleX mechanisms.
+
+**BURDEN MATCH: proportionate.** This addresses measured harmful friction, not polish, and the normal mobile/desktop shift falls by two to four orders of magnitude.
+
+**VERDICT: clear**
+
+## Architecture
+
+```text
+OWNER: each route owns its query boundary; SiteFooter owns responsive layout
+TIER 1: Next cacheComponents/Suspense + Astryx Skeleton + App Router query state
+TIER 2: none
+SEAMS: static shell, streamed boundary, direct query, router.replace, no-tab page, mobile/desktop/tall viewport
+BEHAVIOR UNIT: framework boundary — no new Effect state machine; query behavior stays in existing Next APIs
+```
+
+| Seam | Driven result |
+|---|---|
+| direct `?tab=properties` | Properties selected with no default-tab handoff |
+| click Overview / Properties | selected panel and URL agree; unrelated `foo=keep` survives |
+| direct `?theme=butter` | Butter selected server-side |
+| theme selection | Stone selection updates both state and URL |
+| no-tab component | `useAppShellMobile` title + Usage in scripts-blocked HTML; no fallback |
+| PPR fallback accessibility | named `status` node in the AX tree; all Skeleton blocks `aria-hidden` |
+
+No new owner or extension mechanism appears. The design treatment is already covered by Design Conventions’ approved **Loading (Skeleton style)** representation and Skeleton’s own “known dimensions” guidance; this is not an uncovered design decision.
+
+**VERDICT: clear**
+
+## Impact
+
+At 390×844 and 1440×900, readers now see a named, responsive loading shape rather than the footer occupying the article. Direct Properties and Butter links land directly on their requested state rather than briefly showing Overview/Neutral.
+
+At **1440×1280**, the fixed 900/1000px reserves end above the viewport bottom. A reader on a tall display or zoomed-out page sees the footer during loading and then sees it jump below the fold when content arrives: current-head CLS is **0.0487** on component routes and **0.0523–0.0561** on theme routes. This remains a large improvement over the exact base (**0.1492 / 0.0906–0.0956**) and stays in the “good” band, so it is a non-blocking precision/far-side finding.
+
+**VERDICT: note — the zero-shift result is viewport-conditional**
+
+## API
+
+No package API, route pathname, docsite prop, export, default, or public type changes. No new surface ossifies.
+
+**VERDICT: clear**
+
+## Theming
+
+No theme target, token, component variable, or override changes. New fallback paint uses the existing Skeleton target and semantic spacing/radius tokens. Responsive layout is StyleX media-query CSS.
+
+**VERDICT: clear**
+
+## Breaking
+
+**BEHAVIOR:** Compared with Round 1, direct query state is again authoritative on the server/client; the one-frame Overview/Neutral handoff is removed. Compared with the exact PR base, behavior is preserved.
+**API:** no — no public signature/export/default changes.
+**VISUAL:** yes, intentionally — empty holes become responsive Skeleton states; Round 1’s full article first frame becomes a Skeleton for tabbed component pages.
+**THEME:** no — existing targets and token resolution remain.
+
+**VERDICT: clear**
+
+## Performance & resources
+
+**EFFECTS: zero added or changed in the current PR patch.** Relative to `3acbde9`, the revision removes the component/theme URL-sync Effects and their two `popstate` listeners. The existing theme carousel observer is byte-identical to the current base and outside this revalidation.
+
+| Metric | Exact base `824a181` | Current `1bd9da7` | Delta |
+|---|---:|---:|---:|
+| DateInput route JS, gzip | 1,279,564B | 1,279,645B | **+81B** |
+| Themes route JS, gzip | 1,080,081B | 1,080,162B | **+81B** |
+| DateInput HTML, gzip | 274,080B | 274,637B | **+557B** |
+| Themes HTML, gzip | 53,382B | 54,145B | **+763B** |
+
+Themes remains request-dependent and `private, no-store`, matching the exact current base. Round 1’s static/shared-cache improvement is deliberately given up to keep the server-selected deep-link model; it is not a regression from main.
+
+**VERDICT: clear**
+
+## Visual evidence
+
+```text
+VISUAL CHECK: manual frames required
+WHY: the replacement intentionally changes both loading surfaces; pr-visual skipped on this head.
+```
+
+### Empty shell → named mobile fallback
+
+| Exact base | Current head |
+|---|---|
+| ![Component empty base](assets/pr-5548/r2-1bd9da7/base824__component__mobile__empty.png) | ![Component mobile fallback](assets/pr-5548/r2-1bd9da7/current__component__mobile__fallback.png) |
+| ![Themes empty base](assets/pr-5548/r2-1bd9da7/base824__themes__mobile__empty.png) | ![Themes mobile fallback](assets/pr-5548/r2-1bd9da7/current__themes__mobile__fallback.png) |
+
+### Responsive desktop fallback
+
+| Exact base | Current head |
+|---|---|
+| ![Component desktop empty base](assets/pr-5548/r2-1bd9da7/base824__component__desktop__empty.png) | ![Component desktop fallback](assets/pr-5548/r2-1bd9da7/current__component__desktop__fallback.png) |
+| ![Themes desktop empty base](assets/pr-5548/r2-1bd9da7/base824__themes__desktop__empty.png) | ![Themes desktop fallback](assets/pr-5548/r2-1bd9da7/current__themes__desktop__fallback.png) |
+
+### Current fallback → requested loaded endpoint
+
+| Fallback | Loaded endpoint |
+|---|---|
+| ![Component fallback](assets/pr-5548/r2-1bd9da7/current__component__mobile__fallback.png) | ![Properties loaded](assets/pr-5548/r2-1bd9da7/current__component__mobile__loaded.png) |
+| ![Themes fallback](assets/pr-5548/r2-1bd9da7/current__themes__mobile__fallback.png) | ![Butter loaded](assets/pr-5548/r2-1bd9da7/current__themes__mobile__loaded.png) |
+
+### Tall-viewport far side
+
+| 1440×1280 fallback | Settled |
+|---|---|
+| ![Footer visible below component Skeleton](assets/pr-5548/r2-1bd9da7/current__component__tall1280__fallback.png) | ![Footer moved below settled article](assets/pr-5548/r2-1bd9da7/current__component__tall1280__loaded.png) |
+
+**Sensor receipts.** Each PNG has a neighboring `.sensors.json` proving exact base/head SHA, route, Astryx theme, light mode, LTR, viewport/DPR/media, semantic state, geometry, reduced motion, settled fonts, and zero page errors. The decisive current fallback receipts also record the AX status name and footer geometry. [Machine-readable summary](assets/pr-5548/r2-1bd9da7/revalidation-summary.json) · [reproduction](assets/pr-5548/r2-1bd9da7/revalidation-probe.cjs).
+
+Matched 1.5Mbps / 40ms / 6× CPU results:
+
+| Viewport | Route | Base | Current |
+|---|---|---:|---:|
+| 390×844 | DateInput / Properties | 0.5889 | **0.0001** |
+| 390×844 | Themes / Butter | 0.0003 / 0* | **0.0003 / 0** |
+| 1440×900 | DateInput / Properties | 0.2121 | **0.0002** |
+| 1440×900 | Themes / Butter | 0.1354 / 0.1380 | **0.0009 / 0.0036** |
+| 1440×1200 | DateInput / Properties | 0.1591 | **0.0001** |
+| 1440×1200 | Themes / Butter | 0.1016 / 0.1037 | **0.0008 / 0.0029** |
+| 1440×1280 | DateInput / Properties | 0.1492 | **0.0487** |
+| 1440×1280 | Themes / Butter | 0.0906 / 0.0956 | **0.0523 / 0.0561** |
+
+`*` Chromium marked the mobile base theme replacement as recent-input in one run; its inclusive window was 0.3377. Current stays 0 either way.
+
+**VERDICT: note — normal endpoints are stable; the fixed reserve leaves a measurable tall-viewport footer jump**
+
+## A11y & i18n
+
+The fallback region exposes one named `status` (“Loading component documentation” / “Loading theme explorer”) in Chromium’s AX tree; each decorative Skeleton is `aria-hidden`. Reduced motion removes all Skeleton animations in the captured accessibility path. The loaded status disappears when the real content arrives. This uses Design Conventions’ approved “Loading (Skeleton style)” representation: “a skeleton placeholder stands in for content not yet arrived; dimensions stay stable.”
+
+No string catalog, focus, keyboard, role of existing interactive content, direction, or locale behavior changes. Direct query state and component interactions were driven with zero page errors.
+
+**VERDICT: clear**
+
+## Tests and affected checks
+
+- Step-0 current-patch safety: clean.
+- `static-shell.test.ts`: **3/3 passed**.
+- docsite typecheck: passed.
+- focused ESLint on all four files: passed.
+- workspace package build: passed.
+- exact current-head docsite production build: passed; DateInput and Themes remain partial prerender routes with named static fallbacks.
+- exact current-base docsite production build: passed with the same canary target.
+- current-head CI: build, lint, test, docsite-test, dependency and scope checks green; visual/a11y/RTL skipped by path filter.
+- direct component/theme queries, component URL preservation and clicks, theme selection, no-tab static output, and three fresh hydration runs passed.
+- `SiteFooter` source is byte-identical to Round 1; its changed Section-padding dependency was remeasured at the exact deployed current head: 1180×233 with the same desktop tracks, and 390×365 with the same 320px mobile link measure. Metadata builder, component route metadata, and root layout remain byte-identical; those checks were not repeated.
+
+## Judgement
+
+| Slot | Verdict |
+|---|---|
+| Problem | clear — harmful friction demonstrated |
+| Solution | clear — medium burden, proportionate |
+| Architecture | clear — framework-owned query boundary; no Effect state machine |
+| Impact | note — tall-viewport residual shift |
+| API | clear |
+| Theming | clear |
+| Breaking | clear — intended loading-state change |
+| Performance | clear — +81B gzip JS, no new Effects |
+| Visual | note — 0.049–0.056 CLS at 1440×1280 |
+| A11y & i18n | clear |
+
+**GOAL: partly met.** Normal mobile, desktop, and 1200px-tall endpoints are effectively zero; at 1280px high, the fixed reserve exposes the footer and leaves 0.049–0.056 CLS.
+
+**DISPOSITION:** tall-viewport shift → non-blocking on this internal-owner PR. It remains in the good CLS band and improves the exact base by roughly 46–67%; the public review names it rather than repeating “0”.
+
+**ADVICE: bounded direction.** Design Conventions defines Skeleton loading as “a skeleton placeholder stands in for content not yet arrived; dimensions stay stable.” Either scope the body’s zero claim to its measured viewport or size the reserve from the viewport so the footer starts below the fold. Acceptance: the tall-viewport row no longer exposes/moves the footer.
+
+**AUTHOR CAN PROCEED: yes at the reviewed head.** `1bd9da727745cf014cfd44df19b81f081dcc39bc` fixes the harmful normal-viewport regression; the remaining objective defect is a non-blocking far-side case with clear acceptance criteria. No verdict is applied to the later `6bfd9a8a67c3361878e73033f400bffea4ef450d`.
+
+**WORST OUTCOME:** “A reader on a tall display sees the footer during loading and then sees it jump below the fold when the panel hydrates.” → note/approve, because the page remains usable, CLS remains in the good band, and the exact base is materially worse.
+
+**JUDGEMENT NEEDED: none.** Skeleton loading is an existing approved representation in Design Conventions. The prior design-owner approval does not cover this head, but no new design concept remains for a human to choose.
+
+### Verdict — approve with one non-blocking inline
+
+1. **[not blocking]** fixed fallback heights stop before a tall viewport does
+   → a reader at 1440×1280 sees the footer flash and move on hydration (CLS 0.0487–0.0561) · `ComponentDetailClient.tsx:72`, `themes/page.tsx:52`
+
+## Exact public review text
+
+> Thanks, this is much cleaner. The PPR skeletons preserve native deep links and keep normal mobile/desktop loads stable. One tall-viewport nit inline.
+>
+> [Full review](https://github.com/cixzhang/astryx/wiki/Review-5548)
+>
+> [Reviewed by Robohands]
+
+### Inline
+
+`apps/docsite/src/components/component-detail/ComponentDetailClient.tsx:72` — Readers with tall CSS viewports can see the footer jump on hydration (0–0.061 CLS); could this reserve track viewport height?
+
+## Critic disposition
+
+Pass 1 correctly identified the fixed-height far side and invalid prior premises, but proposed a design hold. Pass 2 withdrew that hold because Design Conventions already owns the Skeleton loading representation. It required durable embedded pixels, probabilistic tall-viewport wording, a citation for stable dimensions, the tall outcome in WORST OUTCOME, and current-head footer remeasurement; all are incorporated here. Final critic disposition: **PASS — approve with one non-blocking inline**.
+
+## Time
+
+```text
+TIME  revalidation 58m
+  setup        9m   fresh metadata/wiki, replacement-patch isolation, exact worktree
+  reading     10m   current rules, current patch, base evolution, source
+  measuring   29m   12 frames, 32 CLS runs, AX, interactions, bundles, two builds
+  writing     10m   Round 2 correction + critic reconciliation
+  waste        8m   two readiness selectors assumed visible desktop theme options
+```
+
+## What I could not verify
+
+- The body’s historical `0.2281` / `0.2061` numbers remain under-specified by viewport and cache state; the exact current base/head comparison above replaces them for this round.
+- No second browser engine was run; the changed mechanism is Next PPR plus CSS/DOM geometry, not an engine-specific API.

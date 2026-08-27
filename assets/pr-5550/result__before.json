@@ -1,6 +1,6 @@
 {
   "arm": "before",
-  "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-before-da75",
+  "root": "<isolated exact-arm worktree>",
   "sha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
   "port": 6250,
   "focus": {

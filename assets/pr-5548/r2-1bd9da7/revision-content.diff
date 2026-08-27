@@ -1,0 +1,1074 @@
+diff --git a/apps/docsite/src/__tests__/static-shell.test.ts b/apps/docsite/src/__tests__/static-shell.test.ts
+index f9488efc2d0..d6ae12c7fbd 100644
+--- a/apps/docsite/src/__tests__/static-shell.test.ts
++++ b/apps/docsite/src/__tests__/static-shell.test.ts
+@@ -1,99 +1,63 @@
+ // Copyright (c) Meta Platforms, Inc. and affiliates.
+ 
+ /**
+- * @file Guards the docsite's static shell against accidental de-optimisation.
+- * @input Reads the docsite's own source files under src/
+- * @output Two invariants about which files may read request- or viewport-only
+- *   state
+- * @position Cross-cutting meta-test; no runtime behaviour of its own
++ * @file Guards the docsite's query-driven PPR boundaries and global footer.
++ * @input Reads the relevant docsite source files
++ * @output Invariants for narrow Suspense boundaries, named fallbacks, and
++ *   CSS-driven footer responsiveness
++ * @position Cross-cutting meta-test; no runtime behavior of its own
+  *
+- * The docsite runs with `cacheComponents: true` (Partial Prerendering). Two
+- * ordinary-looking React calls silently wreck a prerendered page, and neither
+- * fails a build, a typecheck, or a lint:
+- *
+- *   1. `useSearchParams()` hoists everything up to the nearest `<Suspense>`
+- *      OUT of the static shell. On /components/[name] that used to be the
+- *      whole article: the prerendered HTML held the header, sidebar and footer
+- *      around an empty hole, so the page painted its chrome, sat blank, then
+- *      dropped ~3900px of content in — a 0.23 CLS on every component page.
+- *
+- *   2. `useMediaQuery()` (and `useAppShellMobile()`, which wraps it) always
+- *      answers `false` during a prerender. A layout that BRANCHES on it is
+- *      therefore prerendered in its desktop form at every width, and a phone
+- *      paints the desktop layout until hydration corrects it. The footer used
+- *      to do this and its three regions landed on top of each other.
+- *
+- * Both are fine in a component that is genuinely interactive-only and behind a
+- * Suspense boundary with a real fallback — hence allowlists rather than bans.
++ * The docsite runs with `cacheComponents: true` (Partial Prerendering).
++ * Request state such as `searchParams` is valid, but everything up to its
++ * nearest Suspense boundary becomes a PPR hole. The component detail page and
++ * theme explorer deliberately keep their existing deep-link behavior; these
++ * tests make sure their boundaries stay narrow and never regress to an empty
++ * fallback. The global footer must be CSS-responsive because a JavaScript
++ * media query cannot know the viewport during prerendering.
+  */
+ 
+ import {describe, it, expect} from 'vitest';
+-import {readdirSync, readFileSync, statSync} from 'node:fs';
+-import {join, relative} from 'node:path';
++import {readFileSync} from 'node:fs';
++import {join} from 'node:path';
+ 
+ const SRC_DIR = join(__dirname, '..');
+ 
+-function sourceFiles(dir: string): string[] {
+-  const out: string[] = [];
+-  for (const entry of readdirSync(dir)) {
+-    if (entry === 'node_modules' || entry === 'generated') {
+-      continue;
+-    }
+-    const full = join(dir, entry);
+-    if (statSync(full).isDirectory()) {
+-      out.push(...sourceFiles(full));
+-    } else if (/\.tsx?$/.test(entry) && !/\.test\.tsx?$/.test(entry)) {
+-      out.push(full);
+-    }
+-  }
+-  return out;
+-}
+-
+-/** Files that import `symbol` from any module, as src-relative paths. */
+-function importersOf(symbol: string): string[] {
+-  const hits: string[] = [];
+-  for (const file of sourceFiles(SRC_DIR)) {
+-    const src = readFileSync(file, 'utf8');
+-    // Match the symbol only where it appears in an import clause, so a passing
+-    // mention in a comment (ThemePackagePage explains why it avoids the hook)
+-    // doesn't register as a use.
+-    for (const m of src.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from/g)) {
+-      if (
+-        m[1]
+-          .split(',')
+-          .some(s => s.trim().replace(/\s+as\s+.*$/, '') === symbol)
+-      ) {
+-        hits.push(relative(SRC_DIR, file));
+-        break;
+-      }
+-    }
+-  }
+-  return hits.sort();
++function source(path: string): string {
++  return readFileSync(join(SRC_DIR, path), 'utf8');
+ }
+ 
+ describe('docsite static shell', () => {
+-  it('only inherently-interactive routes read useSearchParams', () => {
+-    // Every file here must sit under a <Suspense> on a route whose content is
+-    // an interactive app rather than a document. Adding a file to this list
+-    // means accepting that its page paints a hole first — measure the CLS
+-    // before you do. Prefer local state seeded from the URL in an effect
+-    // (see ComponentDetailClient) so the page can prerender whole.
+-    expect(importersOf('useSearchParams')).toEqual([
+-      'app/(site)/templates/page.tsx',
+-      'app/playground/PlaygroundClient.tsx',
+-    ]);
++  it('keeps the component heading outside the query-dependent boundary', () => {
++    const detail = source(
++      'components/component-detail/ComponentDetailClient.tsx',
++    );
++
++    expect(detail).toContain('const searchParams = useSearchParams()');
++    expect(detail).toContain(
++      'fallback={<ComponentDetailFallback hasShowcase={hasShowcase} />}',
++    );
++    expect(detail).not.toMatch(/<Suspense[^>]*fallback=\{null\}[\s\S]*?>/);
++    expect(detail.indexOf('<Text type="display-1">')).toBeLessThan(
++      detail.indexOf('<Suspense'),
++    );
++  });
++
++  it('gives the query-dependent theme explorer a named fallback', () => {
++    const themes = source('app/(site)/themes/page.tsx');
++
++    expect(themes).toContain('const params = await searchParams');
++    expect(themes).toContain('fallback={<ThemeExplorerFallback />}');
++    expect(themes).not.toMatch(/<Suspense[^>]*fallback=\{null\}[\s\S]*?>/);
+   });
+ 
+   it('the site footer does not branch on a media query', () => {
+     // SiteFooter renders on every route, docs and marketing alike, so it is
+     // part of the static shell at every width. Its responsive layout has to be
+     // CSS (see the MOBILE media query in SiteFooter.tsx), because a JS branch
+     // can only ever prerender one of the two arms.
+-    expect(importersOf('useAppShellMobile')).not.toContain(
+-      'components/SiteFooter.tsx',
+-    );
+-    expect(importersOf('useMediaQuery')).not.toContain(
+-      'components/SiteFooter.tsx',
++    const footer = source('components/SiteFooter.tsx');
++    expect(footer).not.toMatch(
++      /import[^;]*(?:useAppShellMobile|useMediaQuery)[^;]*from/,
+     );
+   });
+ });
+diff --git a/apps/docsite/src/app/(site)/themes/page.tsx b/apps/docsite/src/app/(site)/themes/page.tsx
+index e9e9f693468..5fa707c29a1 100644
+--- a/apps/docsite/src/app/(site)/themes/page.tsx
++++ b/apps/docsite/src/app/(site)/themes/page.tsx
+@@ -1,65 +1,175 @@
+ // Copyright (c) Meta Platforms, Inc. and affiliates.
+ 
+ /**
+  * Themes page — /themes
+  *
+  * Single canonical surface for browsing every Astryx theme. Renders the
+  * full live ThemePackagePage (sidebar picker + themed preview
+  * mockup + card showcase), seeded with the Neutral theme as the
+  * default selection.
+  *
+  * The legacy per-theme route at /themes/<name> still resolves —
+  * it now redirects here with ?theme=<slug>, which this page reads
+  * to preselect the right theme in the sidebar so deep links from
+  * docs, search, and shared URLs land on the requested theme rather
+  * than the default seed.
+  */
+ 
+ import type {Metadata} from 'next';
++import * as stylex from '@stylexjs/stylex';
++import {Suspense} from 'react';
+ import {notFound} from 'next/navigation';
+ import {Section} from '@astryxdesign/core/Section';
++import {Skeleton} from '@astryxdesign/core/Skeleton';
+ import {packages} from '../../../generated/packageRegistry';
+ import {themeObjects} from '../../../generated/themeRegistry';
+ import {ThemePackagePage} from '../../../components/ThemePackagePage';
+ import {pageMetadata} from '../../../lib/pageMetadata';
+ 
+ // Static canonical metadata for /themes. The page also accepts a `?theme=`
+ // param to preselect the picker, but every variant is the same surface, so the
+ // canonical stays the bare /themes path to avoid duplicate-URL dilution.
+ export const metadata: Metadata = pageMetadata({
+   title: 'Themes',
+   description:
+     'Browse and preview every Astryx theme and see how design tokens, type, and components restyle across the gallery.',
+   path: '/themes',
+ });
+ 
+ // Default seed for the page — the picker opens with this theme
+ // selected on first visit. Neutral is the most restrained / brand-
+ // neutral theme in the gallery, so it sets a calm baseline before
+ // users browse into the more expressive themes (Y2K, Butter, etc.).
+ const DEFAULT_THEME_PACKAGE = '@astryxdesign/theme-neutral';
+ 
+-export default function ThemesPage() {
+-  // Seeded with Neutral unconditionally so the page prerenders whole. The
+-  // `?theme=<slug>` deep link used to be resolved here, from `await
+-  // searchParams` inside a `<Suspense fallback={null}>` — which under
+-  // `cacheComponents` (PPR) meant the explorer was NOT part of the static
+-  // shell: the prerendered HTML was an empty Section and the whole page
+-  // dropped in after hydration, a 0.22 CLS. ThemePackagePage already owns the
+-  // selection as local state, so it now adopts `?theme=` itself on mount.
+-  const seedPkg = packages.find(p => p.name === DEFAULT_THEME_PACKAGE);
+-  const seedTheme = themeObjects[DEFAULT_THEME_PACKAGE];
++const THEME_SIDEBAR_BREAKPOINT = '@media (max-width: 900px)';
++
++const styles = stylex.create({
++  loadingLayout: {
++    display: 'flex',
++    alignItems: 'flex-start',
++    gap: 'var(--spacing-6)',
++    minHeight: {default: 1000, [THEME_SIDEBAR_BREAKPOINT]: 760},
++    flexDirection: {
++      default: 'row',
++      [THEME_SIDEBAR_BREAKPOINT]: 'column',
++    },
++  },
++  loadingSidebar: {
++    flex: '0 0 auto',
++    width: 260,
++    display: {default: 'block', [THEME_SIDEBAR_BREAKPOINT]: 'none'},
++  },
++  loadingRight: {
++    flex: '1 1 0',
++    minWidth: 0,
++    width: '100%',
++    display: 'flex',
++    flexDirection: 'column',
++    gap: 'var(--spacing-6)',
++  },
++  loadingMobileContext: {
++    display: {default: 'none', [THEME_SIDEBAR_BREAKPOINT]: 'flex'},
++    flexDirection: 'column',
++    gap: 'var(--spacing-3)',
++  },
++  loadingMobileActions: {
++    display: 'flex',
++    gap: 'var(--spacing-2)',
++  },
++  loadingPreview: {
++    height: {default: 720, [THEME_SIDEBAR_BREAKPOINT]: 520},
++  },
++});
++
++function slugToPackageName(slug: string): string {
++  return `@astryxdesign/theme-${slug}`;
++}
++
++export default function ThemesPage({
++  searchParams,
++}: {
++  searchParams: Promise<{theme?: string | string[]}>;
++}) {
++  return (
++    <Section maxWidth="lg" padding={6}>
++      <Suspense fallback={<ThemeExplorerFallback />}>
++        <SeededThemeExplorer searchParams={searchParams} />
++      </Suspense>
++    </Section>
++  );
++}
++
++async function SeededThemeExplorer({
++  searchParams,
++}: {
++  searchParams: Promise<{theme?: string | string[]}>;
++}) {
++  // ?theme=<slug> preselects the picker. Falls back to the Neutral
++  // seed if the param is missing, malformed, or names a theme that
++  // isn't in the registry (so a stale link doesn't 404 on us — the
++  // user still lands on the explorer with a sensible default).
++  const params = await searchParams;
++  const rawSlug = params.theme;
++  const slug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug;
++
++  const requestedPkgName = slug ? slugToPackageName(slug) : null;
++  const requestedPkg = requestedPkgName
++    ? packages.find(p => p.name === requestedPkgName)
++    : undefined;
++  const requestedTheme = requestedPkgName
++    ? themeObjects[requestedPkgName]
++    : undefined;
++
++  // Use the requested theme if it resolved to a real package + theme
++  // object; otherwise fall back to the default seed so stale links
++  // still land on a usable page rather than a 404.
++  const seedPkg =
++    requestedPkg && requestedTheme
++      ? requestedPkg
++      : packages.find(p => p.name === DEFAULT_THEME_PACKAGE);
++  const seedTheme =
++    requestedPkg && requestedTheme
++      ? requestedTheme
++      : themeObjects[DEFAULT_THEME_PACKAGE];
+ 
+   if (!seedPkg || !seedTheme) {
+     // Defensive: only fires if the @astryxdesign/theme-neutral package is
+     // ever removed from the workspace, which would break the entire
+     // themes section anyway.
+     notFound();
+   }
+ 
++  return <ThemePackagePage packageName={seedPkg.name} theme={seedTheme} />;
++}
++
++/**
++ * The theme explorer depends on the request query, so it remains a PPR hole.
++ * This fallback mirrors its two-column geometry and keeps the footer below the
++ * viewport instead of collapsing the section to zero height while it streams.
++ */
++function ThemeExplorerFallback() {
+   return (
+-    <Section maxWidth="lg" padding={6}>
+-      <ThemePackagePage packageName={seedPkg.name} theme={seedTheme} />
+-    </Section>
++    <div
++      role="status"
++      aria-label="Loading theme explorer"
++      {...stylex.props(styles.loadingLayout)}>
++      <aside {...stylex.props(styles.loadingSidebar)}>
++        <Skeleton width="100%" height={720} index={0} />
++      </aside>
++      <div {...stylex.props(styles.loadingRight)}>
++        <div {...stylex.props(styles.loadingMobileContext)}>
++          <Skeleton width={220} height={40} index={0} />
++          <Skeleton width="80%" height={18} index={1} />
++          <div {...stylex.props(styles.loadingMobileActions)}>
++            <Skeleton width={180} height={40} index={2} />
++            <Skeleton width={40} height={40} radius="rounded" index={3} />
++          </div>
++        </div>
++        <div {...stylex.props(styles.loadingPreview)}>
++          <Skeleton width="100%" height="100%" index={4} />
++        </div>
++      </div>
++    </div>
+   );
+ }
+diff --git a/apps/docsite/src/components/ThemePackagePage.tsx b/apps/docsite/src/components/ThemePackagePage.tsx
+index 62b55794039..2a2e910e94c 100644
+--- a/apps/docsite/src/components/ThemePackagePage.tsx
++++ b/apps/docsite/src/components/ThemePackagePage.tsx
+@@ -46,105 +46,100 @@ const THEME_SHOWCASE_SOURCE =
+ // Gallery order — themes are listed in the same canonical visual-
+ // closeness order used elsewhere (most restrained → most expressive).
+ // Lives here so the sidebar's theme list reads in the same order as
+ // /themes (Neutral → Stone → Gothic → Matcha → Y2K → Butter). Any
+ // theme not in this list falls to the end alphabetically.
+ const THEME_ORDER: ReadonlyArray<string> = [
+   '@astryxdesign/theme-neutral',
+   '@astryxdesign/theme-stone',
+   '@astryxdesign/theme-gothic',
+   '@astryxdesign/theme-matcha',
+   '@astryxdesign/theme-y2k',
+   '@astryxdesign/theme-butter',
+ ];
+ 
+ // The package whose selection corresponds to the canonical bare
+ // `/themes` URL (no `?theme=` query string). Must agree with the
+ // `DEFAULT_THEME_PACKAGE` constant in `app/(site)/themes/page.tsx`,
+ // which uses the same value to seed the page when no query param
+ // is present — if these drift, the picker will round-trip the URL
+ // (selecting the "default" theme would write a query that the
+ // server then strips on reload, etc.).
+ const DEFAULT_THEME_PACKAGE = '@astryxdesign/theme-neutral';
+ 
+ // The CLI command that copies a theme into the consumer's project as
+ // editable source (see `astryx theme add`). The destination defaults to
+ // `src/themes/<slug>/`. We invoke the scoped package (`@astryxdesign/cli`)
+ // rather than the bare `astryx` bin so the copy-paste command works even when
+ // the CLI isn't installed yet — bare `npx astryx` would resolve to an
+ // unrelated package on the npm registry.
+ function themeScaffoldCommand(slug: string): string {
+   return `npx @astryxdesign/cli theme add ${slug}`;
+ }
+ 
+ // Strip "Theme: " prefix and " Theme" suffix from the registered
+ // displayName so the switcher labels read as the brand wordmark
+ // ("Neutral", "Butter") rather than the redundant decorations.
+ // Mirrors the same helper used on the /themes overview page.
+ function themeLabel(displayName: string): string {
+   return displayName.replace(/^Theme:\s*/, '').replace(/\s*Theme$/, '');
+ }
+ 
+ // Strip the `@astryxdesign/theme-` prefix so the slug matches the URL form
+ // used by both the dynamic redirect route (`/themes/<slug>`) and
+ // the explorer's `?theme=<slug>` query param. Mirrored from the
+ // helper on the server-side page.tsx so the encode/decode stays in
+ // sync at a single import boundary.
+ function packageNameToSlug(packageName: string): string {
+   return packageName.replace(/^@astryxdesign\/theme-/, '');
+ }
+ 
+-/** Inverse of `packageNameToSlug` — resolves a `?theme=` slug to a package. */
+-function slugToPackageName(slug: string): string {
+-  return `@astryxdesign/theme-${slug}`;
+-}
+-
+ // Below this viewport width the sidebar collapses to a compact
+ // Selector dropdown + inline action row above the preview. The
+ // sidebar is hidden via @media at the same breakpoint so the two
+ // surfaces don't double-render. Picked so the right pane keeps
+ // enough horizontal room for the themed preview's product grid.
+ const SIDEBAR_QUERY = '(max-width: 900px)';
+ const SIDEBAR_BREAKPOINT = `@media ${SIDEBAR_QUERY}`;
+ 
+ // Inert anchor for the showcase preview — preventDefaults clicks so demo
+ // href="#" links don't scroll the docsite to the top.
+ function PreviewAnchor({
+   onClick,
+   ...props
+ }: AnchorHTMLAttributes<HTMLAnchorElement>) {
+   return (
+     <a
+       {...props}
+       onClick={e => {
+         e.preventDefault();
+         onClick?.(e);
+       }}
+     />
+   );
+ }
+ 
+ // Fixed sidebar width — compact enough that the right pane gets the
+ // lion's share of horizontal space, wide enough to fit the longest
+ // theme name, the hero heading + description, and the full-width
+ // "Build a custom theme" / "How theming works" CTAs at size="md".
+ const SIDEBAR_WIDTH = 260;
+ 
+ // Sticky-top offset for the sidebar. Clears the docsite's sticky
+ // AppShell top nav (which uses --appshell-header-height,
+ // populated post-hydration) plus a touch of breathing room so the
+ // sidebar pill doesn't look glued to the nav's bottom edge.
+ const SIDEBAR_STICKY_TOP =
+   'calc(var(--appshell-header-height, 64px) + var(--spacing-4))';
+ 
+ const styles = stylex.create({
+   // Outer two-column container. Sidebar (fixed width) sits left,
+   // right pane (flex:1) holds the existing preview + showcase. The
+   // gap keeps the two surfaces from butting against each other.
+   // alignItems:flex-start so the sticky sidebar's vertical reference
+   // is the column top, not the (potentially shorter) sidebar height.
+   twoColumn: {
+     display: 'flex',
+     flexDirection: 'row' as const,
+     alignItems: 'flex-start',
+     gap: 'var(--spacing-6)',
+     [SIDEBAR_BREAKPOINT]: {
+@@ -660,124 +655,100 @@ function ThemeActions({selectedPkgName, customizeHref}: ThemeActionsProps) {
+       <Button
+         variant="secondary"
+         size="lg"
+         label="Try in Playground"
+         href={customizeHref}
+         xstyle={styles.actionButton}
+         onClick={() => {
+           trackOpenPlayground({
+             page: 'themes',
+             item: selectedPkgName,
+             source: 'theme-showcase',
+           });
+         }}
+       />
+     </VStack>
+   );
+ }
+ 
+ interface ThemePackagePageProps {
+   /** Full npm package name — seeds the initial selected theme. */
+   packageName: string;
+   theme: DefinedTheme;
+ }
+ 
+ export function ThemePackagePage({packageName, theme}: ThemePackagePageProps) {
+   // Preview color mode. `siteMode` is the docsite's already-resolved concrete
+   // light/dark — the provider maps its default `system` to the OS preference
+   // (falling back to light on the first paint), so the preview never sees
+   // `system`. `localMode` is null until the user toggles the preview's own
+   // control; the effective mode falls through to `siteMode` until then, so
+   // opening /themes in dark mode shows the demos in dark mode without an effect.
+   const {mode: siteMode} = useThemeMode();
+   const [localMode, setLocalMode] = useState<'light' | 'dark' | null>(null);
+   const mode: 'light' | 'dark' = localMode ?? siteMode;
+ 
+   const handleToggleMode = useCallback(() => {
+     setLocalMode(mode === 'light' ? 'dark' : 'light');
+   }, [mode]);
+   // Selected theme — seeded once from the parent's `packageName`
+   // prop (the /themes page resolves it from the `?theme=<slug>`
+   // query param, or Neutral if absent), then user-mutable via the
+   // sidebar / mobile dropdown. State is locally owned; the URL is
+   // an OUTPUT that we update imperatively in `handleSelectPkg`
+   // below — we intentionally do NOT subscribe to `useSearchParams`
+   // here, since that would create a feedback loop (URL change →
+   // state sync → URL change → ...).
+   const [selectedPkgName, setSelectedPkgName] = useState<string>(packageName);
+   const router = useRouter();
+   const pathname = usePathname();
+ 
+-  // Adopt `?theme=<slug>` once we're on the client, and follow back/forward.
+-  // The first render deliberately uses the Neutral seed the page passes in, so
+-  // server and client agree during hydration and /themes can be prerendered
+-  // whole — resolving the param on the server instead put the entire explorer
+-  // behind a Suspense hole (see the comment in app/(site)/themes/page.tsx).
+-  // Only `popstate` is observed, never `useSearchParams`: `handleSelectPkg`
+-  // below writes the URL itself, and subscribing to it here would feed that
+-  // write straight back into state.
+-  useEffect(() => {
+-    const sync = () => {
+-      const slug = new URLSearchParams(window.location.search).get('theme');
+-      const requested = slug ? slugToPackageName(slug) : null;
+-      // Fall back to the seed if the param is missing, malformed, or names a
+-      // theme that isn't in the registry, so a stale link still lands on a
+-      // usable page.
+-      setSelectedPkgName(
+-        requested && themeObjects[requested] ? requested : packageName,
+-      );
+-    };
+-    sync();
+-    window.addEventListener('popstate', sync);
+-    return () => window.removeEventListener('popstate', sync);
+-  }, [packageName]);
+-
+   // Ref for the mobile theme carousel — observed by IntersectionObserver
+   // to toggle the floating toolbar visibility.
+   const carouselRef = useRef<HTMLDivElement>(null);
+   const [showMobileBar, setShowMobileBar] = useState(false);
+ 
+   // Narrow-viewport check — the same SIDEBAR_QUERY breakpoint that hides the
+   // sidebar and shows the mobile context block. Drives the heading's type so
+   // the JS render matches the layout swap (no parallel CSS breakpoint). Server
+   // default is desktop (false), matching the sidebar shown on first paint.
+   const isMobile = useMediaQuery(SIDEBAR_QUERY);
+ 
+   // Show the floating toolbar when the carousel scrolls out of view.
+   useEffect(() => {
+     const el = carouselRef.current;
+     if (!el) {
+       return;
+     }
+     const observer = new IntersectionObserver(
+       ([entry]) => {
+         setShowMobileBar(!entry.isIntersecting);
+       },
+       {threshold: 0},
+     );
+     observer.observe(el);
+     return () => observer.disconnect();
+   }, []);
+ 
+   // Sync the URL with the active picker selection so it can be
+   // copied, bookmarked, reloaded, or shared. The default theme
+   // (DEFAULT_THEME_PACKAGE) renders as the bare `/themes` URL —
+   // the seed the server uses when no query param is present — and
+   // every other theme renders as `/themes?theme=<slug>`. Matches
+   // the canonical URL the deep-link redirect at /themes/[name]
+   // sends users to, so internal links, share URLs, and the
+   // picker-driven URL all agree.
+   //
+   // `replace` (not `push`): theme selection reads as a filter on
+   // the explorer, not a navigation step. Rapid clicks shouldn't
+   // pollute the back stack — one Back press should exit the
+   // explorer entirely (matching how Vercel / Linear / Sentry
+   // handle in-page filters), not rewind through every preview
+   // the user skimmed.
+   //
+   // `scroll: false`: the sidebar is sticky and the right pane is
+   // tall, so we don't want a picker click to yank the user back
+   // to the top of the page.
+   const handleSelectPkg = useCallback(
+     (nextPkgName: string) => {
+       setSelectedPkgName(nextPkgName);
+       const url =
+diff --git a/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx b/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
+index 5f7c4b0bbb9..2df937b756e 100644
+--- a/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
++++ b/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
+@@ -1,327 +1,364 @@
+ // Copyright (c) Meta Platforms, Inc. and affiliates.
+ 
+ 'use client';
+ 
+ import * as stylex from '@stylexjs/stylex';
+-import {useCallback, useEffect, useState} from 'react';
+-import {useRouter, usePathname} from 'next/navigation';
++import {Suspense} from 'react';
++import {useSearchParams, useRouter, usePathname} from 'next/navigation';
+ import {Heading, Text} from '@astryxdesign/core/Text';
+ import {VStack} from '@astryxdesign/core/Layout';
+ import {Section} from '@astryxdesign/core/Section';
+ import {Card} from '@astryxdesign/core/Card';
++import {Skeleton} from '@astryxdesign/core/Skeleton';
+ import {Divider} from '@astryxdesign/core';
+ import {typeScaleVars} from '@astryxdesign/core/theme/tokens.stylex';
+ import {CodeExampleBlock} from '../CodeExampleBlock';
+ import {TabList, Tab} from '@astryxdesign/core/TabList';
+ import {ShowcasePreview} from './ShowcasePreview';
+ import {ComponentPreviewTheme} from './ComponentPreviewTheme';
++import {Anatomy} from './Anatomy';
+ import {BestPractices} from './BestPractices';
+ import {Theming} from './Theming';
+ import {HookSignature} from './HookSignature';
+ import {ExampleBlock} from './ExampleBlock';
+ import {MarkdownText} from '../MarkdownText';
+ import {
+   InteractivePreviewStage,
+   useInteractiveState,
+ } from './InteractivePreview';
+ import {hasInteractivePlayground} from './interactiveState';
+ import {hasThemingContent} from './themingHelpers';
+ import {CURRENT_TARGET} from '../../lib/docsVersions';
+ import {PlaygroundPropsTable} from './PlaygroundPropsTable';
+ import {PropsTable} from './PropsTable';
+ import type {ComponentEntry} from '../../generated/componentRegistry';
+ import type {BlockEntry} from '../../generated/blockRegistry';
+ import {showcaseRegistry} from '../../generated/showcaseRegistry';
+ import {exampleRegistry} from '../../generated/exampleRegistry';
+ import {trackNavigate} from '../../lib/analytics';
+ 
+ const styles = stylex.create({
+   section: {
+     marginInline: 'auto',
+   },
+   // Match the docs article body treatment (16px / 1.75) from DocPageLayout,
+   // scoped to the Overview prose only — the dense Properties props table keeps
+   // its compact body size. Live previews in the Overview are isolated inside
+   // ComponentPreviewTheme (a nested Theme that re-declares the type-scale
+   // tokens), so this override never leaks into them. The Usage/Examples
+   // descriptions (large) use different tokens and are unaffected.
+   overviewProse: {
+     [typeScaleVars['--text-body-size']]: '1rem', // 16px
+     [typeScaleVars['--text-body-leading']]: '1.75', // 28px line box
+   },
+   previewStage: {
+     position: 'sticky',
+     top: 44,
+     zIndex: 10,
+     backgroundColor: 'var(--color-background-page)',
+     backdropFilter: 'blur(16px)',
+     maxHeight: {default: 400, '@media (max-width: 768px)': 250},
+     overflow: 'auto',
+     borderWidth: 'var(--border-width, 1px)',
+     borderStyle: 'solid',
+     borderColor: 'var(--color-border-emphasized)',
+     borderRadius: 'var(--radius-container)',
+   },
++  // Reserve enough of the article to keep the footer below the viewport while
++  // Next streams the query-dependent tab panel. The named skeleton shapes
++  // mirror the tab row, live preview, heading and prose rather than presenting
++  // the empty Suspense hole that previously caused the 0.23 CLS.
++  loadingContent: {
++    minHeight: {default: 900, '@media (max-width: 768px)': 680},
++  },
++  loadingPreview: {
++    height: {default: 320, '@media (max-width: 768px)': 220},
++  },
+ });
+ 
+ interface ComponentDetailClientProps {
+   comp: ComponentEntry;
+   pkg: string | undefined;
+   pkgVersion: string | undefined;
+   showcase: BlockEntry | undefined;
+ }
+ 
+ function OverviewContent({
+   comp,
+   pkg,
+   showcase: _showcase,
+   hasShowcase,
+ }: ComponentDetailClientProps & {hasShowcase: boolean}) {
+   const isHook = comp.params != null;
+   const importFrom = comp.importPath ?? `${pkg}/${comp.directory}`;
+   const importPath = `import {${comp.moduleName}} from '${importFrom}'`;
+ 
+   return (
+     <VStack gap={8} xstyle={styles.overviewProse}>
+       {hasShowcase && (
+         <ComponentPreviewTheme>
+           <Card variant="muted" padding={0}>
+             <ShowcasePreview name={comp.name} />
+           </Card>
+         </ComponentPreviewTheme>
+       )}
+ 
+       {comp.usage && (
+         <VStack gap={4}>
+           <Heading level={2} type="display-3">
+             Usage
+           </Heading>
+           <MarkdownText type="large" weight="normal">
+             {comp.usage.description}
+           </MarkdownText>
+ 
+           <CodeExampleBlock
+             code={importPath}
+             language="ts"
+             width="100%"
+             hasCopyButton
+           />
+ 
++          {/* Anatomy before best practices, matching the CLI's section order
++              in clients/cli/lib/component-format.mjs. */}
++          {comp.usage.anatomy && comp.usage.anatomy.length > 0 && (
++            <Anatomy elements={comp.usage.anatomy} />
++          )}
++
+           {comp.usage.bestPractices && comp.usage.bestPractices.length > 0 && (
+             <BestPractices practices={comp.usage.bestPractices} />
+           )}
+         </VStack>
+       )}
+ 
+       {isHook && comp.params && comp.returns && (
+-        <HookSignature params={comp.params} returns={comp.returns} />
++        <HookSignature
++          params={comp.params}
++          returns={comp.returns}
++          typeDefs={comp.typeDefs}
++        />
+       )}
+ 
+       {!isHook && !hasInteractivePlayground(comp) && comp.props.length > 0 && (
+         <PropsTable props={comp.props} heading="Props" />
+       )}
+ 
+       {(exampleRegistry[comp.name] || []).length > 0 && (
+         <>
+           <VStack gap={4}>
+             <Heading level={2} type="display-3">
+               Examples
+             </Heading>
+             <Text type="large" weight="normal">
+               Common configurations, variations, and states.
+             </Text>
+           </VStack>
+           <VStack gap={10}>
+             {(exampleRegistry[comp.name] || []).map((entry, i) => (
+               <ExampleBlock key={i} entry={entry} componentName={comp.name} />
+             ))}
+           </VStack>
+         </>
+       )}
+     </VStack>
+   );
+ }
+ 
+-/**
+- * Tab names this page understands. `overview` is the default and the only
+- * value that is NOT reflected in the URL.
+- */
+-type TabName = 'overview' | 'properties' | 'theming';
+-
+-/** Read `?tab=` straight off the live URL. Client-only. */
+-function readTabFromLocation(): string {
+-  return new URLSearchParams(window.location.search).get('tab') ?? 'overview';
++interface ComponentDetailTabsProps extends ComponentDetailClientProps {
++  hasPlayground: boolean;
++  hasThemingTab: boolean;
++  hasShowcase: boolean;
+ }
+ 
+-function ComponentDetailInner({
++/**
++ * Query-dependent portion of the page. Keeping this below the nearest
++ * Suspense boundary lets the page heading and every component with no tabs
++ * remain in the prerendered shell while preserving `useSearchParams()` as the
++ * source of truth for deep links and soft navigation.
++ */
++function ComponentDetailTabs({
+   comp,
+   pkg,
+   pkgVersion,
+   showcase,
+-}: ComponentDetailClientProps) {
++  hasPlayground,
++  hasThemingTab,
++  hasShowcase,
++}: ComponentDetailTabsProps) {
++  const searchParams = useSearchParams();
+   const router = useRouter();
+   const pathname = usePathname();
+ 
+-  // The active tab is LOCAL state seeded with the prerenderable default, not a
+-  // `useSearchParams()` subscription. Under `cacheComponents` (PPR) any
+-  // component that reads `useSearchParams` is hoisted out of the static shell,
+-  // which left this whole page a hole in the prerendered HTML: the header,
+-  // sidebar and footer painted immediately and the article streamed in ~500ms
+-  // later, shifting the page by a full viewport (CLS 0.23). Keeping the URL an
+-  // *output* rather than a subscription lets the entire page prerender, so the
+-  // first paint is the finished article. Same reasoning as ThemePackagePage's
+-  // `selectedPkgName`.
+-  const [requestedTab, setRequestedTab] = useState<string>('overview');
+-
+-  // Adopt `?tab=` once we're on the client, and follow back/forward. The
+-  // initial render above deliberately ignores the URL so server and client
+-  // agree during hydration; a `?tab=properties` deep link settles onto its tab
+-  // immediately after.
+-  useEffect(() => {
+-    const sync = () => setRequestedTab(readTabFromLocation());
+-    sync();
+-    window.addEventListener('popstate', sync);
+-    return () => window.removeEventListener('popstate', sync);
+-  }, []);
+-
+-  const hasShowcase = comp.name in showcaseRegistry;
+-  const hasPlayground = hasInteractivePlayground(comp);
+-  // Theming lives in its own tab, shown only on the canary line (where the
+-  // experimental theming API is documented) and only when the component has
+-  // themeable targets or CSS variables — never an empty tab.
+-  const hasThemingTab =
+-    CURRENT_TARGET === 'canary' && hasThemingContent(comp.theming);
+-  const hasTabs = hasPlayground || hasThemingTab;
+-
++  const requestedTab = searchParams.get('tab') ?? 'overview';
+   // Clamp to a tab that actually exists for this component so a stale or
+   // hand-edited `?tab=` never lands on a blank panel.
+-  const tab: TabName =
++  const tab =
+     (requestedTab === 'properties' && hasPlayground) ||
+     (requestedTab === 'theming' && hasThemingTab)
+-      ? (requestedTab as TabName)
++      ? requestedTab
+       : 'overview';
+-
+-  const setTab = useCallback(
+-    (value: string) => {
+-      trackNavigate({
+-        page: 'components',
+-        target: 'tab',
+-        tab: value,
+-        item: comp.name,
+-      });
+-      setRequestedTab(value);
+-      // Reflect the choice in the URL so the tab is shareable. Read the live
+-      // query string here rather than holding a subscription to it, so any
+-      // unrelated params a link carries survive the rewrite.
+-      const params = new URLSearchParams(window.location.search);
+-      if (value === 'overview') {
+-        params.delete('tab');
+-      } else {
+-        params.set('tab', value);
+-      }
+-      const qs = params.toString();
+-      router.replace(`${pathname}${qs ? `?${qs}` : ''}`, {scroll: false});
+-    },
+-    [comp.name, pathname, router],
+-  );
++  const setTab = (value: string) => {
++    trackNavigate({
++      page: 'components',
++      target: 'tab',
++      tab: value,
++      item: comp.name,
++    });
++    const params = new URLSearchParams(searchParams.toString());
++    if (value === 'overview') {
++      params.delete('tab');
++    } else {
++      params.set('tab', value);
++    }
++    const qs = params.toString();
++    router.replace(`${pathname}${qs ? `?${qs}` : ''}`, {scroll: false});
++  };
+ 
+   const {knobs, state, setProp, missingRequiredProps} = useInteractiveState(
+     comp.name,
+     comp.props,
+     comp.playground,
+   );
+ 
++  return (
++    <>
++      <TabList value={tab} onChange={setTab} hasDivider>
++        <Tab value="overview" label="Overview" />
++        {hasPlayground && <Tab value="properties" label="Properties" />}
++        {hasThemingTab && <Tab value="theming" label="Theming" />}
++      </TabList>
++
++      {tab === 'overview' && (
++        <OverviewContent
++          comp={comp}
++          pkg={pkg}
++          pkgVersion={pkgVersion}
++          showcase={showcase}
++          hasShowcase={hasShowcase}
++        />
++      )}
++
++      {tab === 'properties' && hasPlayground && (
++        <VStack gap={4}>
++          <div {...stylex.props(styles.previewStage)}>
++            <InteractivePreviewStage
++              name={comp.name}
++              state={state}
++              knobs={knobs}
++              playground={comp.playground}
++              missingRequiredProps={missingRequiredProps}
++              onPropChange={setProp}
++              embedded
++              canControlOpenState={
++                comp.props.some(prop => prop.name === 'isOpen') &&
++                comp.props.some(prop => prop.name === 'onOpenChange')
++              }
++            />
++          </div>
++
++          {comp.props.length > 0 && (
++            <Section>
++              <VStack gap={3}>
++                <Heading level={3}>Props</Heading>
++                <PlaygroundPropsTable
++                  props={comp.props}
++                  typeDefs={comp.typeDefs}
++                  knobs={knobs}
++                  state={state}
++                  onPropChange={setProp}
++                />
++              </VStack>
++            </Section>
++          )}
++        </VStack>
++      )}
++
++      {tab === 'theming' && comp.theming && (
++        <Theming theming={comp.theming} props={comp.props} />
++      )}
++    </>
++  );
++}
++
++function ComponentDetailFallback({hasShowcase}: {hasShowcase: boolean}) {
++  return (
++    <div
++      role="status"
++      aria-label="Loading component documentation"
++      {...stylex.props(styles.loadingContent)}>
++      <VStack gap={8}>
++        <Skeleton width="100%" height={40} radius={0} index={0} />
++        {hasShowcase && (
++          <div {...stylex.props(styles.loadingPreview)}>
++            <Skeleton width="100%" height="100%" index={1} />
++          </div>
++        )}
++        <VStack gap={3}>
++          <Skeleton width={180} height={32} index={2} />
++          <Skeleton width="92%" height={18} index={3} />
++          <Skeleton width="68%" height={18} index={4} />
++          <Skeleton width="100%" height={72} index={5} />
++        </VStack>
++      </VStack>
++    </div>
++  );
++}
++
++export function ComponentDetailClient({
++  comp,
++  pkg,
++  pkgVersion,
++  showcase,
++}: ComponentDetailClientProps) {
++  const hasShowcase = comp.name in showcaseRegistry;
++  const hasPlayground = hasInteractivePlayground(comp);
++  const hasThemingTab =
++    CURRENT_TARGET === 'canary' && hasThemingContent(comp.theming);
++  const hasTabs = hasPlayground || hasThemingTab;
++
+   return (
+     <Section
+       maxWidth={960}
+       padding={6}
+       variant="transparent"
+       xstyle={styles.section}>
+       <VStack gap={4}>
++        {/* This heading is independent of the URL and belongs in the static
++            shell. Only the tab row and panel below need request state. */}
+         <VStack gap={2}>
+           <Text type="display-1">{comp.displayName}</Text>
+           <Text type="supporting" color="secondary">
+             {pkg}
+             {pkgVersion ? ` v${pkgVersion}` : ''} · {comp.moduleName}
+           </Text>
+         </VStack>
+ 
+         {hasTabs ? (
+-          <>
+-            <TabList value={tab} onChange={setTab} hasDivider>
+-              <Tab value="overview" label="Overview" />
+-              {hasPlayground && <Tab value="properties" label="Properties" />}
+-              {hasThemingTab && <Tab value="theming" label="Theming" />}
+-            </TabList>
+-
+-            {tab === 'overview' && (
+-              <OverviewContent
+-                comp={comp}
+-                pkg={pkg}
+-                pkgVersion={pkgVersion}
+-                showcase={showcase}
+-                hasShowcase={hasShowcase}
+-              />
+-            )}
+-
+-            {tab === 'properties' && hasPlayground && (
+-              <VStack gap={4}>
+-                <div {...stylex.props(styles.previewStage)}>
+-                  <InteractivePreviewStage
+-                    name={comp.name}
+-                    state={state}
+-                    knobs={knobs}
+-                    playground={comp.playground}
+-                    missingRequiredProps={missingRequiredProps}
+-                    onPropChange={setProp}
+-                    embedded
+-                    canControlOpenState={
+-                      comp.props.some(prop => prop.name === 'isOpen') &&
+-                      comp.props.some(prop => prop.name === 'onOpenChange')
+-                    }
+-                  />
+-                </div>
+-
+-                {comp.props.length > 0 && (
+-                  <Section>
+-                    <VStack gap={3}>
+-                      <Heading level={3}>Props</Heading>
+-                      <PlaygroundPropsTable
+-                        props={comp.props}
+-                        typeDefs={comp.typeDefs}
+-                        knobs={knobs}
+-                        state={state}
+-                        onPropChange={setProp}
+-                      />
+-                    </VStack>
+-                  </Section>
+-                )}
+-              </VStack>
+-            )}
+-
+-            {tab === 'theming' && comp.theming && (
+-              <Theming theming={comp.theming} props={comp.props} />
+-            )}
+-          </>
++          <Suspense
++            fallback={<ComponentDetailFallback hasShowcase={hasShowcase} />}>
++            <ComponentDetailTabs
++              comp={comp}
++              pkg={pkg}
++              pkgVersion={pkgVersion}
++              showcase={showcase}
++              hasPlayground={hasPlayground}
++              hasThemingTab={hasThemingTab}
++              hasShowcase={hasShowcase}
++            />
++          </Suspense>
+         ) : (
+           <>
+             <Divider />
+             <OverviewContent
+               comp={comp}
+               pkg={pkg}
+               pkgVersion={pkgVersion}
+               showcase={showcase}
+               hasShowcase={hasShowcase}
+             />
+           </>
+         )}
+       </VStack>
+     </Section>
+   );
+ }
+-
+-export function ComponentDetailClient(props: ComponentDetailClientProps) {
+-  // No Suspense boundary: nothing in this tree reads a dynamic API any more,
+-  // so the whole page belongs to the prerendered static shell.
+-  return <ComponentDetailInner {...props} />;
+-}

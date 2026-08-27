@@ -1,8 +1,8 @@
 {
-  "label": "before — reverse Tab from bounded drawer close",
+  "label": "before \u2014 reverse Tab from bounded drawer close",
   "identity": "story",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-before-da75",
+    "root": "<isolated exact-arm worktree>",
     "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
     "observedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436"
   },
@@ -81,7 +81,7 @@
     }
   },
   "image": {
-    "path": "/Users/cindyxz/astryx/pubwiki-5550-1787790541/assets/pr-5550/focus-reverse-tab__before.png",
+    "path": "assets/pr-5550/focus-reverse-tab__before.png",
     "bytes": 18034
   }
 }

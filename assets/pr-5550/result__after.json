@@ -1,6 +1,6 @@
 {
   "arm": "after",
-  "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-0019e5c",
+  "root": "<isolated exact-arm worktree>",
   "sha": "0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7",
   "port": 6251,
   "focus": {

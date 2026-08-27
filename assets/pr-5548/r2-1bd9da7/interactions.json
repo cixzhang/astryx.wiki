@@ -1,0 +1,57 @@
+{
+  "component": {
+    "initial": {
+      "url": "http://127.0.0.1:62455/components/DateInput?foo=keep&tab=properties",
+      "tab": "properties"
+    },
+    "overview": {
+      "url": "http://127.0.0.1:62455/components/DateInput?foo=keep",
+      "tab": "overview",
+      "foo": "keep"
+    },
+    "properties": {
+      "url": "http://127.0.0.1:62455/components/DateInput?foo=keep&tab=properties",
+      "tab": "properties",
+      "foo": "keep"
+    },
+    "errors": [],
+    "bad": []
+  },
+  "themes": {
+    "initial": {
+      "url": "http://127.0.0.1:62455/themes?theme=butter",
+      "selected": "Butter"
+    },
+    "stone": {
+      "url": "http://127.0.0.1:62455/themes?theme=stone",
+      "selected": "Stone"
+    },
+    "errors": [],
+    "bad": []
+  },
+  "noTabs": {
+    "state": {
+      "hasTitle": true,
+      "hasUsage": true,
+      "loadingFallbacks": 0,
+      "chars": 3164,
+      "height": 28064
+    },
+    "errors": [],
+    "bad": []
+  },
+  "hydration": [
+    {
+      "errors": [],
+      "bad": []
+    },
+    {
+      "errors": [],
+      "bad": []
+    },
+    {
+      "errors": [],
+      "bad": []
+    }
+  ]
+}

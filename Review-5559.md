@@ -142,7 +142,7 @@ WHY: `pr-visual` is green on the exact head — 19 of 19 check-runs green on `ed
 |---|---|
 | ![Before](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5559/before__hovered-truncated-text.png) | ![After](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5559/after__hovered-truncated-text.png) |
 
-SENSOR RECEIPT — build `ed494011716ed9d8013de5acbfe2b4336ebff563` (observed == expected, both arms, one worktree `~/astryx/worktrees/review-5559`) · story `zzreview-5559--text-plain` · theme `neutral` · colorMode `light` · direction `ltr` · viewport 900×400 @1 · media: forcedColors false, reducedMotion false, coarsePointer false, hover true · targetCount 1, written from the story source (one `<Text maxLines={1}>` in a 300px box) before the page was opened · state `{clipped: true, openTooltips: 1, tooltipText: "This is a very long label…", describedBy: "This is a very long label…"}`, read through `innerText` and `:popover-open`, never `textContent` · runningAnimations 0 · zero page/console errors · `state=pass` on both arms, no expectation loosened. Receipts banked beside each PNG as `*.sensors.json`. Exact head: https://github.com/facebook/astryx/tree/ed494011716ed9d8013de5acbfe2b4336ebff563
+SENSOR RECEIPT — build `ed494011716ed9d8013de5acbfe2b4336ebff563` (observed == expected, both arms, one isolated exact-head worktree) · story `zzreview-5559--text-plain` · theme `neutral` · colorMode `light` · direction `ltr` · viewport 900×400 @1 · media: forcedColors false, reducedMotion false, coarsePointer false, hover true · targetCount 1, written from the story source (one `<Text maxLines={1}>` in a 300px box) before the page was opened · state `{clipped: true, openTooltips: 1, tooltipText: "This is a very long label…", describedBy: "This is a very long label…"}`, read through `innerText` and `:popover-open`, never `textContent` · runningAnimations 0 · zero page/console errors · `state=pass` on both arms, no expectation loosened. Receipts banked beside each PNG as `*.sensors.json`. Exact head: https://github.com/facebook/astryx/tree/ed494011716ed9d8013de5acbfe2b4336ebff563
 
 ARM DIFF (`before.diff`, inspected): exactly two added lines, one per component, and the blob hashes are the exact inverse of the PR's own hunks — `Heading d5039815847→5d6858a4c6f`, `Text 9c37c897fd2→9a130df9ac0`. No unrelated declaration rode along.
 
@@ -217,7 +217,7 @@ Thanks, good catch — dropping `title` rather than the `Tooltip` is the right w
 - `Table` headers set `title` on **every** string header, truncated or not — so a header whose text fits still gets a browser tooltip repeating what is already on screen. Adjacent to finding 1, worse than it, and entirely pre-existing.
 
 ### REPRODUCTIONS (R16f-repro)
-All against `~/astryx/worktrees/review-5559` at `ed49401`, `storybook dev` on port 6259, both arms in the same worktree over HMR. The `before` arm is `before.diff` applied; the `after` arm is the head untouched.
+All against the isolated exact-head worktree at `ed49401`, `storybook dev` on port 6259, both arms in the same worktree over HMR. The `before` arm is `before.diff` applied; the `after` arm is the head untouched.
 
 ```
 2 vs 1 tooltips; describedby; focus     probe-kit/text-truncation-tooltip-5559.cjs

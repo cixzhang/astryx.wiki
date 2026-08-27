@@ -1,0 +1,620 @@
+diff --git a/apps/docsite/src/__tests__/static-shell.test.ts b/apps/docsite/src/__tests__/static-shell.test.ts
+new file mode 100644
+index 00000000000..d6ae12c7fbd
+--- /dev/null
++++ b/apps/docsite/src/__tests__/static-shell.test.ts
+@@ -0,0 +1,63 @@
++// Copyright (c) Meta Platforms, Inc. and affiliates.
++
++/**
++ * @file Guards the docsite's query-driven PPR boundaries and global footer.
++ * @input Reads the relevant docsite source files
++ * @output Invariants for narrow Suspense boundaries, named fallbacks, and
++ *   CSS-driven footer responsiveness
++ * @position Cross-cutting meta-test; no runtime behavior of its own
++ *
++ * The docsite runs with `cacheComponents: true` (Partial Prerendering).
++ * Request state such as `searchParams` is valid, but everything up to its
++ * nearest Suspense boundary becomes a PPR hole. The component detail page and
++ * theme explorer deliberately keep their existing deep-link behavior; these
++ * tests make sure their boundaries stay narrow and never regress to an empty
++ * fallback. The global footer must be CSS-responsive because a JavaScript
++ * media query cannot know the viewport during prerendering.
++ */
++
++import {describe, it, expect} from 'vitest';
++import {readFileSync} from 'node:fs';
++import {join} from 'node:path';
++
++const SRC_DIR = join(__dirname, '..');
++
++function source(path: string): string {
++  return readFileSync(join(SRC_DIR, path), 'utf8');
++}
++
++describe('docsite static shell', () => {
++  it('keeps the component heading outside the query-dependent boundary', () => {
++    const detail = source(
++      'components/component-detail/ComponentDetailClient.tsx',
++    );
++
++    expect(detail).toContain('const searchParams = useSearchParams()');
++    expect(detail).toContain(
++      'fallback={<ComponentDetailFallback hasShowcase={hasShowcase} />}',
++    );
++    expect(detail).not.toMatch(/<Suspense[^>]*fallback=\{null\}[\s\S]*?>/);
++    expect(detail.indexOf('<Text type="display-1">')).toBeLessThan(
++      detail.indexOf('<Suspense'),
++    );
++  });
++
++  it('gives the query-dependent theme explorer a named fallback', () => {
++    const themes = source('app/(site)/themes/page.tsx');
++
++    expect(themes).toContain('const params = await searchParams');
++    expect(themes).toContain('fallback={<ThemeExplorerFallback />}');
++    expect(themes).not.toMatch(/<Suspense[^>]*fallback=\{null\}[\s\S]*?>/);
++  });
++
++  it('the site footer does not branch on a media query', () => {
++    // SiteFooter renders on every route, docs and marketing alike, so it is
++    // part of the static shell at every width. Its responsive layout has to be
++    // CSS (see the MOBILE media query in SiteFooter.tsx), because a JS branch
++    // can only ever prerender one of the two arms.
++    const footer = source('components/SiteFooter.tsx');
++    expect(footer).not.toMatch(
++      /import[^;]*(?:useAppShellMobile|useMediaQuery)[^;]*from/,
++    );
++  });
++});
+diff --git a/apps/docsite/src/app/(site)/themes/page.tsx b/apps/docsite/src/app/(site)/themes/page.tsx
+index 7258644a006..5fa707c29a1 100644
+--- a/apps/docsite/src/app/(site)/themes/page.tsx
++++ b/apps/docsite/src/app/(site)/themes/page.tsx
+@@ -16,9 +16,11 @@
+  */
+ 
+ import type {Metadata} from 'next';
++import * as stylex from '@stylexjs/stylex';
+ import {Suspense} from 'react';
+ import {notFound} from 'next/navigation';
+ import {Section} from '@astryxdesign/core/Section';
++import {Skeleton} from '@astryxdesign/core/Skeleton';
+ import {packages} from '../../../generated/packageRegistry';
+ import {themeObjects} from '../../../generated/themeRegistry';
+ import {ThemePackagePage} from '../../../components/ThemePackagePage';
+@@ -40,6 +42,46 @@ export const metadata: Metadata = pageMetadata({
+ // users browse into the more expressive themes (Y2K, Butter, etc.).
+ const DEFAULT_THEME_PACKAGE = '@astryxdesign/theme-neutral';
+ 
++const THEME_SIDEBAR_BREAKPOINT = '@media (max-width: 900px)';
++
++const styles = stylex.create({
++  loadingLayout: {
++    display: 'flex',
++    alignItems: 'flex-start',
++    gap: 'var(--spacing-6)',
++    minHeight: {default: 1000, [THEME_SIDEBAR_BREAKPOINT]: 760},
++    flexDirection: {
++      default: 'row',
++      [THEME_SIDEBAR_BREAKPOINT]: 'column',
++    },
++  },
++  loadingSidebar: {
++    flex: '0 0 auto',
++    width: 260,
++    display: {default: 'block', [THEME_SIDEBAR_BREAKPOINT]: 'none'},
++  },
++  loadingRight: {
++    flex: '1 1 0',
++    minWidth: 0,
++    width: '100%',
++    display: 'flex',
++    flexDirection: 'column',
++    gap: 'var(--spacing-6)',
++  },
++  loadingMobileContext: {
++    display: {default: 'none', [THEME_SIDEBAR_BREAKPOINT]: 'flex'},
++    flexDirection: 'column',
++    gap: 'var(--spacing-3)',
++  },
++  loadingMobileActions: {
++    display: 'flex',
++    gap: 'var(--spacing-2)',
++  },
++  loadingPreview: {
++    height: {default: 720, [THEME_SIDEBAR_BREAKPOINT]: 520},
++  },
++});
++
+ function slugToPackageName(slug: string): string {
+   return `@astryxdesign/theme-${slug}`;
+ }
+@@ -51,7 +93,7 @@ export default function ThemesPage({
+ }) {
+   return (
+     <Section maxWidth="lg" padding={6}>
+-      <Suspense fallback={null}>
++      <Suspense fallback={<ThemeExplorerFallback />}>
+         <SeededThemeExplorer searchParams={searchParams} />
+       </Suspense>
+     </Section>
+@@ -100,3 +142,34 @@ async function SeededThemeExplorer({
+ 
+   return <ThemePackagePage packageName={seedPkg.name} theme={seedTheme} />;
+ }
++
++/**
++ * The theme explorer depends on the request query, so it remains a PPR hole.
++ * This fallback mirrors its two-column geometry and keeps the footer below the
++ * viewport instead of collapsing the section to zero height while it streams.
++ */
++function ThemeExplorerFallback() {
++  return (
++    <div
++      role="status"
++      aria-label="Loading theme explorer"
++      {...stylex.props(styles.loadingLayout)}>
++      <aside {...stylex.props(styles.loadingSidebar)}>
++        <Skeleton width="100%" height={720} index={0} />
++      </aside>
++      <div {...stylex.props(styles.loadingRight)}>
++        <div {...stylex.props(styles.loadingMobileContext)}>
++          <Skeleton width={220} height={40} index={0} />
++          <Skeleton width="80%" height={18} index={1} />
++          <div {...stylex.props(styles.loadingMobileActions)}>
++            <Skeleton width={180} height={40} index={2} />
++            <Skeleton width={40} height={40} radius="rounded" index={3} />
++          </div>
++        </div>
++        <div {...stylex.props(styles.loadingPreview)}>
++          <Skeleton width="100%" height="100%" index={4} />
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/apps/docsite/src/components/SiteFooter.tsx b/apps/docsite/src/components/SiteFooter.tsx
+index 0948205c1a4..40aa6cd9fdf 100644
+--- a/apps/docsite/src/components/SiteFooter.tsx
++++ b/apps/docsite/src/components/SiteFooter.tsx
+@@ -10,7 +10,6 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
+ import {Grid, GridSpan} from '@astryxdesign/core/Grid';
+ import {Divider} from '@astryxdesign/core/Divider';
+ import {Section} from '@astryxdesign/core/Section';
+-import {useAppShellMobile} from '@astryxdesign/core/AppShell';
+ import {DocsVersionFooterLink} from './DocsVersionFooterLink';
+ import {
+   GITHUB_REPO,
+@@ -31,6 +30,8 @@ import {
+   DiscordLogo,
+ } from './logos';
+ 
++const MOBILE = '@media (max-width: 768px)';
++
+ const styles = stylex.create({
+   siteFooter: {
+     // Match the section rhythm above (responsive); fall back off the home page.
+@@ -54,8 +55,56 @@ const styles = stylex.create({
+     display: 'block',
+     color: 'var(--color-icon-secondary)',
+   },
++  // Keeps the wrapped link list to a readable measure once it stacks; on
++  // desktop the links sit in their own grid column and must not be clamped.
+   mobileFooterLinks: {
+-    maxWidth: 320,
++    maxWidth: {default: 'none', [MOBILE]: 320},
++  },
++  // The footer is one markup at every width — the layout swaps in CSS, not in
++  // JS. It used to branch on `useAppShellMobile().isMobile`, which is a
++  // `useMediaQuery` whose server snapshot is always `false`: the prerendered
++  // HTML therefore carried the DESKTOP grid at every width, so on a phone the
++  // wordmark, the link list and the social buttons all painted on top of each
++  // other in ~80px columns until hydration replaced them. A media query has
++  // the right answer on the very first paint.
++  //
++  // Every override below RESTATES its desktop value in `default` rather than
++  // leaving it `null`. `xstyle` merges after the component's own styles and a
++  // `null` there *unsets* the property, so `{default: null, …}` would strip
++  // VStack's gap and Grid's `display: grid` at desktop width.
++  stack: {
++    // VStack gap={4}
++    gap: {default: 'var(--spacing-4)', [MOBILE]: 'var(--spacing-6)'},
++  },
++  // `grid-template-columns` (from Grid) and `grid-column` (from GridSpan) are
++  // inert under `display: flex`, and `flex-direction` is inert under
++  // `display: grid`, so switching `display` alone turns the row into a
++  // centered column.
++  row: {
++    display: {default: 'grid', [MOBILE]: 'flex'},
++    flexDirection: 'column',
++    alignItems: 'center',
++  },
++  navRow: {
++    gap: {default: 'normal', [MOBILE]: 'var(--spacing-6)'},
++  },
++  legalRow: {
++    gap: {default: 'normal', [MOBILE]: 'var(--spacing-2)'},
++  },
++  navLinks: {
++    // HStack gap={4}
++    gap: {default: 'var(--spacing-4)', [MOBILE]: 'var(--spacing-3)'},
++  },
++  copyright: {
++    // Text justify="end"
++    textAlign: {default: 'end', [MOBILE]: 'center'},
++  },
++  social: {
++    // Must stay `nowrap` on desktop: the social buttons sit in a `1fr` grid
++    // track, and a track only grows past its share to fit its MIN-CONTENT — a
++    // wrappable row has a one-icon min-content, so the track would stay at
++    // 1/5 of the row and the icons would wrap onto a second line.
++    flexWrap: {default: 'nowrap', [MOBILE]: 'wrap'},
+   },
+ });
+ 
+@@ -151,8 +200,6 @@ function LegalLinks() {
+ }
+ 
+ export function SiteFooter({year}: {year: number}) {
+-  const {isMobile} = useAppShellMobile();
+-
+   // The regex compliance check requires the year to immediately follow the
+   // copyright mark — `©{year}`, no separating space. See PR description.
+   const copyright = `\u00A9${year} Meta Platforms, Inc.`;
+@@ -175,61 +222,29 @@ export function SiteFooter({year}: {year: number}) {
+     </Link>
+   );
+ 
+-  if (isMobile) {
+-    // On narrow viewports the horizontal rows can't fit side by side, so we
+-    // stack the three regions vertically and let the link lists wrap.
+-    return (
+-      <Section role="contentinfo" padding={6} xstyle={styles.siteFooter}>
+-        <VStack gap={6}>
+-          <VStack gap={6} hAlign="center">
+-            {astryxLogo}
+-            <HStack
+-              gap={3}
+-              wrap="wrap"
+-              hAlign="center"
+-              align="center"
+-              xstyle={styles.mobileFooterLinks}>
+-              <NavLinks />
+-            </HStack>
+-            <HStack gap={2} wrap="wrap" align="center">
+-              <SocialButtons />
+-            </HStack>
+-          </VStack>
+-
+-          <Divider />
+-
+-          <VStack gap={2} hAlign="center">
+-            {metaOpenSourceLink}
+-            <HStack gap={4} hAlign="start" xstyle={styles.mobileFooterLinks}>
+-              <LegalLinks />
+-            </HStack>
+-            <Text type="supporting" color="secondary">
+-              {copyright}
+-            </Text>
+-          </VStack>
+-        </VStack>
+-      </Section>
+-    );
+-  }
+-
+   return (
+     <Section role="contentinfo" padding={6} xstyle={styles.siteFooter}>
+-      <VStack gap={4}>
+-        <Grid columns={5} align="center">
++      <VStack gap={4} xstyle={styles.stack}>
++        <Grid columns={5} align="center" xstyle={[styles.row, styles.navRow]}>
+           {astryxLogo}
+           <GridSpan columns={3}>
+-            <HStack gap={4} wrap="wrap" align="center" hAlign="center">
++            <HStack
++              gap={4}
++              wrap="wrap"
++              align="center"
++              hAlign="center"
++              xstyle={[styles.navLinks, styles.mobileFooterLinks]}>
+               <NavLinks />
+             </HStack>
+           </GridSpan>
+-          <HStack gap={2} align="center" justify="end">
++          <HStack gap={2} align="center" justify="end" xstyle={styles.social}>
+             <SocialButtons />
+           </HStack>
+         </Grid>
+ 
+         <Divider />
+ 
+-        <Grid columns={4} align="center">
++        <Grid columns={4} align="center" xstyle={[styles.row, styles.legalRow]}>
+           {metaOpenSourceLink}
+           <GridSpan columns={2}>
+             <HStack
+@@ -241,7 +256,11 @@ export function SiteFooter({year}: {year: number}) {
+               <LegalLinks />
+             </HStack>
+           </GridSpan>
+-          <Text type="supporting" color="secondary" justify="end">
++          <Text
++            type="supporting"
++            color="secondary"
++            justify="end"
++            xstyle={styles.copyright}>
+             {copyright}
+           </Text>
+         </Grid>
+diff --git a/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx b/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
+index 300d283bbce..2df937b756e 100644
+--- a/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
++++ b/apps/docsite/src/components/component-detail/ComponentDetailClient.tsx
+@@ -9,6 +9,7 @@ import {Heading, Text} from '@astryxdesign/core/Text';
+ import {VStack} from '@astryxdesign/core/Layout';
+ import {Section} from '@astryxdesign/core/Section';
+ import {Card} from '@astryxdesign/core/Card';
++import {Skeleton} from '@astryxdesign/core/Skeleton';
+ import {Divider} from '@astryxdesign/core';
+ import {typeScaleVars} from '@astryxdesign/core/theme/tokens.stylex';
+ import {CodeExampleBlock} from '../CodeExampleBlock';
+@@ -63,6 +64,16 @@ const styles = stylex.create({
+     borderColor: 'var(--color-border-emphasized)',
+     borderRadius: 'var(--radius-container)',
+   },
++  // Reserve enough of the article to keep the footer below the viewport while
++  // Next streams the query-dependent tab panel. The named skeleton shapes
++  // mirror the tab row, live preview, heading and prose rather than presenting
++  // the empty Suspense hole that previously caused the 0.23 CLS.
++  loadingContent: {
++    minHeight: {default: 900, '@media (max-width: 768px)': 680},
++  },
++  loadingPreview: {
++    height: {default: 320, '@media (max-width: 768px)': 220},
++  },
+ });
+ 
+ interface ComponentDetailClientProps {
+@@ -153,25 +164,31 @@ function OverviewContent({
+   );
+ }
+ 
+-function ComponentDetailInner({
++interface ComponentDetailTabsProps extends ComponentDetailClientProps {
++  hasPlayground: boolean;
++  hasThemingTab: boolean;
++  hasShowcase: boolean;
++}
++
++/**
++ * Query-dependent portion of the page. Keeping this below the nearest
++ * Suspense boundary lets the page heading and every component with no tabs
++ * remain in the prerendered shell while preserving `useSearchParams()` as the
++ * source of truth for deep links and soft navigation.
++ */
++function ComponentDetailTabs({
+   comp,
+   pkg,
+   pkgVersion,
+   showcase,
+-}: ComponentDetailClientProps) {
++  hasPlayground,
++  hasThemingTab,
++  hasShowcase,
++}: ComponentDetailTabsProps) {
+   const searchParams = useSearchParams();
+   const router = useRouter();
+   const pathname = usePathname();
+ 
+-  const hasShowcase = comp.name in showcaseRegistry;
+-  const hasPlayground = hasInteractivePlayground(comp);
+-  // Theming lives in its own tab, shown only on the canary line (where the
+-  // experimental theming API is documented) and only when the component has
+-  // themeable targets or CSS variables — never an empty tab.
+-  const hasThemingTab =
+-    CURRENT_TARGET === 'canary' && hasThemingContent(comp.theming);
+-  const hasTabs = hasPlayground || hasThemingTab;
+-
+   const requestedTab = searchParams.get('tab') ?? 'overview';
+   // Clamp to a tab that actually exists for this component so a stale or
+   // hand-edited `?tab=` never lands on a blank panel.
+@@ -203,6 +220,102 @@ function ComponentDetailInner({
+     comp.playground,
+   );
+ 
++  return (
++    <>
++      <TabList value={tab} onChange={setTab} hasDivider>
++        <Tab value="overview" label="Overview" />
++        {hasPlayground && <Tab value="properties" label="Properties" />}
++        {hasThemingTab && <Tab value="theming" label="Theming" />}
++      </TabList>
++
++      {tab === 'overview' && (
++        <OverviewContent
++          comp={comp}
++          pkg={pkg}
++          pkgVersion={pkgVersion}
++          showcase={showcase}
++          hasShowcase={hasShowcase}
++        />
++      )}
++
++      {tab === 'properties' && hasPlayground && (
++        <VStack gap={4}>
++          <div {...stylex.props(styles.previewStage)}>
++            <InteractivePreviewStage
++              name={comp.name}
++              state={state}
++              knobs={knobs}
++              playground={comp.playground}
++              missingRequiredProps={missingRequiredProps}
++              onPropChange={setProp}
++              embedded
++              canControlOpenState={
++                comp.props.some(prop => prop.name === 'isOpen') &&
++                comp.props.some(prop => prop.name === 'onOpenChange')
++              }
++            />
++          </div>
++
++          {comp.props.length > 0 && (
++            <Section>
++              <VStack gap={3}>
++                <Heading level={3}>Props</Heading>
++                <PlaygroundPropsTable
++                  props={comp.props}
++                  typeDefs={comp.typeDefs}
++                  knobs={knobs}
++                  state={state}
++                  onPropChange={setProp}
++                />
++              </VStack>
++            </Section>
++          )}
++        </VStack>
++      )}
++
++      {tab === 'theming' && comp.theming && (
++        <Theming theming={comp.theming} props={comp.props} />
++      )}
++    </>
++  );
++}
++
++function ComponentDetailFallback({hasShowcase}: {hasShowcase: boolean}) {
++  return (
++    <div
++      role="status"
++      aria-label="Loading component documentation"
++      {...stylex.props(styles.loadingContent)}>
++      <VStack gap={8}>
++        <Skeleton width="100%" height={40} radius={0} index={0} />
++        {hasShowcase && (
++          <div {...stylex.props(styles.loadingPreview)}>
++            <Skeleton width="100%" height="100%" index={1} />
++          </div>
++        )}
++        <VStack gap={3}>
++          <Skeleton width={180} height={32} index={2} />
++          <Skeleton width="92%" height={18} index={3} />
++          <Skeleton width="68%" height={18} index={4} />
++          <Skeleton width="100%" height={72} index={5} />
++        </VStack>
++      </VStack>
++    </div>
++  );
++}
++
++export function ComponentDetailClient({
++  comp,
++  pkg,
++  pkgVersion,
++  showcase,
++}: ComponentDetailClientProps) {
++  const hasShowcase = comp.name in showcaseRegistry;
++  const hasPlayground = hasInteractivePlayground(comp);
++  const hasThemingTab =
++    CURRENT_TARGET === 'canary' && hasThemingContent(comp.theming);
++  const hasTabs = hasPlayground || hasThemingTab;
++
+   return (
+     <Section
+       maxWidth={960}
+@@ -210,6 +323,8 @@ function ComponentDetailInner({
+       variant="transparent"
+       xstyle={styles.section}>
+       <VStack gap={4}>
++        {/* This heading is independent of the URL and belongs in the static
++            shell. Only the tab row and panel below need request state. */}
+         <VStack gap={2}>
+           <Text type="display-1">{comp.displayName}</Text>
+           <Text type="supporting" color="secondary">
+@@ -219,62 +334,18 @@ function ComponentDetailInner({
+         </VStack>
+ 
+         {hasTabs ? (
+-          <>
+-            <TabList value={tab} onChange={setTab} hasDivider>
+-              <Tab value="overview" label="Overview" />
+-              {hasPlayground && <Tab value="properties" label="Properties" />}
+-              {hasThemingTab && <Tab value="theming" label="Theming" />}
+-            </TabList>
+-
+-            {tab === 'overview' && (
+-              <OverviewContent
+-                comp={comp}
+-                pkg={pkg}
+-                pkgVersion={pkgVersion}
+-                showcase={showcase}
+-                hasShowcase={hasShowcase}
+-              />
+-            )}
+-
+-            {tab === 'properties' && hasPlayground && (
+-              <VStack gap={4}>
+-                <div {...stylex.props(styles.previewStage)}>
+-                  <InteractivePreviewStage
+-                    name={comp.name}
+-                    state={state}
+-                    knobs={knobs}
+-                    playground={comp.playground}
+-                    missingRequiredProps={missingRequiredProps}
+-                    onPropChange={setProp}
+-                    embedded
+-                    canControlOpenState={
+-                      comp.props.some(prop => prop.name === 'isOpen') &&
+-                      comp.props.some(prop => prop.name === 'onOpenChange')
+-                    }
+-                  />
+-                </div>
+-
+-                {comp.props.length > 0 && (
+-                  <Section>
+-                    <VStack gap={3}>
+-                      <Heading level={3}>Props</Heading>
+-                      <PlaygroundPropsTable
+-                        props={comp.props}
+-                        typeDefs={comp.typeDefs}
+-                        knobs={knobs}
+-                        state={state}
+-                        onPropChange={setProp}
+-                      />
+-                    </VStack>
+-                  </Section>
+-                )}
+-              </VStack>
+-            )}
+-
+-            {tab === 'theming' && comp.theming && (
+-              <Theming theming={comp.theming} props={comp.props} />
+-            )}
+-          </>
++          <Suspense
++            fallback={<ComponentDetailFallback hasShowcase={hasShowcase} />}>
++            <ComponentDetailTabs
++              comp={comp}
++              pkg={pkg}
++              pkgVersion={pkgVersion}
++              showcase={showcase}
++              hasPlayground={hasPlayground}
++              hasThemingTab={hasThemingTab}
++              hasShowcase={hasShowcase}
++            />
++          </Suspense>
+         ) : (
+           <>
+             <Divider />
+@@ -291,11 +362,3 @@ function ComponentDetailInner({
+     </Section>
+   );
+ }
+-
+-export function ComponentDetailClient(props: ComponentDetailClientProps) {
+-  return (
+-    <Suspense>
+-      <ComponentDetailInner {...props} />
+-    </Suspense>
+-  );
+-}

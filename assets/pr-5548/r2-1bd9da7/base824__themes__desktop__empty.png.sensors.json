@@ -1,0 +1,81 @@
+{
+  "label": "base824 themes desktop empty PPR shell",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930",
+    "observedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "headingVisible": false,
+      "themePickerVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/themes",
+    "storyObserved": null,
+    "routeObserved": "/themes",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1012,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "headingVisible": false,
+      "themePickerVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r2-1bd9da7/base824__themes__desktop__empty.png",
+    "bytes": 32942,
+    "sha256": "002dc723ed34700448905a88f7406a890743a93247af13bad23c0c6dcfe444d9",
+    "pixelDimensions": "1440x900"
+  }
+}

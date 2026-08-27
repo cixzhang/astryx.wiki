@@ -1,0 +1,160 @@
+{
+  "label": "current component desktop PPR fallback",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "1bd9da727745cf014cfd44df19b81f081dcc39bc",
+    "observedSha": "1bd9da727745cf014cfd44df19b81f081dcc39bc"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "loadingName": "Loading component documentation",
+      "heading": "Date Input",
+      "skeletonTotal": 6,
+      "skeletonVisible": 6,
+      "footerBelowViewport": true
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/components/DateInput",
+    "storyObserved": null,
+    "routeObserved": "/components/DateInput",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 394,
+      "y": 280,
+      "width": 912,
+      "height": 900,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "loadingName": "Loading component documentation",
+      "heading": "Date Input",
+      "skeletonTotal": 6,
+      "skeletonVisible": 6,
+      "footerBelowViewport": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r2-1bd9da7/current__component__desktop__fallback.png",
+    "bytes": 72375,
+    "sha256": "457e8286b015c5e52fec00db6c56d43224f3894b1af47e6ea05cf9c3e085c472",
+    "pixelDimensions": "1440x900"
+  },
+  "accessibility": {
+    "statuses": [
+      {
+        "name": "Loading component documentation",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      },
+      {
+        "name": "",
+        "ignored": false
+      }
+    ]
+  },
+  "decisiveGeometry": {
+    "fallback": {
+      "x": 394,
+      "y": 280,
+      "width": 912,
+      "height": 900,
+      "bottom": 1180
+    },
+    "footer": {
+      "x": 260,
+      "y": 1204,
+      "width": 1180,
+      "height": 233,
+      "bottom": 1437
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "documentHeight": 1437
+  }
+}

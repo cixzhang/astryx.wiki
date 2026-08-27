@@ -1,0 +1,81 @@
+{
+  "label": "base824 component mobile empty PPR shell",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930",
+    "observedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "state": {
+      "titleVisible": false,
+      "usageVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/components/DateInput",
+    "storyObserved": null,
+    "routeObserved": "/components/DateInput",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 1076,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "titleVisible": false,
+      "usageVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r2-1bd9da7/base824__component__mobile__empty.png",
+    "bytes": 45629,
+    "sha256": "b9b0f20b8769157f0859bda3c08f1e39b9080aaf97e7ea6c4986b364b33a076f",
+    "pixelDimensions": "390x844"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "sha": "824a181dba0ba57c89a52e84f818a5d1f096e930",
+  "frames": [
+    {
+      "kind": "component",
+      "viewport": "mobile",
+      "state": {
+        "titleVisible": false,
+        "usageVisible": false,
+        "loadingStatus": 0,
+        "footerVisible": true
+      }
+    },
+    {
+      "kind": "component",
+      "viewport": "desktop",
+      "state": {
+        "titleVisible": false,
+        "usageVisible": false,
+        "loadingStatus": 0,
+        "footerVisible": true
+      }
+    },
+    {
+      "kind": "themes",
+      "viewport": "mobile",
+      "state": {
+        "headingVisible": false,
+        "themePickerVisible": false,
+        "loadingStatus": 0,
+        "footerVisible": true
+      }
+    },
+    {
+      "kind": "themes",
+      "viewport": "desktop",
+      "state": {
+        "headingVisible": false,
+        "themePickerVisible": false,
+        "loadingStatus": 0,
+        "footerVisible": true
+      }
+    }
+  ]
+}

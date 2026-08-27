@@ -1,0 +1,79 @@
+{
+  "label": "current component tall1280 PPR fallback",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "1bd9da727745cf014cfd44df19b81f081dcc39bc",
+    "observedSha": "1bd9da727745cf014cfd44df19b81f081dcc39bc"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1280,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "heading": "Date Input",
+      "footerVisible": true,
+      "footerTopBand": "1200-1220"
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/components/DateInput",
+    "storyObserved": null,
+    "routeObserved": "/components/DateInput",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 1280,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 394,
+      "y": 280,
+      "width": 912,
+      "height": 900,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "heading": "Date Input",
+      "footerVisible": true,
+      "footerTopBand": "1200-1220"
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r2-1bd9da7/current__component__tall1280__fallback.png",
+    "bytes": 89441,
+    "sha256": "4a1d2d8e5340f7bf7720710485d30a8d3b07408b3c8ee3f42054402e2394db71",
+    "pixelDimensions": "1440x1280"
+  }
+}

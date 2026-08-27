@@ -1,0 +1,81 @@
+{
+  "label": "base824 component desktop empty PPR shell",
+  "identity": "route",
+  "build": {
+    "root": "<isolated exact-arm worktree>",
+    "expectedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930",
+    "observedSha": "824a181dba0ba57c89a52e84f818a5d1f096e930"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "titleVisible": false,
+      "usageVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/components/DateInput",
+    "storyObserved": null,
+    "routeObserved": "/components/DateInput",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 1012,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "titleVisible": false,
+      "usageVisible": false,
+      "loadingStatus": 0,
+      "footerVisible": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r2-1bd9da7/base824__component__desktop__empty.png",
+    "bytes": 80615,
+    "sha256": "8bd3b19e5cb079bc2b95ee8b532949b8d9cc23e6fb5c064beaca5a9821445f9b",
+    "pixelDimensions": "1440x900"
+  }
+}
