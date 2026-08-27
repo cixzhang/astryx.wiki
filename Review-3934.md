@@ -1,5 +1,24 @@
 # Review 3934 — Chat speech hook and message button
 
+> **INVALIDATED — not a completed review.** This round reviewed the stale,
+> conflicting head `98c48c502080f68f551e7b8685bd9521ae32ccdf` without first merging
+> current `main`, violating the mandatory aged-PR refresh gate. Nothing below is
+> author-facing or postable, and none of its findings or verdicts count. The
+> analysis and evidence are retained only as historical preliminary work; every
+> claim must be re-established by a fresh full review after the branch conflict
+> is resolved.
+>
+> **Tracked exit:** awaiting branch conflict resolution, then a new exact-head
+> full review. No GitHub review, comment, branch push, merge, or auto-merge action
+> was taken.
+
+### PRELIMINARY STALE-HEAD ANALYSIS — HISTORICAL ONLY
+
+The remaining sections record what the invalidated run observed at the stale
+head. They are not review findings, acceptance criteria, or advice to the
+author, and must not be copied into a future review without re-verification after
+refreshing from `main`.
+
 [Pull request](https://github.com/facebook/astryx/pull/3934) · [exact head](https://github.com/jiunshinn/astryx/commit/98c48c502080f68f551e7b8685bd9521ae32ccdf)
 
 ### PR
@@ -243,5 +262,21 @@ TIME total 40m
 - A real synthesis error event: the deterministic unit mock covers state/callback behavior, but the platform error could not be forced.
 - Safari and Firefox behavior; this Mac permits Chromium only, so no cross-browser claim is made.
 
+## Invalidation correction
+
+This round is invalidated and withheld by the mandatory refresh-before-review
+gate. The stale-head findings above are preliminary, non-author-facing, and
+historical only. The branch has one true content conflict in
+`packages/core/src/Icon/Icon.doc.mjs`: the PR adds `speaker` to three icon-name
+lists while current `main` adds `chevronsLeft` and `chevronsRight` to those same
+lists and independently expands the surrounding docs. The mechanical resolution
+is to preserve all three names plus current-main documentation; it requires no
+author judgement. `Chat/index.ts`, `defaultIcons.tsx`,
+`globalIconRegistry.tsx`, and `packages/cli/assets/docs/icons.doc.mjs`
+auto-merge in the trial merge.
+
+Tracked exit: awaiting branch conflict resolution before a future full review.
+No GitHub action was taken.
+
 ## What changed before posting
-Nothing posted. The review is withheld for the `isPaused` API decision, the PR remains conflicting with current main, and the three proven blocker groups remain at the exact reviewed head.
+Nothing posted. The round was invalidated before any GitHub action because it did not refresh the aged PR from current `main` before review.
