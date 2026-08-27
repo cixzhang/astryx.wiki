@@ -186,7 +186,7 @@ WHY: This is an intended shared-token visual change with a standing changes-requ
 ### DELTA AND PRIOR-REVIEW RECONCILIATION
 - Our prior review asked for exactly `scripts/audit-contrast.mjs` and `scripts/find-compliant-colors.mjs` to be removed. The single-parent, author-authored commit `519d3b0b` deletes exactly those two files (317 lines) and changes nothing else.
 - @ernestt's earlier request to leave disabled tokens unchanged remains satisfied.
-- The prior blocking finding is deleted. The proposed `APPROVE` explicitly clears our standing `CHANGES_REQUESTED`; no GitHub action was taken in this run.
+- The prior blocking finding is deleted. Our [`APPROVED` review](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5044354609) at this exact head clears our standing `CHANGES_REQUESTED`. @ernestt's earlier `CHANGES_REQUESTED` still stands, so GitHub's overall decision remains `CHANGES_REQUESTED`.
 
 VERDICT: clear
 
@@ -363,7 +363,7 @@ None.
 ### CI
 - Exact-head `Stable visual regression`, build, Storybook, sandbox, lint, smoke, dependency, docsite, component, and theme-layer checks passed.
 - Exact-head `test` failed only because generated `tokens.doc.mjs` still has the old pair; reproduced locally.
-- `review-required` remains pending while our earlier `CHANGES_REQUESTED` stands; the proposed approval clears it.
+- Our approval cleared our own standing block. GitHub's overall decision remains `CHANGES_REQUESTED` because @ernestt's earlier review still stands.
 - Vercel failed separately; its deployment detail was not diagnosed here. All GitHub-hosted builds passed.
 - CI wait: 0m — all exact-head jobs were terminal when checked.
 
@@ -382,7 +382,7 @@ TIME total 17m
 - The separate Vercel deployment failure's cause.
 - Every token consumer was not rendered; the indicator family and strong Divider cover interactive and decorative endpoints, with full source-radius enumeration.
 
-MERGE: hold(public exact-head CI is red until generated token docs are updated)
+MERGE: hold(public exact-head CI is red until generated token docs are updated; @ernestt's earlier CHANGES_REQUESTED also remains)
 
 ### What changed before posting
-Not posted by this run. This round changes the proposed verdict from request-changes to approve because the author deleted both requested scripts; it adds one non-blocking before-merge note for the newly exposed generated-doc drift.
+Posted unchanged as [`APPROVED`](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5044354609) at exact head `519d3b0bc209d96eba7346c76dedada243773745` on 2026-08-27T18:30:16Z. This clears our previous `CHANGES_REQUESTED`; @ernestt's earlier `CHANGES_REQUESTED` still controls GitHub's overall decision. Exit/list: approved, open, and blocked on the author/reviewer path — regenerate `tokens.doc.mjs`, remove stale script references from the PR body, obtain clearance of the remaining review, and resolve required red checks before merge.
