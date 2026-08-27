@@ -7,28 +7,53 @@ Verdict: **approve** · merge held for a human (release governance) · [review c
 
 ## Head reviewed
 
-`99ce21e7feed23ad7e65b8dda4534f5102266b60` — parent `2458b03b35a45512b996b0c2c764d9530a36a052` ([#5303](https://github.com/facebook/astryx/pull/5303)). The complete diff was reviewed.
+`e462cf3d0e9e22227884efaf4de5dcb837760ed2` — parent `2458b03b35a45512b996b0c2c764d9530a36a052` ([#5303](https://github.com/facebook/astryx/pull/5303)). The complete diff was reviewed.
 
 ## Verdict
 
-Approve. The change is intentionally held for the human-gated release process; it was not merged or armed for auto-merge.
+Approve. Both independent-review blockers and the follow-up capture-failure edge are closed. Merge remains held for the human-gated release process; nothing was merged or dispatched.
 
-The original failure is fixed: the daily gate can no longer confuse an incomplete plan with deletion authority, while the complete stable plan re-captures every eligible baseline key.
+## Verified authority model
 
-## Verified behavior
-
-- Only `complete-stable` may report or prune missing baseline keys.
+- Only the unreduced `complete-stable` daily plan may report removals.
 - Exact, component, theme, mixed, sampled, trusted, probe-tier, and custom-package plans cannot claim complete removal authority.
 - Mixed partial report → accept → promote preserves unrelated manifest keys and PNGs.
-- Private and canary stories are classified from Storybook ownership plus package `private` / `astryx.canaryOnly` metadata, not display titles.
-- Private probe-theme shots are excluded through theme package metadata, including Core-owned stories rendered with that theme.
-- A complete plan crashes if it omits any currently reproducible stable key; genuinely deleted public stories and themes remain reviewable removals.
-- Explicitly excluded current stories remain outside removal comparison instead of appearing deleted.
-- [#5600](https://github.com/facebook/astryx/pull/5600) publication locking and [#5611](https://github.com/facebook/astryx/pull/5611) recovery identity checks remain intact.
+- Complete removals derive from declared plan keys, not successful screenshots. A planned capture failure stays a failure, never a removal; failed verdicts cannot prune.
+- A complete plan crashes if it omits a currently reproducible stable key. Genuinely deleted public stories and themes remain reviewable removals.
+- Explicitly excluded current stories remain outside removal comparison.
 
-## Measured evidence
+## Built Storybook ownership proof
 
-Against the live 974-key baseline and the Storybook index at this head:
+A fresh exact-head Storybook build with Charts, Vega, and Lab dists absent produced the reported production shape:
+
+```text
+command_exit=0
+built_bare_entries=38
+built_bare_files=16
+built_bare_paths={@astryxdesign/charts: 32, @astryxdesign/vega: 6}
+planned=884
+eligible_baseline_covered=882
+current_additions=2
+private_or_canary_story=0
+private_or_canary_theme=0
+probe=0
+story_packages={@astryxdesign/core: 884}
+overflow=168
+carousel=196
+```
+
+The same production resolver handles workspace-relative source paths, absolute/build-transformed `packages/` or `node_modules/` paths, and bare package specifiers/subpaths. The checked-in built-index fixture contains all 38 observed bare entries across 16 Charts/Vega story files. Unknown or ambiguous forms fail closed.
+
+Package manifests—not titles or story names—decide eligibility:
+
+- Charts and Vega resolve to their private/canary package metadata and are excluded.
+- Public Core resolves stable.
+- Core-titled Probe Theme resolves to its private package and is excluded.
+- `Lab/Resizable` resolves to public Core and remains in the stable lane despite its title.
+
+## Production result
+
+Against the live 974-key baseline:
 
 - **884** planned Core shots
 - **882 / 882** eligible stable baseline keys covered
@@ -38,25 +63,22 @@ Against the live 974-key baseline and the Storybook index at this head:
 - OverflowList: **168** shots
 - Carousel: **196** shots
 
-The metadata model also correctly puts `Lab/Resizable` back in the stable Core lane despite its display title, while excluding Core-titled Probe Theme stories.
-
 ## Verification
 
-- Visual-gate suite: **258 / 258 passed** across 19 files.
-- Storybook production build passed.
+- Visual-gate suite: **262 / 262 passed** across 19 files.
+- Fresh Storybook production build and metadata validation passed.
 - `pnpm check:repo` passed.
 - `pnpm lint` passed with 0 errors (87 existing warnings).
 - `actionlint` passed with the repository's existing custom-runner and shellcheck exceptions.
-- Exact-head [CI run 33118629086](https://github.com/facebook/astryx/actions/runs/33118629086), [Lint run 33118629184](https://github.com/facebook/astryx/actions/runs/33118629184), and [CLI Smoke Test run 33118629089](https://github.com/facebook/astryx/actions/runs/33118629089) passed.
+- Exact-head [CI run 33124606543](https://github.com/facebook/astryx/actions/runs/33124606543), [Lint run 33124606431](https://github.com/facebook/astryx/actions/runs/33124606431), and [CLI Smoke Test run 33124606481](https://github.com/facebook/astryx/actions/runs/33124606481) passed.
+- [#5600](https://github.com/facebook/astryx/pull/5600) publication locking and [#5611](https://github.com/facebook/astryx/pull/5611) recovery identity checks remain green.
 
 ## Non-blocking notes
 
-1. The mixed promotion regression should eventually include an out-of-scope canary fixture, pinning the currently correct unscoped write path.
-2. Bare package-specifier `componentPath` values appear only in incomplete local Storybook builds; production workflows build packages first. Supporting that form would improve local diagnostics.
-3. The metadata unit test skips its built-index sweep when no Storybook build exists; the `build-storybook` workflow runs the real validation immediately after building.
+The daily capture approximately doubles from 428 to 884 shots. Based on recent run timings, the visual job is expected to rise from about 21 minutes to 26–28 minutes within its 45-minute budget. The fresh review found no blocking correctness issue.
 
 ## Review posted
 
-> Thanks — this holds at `99ce21e7`. I drove the guards and the 884/882 plan. Nits are recorded here; none blocks the process merge.
+> Both blockers close at `e462cf3d`: I reproduced the 38 bare entries from a real dists-absent build and drove 884/882 against the live baseline. Still held for the release process.
 >
 > [Reviewed by Robohands]
