@@ -1,0 +1,140 @@
+{
+  "before": {
+    "mid": {
+      "10": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "1000": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "10000": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      }
+    },
+    "start": {
+      "10": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "1000": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "10000": {
+        "clone": {
+          "calls": 0,
+          "text": 0,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      }
+    }
+  },
+  "after": {
+    "mid": {
+      "10": {
+        "clone": {
+          "calls": 2,
+          "text": 10,
+          "elements": 0
+        },
+        "mutations": [],
+        "textLength": 10
+      },
+      "1000": {
+        "clone": {
+          "calls": 2,
+          "text": 1000,
+          "elements": 0
+        },
+        "mutations": [],
+        "textLength": 1000
+      },
+      "10000": {
+        "clone": {
+          "calls": 2,
+          "text": 10000,
+          "elements": 0
+        },
+        "mutations": [],
+        "textLength": 10000
+      }
+    },
+    "start": {
+      "10": {
+        "clone": {
+          "calls": 2,
+          "text": 10,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "1000": {
+        "clone": {
+          "calls": 2,
+          "text": 1000,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      },
+      "10000": {
+        "clone": {
+          "calls": 2,
+          "text": 10000,
+          "elements": 0
+        },
+        "mutations": [
+          "childList"
+        ],
+        "textLength": 3
+      }
+    }
+  }
+}
