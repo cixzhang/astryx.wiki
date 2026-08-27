@@ -197,3 +197,175 @@ One review, two gate passes. There was no prior review on the PR to reconcile wi
 Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inline. The presentation's merge trailer is a hold whose content is the first finding — the gate does not hold, because `doctor` and `component` still execute checkout code — with the red build beside it.
 
 The decision that unblocks this page is not a wording call: [#5531](https://github.com/facebook/astryx/pull/5531) and [#5525](https://github.com/facebook/astryx/pull/5525) are one decision about the CLI's trust boundary, and whoever settles the mechanism settles both pages. [Review-5525](Review-5525) carries the other half. If this is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5531)` line goes in before the attribution.
+
+
+## Round 2 — R1e re-review after author push
+
+### PR
+#5531 fix(cli): ASTRYX_NO_PROJECT_CODE=1 keeps the CLI on built-in data by bhamodi  (bucket: contributor)
+
+### HEAD REVIEWED
+ae4d15ff914fb5d4aa6b37b1597956c00a9e0e70
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: This is an R1e re-review with an unresolved prior changes-requested review, a public CLI behavior switch, and a trust boundary spanning multiple loaders.
+
+### PROBLEM
+WHY 1: CLI discovery executes configuration and documentation modules from the checkout in which it runs.
+WHY 2: An operator using the CLI for CI, triage, or agent inspection can therefore execute code from a checkout they do not trust.
+WHY 3: Without a reliable opt-out, the CLI cannot safely support those read-only inspection jobs.
+USER-FACING PROBLEM: An operator inspecting an arbitrary checkout cannot safely ask the CLI for built-in information without risking execution of checkout code.
+PROBLEM SEVERITY: broken task — the safe inspection mode still has an execution path through `theme build`.
+
+VERDICT: BLOCKS — the stated trust boundary is still incomplete.
+
+### SOLUTION
+The CLI checks one environment switch before loading checkout-owned modules. Its own shipped modules remain available, a project config is acknowledged and skipped, and other checkout module loads fail rather than execute. The responsibility lives at module-loading boundaries so commands cannot bypass it independently.
+
+SOLUTION (2 decisions · ~351 runtime additions of 460 changed runtime lines)
+1. Add a public opt-out for executing checkout-owned modules, with an exemption for modules shipped inside the CLI package. [stated security problem]
+2. Skip a present project config with one notice while rejecting other project-module imports that cannot degrade to built-in data. [stated built-in-only behavior]
+
+BURDEN: medium — one environment switch, a shared path classifier, and routing across every module-loading seam; no state, effects, listeners, or dependencies.
+BURDEN MATCH: proportionate — a process-wide trust boundary has to cover every execution sink.
+
+VERDICT: BLOCKS — one execution sink remains outside the boundary, and the branch does not typecheck.
+
+### ARCHITECTURE
+OWNER: `foundation/fs/module-loader.mjs` owns the project-code execution boundary.
+TIER 1: CLI project/discovery system; config, integrations, codemods, docs, templates, search, doctor, and theme build must reuse the gate.
+TIER 2: none.
+SEAMS: direct dynamic imports, JSX-capable jiti loaders, and the legacy theme parser.
+BEHAVIOR UNIT: pure utility — `projectCodeAllowed`/`isCliShippedPath` are directly testable without process state beyond the environment variable.
+
+| seam | driven result |
+|---|---|
+| config via `doctor` | pass — new end-to-end probe does not execute the fixture config |
+| component docs | pass — new end-to-end probe does not execute the fixture doc module |
+| theme source via `theme build` | fail — isolated run exits 0, writes the marker, and emits CSS/JS/DTS under `ASTRYX_NO_PROJECT_CODE=1` |
+
+The shared owner is the right shape and resolves the two paths named in the prior review, but `importThemeModule` and its legacy fallback remain outside it.
+
+VERDICT: BLOCKS — the trust boundary does not survive the theme-build seam.
+
+### IMPACT
+Operators who set the documented safety switch get the intended behavior from `doctor` and component docs, but `theme build <checkout-file>` still executes that file. Default-mode callers retain the existing behavior in the 33 focused tests. The current branch also cannot publish or build because API declaration generation fails.
+
+VERDICT: BLOCKS — the protected audience can still execute checkout code.
+
+### API
+```bash
+ASTRYX_NO_PROJECT_CODE=1 astryx component Button
+```
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `ASTRYX_NO_PROJECT_CODE=1` disables checkout-owned module execution | yes — documented CLI environment contract | trust-mode switches; no existing equivalent found in this diff | README | accepted by prior maintainer review; implementation incomplete |
+
+OSSIFICATION: This is a new opt-in behavior contract. The prior cixzhang review explicitly concluded that the trade is real and `importUserModule` is the right owner, so the human API/ownership decision is settled; changing its meaning later would silently weaken CI and agent safety.
+
+VERDICT: BLOCKS — the public contract promises a boundary the implementation does not yet enforce everywhere.
+
+### THEMING
+No theme target, token, variable, or rendered style contract changes. The touched theme-build code changes only which source modules may execute under the CLI gate.
+
+VERDICT: clear — no theming surface changed.
+
+### BREAKING
+BEHAVIOR: additive opt-in behavior only; default behavior remains covered by the 33 focused tests. Under the new opt-in, theme build does not honor the promised behavior.
+API: no existing call stops compiling or changes meaning when the variable is unset.
+VISUAL: no DOM, CSS, layout, or component output changes.
+THEME: no existing target, token, or override changes.
+
+VERDICT: BLOCKS — the new behavior contract is internally inconsistent across commands.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no React/render path changed.
+LISTENERS/OBSERVERS: none added.
+LAYOUT: none.
+BUNDLE: no dependency change; one constant-time path containment check per guarded import.
+
+VERDICT: clear — no measurable performance/resource path was added beyond the import-time guard.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all 15 changed paths are CLI source/tests, README, or changeset files; the diff adds no DOM, CSS, component, or browser-rendered output.
+
+VERDICT: clear — non-rendering CLI change.
+
+### A11Y & I18N
+No rendered UI, ARIA, keyboard, focus, direction, locale formatting, or assistive-technology path changed. The new terminal diagnostics follow the CLI's existing English-only output convention.
+
+VERDICT: clear — these checks are not reachable from this diff.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — incomplete trust boundary |
+| SOLUTION | BLOCKS — one execution sink remains and type generation fails |
+| ARCHITECTURE | BLOCKS — theme build bypasses the owner |
+| IMPACT | BLOCKS — gated runs can still execute checkout code |
+| API | BLOCKS — documented contract is not universal |
+| THEMING | clear |
+| BREAKING | BLOCKS — opt-in behavior is inconsistent |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear |
+
+GOAL: partly met — 33 focused tests pass and prove the two previously named command paths are fixed; a sealed `theme build` probe still executes its checkout module.
+DISPOSITION: theme-source execution under the gate → blocks now; 24 API declaration errors and 2 strict-lint errors on exact head → blocks now.
+ADVICE: bounded direction — apply the shared gate before either the jiti theme import or legacy eval; preserve the specialized JSX loader. Restore API declaration generation and strict lint to green.
+AUTHOR CAN PROCEED: yes — the gated theme-build probe must leave its marker and outputs absent, focused tests must remain green, and exact-head type generation/lint must pass.
+WORST OUTCOME: “An operator can enable the safety switch and still execute checkout code through theme build.” → request changes.
+
+JUDGEMENT NEEDED: none — the prior maintainer review accepted the switch and the shared loader as the owner.
+
+request changes
+
+1. [BLOCKS] `importThemeModule` still executes the requested checkout theme through jiti, with the legacy eval as a second path.
+   → an agent using the documented opt-out can still execute arbitrary checkout code · `packages/cli/api/theme/build/build.mjs:636`
+
+2. [BLOCKS] API declaration generation reports 24 errors and strict lint reports two errors on the exact head.
+   → the package cannot build or publish from this revision · `packages/cli/foundation/fs/module-loader.mjs:58`
+
+### REVIEW
+Thanks for routing `doctor` and component docs through the gate — both new probes pass, and the missing JSDoc is fixed. We previously asked for every checkout-backed loader; that part is still incomplete.
+
+`ASTRYX_NO_PROJECT_CODE=1 astryx theme build hostile-theme.mjs` still executes the file and emits output because `importThemeModule` calls jiti directly. The rewrite also leaves exact-head CI red: API type generation reports 24 errors and strict lint reports two unused imports.
+
+Could you gate the theme source before either loader runs and get CI green? If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+- `packages/cli/api/theme/build/build.mjs:636` — This still executes checkout themes under the gate; could it use the shared guard?
+
+### EVIDENCE I DID NOT SPEND
+- The author fully fixed the exact `doctor`, component-doc, and `noteConfigSkipped` issues from the prior review.
+- `git merge-tree` against current `origin/main` is clean despite two newer main commits touching theme build.
+- The exact-head CLI smoke workflow is green; its package type-generation prerequisite is not.
+- #5525 owns the separate configured-theme resolver; it does not cover `theme build` importing the explicit source argument here.
+
+### TIME
+TIME total 10m
+  setup/rules 2m — kit, rubric, prior reviews, safety check, isolated worktree
+  install/build/server 1m — fast install and API type generation; no server or full build
+  browser/a11y 0m — not applicable; no rendered surface
+  focused tests 1m — 33 tests and two isolated CLI probes
+  code/history 3m — full diff, execution-sink sweep, R1e/main/set reconciliation
+  critique+wiki 3m — two critic gates, fresh clone, append, serialized push
+  CI wait 0m — exact-head jobs were already complete
+
+### WHAT I COULD NOT VERIFY
+- The full repository suite was not run locally, by instruction; exact-head CI supplies the broader result.
+
+## Round 2 status
+
+Drafted after two critic gates; gate 2 is clean. No public PR action was taken. The author can proceed: close the remaining `theme build` execution path and restore exact-head type generation/lint.
