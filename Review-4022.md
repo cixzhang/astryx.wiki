@@ -162,3 +162,227 @@ TIME total 10m
 
 ## What changed before posting
 Posted as drafted: [request changes](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5043789434). Cindy’s ruling was applied before drafting: the disabled-token changes remain reverted, the base-theme border change was reviewed independently, and the request is limited to removing the two scripts.
+
+---
+
+## Round 2 — delta re-review at `519d3b0b`
+
+[Pull request](https://github.com/facebook/astryx/pull/4022) · [exact head](https://github.com/facebook/astryx/commit/519d3b0bc209d96eba7346c76dedada243773745) · [prior reviewed head](https://github.com/facebook/astryx/commit/c469e449dc60af29143ec0798e05dd15b02b03f0)
+
+### PR
+#4022 fix: WCAG 2.1 AA contrast failures in core color tokens (#3654) by gonzoblasco (bucket: contributor)
+
+### HEAD REVIEWED
+519d3b0bc209d96eba7346c76dedada243773745
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: This is an intended shared-token visual change with a standing changes-requested review, so it is ineligible for the fast lane.
+
+### DELTA AND PRIOR-REVIEW RECONCILIATION
+- Our prior review asked for exactly `scripts/audit-contrast.mjs` and `scripts/find-compliant-colors.mjs` to be removed. The single-parent, author-authored commit `519d3b0b` deletes exactly those two files (317 lines) and changes nothing else.
+- @ernestt's earlier request to leave disabled tokens unchanged remains satisfied.
+- The prior blocking finding is deleted. The proposed `APPROVE` explicitly clears our standing `CHANGES_REQUESTED`; no GitHub action was taken in this run.
+
+VERDICT: clear
+
+### PROBLEM
+WHY 1: The base theme's emphasized border was below the 3:1 non-text contrast minimum against its standard surfaces.
+WHY 2: People with low vision could miss control boundaries and indicators that rely on this token.
+WHY 3: A base design-system token repeats that perception cost across every default-theme product using those boundaries.
+
+USER-FACING PROBLEM: A person using a default-theme control can have trouble perceiving its boundary because the emphasized border blends into the surface.
+PROBLEM SEVERITY: harmful friction — the control remains usable, but its boundary misses the system's stated WCAG 1.4.11 contrast contract.
+
+VERDICT: clear
+
+### SOLUTION
+The base theme makes the emphasized border darker in light mode and lighter in dark mode. Existing components continue to use the same semantic token, so the responsibility stays in the base theme and custom overrides keep working.
+
+SOLUTION (1 decision · 1 runtime line)
+1. Change `--color-border-emphasized` from `#CCD3DB/#494D53` to `#898D93/#6E7276` — serves the stated contrast problem.
+
+BURDEN: low — one existing token value pair changes; no runtime state, effect, listener, dependency, or new public surface.
+BURDEN MATCH: proportionate — the shared token is the existing owner for all affected boundaries.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the base theme's semantic color-token layer.
+TIER 1: existing `colorDefaults` plus the generated-theme contrast contract; no new system.
+TIER 2: none.
+SEAMS: default-theme consumers change together; custom themes that explicitly override the token keep their own values.
+BEHAVIOR UNIT: n/a — no behavior or state changes.
+
+The affected radius includes form fields, checkbox/radio indicators, strong dividers, calendar marks, resize handles, chart guides, and other existing consumers. The key and cascade do not change.
+
+VERDICT: clear
+
+### IMPACT
+Default-theme users see clearer unchecked indicators, field boundaries, strong dividers, and other existing emphasized-border consumers in light and dark mode. Custom themes with an explicit override are unchanged.
+
+VERDICT: clear — the stronger boundary is the intended result and the sampled interactive and decorative consumers retain their geometry and hierarchy.
+
+### API
+No prop, export, accepted value, default, theme target, or token key changes.
+
+OSSIFICATION: none — an existing token value changes in place.
+
+VERDICT: clear
+
+### THEMING
+`~ --color-border-emphasized`: `light-dark(#CCD3DB, #494D53)` → `light-dark(#898D93, #6E7276)` at `packages/core/src/theme/tokens.stylex.ts:72`.
+
+The public Design Conventions state: “A color is only meaningful relative to what it sits on, so foreground and background are decided together,” and identify any UI foreground/background pair below 3:1 as low contrast. The new base pair clears the complete base-surface matrix:
+
+| mode | surface | ratio |
+|---|---|---:|
+| light | body | 3.02:1 |
+| light | surface/card/popover | 3.34:1 |
+| dark | popover | 3.00:1 |
+| dark | surface/card | 3.39:1 |
+| dark | body | 3.89:1 |
+
+No custom-theme value, target, cascade order, or override seam changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no — no state, default, conditional, or event path changes.
+API: no — the token key and public types remain unchanged.
+VISUAL: yes, intended — the existing emphasized border becomes darker in light mode and lighter in dark mode across base-theme consumers.
+THEME: no compatibility break — references and explicit custom-theme overrides still resolve.
+
+VERDICT: note — the intended recolor is fully visible in the evidence below; sampled geometry is unchanged.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no new render work.
+LISTENERS/OBSERVERS: none.
+LAYOUT: no geometry or layout code changes; measured indicator geometry stayed 24×24 and divider geometry stayed 804×1.
+BUNDLE: no dependency or imported runtime module change.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: This is an intended shared-token pixel change. The exact-head stable visual job passed, but a gate cannot replace manual before/after frames for an intended visual change.
+
+#### Unchecked indicator family — base theme
+
+Light mode — before (left) / after (right):
+
+![](https://raw.githubusercontent.com/cixzhang/astryx/56f66f082ef0a04980e6ad47e7a153d697c9d4b1/r2/contact__indicator-all-states__light.png)
+
+Dark mode — before (left) / after (right):
+
+![](https://raw.githubusercontent.com/cixzhang/astryx/56f66f082ef0a04980e6ad47e7a153d697c9d4b1/r2/contact__indicator-all-states__dark.png)
+
+The unchecked checkbox boundary moves from 1.51:1 to 3.34:1 on the light surface and 1.93:1 to 3.39:1 on the dark surface. Checked and indeterminate indicators in the same frames are controls and do not change.
+
+#### Strong-divider radius control — base theme
+
+Light mode — before (left) / after (right):
+
+![](https://raw.githubusercontent.com/cixzhang/astryx/56f66f082ef0a04980e6ad47e7a153d697c9d4b1/r2/contact__divider-variants__light.png)
+
+Dark mode — before (left) / after (right):
+
+![](https://raw.githubusercontent.com/cixzhang/astryx/56f66f082ef0a04980e6ad47e7a153d697c9d4b1/r2/contact__divider-variants__dark.png)
+
+The strong divider takes the intended stronger token while the subtle divider remains the lower-emphasis control. Its 804×1 geometry is unchanged.
+
+#### Screenshot sensor receipts
+
+Before/after pairs match on every sensor except Build.
+
+| frame pair | builds | story | globals / rendered mode | direction | viewport | semantic state | geometry | settled/error |
+|---|---|---|---|---|---|---|---|---|
+| indicator, light | `e6507a95fb13` / `519d3b0bc209` | `core-indicator--all-states` | `astryxTheme:none`, light | ltr | 900×420@1 | unchecked checkbox indicator; target count 1 | 24×24, visible/in viewport | fonts loaded; 0 animations; 0 page/Storybook errors |
+| indicator, dark | `e6507a95fb13` / `519d3b0bc209` | `core-indicator--all-states` | `astryxTheme:none`, dark | ltr | 900×420@1 | unchecked checkbox indicator; target count 1 | 24×24, visible/in viewport | fonts loaded; 0 animations; 0 page/Storybook errors |
+| divider, light | `e6507a95fb13` / `519d3b0bc209` | `core-divider--variants` | `astryxTheme:none`, light | ltr | 900×520@1 | strong horizontal divider; target count 1 | 804×1, visible/in viewport | fonts loaded; 0 animations; 0 page/Storybook errors |
+| divider, dark | `e6507a95fb13` / `519d3b0bc209` | `core-divider--variants` | `astryxTheme:none`, dark | ltr | 900×520@1 | strong horizontal divider; target count 1 | 804×1, visible/in viewport | fonts loaded; 0 animations; 0 page/Storybook errors |
+
+All eight source frames were opened after capture. The before server was warm main on port 6100; the after server was exact head on guarded port 6277.
+
+VERDICT: clear — the intended contrast increase is present in both modes, controls remain visually differentiated, and sampled geometry is unchanged.
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect.
+
+### A11Y & I18N
+The exact rendered unchecked-indicator boundary moves above 3:1 in both modes, and the complete static base-surface matrix remains at or above 3:1. The exact-head stable visual job passed. `pr-a11y` and `pr-rtl` were skipped because no component was modified; no strings, roles, focus, keyboard behavior, direction, or semantic state change.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| DELTA / PRIOR REVIEW | clear — both requested script deletions are exact |
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | note — intended recolor |
+| PERFORMANCE | clear |
+| VISUAL | clear — manual frames and receipts |
+| A11Y & I18N | clear |
+
+GOAL: met — exact rendered light/dark indicator ratios rise from 1.51/1.93 to 3.34/3.39, and every base surface reaches at least 3:1.
+DISPOSITION: prior script finding → fixed and deleted; stale generated token docs → non-blocking re-review note, must be regenerated before merge and exact-head CI already enforces it; stale script references in the PR body → non-blocking re-review note.
+ADVICE: proven existing path — run `node scripts/generate-token-docs.mjs`; it changes only the documented pair at `packages/cli/assets/docs/tokens.doc.mjs:202-205`.
+AUTHOR CAN PROCEED: yes — regenerate the token docs; no design or architecture decision remains.
+WORST OUTCOME: “A theme builder reading generated token docs still sees the old pair.” → approve with a before-merge note; CI prevents that stale output from landing.
+
+JUDGEMENT NEEDED: none — this is a defect fix against the existing 3:1 contract.
+
+approve
+
+1. [not blocking] Generated token docs still carry the old values.
+   → a theme builder sees stale defaults until the generator output is committed · `packages/cli/assets/docs/tokens.doc.mjs:202-205`
+   Confirmed independently by the exact-head CI failure and a local `--check`; running the generator changes only this pair.
+
+2. [not blocking] The PR body still says the deleted scripts are included.
+   → a reviewer sees the old three-file scope instead of the current one-file change · PR description, “Scope note” and “Methodology”
+
+### REVIEW
+Thanks, both scripts are gone, clearing my previous block. The token change looks good. Before merge, please regenerate `tokens.doc.mjs` and remove stale script references from the PR body.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+None.
+
+### CI
+- Exact-head `Stable visual regression`, build, Storybook, sandbox, lint, smoke, dependency, docsite, component, and theme-layer checks passed.
+- Exact-head `test` failed only because generated `tokens.doc.mjs` still has the old pair; reproduced locally.
+- `review-required` remains pending while our earlier `CHANGES_REQUESTED` stands; the proposed approval clears it.
+- Vercel failed separately; its deployment detail was not diagnosed here. All GitHub-hosted builds passed.
+- CI wait: 0m — all exact-head jobs were terminal when checked.
+
+### TIME
+TIME total 17m
+  setup/rules       3m  fork safety screen, complete loop kit, prior reviews/wiki, rubric 1.13
+  build/server      3m  fast install, one 6s build, exact-head Storybook on guarded 6277
+  browser/a11y      4m  8 sensored Chromium frames, 2 stories × 2 modes × before/after
+  focused tests     0m  3 files, 110 tests, 5s
+  code/history      2m  exact delta, source radius, token history, main movement, CI diagnosis
+  critique/wiki     5m  self-critique, durable frames, round/index update
+  CI wait           0m  exact-head jobs already terminal
+  waste             1m  corrected the guard location and rebuilt contact sheets after local image tooling was absent
+
+### WHAT I COULD NOT VERIFY
+- The separate Vercel deployment failure's cause.
+- Every token consumer was not rendered; the indicator family and strong Divider cover interactive and decorative endpoints, with full source-radius enumeration.
+
+MERGE: hold(public exact-head CI is red until generated token docs are updated)
+
+### What changed before posting
+Not posted by this run. This round changes the proposed verdict from request-changes to approve because the author deleted both requested scripts; it adds one non-blocking before-merge note for the newly exposed generated-doc drift.
