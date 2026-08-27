@@ -323,3 +323,57 @@ No review was posted in this round.
 ### What changed before posting
 
 Nothing was posted to the PR. This run made no GitHub review, comment, code push, approval, merge, auto-merge, or workflow mutation. Exact-head images and public-safe receipts were added only to this fork-wiki record.
+
+---
+
+## Round 5 — exact-head re-review, 2026-08-27
+
+**Versions:** Review Loop 1.6.0 · Component Audit Rubric 1.13
+**Prior reviewed head:** `ec5a4d623a16e497c210e170ed41f420a1ffff7d`
+**Head:** `35bb83e01f526530ba5e711a52238943cc578e43`
+**Public verdict:** withheld; no review posted
+**Author can proceed:** no — the maintainer-owned subsystem decision remains outside this public record
+
+### Delta and prior finding reconciliation
+
+- A fresh clone already contained Round 4 for this same exact head; this round independently rechecked the old-to-new delta and did not replace that record.
+- The inherited explicit token/component override block remains fixed.
+- The equal-value explicit-pin block remains fixed.
+- The semantic `light-dark()` merge conflict remains resolved; the PR is mergeable.
+- The pointer example, sparse-tier wording, and unused-public-export cleanup notes are fixed.
+- `TierBreakpoints` is private to `themeTiers.ts` and absent from the built public theme declaration.
+- The merge from `main` changes no current PR files beyond the same 12 theme/CLI files under review.
+
+### Verification
+
+- Safety scan: current PR diff has 12 files and no changed dependency, lockfile, workflow, install-script, credential, or build-time network surface.
+- Focused exact-head suite: 20 files / 922 tests pass.
+- Core build, generated public declarations, and changeset validation pass.
+- Exact-head CI has build, test, lint, docsite, theme-layers, Storybook, sandbox, Stable visual regression, Vercel, CLA, dependency, and smoke checks green. Component a11y and RTL jobs are skipped because no component files are in the current PR diff.
+- The exact head is mergeable.
+
+### Visual evidence
+
+Round 4 already banked exact-head current frames for inherited overrides, boundary behavior, and equal-value pins at this same head. This round added an exact-head Storybook sanity frame for the theme-system surface.
+
+| Exact-head Storybook — Probe Theme All Axes |
+|---|
+| ![Probe Theme All Axes renders at the exact head](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-5/after__storybook-all-axes.png) |
+
+| Evidence | Receipt |
+|---|---|
+| Storybook Probe Theme / All Axes | [receipt](assets/pr-5543/round-5/after__storybook-all-axes.png.sensors.json) · [hashes](assets/pr-5543/round-5/README) |
+
+### Judgement
+
+Every public correctness block and cleanup note is fixed and withdrawn. No new runtime, API-cleanup, documentation, visual, accessibility, or integration defect was found in this re-review.
+
+The remaining item is the same maintainer-owned subsystem decision recorded in Round 3 and Round 4: whether Astryx should adopt fixed viewport-tier theming in `defineTheme`. No public PR review was drafted or posted until that decision is incorporated.
+
+### Review as posted
+
+No review was posted in this round.
+
+### What changed before posting
+
+Nothing was posted to the PR. This run made no GitHub review, comment, code push, approval, merge, auto-merge, or workflow mutation. The new exact-head Storybook frame and receipt were added only to this fork-wiki record.

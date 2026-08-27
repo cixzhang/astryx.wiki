@@ -1,0 +1,83 @@
+{
+  "label": "after \u00b7 exact-head Storybook \u00b7 Probe Theme All Axes",
+  "identity": "story",
+  "build": {
+    "root": "exact-head Storybook checkout",
+    "expectedSha": "35bb83e01f526530ba5e711a52238943cc578e43",
+    "observedSha": "35bb83e01f526530ba5e711a52238943cc578e43"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "probe",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "probe",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 650,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "heading": "Probe theme \u2014 all axes",
+      "primaryButton": true
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "core-themes-probe-theme--all-axes",
+    "storyObserved": "core-themes-probe-theme--all-axes",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "probe",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "probe",
+    "colorMode": "light",
+    "surfaceColor": "rgb(0, 32, 16)",
+    "surfaceLuminance": 0.09428078431372548,
+    "surfaceClass": "dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 650,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 16,
+      "width": 868,
+      "height": 1268.53125,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "heading": "Probe theme \u2014 all axes",
+      "primaryButton": true
+    }
+  },
+  "image": {
+    "path": "after__storybook-all-axes.png",
+    "bytes": 73574
+  }
+}
