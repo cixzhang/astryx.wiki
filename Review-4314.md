@@ -317,11 +317,11 @@ Finding 1 carries the verdict on its own — the check is red. Finding 2 is why 
 ### TIME
 
 ```
-TIME  total 33m
+TIME  total 36m
   setup       3m   worktree at exact head + seeded install + storybook dev  (warm main reused: yes)
   reading     5m   the kit, the PR body, both prior reviews, CodeBlock source
-  measuring  16m   14 probe runs across 2 arms, 5 sensor-receipted frames, 1 re-measure
-  writing     9m   3 presentations, 3 critic passes
+  measuring  15m   14 probe runs across 2 arms, 5 sensor-receipted frames, 1 re-measure
+  writing     9m   3 presentations, 3 critic passes, this record and its push
   waste       4m   drove the section story before checking it has no hasLineNumbers, so the
                    first section arm measured an unnumbered block · wrote a probe option
                    openStory does not accept · built the muted-panel arm twice on a computed
