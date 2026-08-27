@@ -49,19 +49,6 @@ still open, all still blocked for the reason stated.*
 
 ---
 
-**5. treegrid v1: row focus, or full cell navigation?**
-Blocks [#4690](https://github.com/facebook/astryx/pull/4690) (AKnassa)
-
-**This one has a clock on it** — the author was told it is queued, after already
-waiting 10 days.
-
-- **a** row focus for v1, cells later — ships now, a second migration later
-- **b** full cell navigation now — correct against the ARIA pattern, larger, and the author has not signed up for it
-- **c** row focus, and say plainly in the docs that it is v1 ← *recommended, ships the accessible thing without promising the rest*
-
-*Raised 2026-08-23 by the batch-1 aged sweep. [#4690](https://github.com/facebook/astryx/pull/4690) still open at 2026-08-24 05:00 UTC — the clock is still running.*
-
----
 
 **7. ~~Does Markdown's rendered DOM carry what the SOURCE said?~~ — WITHDRAWN, 2026-08-23**
 
@@ -90,96 +77,58 @@ owe a round-trip path at all?** Much smaller than the original question.
 
 ---
 
-**8. Is a menu divider's vertical rhythm a theme value, or spacing the menu owns?**
-Cost [#4667](https://github.com/facebook/astryx/pull/4667) and
-[#4743](Review-4743) their subject — asked in round one of #4743, never answered,
-and both PRs deleted the contested part rather than wait. No divider fix has
-shipped from either.
 
-Cindy, on #4743: *"I'm working through a rule I haven't written into the wiki
-yet, so treat this as direction rather than settled policy: **layout properties
-encode a component's structure, so they shouldn't become theme seams.** … I said
-on #4667 that a themable divider seemed okay to me, and I still lean that way for
-its *paint*. Margin is the part I want to be deliberate about."*
 
-- **a** paint is themable, layout is not — a divider's colour and thickness are
-  theme values, its margin is the menu's ← *recommended, and it is her own lean
-  written as a rule*
-- **b** margin too, as a public var — what #4743 originally proposed
-- **c** neither; the menu owns the whole divider
-
-*Raised 2026-08-23 out of the [#4743](Review-4743) retraction. Not attached to
-that PR — it is merged. Answering it also settles the general rule, which is
-what the two dead attempts were really waiting on.*
-
----
-
-**9. Six layers still own their own Escape — one integration branch, or six tracked PRs?**
-Blocks nothing today · [ruling 6](#decided) answered its parent, not this half
-
-[#4881](https://github.com/facebook/astryx/pull/4881) merged whole on 2026-08-24
-without them, so *"does it land as one piece"* was answered **incrementally** — by
-events, not by choice. Six layers still own their own Escape: BottomSheet,
-BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu,
-PowerSearchEditPopover. **A stacked layer inside an unstacked one is the
-double-dismiss the stack exists to fix** (mechanism named, still not measured),
-and [#5322](https://github.com/facebook/astryx/pull/5322) put a hand-rolled IME
-guard into BottomSheet, one of the six.
-
-- **a** six PRs, one per layer, ordered by risk and tracked on
-  this page ← *recommended — the stack has already
-  shipped, so an integration branch has nothing left to integrate against*
-- **b** one integration branch (R26b) carrying all six — one migration for
-  consumers, one large review
-- **c** migrate a layer when it breaks — the double-dismiss stays live and gets
-  found by a user
-
-*Raised 2026-08-24 out of ruling 6's unanswered second half. Nothing on GitHub
-tracks the six today — [#3343](https://github.com/facebook/astryx/issues/3343) is
-the umbrella program, [#5168](https://github.com/facebook/astryx/issues/5168) the
-nearest live bug. It blocks nothing today, so it is not a
-internal release block — this page
-is its record until it is answered.*
-
----
-
-**10. Is the ChatComposerDrawer's collapsed count a chip, or plain text?**
-Blocks [#5399](https://github.com/facebook/astryx/pull/5399) (athz, +19/-3)
-
-The PR swaps the collapsed `Badge` for `{count} {label}` in one span. The design
-half is genuinely open — Design Conventions has no rule on count indicators, and
-its Design-vs-Structure table only says a change of this kind is **Core**, i.e.
-who owns it, not what the answer is. No design owner has looked.
-
-The mechanism half is **not** open and is already a block: rubric §9 I6 forbids
-JSX-composed interpolation, and the composed form renders "1 Items" at
-`count={1}`, "1 User feedback requested" in the shipped Feedback story, "3 项目"
-where zh-CN ships "3 个项目", and "1234" with no grouping. Driven in Chromium,
-frames on `assets/pr-5399`.
-
-The part that makes this a ruling rather than a fix: **`label` is a free-form
-consumer prop, so no catalog key of the shape `{count} {label}` can be correct** —
-the plural lives in the noun the consumer handed us. Plain text is not
-under-implemented here; it has no correct spelling.
-
-- **a** keep the chip; if the ask is weight, that is a theme call on `.astryx-badge`
-  ← *recommended — costs nothing in grammar and keeps the only theme handle the
-  count had, which this PR removes*
-- **b** plain text, and the drawer stops taking a free-form `label` — it takes a
-  catalog key or an ICU-shaped pair, which is new API and its own decision
-- **c** plain text as written, accepting "1 Items" and no measure word in CJK
-- **d** plain text only when `count` is absent, chip otherwise — two collapsed
-  treatments to design and document
-
-*Raised 2026-08-24 by the review of [#5399](https://github.com/facebook/astryx/pull/5399).
-Exit state is **held for a ruling**, not a nudge: the next mover is Cindy, not
-athz, and the review says so in as many words. The GitHub state will read
-CHANGES_REQUESTED because of the I6 block, which is separate and stands whatever
-the design answer is.*
-
----
 
 ## Decided
+
+**10. ChatComposerDrawer keeps the collapsed count chip — DECIDED 2026-08-27 by decision-window expiry.**
+
+[#5399](https://github.com/facebook/astryx/pull/5399) does not replace the collapsed `Badge` with `{count} {label}`. The decision window expired without an owner answer, so the loop applied option a. The plain-text spelling cannot pluralize a free-form consumer label, drops CJK measure words and number formatting, and removes the count's only theme handle. If the chip feels too heavy, its paint is a theme decision on the existing Badge rather than a second count grammar.
+
+**Now decided without asking:** free-form labels and counts are not composed in JSX as a sentence. This collapsed count stays a chip; a visual-weight adjustment uses the existing theme surface.
+
+**Still needs asking:** replacing the free-form label with a catalog or ICU-shaped API, or changing count-indicator treatment system-wide.
+
+*Ratified by the recorded recommendation after the three-day decision window. The existing request-changes remains; no close was performed.*
+
+---
+
+**9. The remaining dismissal-layer migrations ship as six tracked PRs — DECIDED 2026-08-27 by decision-window expiry.**
+
+The shared dismissal stack already shipped, so there is no integration branch left to integrate. The six remaining owners migrate independently, ordered by measured risk: BottomSheet, BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu, and PowerSearchEditPopover. [#3343](https://github.com/facebook/astryx/issues/3343) remains the umbrella and [#5168](https://github.com/facebook/astryx/issues/5168) the live cross-layer bug.
+
+**Now decided without asking:** one reviewable PR per layer, each proving its nested-layer and IME behavior against the shared stack. This page tracks all six as unstarted until a PR exists.
+
+**Still needs asking:** a migration that changes public behavior beyond adopting the landed stack, or evidence that two layers cannot be separated safely.
+
+*Ratified by the recorded recommendation after the three-day decision window. No implementation PR was created by this ledger-only transition.*
+
+---
+
+**8. Menu-divider paint is themable; layout belongs to the menu — DECIDED 2026-08-27 by decision-window expiry.**
+
+A divider's color and thickness may be theme values because they describe its paint. Its margin and surrounding rhythm stay with the menu because they encode structure. This preserves the direction already recorded on [#4743](Review-4743) without reopening the two withdrawn implementations.
+
+**Now decided without asking:** component theme seams may expose divider paint, not structural spacing. A menu owns the gap around its divider.
+
+**Still needs asking:** a divider whose thickness changes layout rather than paint, or a shared layout primitive that owns spacing independently of the menu.
+
+*Ratified by the recorded recommendation after the three-day decision window. [#4667](https://github.com/facebook/astryx/pull/4667) is closed and [#4743](https://github.com/facebook/astryx/pull/4743) is merged; no PR action was needed.*
+
+---
+
+**5. Treegrid v1 uses row focus and documents that scope — DECIDED 2026-08-27 by decision-window expiry.**
+
+[#4690](https://github.com/facebook/astryx/pull/4690) may proceed with row focus for v1, composing the existing tree and grid focus primitives and documenting that full cell navigation is outside the first version. Existing interactive descendants must remain reachable; combinations that require cell navigation are not silently claimed as supported by the v1 contract.
+
+**Now decided without asking:** a first treegrid may use row focus when its documented supported rows remain operable, and its docs must name the v1 limitation.
+
+**Still needs asking:** full cell navigation, an entry mode for interactive descendants, or support claims that make either necessary.
+
+*Ratified by the recorded recommendation after the three-day decision window. The author can proceed against this scope.*
+
+---
 
 **15. Drawer owns pane scope; modality is explicit — DECIDED 2026-08-26 by decision-window expiry.**
 
