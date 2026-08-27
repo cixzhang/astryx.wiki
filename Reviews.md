@@ -179,4 +179,5 @@ a debt register.
 | [#4500](Review-4500) feat(core): DialogHeroHeader — hero-style Dial | Lee-Dongwook | comment | 1 | closed |
 | [#4388](Review-4388) fix(MobileNav): closing the drawer could leave | AKnassa | approve | 2 | merged |
 | [#4327](Review-4327) feat(Avatar): add shape prop (circle | rounded | HelloOjasMutreja | request-changes | 2 | open |
+| [#4259](Review-4259) feat(lab): add LineClamp — clamp arbitrary content to N lines | HelloOjasMutreja | no verdict | 1 | open (head moved before review) |
 | [#4101](Review-4101) chore(deps): prune stale pnpm overrides, move  | Han5991 | approve | 2 | merged |
