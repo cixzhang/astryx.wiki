@@ -402,11 +402,11 @@ Thanks — the prior overlap, direct-Base, internal-transport, and changeset ask
 - Current `main` changed only `InputClearButton` internals in this review's paths; GitHub's generated merge ref is conflict-free.
 
 ### TIME
-TIME total 18m
+TIME total 17m
   setup      3m  isolated worktree + APFS-cloned install + Storybook 6555 (warm main reused: yes)
   reading    5m  kit, rubric 1.13, prior review, body, diff, source, history
   measuring  6m  130 tests, 8 browser paths, matched frames, 3 A/B perf arms, 1 re-measure
-  writing    4m  presentation + two critic passes + wiki record
+  writing    3m  presentation + two critic passes + wiki record
   waste      3m  initial checkout used FETCH_HEAD after a multi-ref fetch; two sensor-script callback mistakes
 
 ### WHAT I COULD NOT VERIFY
