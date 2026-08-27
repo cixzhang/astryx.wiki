@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**137 PRs · 104 reviews posted, 36 drafted**
+**138 PRs · 104 reviews posted, 37 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5094](Review-5094) docs: replace em dashes, en dash, and ellipsis in doc prose | josephfarina | request changes — main has overtaken it; 17 of 19 lines already landed | full 21m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, CONFLICTING; `test` red; [record](Review-5094); exact head `e27a123`; author can proceed; drafted, not posted |
 | [#5604](https://github.com/facebook/astryx/pull/5604) fix(ci): defer broad trusted visual acceptance | cixzhang | APPROVE — judgment only, no public action | full 13m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; [record](Review-5604); exact head `cc907ca`; author can proceed |
 | [#5601](https://github.com/facebook/astryx/pull/5601) | Carousel edge focus (Night Watch audit) | request changes x4 then approve; ruled mid-run | [Review-5601](Review-5601) |
 | [#5199](Review-5199) OverflowList: report the collapsed set with onOverflowChange | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5199#issuecomment-5437709737)) | 8 gates · final full 27m · loop 1.5.0 · audit 1.13 · 2 critic passes | merged as [`7e6b73b`](https://github.com/facebook/astryx/commit/7e6b73b48700105b5ea992d417507fd5c9e4de2f) |
