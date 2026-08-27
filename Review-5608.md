@@ -1,7 +1,7 @@
 # Review-5608
 
 **[#5608 — fix(ci): keep accepted stable shots in the release gate](https://github.com/facebook/astryx/pull/5608)** · by [@cixzhang](https://github.com/cixzhang) · bucket: the maintainer
-Verdict: **approve** · merge held for a human (release governance) · reviewed read-only, nothing posted
+Verdict: **approve** · merge held for a human (release governance) · [review posted at exact head](https://github.com/facebook/astryx/pull/5608#issuecomment-5443749784)
 
 ---
 
@@ -274,7 +274,7 @@ TIME  total 25m
 
 ## What changed before posting
 
-*(not yet posted — read-only review, awaiting the maintainer's judgement)*
+*Posted the concise Robohands verdict at [https://github.com/facebook/astryx/pull/5608#issuecomment-5443749784](https://github.com/facebook/astryx/pull/5608#issuecomment-5443749784); documented the external Vercel residue at [https://github.com/facebook/astryx/pull/5608#issuecomment-5443750233](https://github.com/facebook/astryx/pull/5608#issuecomment-5443750233).*
 
 ---
 
