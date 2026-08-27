@@ -182,6 +182,16 @@ the design answer is.*
 
 ## Decided
 
+**13. PR 5204 disposition — INSTRUCTED 2026-08-27.**
+
+> *"review loop on 5204 approve and merge if good"*
+>
+> *"coordinate this with the epic for richtextarea"* — Cindy
+
+Run the independent review loop on [#5204](https://github.com/facebook/astryx/pull/5204), reconcile its scope and disposition with the RichTextArea epic [#981](https://github.com/facebook/astryx/issues/981), and approve and merge only if the loop is clean. This is a PR-specific instruction, not a general review rule.
+
+---
+
 **12. Which tier owns a header's block-end dock? — ANSWERED 2026-08-26. LayoutHeader owns it.**
 
 > *"using the tablist, the underline is in the right place so it's an improvement
