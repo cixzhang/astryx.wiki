@@ -190,6 +190,8 @@ the design answer is.*
 
 Run the independent review loop on [#5204](https://github.com/facebook/astryx/pull/5204), reconcile its scope and disposition with the RichTextArea epic [#981](https://github.com/facebook/astryx/issues/981), and approve and merge only if the loop is clean. This is a PR-specific instruction, not a general review rule.
 
+**Outcome, 2026-08-27:** the loop requested changes at head `8f470c9e`; review [posted](https://github.com/facebook/astryx/pull/5204#pullrequestreview-5036298937), so nothing was merged. The canary-vs-stable scope was recorded on [#981](https://github.com/facebook/astryx/issues/981#issuecomment-5432901883). Full record: [Review 5204](Review-5204).
+
 ---
 
 **12. Which tier owns a header's block-end dock? — ANSWERED 2026-08-26. LayoutHeader owns it.**
