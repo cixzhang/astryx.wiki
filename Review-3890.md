@@ -291,17 +291,22 @@ The blocking sentence, plainly: *a keyboard user whose focus is inside a `collap
 ## Time
 
 ```
-TIME  total 21m
-  setup       3m   worktree already cut and clean; storybook dev on a fresh port
-                   (warm main reused: n/a — no BEFORE needed, the feature is new)
-  reading     4m   protocol, six wiki pages, prior review, diff, source
-  measuring  10m   4 probe runs (behaviour, edge cases, frames, perf), 2 re-measures
-  writing     4m   draft + critic passes
-  waste       2m   the first probe clicked a Storybook UI button instead of the
-                   toggle, so the whole behaviour run measured nothing and had to
-                   be retaken; a further minute went on a vitest filter path and a
-                   reporter name that does not exist in vitest 4
-  CI wait     0m   completed runs read at head; nothing waited on
+TIME  total 29m wall (21:06:37Z -> 21:35:15Z)
+  setup/rules        3m   protocol + six wiki pages read in full; process guard on
+                          the changed-file list; head and clean-worktree verified
+  server/build       1m   storybook dev on a freshly claimed port, started
+                          concurrently with the reading (warm main on its own port
+                          reused as-is: no BEFORE was needed, the feature is new)
+  code/history       3m   PR body, prior review, full diff, source, ENGOWNERS
+  browser/a11y      11m   4 probe runs: behaviour, edge seams, frames+receipts, perf
+  focused tests      3m   SideNav 213/213, then the build-css invariant reproduced
+  critic/wiki        6m   2 critic passes, evidence scrub, page + index + push
+  CI wait            0m   completed runs read at head; nothing waited on
+  waste              2m   the first behaviour probe clicked a Storybook UI button
+                          instead of the collapse toggle, so the whole run measured
+                          an unchanged page and had to be retaken; a further minute
+                          went on a vitest filter path and a reporter name that
+                          does not exist in vitest 4
 ```
 
 ## What could not be verified
