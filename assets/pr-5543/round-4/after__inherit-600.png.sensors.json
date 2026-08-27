@@ -1,0 +1,78 @@
+{
+  "build": {
+    "expectedSha": "35bb83e01f526530ba5e711a52238943cc578e43",
+    "observedSha": "35bb83e01f526530ba5e711a52238943cc578e43",
+    "root": "exact-head checkout"
+  },
+  "expected": {
+    "colorMode": "light",
+    "direction": "ltr",
+    "globals": {},
+    "media": {
+      "coarsePointer": false,
+      "forcedColors": false,
+      "hover": true,
+      "reducedMotion": false
+    },
+    "state": {
+      "allAgreeOnAccent": true,
+      "allAgreeOnHeading": true,
+      "baseAccent": "rgb(255, 0, 0)",
+      "baseHeadingSize": "99px"
+    },
+    "targetCount": 2,
+    "themeAttr": "base-explicit",
+    "viewport": {
+      "dpr": 1,
+      "height": 400,
+      "width": 600
+    }
+  },
+  "identity": "route",
+  "image": {
+    "bytes": 10170,
+    "path": "after__inherit-600.png"
+  },
+  "label": "after \u00b7 inherited pins inside the base's mobile tier \u00b7 600px",
+  "observed": {
+    "box": {
+      "height": 142,
+      "insideViewport": true,
+      "width": 264,
+      "x": 24,
+      "y": 24
+    },
+    "colorMode": "light",
+    "direction": "ltr",
+    "fonts": "loaded",
+    "globals": {},
+    "media": {
+      "coarsePointer": false,
+      "forcedColors": false,
+      "hover": true,
+      "reducedMotion": false
+    },
+    "routeObserved": "inherit.html",
+    "runningAnimations": 0,
+    "state": {
+      "allAgreeOnAccent": true,
+      "allAgreeOnHeading": true,
+      "baseAccent": "rgb(255, 0, 0)",
+      "baseHeadingSize": "99px"
+    },
+    "storyExpected": "inherit.html",
+    "storyObserved": null,
+    "storybookError": null,
+    "surfaceClass": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "targetCount": 2,
+    "themeAttr": "base-explicit",
+    "viewport": {
+      "dpr": 1,
+      "height": 400,
+      "width": 600
+    },
+    "visible": true
+  }
+}

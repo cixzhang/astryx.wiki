@@ -257,3 +257,69 @@ No review was posted in this round.
 ### What changed before posting
 
 Nothing was posted to the PR. This run made no GitHub review, comment, code push, merge, auto-merge, or workflow approval. Exact-head images and receipts were added only to this fork-wiki record.
+
+---
+
+## Round 4 — due delta re-review, 2026-08-27
+
+**Versions:** Review Loop 1.6.0 · Component Audit Rubric 1.13
+**Prior reviewed head:** `ec5a4d623a16e497c210e170ed41f420a1ffff7d`
+**Author reply:** `f7d8c95de829de976e277264f85a00d10233c0fa`
+**Head:** `35bb83e01f526530ba5e711a52238943cc578e43`
+**Public verdict:** withheld; no review posted
+**Author can proceed:** no — a separate maintainer-owned decision remains outside this public record
+
+### Delta and prior finding reconciliation
+
+- The inherited explicit token/component override block remains fixed and withdrawn.
+- The equal-value explicit-pin block remains fixed and withdrawn.
+- The semantic `light-dark()` merge conflict remains resolved; the branch is mergeable.
+- The prior pointer example and unused-public-export cleanup remain fixed.
+- The Round 3 sparse-tier wording note is fixed in the changeset, CLI docs, dense docs, generated template, public type docs, and resolver documentation.
+- `TierBreakpoints` is now private and absent from the generated public theme declaration.
+- The final merge from `main` changes only unrelated icon typing in the PR's touched source; it does not alter tier behavior.
+
+### Verification
+
+- Focused exact-head suite: 2 files / 98 tests pass.
+- Core build and generated public declarations pass.
+- Exact-head local Storybook renders the all-axes theme story with its named heading and control and no page errors.
+- Exact-head CI build, test, lint, docsite, theme-layers, CLI smoke, Storybook, sandbox, and Stable visual regression jobs pass.
+- The exact head is mergeable.
+
+### Visual evidence
+
+Current-head Chromium confirms every previously reviewed visible endpoint.
+
+| Inherited overrides at 600px |
+|---|
+| ![At 600px the unchanged child keeps the base theme's red accent and 99px heading override](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-4/after__inherit-600.png) |
+
+| 756px — mobile tier | 757px — tablet tier |
+|---|---|
+| ![At 756px the mobile tier resolves red](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-4/after__boundary-756.png) | ![At 757px the tablet tier resolves green](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-4/after__boundary-757.png) |
+
+| 600px — inside mobile tier | 800px — outside every tier |
+|---|---|
+| ![Inside the tier the equal-value pin remains 14px and the distinct pin remains 32px](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-4/after__pin-600.png) | ![Outside the tier both pins remain 14px and 32px](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-4/after__pin-800.png) |
+
+| Evidence | Receipts |
+|---|---|
+| Inherited override | [600](assets/pr-5543/round-4/after__inherit-600.png.sensors.json) |
+| Width boundary | [756](assets/pr-5543/round-4/after__boundary-756.png.sensors.json) · [757](assets/pr-5543/round-4/after__boundary-757.png.sensors.json) |
+| Equal-value pin | [600](assets/pr-5543/round-4/after__pin-600.png.sensors.json) · [800](assets/pr-5543/round-4/after__pin-800.png.sensors.json) |
+| File hashes | [README](assets/pr-5543/round-4/README) |
+
+### Judgement
+
+Every public correctness block and cleanup note is fixed and withdrawn. No new runtime, API-cleanup, documentation, visual, accessibility, or integration defect was found in the old-to-new delta or its affected radius.
+
+A separate maintainer-owned decision remains outside this public record. No public PR review is drafted or posted until that decision is incorporated.
+
+### Review as posted
+
+No review was posted in this round.
+
+### What changed before posting
+
+Nothing was posted to the PR. This run made no GitHub review, comment, code push, approval, merge, auto-merge, or workflow mutation. Exact-head images and public-safe receipts were added only to this fork-wiki record.
