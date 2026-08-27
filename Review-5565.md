@@ -275,16 +275,18 @@ No orphan findings: every negative fact stated anywhere above appears exactly on
 
 **approve and merge** (semantic verdict). **Mechanically this posts as `COMMENT`**: the author is `cixzhang` and GitHub will not accept a self-approval, exactly as on [Review 5514](Review-5514). No public action was authorized on this run, so nothing was posted.
 
-1. [not blocking] The projected ~2.41 GB artifact is still 2.4× the 1 GB allowed size named in the failing run's own warning
-   → the same contributor hits the same stale-or-missing preview link the next time a deploy trips it; the PR's Expected line stops one step short of saying so · PR body, "## Change"
+1. [not blocking] **A contributor who pushes and opens their own preview link gets a stale page — or a 404, if the preview is brand new — with nothing on the PR saying the publish failed.** That is the same outcome as before this change, on the next Pages deploy that trips the limit.
+   → because the projected ~2.41 GB artifact is still 2.4× the 1 GB allowed size named in the failing run's own warning; the PR's Expected line stops one step short of saying so · PR body, "## Change"
+
+*Consequence-first, per the standing impact requirement: the person, the state they are in, and what they get instead lead the finding; the mechanism and the anchor follow the arrow. This inverts the usual template order deliberately.*
 
 ### REVIEW
 
-> Thanks—this is an approve. Verifying the 404s first is what makes this safe. Nit: ~2.4 GB is still over the 1 GB limit, so deploys can fail.
+> Thanks—this is an approve. Verifying the 404s first makes this safe. Nit: contributors can still get stale or missing previews because ~2.4 GB exceeds the 1 GB limit.
 >
 > [Reviewed by Robohands]
 
-28 words, cap 30. No code block and no closing question — approve rules. No `[Full review]` link: the brief omits it on the maintainer's own PR. No Discord clause: approve, internal author.
+**29 words, cap 30.** Revised under the standing impact requirement (see [Round 2](#round-2--revised-under-the-standing-impact-requirement)); the earlier 28-word wording is preserved there. No code block and no closing question — approve rules. No `[Full review]` link: the brief omits it on the maintainer's own PR. No Discord clause: approve, internal author.
 
 ### INLINE
 
@@ -299,11 +301,11 @@ None. The one finding is about the body's Expected line rather than a line of co
 ### TIME
 
 ```
-TIME  total 17m
+TIME  total 21m
   setup       2m   fresh fork-wiki clone, public-wiki clone, exact-head worktree (warm main reused: no — non-rendering CI review, no Storybook or build needed)
   reading     5m   brief + critic in full, loop mechanics, presentation, evidence templates, Rulings, Running-It, repo rubric from main, all three workflows at head
   measuring   6m   trust diff, gh-pages tree + contents APIs, failing-run log, deploy-history stats, 6 live HTTP probes, copy-logic fixture, actionlint before/after, anchor verification, CI check state
-  writing     4m   gate-1 draft, critic pass 1, gate-2 rewrite, critic pass 2
+  writing     8m   gate-1 draft, critic pass 1, gate-2 rewrite, critic pass 2; then round 2 — impact-rule re-critique, six candidate comments word-counted, gate-3 rewrite, critic pass 3
   waste       1m   three commands re-run: the six HTTP probes (curl options passed through an unquoted variable, so every probe errored and the batch was repeated), the structural-only grep (same word-splitting mistake), and one attempt to page the pages-deployment history by workflow id, which 404s because `pages-build-deployment` is a dynamic workflow
 ```
 
@@ -315,7 +317,7 @@ TIME  total 17m
 
 ## What changed before posting
 
-Not posted. Public actions were explicitly forbidden on this run; only this wiki record was authorized. The `REVIEW` block above is the exact text for a later authorized comment.
+Not posted. Public actions were explicitly forbidden on this run; only this wiki record was authorized. The `REVIEW` block above is the exact text for a later authorized comment — revised in [Round 2](#round-2--revised-under-the-standing-impact-requirement) under the standing impact requirement, with the earlier wording preserved there.
 
 ## Critic passes
 
@@ -341,3 +343,116 @@ Not posted. Public actions were explicitly forbidden on this run; only this wiki
 ## Pattern
 
 Two failure modes across the two passes, both about the artifact rather than the judgement. **First: the frame gates get skipped on a PR that feels simple.** R1e, R31c, R1f and R19 are each one command, and all four were missing from gate 1 because a three-file CI diff did not feel like it needed a frame. They are cheapest exactly there, and their value is that a clean answer is itself evidence. **Second: consistency between JUDGEMENT and REVIEW is checked by no single rule** — gate 1 approved while AUTHOR CAN PROCEED quietly imposed an ask the comment never made. The single change to the brief that would prevent the most of this: make STEP 7b read the AUTHOR CAN PROCEED line and the REVIEW's closing line *together* and require that the asks match, rather than checking the closing line against the verdict alone.
+
+---
+
+## Round 2 — revised under the standing impact requirement
+
+*Applied 2026-08-26, after the record above was first pushed (`138ee2a`). The standing
+requirement: **every comment and every finding states who is affected, in what state, and what
+breaks or worsens; lead with the consequence; cut findings with no impact.** Nothing about the
+PR was re-reviewed and no new evidence was gathered — this is a revision of the review's
+delivery, so the head, the versions, the slot verdicts and the measurements above all stand
+unchanged.*
+
+### What the rule caught in the posted wording
+
+The comment as first drafted:
+
+> Thanks—this is an approve. Verifying the 404s first is what makes this safe. Nit: ~2.4 GB is still over the 1 GB limit, so deploys can fail.
+
+*"so deploys can fail"* is a statement about the **system**, not about a person. It names no
+one, puts nobody in a state, and describes a job going red rather than an outcome anyone
+experiences. The evidence for the human consequence was already in the record — the PROBLEM
+slot says it outright: *"a contributor pushes a fix, opens their own preview link, and sees a
+stale page or a 404, with nothing telling them the publish failed"* — and the comment simply
+did not carry it down. That is the exact failure the requirement exists to catch: the
+consequence was known, written, and then dropped on the way to the reader.
+
+### Candidates, word-counted against the 30-word cap
+
+Counted as whitespace-separated tokens, with the em dash in `Thanks—this` split into two words
+(the conservative reading).
+
+| | wording of the nit | words | verdict |
+|---|---|---|---|
+| A | *"~2.4 GB is still over the 1 GB limit, so deploys can fail"* | 28 | **fails the rule** — system outcome, no person |
+| B | *"contributors may still get stale or missing previews because ~2.4 GB exceeds the 1 GB limit"* (the suggested shape, verbatim) | 29 | **passes** — who, what worsens, consequence-first |
+| C | B with *may* → *can* | 29 | **chosen** |
+| D | C plus *"after pushing"* | 31 | over cap |
+| E | D minus *"or missing"* | 29 | passes, but drops the 404 half |
+| F | C plus state, unhedged *"still get"* | 30 | at cap, and **inaccurate** — see below |
+
+**The suggested shape passes the rule as written.** One word changed, and one rejected:
+
+- **`may` → `can`.** *"May"* is the hedge R2k names — it softens without adding information.
+  *"Can"* is the honest modality: this outcome is reachable, not certain.
+- **`can still get` was NOT tightened to `still get`** (candidate F). Unhedged, it claims the
+  outcome happens on every push. It does not: the measured rate is **1 failed deploy in 110
+  completed** over the sampled window. Directness may not buy accuracy, so the modal stays.
+
+### Why the state is implicit rather than spelled out
+
+The requirement asks for the state, and the explicit form — *"after pushing"* — costs two words
+that put the comment at 31 (candidate D). Buying it means dropping either *"or missing"* (the
+404 a brand-new preview returns, which is the more visible half of the outcome) or part of the
+mechanism. Neither trade is worth it, because **the state is already carried by the sentence**:
+a contributor only *gets* a preview by opening one after a push, so *"can still get … previews"*
+names the reachable state without spending the words. The fully explicit form lives in the
+JUDGEMENT finding above, which has no cap.
+
+Saying this plainly rather than claiming the cap was met without compromise: the comment names
+**who** (contributors) and **what worsens** (a stale or missing preview) outright, and implies
+**when**. The record carries all three.
+
+### The cut test, applied to every finding in this review
+
+The rule requires cutting findings with no impact. Each negative fact was re-tested by asking
+*"name the person, the state, and what they get instead"*:
+
+| fact | person and state | survives as a finding? |
+|---|---|---|
+| Artifact still ~2.4 GB, over the 1 GB allowed size | a contributor, after a push, on a deploy that trips the limit → a stale page or a 404 | **yes** — it is the one nit in the comment |
+| The copy now includes top-level dotfiles | **nobody.** No dotfile exists in the export; a root `.nojekyll` already covers the site | **no** — demoted to recorded evidence |
+| Test plan says dotfiles are *"still copied"* | **nobody.** A wording imprecision in the body with no reachable outcome | **no** — stays cut, now for a stated reason |
+
+The two demoted items keep their place in BREAKING and DISPOSITION as *evidence*, because they
+were found by driving the copy line and a future reader should not have to rediscover them.
+What changes is their status: they are observations, not findings, and neither may ever reach a
+comment. **BREAKING's verdict stays `note`** — a note records a non-blocking fact, and that is
+exactly what it is; a slot verdict is a floor and this round lowers nothing.
+
+### Critic pass 3 — PASS
+
+Graded the revised comment and the revised finding only; the untouched slots keep their pass
+from round 1.
+
+- **The impact rule** — the comment names the person (contributors) and the worsening (a stale
+  or missing preview) and leads with them, with the mechanism trailing behind *"because"*. The
+  JUDGEMENT finding names person, state and outcome in its first sentence. **Pass.**
+- **R2 length** — 29 words against a cap of 30. **Pass.**
+- **R12b** — opens with thanks, before anything critical. **Pass.**
+- **R2k** — the nit starts at the subject and states the outcome; no *"might be worth"*, no
+  *"smaller than it sounds"*. **Pass.**
+- **R2j** — no sentence restates the author's own mechanism back at them. **Pass.**
+- **R12d** — *"previews"*, *"1 GB limit"* and *"404s"* are all things a reader who has not read
+  the diff can identify. No loop shorthand. **Pass.**
+- **R12c** — no rubric id, grade, or severity. **Pass.**
+- **R2c** — signature present and correct (`[Reviewed by Robohands]`, drafted unedited).
+- **R31 / R33** — no private merge control field; language gate re-run over the new text, no
+  hold-shaped phrase. **Pass.**
+- **7b — closing line versus verdict** — the last sentence is still the single nit, still marked
+  `Nit:`, and it is still informational rather than an ask. It remains consistent with
+  `AUTHOR CAN PROCEED: yes`, which is the pairing that failed in round 1 and must not regress.
+  **Pass.**
+- **R16g** — no `[BLOCKS]` finding exists, so no second confirmation is owed. **Pass.**
+
+No finding was invented and none was withdrawn. **Would she have posted it: yes.**
+
+### What did not change
+
+The semantic verdict is **approve and merge**, and mechanically it is still **`COMMENT`**,
+because the author is `cixzhang` and GitHub rejects a self-approval. Every slot verdict, the
+`GOAL: partly met` call, all three dispositions, `AUTHOR CAN PROCEED: yes`, `JUDGEMENT NEEDED:
+none`, and every measurement are unchanged. This round changed how the finding is *said*, not
+what the review *concluded*.
