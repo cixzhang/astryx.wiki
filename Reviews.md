@@ -62,7 +62,7 @@ a debt register.
 | [#5509](Review-5509) fix(theme-stone): secondary text contrast | jiunshinn | approve | full 26m · loop 1.4.0 | open |
 | [#5511](Review-5511) fix(core): ignore modifier-only key presses | jiunshinn | request-changes (drafted) | full 19m · loop 1.4.0 | open |
 | [#5538](Review-5538) fix(TransferList): clear three audit BLOCKs | ernestt | approve | loop 1.1.0 | open |
-| [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes | loop 1.0.0 | open |
+| [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes (Round 2 drafted; no public PR action) | full 10m · loop 1.6.0 · audit 1.13 · 2 critic gates | open; exact head `776e744` |
 | [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
 | [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | withheld (round 3; implementation clean) | full 15m · loop 1.5.0 · 3 rounds | open; mergeable; maintainer decision pending |
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
