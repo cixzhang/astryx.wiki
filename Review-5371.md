@@ -1,8 +1,8 @@
 # Review 5371 — ci: publish PR previews as real GitHub deployments
 
 **PR:** [#5371](https://github.com/facebook/astryx/pull/5371) · author `cixzhang`
-**Verdict:** **request changes** (engineering) — posted as nothing; this run was read-only.
-GitHub accepts neither an approval nor a change-request from a PR's own author, so the mechanical verdict would be `comment`.
+**Verdict:** **request changes** (engineering) — [posted as a comment](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5043574438).
+GitHub accepts neither an approval nor a change-request from a PR's own author, so the mechanical verdict is `comment`.
 
 ### HEAD REVIEWED
 `aebf786abec11aa9b892ec6d1817d82a3513ab34`
@@ -288,4 +288,4 @@ Remote CI wait: **0m** — CI was already complete and green on this exact head 
 
 ## What changed before posting
 
-Not posted. The task was read-only on GitHub: no review, no comment, no approval, no merge, no branch push. The text above is the exact draft.
+Posted as drafted in [review 5043574438](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5043574438). No judgment or wording changed after the clean gate.

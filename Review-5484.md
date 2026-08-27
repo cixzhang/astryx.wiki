@@ -323,3 +323,8 @@ Re-measures: 1 (the full A+B sweep, re-run after both instrument faults were fix
 ### WHAT I COULD NOT VERIFY
 - Anything outside Chromium 149. WebKit and Firefox are killed on launch by this Mac's managed policy, so the start-alignment of an over-large grid item is verified in one engine only. It is the engine CI's visual gate uses.
 - Whether CI's visual gate would have caught the hairline change had it possessed a baseline. It reports all 110 frames as *added*, so the question is unanswerable from this head.
+
+
+## Round 3 delivery
+
+Approved at exact head `9a197cc6608198a2c0c747f64033150e51247c76` in [review 5043364490](https://github.com/facebook/astryx/pull/5484#pullrequestreview-5043364490). The `needs:design-review` label and pending `visual-acceptance` gate remain; no merge or auto-merge was performed.

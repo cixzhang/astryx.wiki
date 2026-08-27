@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**139 PRs · 104 reviews posted, 38 drafted**
+**139 PRs · 106 reviews posted, 36 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,8 +23,8 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5371](Review-5371) ci: publish PR previews as real GitHub deployments | cixzhang | request changes — engineering; mechanically `comment` (GitHub takes no self-review verdict); drafted, nothing posted | full 22m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, MERGEABLE; exact head `aebf786`; CI green; author can proceed — 2 blockers |
-| [#5094](Review-5094) docs: replace em dashes, en dash, and ellipsis in doc prose | josephfarina | request changes — main has overtaken it; 17 of 19 lines already landed | full 21m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, CONFLICTING; `test` red; [record](Review-5094); exact head `e27a123`; author can proceed; drafted, not posted |
+| [#5371](Review-5371) ci: publish PR previews as real GitHub deployments | cixzhang | [commented](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5043574438) — engineering verdict request changes; self-review cannot set it mechanically | full 22m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, MERGEABLE; exact head `aebf786`; CI green; author can proceed — 2 blockers |
+| [#5094](Review-5094) docs: replace em dashes, en dash, and ellipsis in doc prose | josephfarina | [changes requested](https://github.com/facebook/astryx/pull/5094#pullrequestreview-5043367845) — main overtook it; 17 of 19 lines already landed | full 19m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, CONFLICTING; `test` red; exact head `e27a123`; author can proceed |
 | [#5604](https://github.com/facebook/astryx/pull/5604) fix(ci): defer broad trusted visual acceptance | cixzhang | APPROVE — judgment only, no public action | full 13m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; [record](Review-5604); exact head `cc907ca`; author can proceed |
 | [#5601](https://github.com/facebook/astryx/pull/5601) | Carousel edge focus (Night Watch audit) | request changes x4 then approve; ruled mid-run | [Review-5601](Review-5601) |
 | [#5199](Review-5199) OverflowList: report the collapsed set with onOverflowChange | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5199#issuecomment-5437709737)) | 8 gates · final full 27m · loop 1.5.0 · audit 1.13 · 2 critic passes | merged as [`7e6b73b`](https://github.com/facebook/astryx/commit/7e6b73b48700105b5ea992d417507fd5c9e4de2f) |
@@ -74,7 +74,7 @@ a debt register.
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
 | [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
 | [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | APPROVE proposed (read-only re-review; no public PR action) | Round 4 full 12m · loop 1.6.0 · audit 1.13 · 2 critic gates | open; exact head `cb18d4b`; all prior findings fixed; CI green except review/visual acceptance gates |
-| [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | APPROVE proposed (Round 3 delta re-review, read-only; no public PR action) | Round 3 full 26m · loop 1.6.0 · audit 1.13 · 2 critic gates · 3 rounds | open; exact head `9a197cc6`; prior approve auto-dismissed by the main merge; `visual-acceptance` PENDING and `needs:design-review` still gate the merge |
+| [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | [approved](https://github.com/facebook/astryx/pull/5484#pullrequestreview-5043364490) (Round 3 delta re-review) | Round 3 full 26m · loop 1.6.0 · audit 1.13 · 2 critic gates · 3 rounds | open; exact head `9a197cc6`; `visual-acceptance` PENDING and `needs:design-review` still gate the merge; no auto-merge |
 | [#5494](Review-5494) fix(Toast): viewport landmark only while populated | freddymeta | approve | current loop | open |
 | [#5495](Review-5495) feat(Stepper): reflect segment on connector target | freddymeta | approve once undrafted | current loop | draft |
 | [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (Round 3 proposed; browser regression missing) | full 30m · loop 1.6.0 · audit 1.13 · 4 critic gates | open; exact head `6868c2e`; runtime fixed |

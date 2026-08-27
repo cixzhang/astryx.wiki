@@ -1,6 +1,6 @@
 # Review 5094 — docs: replace em dashes, en dash, and ellipsis in doc prose
 
-[PR #5094](https://github.com/facebook/astryx/pull/5094) · author `josephfarina` · exact head [`e27a123`](https://github.com/facebook/astryx/commit/e27a1235a40a27e1452a61e898c6acd6e136335e) · reviewed 2026-08-27 · loop 1.6.0 · audit rubric 1.13 · **request changes** — drafted, not posted
+[PR #5094](https://github.com/facebook/astryx/pull/5094) · author `josephfarina` · exact head [`e27a123`](https://github.com/facebook/astryx/commit/e27a1235a40a27e1452a61e898c6acd6e136335e) · reviewed 2026-08-27 · loop 1.6.0 · audit rubric 1.13 · **request changes** — [posted](https://github.com/facebook/astryx/pull/5094#pullrequestreview-5043367845)
 
 ### PR
 #5094 docs: replace em dashes, en dash, and ellipsis in doc prose by josephfarina (Joey)  (bucket: internal)
@@ -326,8 +326,4 @@ nobody ran.
 
 ## What changed before posting
 
-Not posted. This was a read-only review run: nothing was posted, approved, or
-merged on `facebook/astryx`, and no code branch was pushed. The `REVIEW` block
-above is the draft as it stands after the round-2 critic pass. If it is posted
-later, whatever the maintainer changes before it goes out gets recorded here —
-that gap is the only honest record of where the loop's taste is still wrong.
+Posted as drafted in [review 5043367845](https://github.com/facebook/astryx/pull/5094#pullrequestreview-5043367845). No judgment or wording changed after the clean gate.
