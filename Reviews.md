@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**131 PRs · 99 reviews posted, 34 drafted**
+**131 PRs · 99 reviews posted, 35 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -31,7 +31,7 @@ a debt register.
 | [#5565](Review-5565) fix(ci): stop shipping template-assets into every PR preview | cixzhang | COMMENT — semantic approve (drafted, no public action) | full 21m · loop 1.5.0 · 3 critic passes · 2 rounds | open |
 | [#5548](Review-5548) fix(docsite): stabilize PPR loading states | imdreamrunner | request-changes at `6bfd9a8` (Round 3 drafted; no public action) | Round 3 delta · loop 1.5.0 · 1 critic pass | open; AUTHOR CAN PROCEED: yes — two confirmed blockers |
 | [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |
-| [#5558](Review-5558) fix(Badge): a long label no longer escapes its container | freddymeta | request-changes (drafted, no public action) | full 34m · loop 1.5.0 · 2 critic passes | open |
+| [#5558](Review-5558) fix(Badge): a long label no longer escapes its container | freddymeta | approve (Round 2 drafted, no public action; Round 1 was request-changes) | 2 rounds · latest full 57m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; review-required pending |
 | [#5553](Review-5553) feat(hooks): useScrollableTabStop | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 40m · loop 1.4.1 · 2 critic passes | open |
 | [#5547](Review-5547) fix(Toast): the card's shadow is no longer clipped away | freddymeta | request-changes (Round 2 corrected; drafted; no public action) | Round 2 full 26m · loop 1.5.0 · audit 1.13 · 3 critic passes | open; AUTHOR CAN PROCEED: yes — one confirmed blocker |
 | [#5570](Review-5570) Storybook: add the missing Probe Theme all-axes page | cixzhang | approve with three nits ([posted](https://github.com/facebook/astryx/pull/5570#pullrequestreview-5035548557)) | full 35m · loop 1.4.1 · 2 critic passes · 1 fix round | merged |

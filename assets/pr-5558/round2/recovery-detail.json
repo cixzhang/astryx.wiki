@@ -1,0 +1,50 @@
+[
+  {
+    "case": "string",
+    "text": "Awaiting security review",
+    "title": "Awaiting security review",
+    "rootTabIndex": -1,
+    "role": null,
+    "clipped": true,
+    "rootWidth": 92,
+    "labelClientWidth": 76,
+    "labelScrollWidth": 140,
+    "labelVisibleWidth": 76
+  },
+  {
+    "case": "number",
+    "text": "1234567890123456",
+    "title": "1234567890123456",
+    "rootTabIndex": -1,
+    "role": null,
+    "clipped": true,
+    "rootWidth": 78,
+    "labelClientWidth": 62,
+    "labelScrollWidth": 119,
+    "labelVisibleWidth": 62
+  },
+  {
+    "case": "rich",
+    "text": "Awaiting security review",
+    "title": null,
+    "rootTabIndex": -1,
+    "role": null,
+    "clipped": true,
+    "rootWidth": 92,
+    "labelClientWidth": 76,
+    "labelScrollWidth": 143,
+    "labelVisibleWidth": 76
+  },
+  {
+    "case": "short",
+    "text": "Active",
+    "title": "Active",
+    "rootTabIndex": -1,
+    "role": null,
+    "clipped": false,
+    "rootWidth": 51.984375,
+    "labelClientWidth": 36,
+    "labelScrollWidth": 36,
+    "labelVisibleWidth": 35.984375
+  }
+]

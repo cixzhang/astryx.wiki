@@ -219,3 +219,186 @@ CRITIQUE 2 (R1-R15): passes R1/R1g collaborator handling, R1e prior-review recon
 ### WHAT CHANGED BEFORE POSTING
 
 Nothing was posted to the PR. The proposed public text is archived exactly as drafted; no GitHub review, comment, approval, request-changes action, merge, or contributor-branch push was made.
+
+---
+
+## Round 2 — re-review at current head `e116dacfb4f381e7985f6b8b83baad5a851c9d63`
+
+### PR
+[#5558](https://github.com/facebook/astryx/pull/5558) fix(Badge): a long label no longer escapes its container by freddymeta  (bucket: collaborator — write access, treated as internal)
+
+### HEAD REVIEWED
+`e116dacfb4f381e7985f6b8b83baad5a851c9d63` — exact current head requested.
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: Re-review after standing request-changes; behavior is visible and the request concerns recovery paths across SSR, hover, touch, keyboard, string/number labels, and rich labels.
+
+### PRIOR REVIEW RECONCILIATION
+Ruby requested a recoverable full label after truncation, ideally tooltip on hover/focus with touch alternative, and said native `title` was the minimum fallback. Cindy then narrowed our standing ask to a server-safe fallback for string/number labels, leaving richer only-when-truncated tooltip work for its own PR if measurement is needed.
+
+Round 2 satisfies the narrowed ask: string and number labels now render `title` on the server and after hydration. It deliberately does not solve the broader focus/touch/rich-label tooltip; that remaining work is tracked publicly in [#5585](https://github.com/facebook/astryx/issues/5585).
+
+### PROBLEM
+WHY 1: The first reviewed head fixed Badge overflow by clipping over-wide labels, but clipped status text needed some path back to the full value.
+WHY 2: Without recovery, a sighted user scanning dense UI could see only an ellipsis and lose the status/category meaning.
+WHY 3: Badge exists to make compact statuses scannable; truncation is acceptable only if the full status is still recoverable for the supported path.
+USER-FACING PROBLEM: A person seeing a truncated string/number Badge label needed a server-safe way to recover the full label without turning Badge into a client component.
+PROBLEM SEVERITY: harmful friction — the status remains visible in part, but the hidden tail can carry the distinguishing information.
+
+VERDICT: clear
+
+### SOLUTION
+Badge derives a plain text fallback only when `label` is a non-empty string or a number. That value is written to the root `title`, so server-rendered markup and hydrated markup carry the same browser-native hover fallback. Rich ReactNode labels are not flattened, because doing so would guess at what nested markup or icons mean.
+
+SOLUTION (1 decision · ~21 runtime lines of +74/-10 since reviewed head)
+1. Add a `labelTitle` branch for string/number labels and set it on the Badge root; document and test the remaining richer tooltip gap via [#5585](https://github.com/facebook/astryx/issues/5585).
+
+BURDEN: low — pure render-time derivation, no hook, state, Effect, listener, observer, measurement, public API, or client boundary.
+BURDEN MATCH: proportionate — it is the minimum server-safe fallback the standing review asked for.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: Badge owns the fallback for its own clipped label.
+TIER 1: none.
+TIER 2: status/category display; no shared primitive or behavior owner changed.
+SEAMS: SSR, hydration, string labels, number labels, rich labels, pointer hover, keyboard, touch.
+BEHAVIOR UNIT: inline pure derivation — no independent behavior unit needed.
+
+| seam | driven result |
+|---|---|
+| SSR/hydration | one-off Vitest rendered and hydrated string, number, and rich labels with no hydration warning; string/number SSR contained `title`, rich did not |
+| string label | clipped in Chromium and root `title="Awaiting security review"` |
+| number label | clipped in Chromium and root `title="1234567890123456"` |
+| rich label | clipped in Chromium and root `title=null`; this is deliberate and tracked in [#5585](https://github.com/facebook/astryx/issues/5585) |
+| pointer hover | the hovered clipped string badge has the full text in the DOM `title`; no custom tooltip is introduced |
+| keyboard | Badge remains unfocusable (`tabIndex=-1`); no keyboard recovery path in this PR |
+| touch | coarse-pointer tap does not show any touch-visible recovery UI in this PR |
+
+VERDICT: note — the minimum fallback works; the remaining full tooltip behavior is explicitly separate.
+
+### IMPACT
+String/number Badge labels that are clipped now have a browser-native hover fallback without changing server renderability. Keyboard, touch, and rich-node labels still cannot recover the full clipped label from this PR alone; the author opened [#5585](https://github.com/facebook/astryx/issues/5585) for that client-component/focusable-tooltip tradeoff.
+
+VERDICT: note — accepted follow-up, because the previous Cindy-scoped ask was the server-safe string/number fallback.
+
+### API
+No public prop, export, default, or accepted value changes. `BadgeProps.label` remains `ReactNode`; native `title` remains omitted from `BaseProps`, so this is component-owned fallback behavior rather than new caller API.
+
+VERDICT: clear
+
+### THEMING
+No theme target, token, CSS variable, or component override contract changed in the round-two delta. The new `title` attribute is not theme surface.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes, string/number labels now expose a native `title`; this is additive fallback behavior. Rich labels, keyboard, and touch remain as before this round.
+API: no existing typed call site stops compiling or changes required props.
+VISUAL: no pixel change in the round-two code delta; current-head frames match the clipped visual state from round 1.
+THEME: no theme target/token/override change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added/changed/moved Effects.
+RENDER: one `typeof` branch and optional string conversion; no state or render-loop work.
+LISTENERS/OBSERVERS: none.
+LAYOUT: no measurement or layout reads.
+BUNDLE: no dependency or import added.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: The acceptance behavior is visible/clipped text plus recovery affordance state; the exact head also changed docs/story prose after a visual bug review.
+
+Actual PR story at current head:
+
+| Current `LongLabels` story |
+|---|
+| ![Current Badge LongLabels story](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5558/round2/long-labels-story-current.png) |
+
+Review harness matrix for string, number, rich, and short labels:
+
+| Desktop recovery matrix | Keyboard after Tab | Touch after tap |
+|---|---|---|
+| ![Desktop recovery matrix](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5558/round2/recovery-matrix-desktop.png) | ![Keyboard after Tab](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5558/round2/keyboard-after-tab.png) | ![Touch after tap](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5558/round2/touch-after-tap.png) |
+
+Sensor summary: [assets/pr-5558/round2/sensor-summary.md](assets/pr-5558/round2/sensor-summary.md). Detailed matrix: [assets/pr-5558/round2/recovery-detail.json](assets/pr-5558/round2/recovery-detail.json).
+
+VERDICT: clear — the current-head visual state is stable; the no-keyboard/no-touch/no-rich recovery is a known follow-up, not a hidden visual regression.
+
+### A11Y & I18N
+`pr-a11y` and `pr-rtl` ran green on exact head. The new production fallback adds no localized string. Browser-driven checks: string/number clipped labels have `title`; rich clipped labels do not; all badges remain non-focusable; coarse-pointer tap does not reveal a recovery UI. That matches the intended split between this PR and [#5585](https://github.com/facebook/astryx/issues/5585).
+
+VERDICT: note — keyboard/touch/rich recovery remains absent and tracked.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | note — minimum fallback only |
+| IMPACT | note — broader recovery tracked in [#5585](https://github.com/facebook/astryx/issues/5585) |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | note — keyboard/touch/rich recovery remains absent and tracked |
+
+GOAL: met — the standing Cindy-scoped ask was a server-safe full-label fallback for string/number labels; SSR/hydration and Chromium both prove that path.
+DISPOSITION: focus/touch/rich-label recovery → follow-up [#5585](https://github.com/facebook/astryx/issues/5585); acceptable intermediate because the current PR keeps Badge server-renderable and solves the minimum fallback requested after round 1.
+ADVICE: omitted — the follow-up issue already names the client tooltip/focus/touch tradeoff.
+AUTHOR CAN PROCEED: yes — no open blocker remains for this scoped PR; posting approval would clear the standing review-required state once GitHub records it.
+WORST OUTCOME: “Keyboard, touch, and rich-node labels still cannot recover the full clipped label from this PR alone” → approve with tracked follow-up, not request-changes, because that gap is explicitly out of this narrowed server-safe fallback round.
+
+JUDGEMENT NEEDED: none — defect fix against existing Badge behavior; no public API/design decision remains in this PR.
+
+approve
+
+### REVIEW
+
+> Thanks, this covers the server-safe string/number fallback I asked for. I’d take this and leave focus/touch/rich-label recovery to [#5585](https://github.com/facebook/astryx/issues/5585).
+>
+> [Reviewed by Robohands]
+
+Public review length: 21 words including attribution.
+
+### INLINE
+None.
+
+### EVIDENCE I DID NOT SPEND
+- The new source/test comments are heavier than usual, but I did not spend public review words there because the prior hold is addressed and the comments explain a deliberate SSR tradeoff.
+- `title` is set even when a string label fits; the author records that in [#5585](https://github.com/facebook/astryx/issues/5585), and it is not user-breaking.
+- The author cites BaseTable; the actual title precedent is BaseTable header content at `BaseTable.tsx:461-464` and `Table.test.tsx:1203-1205`.
+
+### TIME
+TIME  total 57m
+  setup      17m  worktree + fast install + build package + Storybook dev; warm main reused conceptually, but no before rebuild was needed for round-two delta
+  reading    18m  kit, critic, main rubrics, public wiki pages, PR/GitHub history, prior Review-5558 history
+  measuring  14m  focused tests, SSR/hydration test, Chromium recovery matrix, touch/keyboard probes, screenshots
+  writing     8m  presentation + critic self-grade + wiki update
+  waste       7m  first `pnpm -F @astryxdesign/core test -- Badge.test.tsx` invocation expanded into broad workspace CLI tests; reran with direct Vitest filter
+
+### WHAT I COULD NOT VERIFY
+- Native browser tooltip pixels themselves are not capturable in headless Chromium; I verified the DOM `title` fallback and user paths around it.
+- Safari/WebKit behavior; this review's Playwright harness supports Chromium only.
+
+### TESTS AND CHECKS
+- `vitest run packages/core/src/Badge/Badge.test.tsx`: 12 passed.
+- One-off SSR/hydration Vitest: string, number, and rich labels, 3 passed.
+- `git diff --check` on changed files: passed.
+- `check:changesets`: passed.
+- Exact-head CI from GitHub: `check-scope`, `lint`, `docsite-test`, `check-components`, `test`, `build-storybook`, `build-sandbox`, `theme-layers`, `pr-a11y`, `pr-visual`, `pr-rtl`, `build`, CLA, and Vercel all green; `review-required` pending only because code review is outstanding.
+
+### WHAT CHANGED BEFORE POSTING
+Nothing was posted to the PR. The proposed public text is archived exactly as drafted; no GitHub review, comment, approval, request-changes action, merge, reaction, metadata edit, or contributor-branch push was made.
+
