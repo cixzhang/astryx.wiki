@@ -200,4 +200,4 @@ TIME  total 22m
 
 ## What changed before posting
 
-Not posted — this was a read-only review. Gate 1 lacked the prior-review checkpoint and exposed an unreproducible public measurement; gate 2 used the wrong section order; gate 3 passed. No maintainer edits.
+Posted as drafted: [request changes](https://github.com/facebook/astryx/pull/4284#pullrequestreview-5043757901). Gate 1 lacked the prior-review checkpoint and exposed an unreproducible public measurement; gate 2 used the wrong section order; gate 3 passed. No maintainer edits.
