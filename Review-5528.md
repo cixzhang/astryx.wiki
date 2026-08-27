@@ -202,6 +202,6 @@ Manual exact-head frames are required before a later approval: the acceptance cl
 - Focused ESLint: reproduces the redundant conversion; exact-head strict CI treats it as the sole lint error.
 - Exact-head CI read: build, build-storybook, test, pr-a11y, pr-rtl, and Stable visual regression pass.
 - Two critic passes; gate files are session-local under `review-artifacts/pr-5528/`.
-- Wall time: setup/rules 2m; install/build/server 1m; browser/a11y 0m; focused tests 1m; code/history 2m; critique+wiki 2m; CI wait 0m.
+- Wall time: setup/rules 2m; install/build/server 1m; browser/a11y 0m; focused tests 1m; code/history 2m; critique+wiki 12m (including 10m stale-lock wait); CI wait 0m.
 
 No public PR action was taken.
