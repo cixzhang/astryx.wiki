@@ -1,0 +1,91 @@
+{
+  "label": "column-override",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-3935-20260827-1201",
+    "expectedSha": "f4408f06200d3e447011548f6d7f3f5e47647ce6",
+    "observedSha": "f4408f06200d3e447011548f6d7f3f5e47647ce6"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 600,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "position": "sticky",
+      "insetBlockStart": "8px",
+      "alignSelf": "stretch",
+      "stuck": true,
+      "widthMatches": true,
+      "focusInside": true
+    },
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "review-pr3935--column-override",
+    "storyObserved": "review-pr3935--column-override",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(196, 221, 251)",
+    "surfaceLuminance": 0.8543176470588234,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 600,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 25,
+      "y": 33,
+      "width": 302,
+      "height": 50,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "position": "sticky",
+      "insetBlockStart": "8px",
+      "alignSelf": "stretch",
+      "stuck": true,
+      "widthMatches": true,
+      "focusInside": true
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-3935/shots/column-override.png",
+    "bytes": 12850
+  }
+}

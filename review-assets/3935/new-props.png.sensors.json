@@ -1,0 +1,93 @@
+{
+  "label": "new-props",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-3935-20260827-1201",
+    "expectedSha": "f4408f06200d3e447011548f6d7f3f5e47647ce6",
+    "observedSha": "f4408f06200d3e447011548f6d7f3f5e47647ce6"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 600,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "position": "sticky",
+      "insetBlockStart": "32px",
+      "alignSelf": "flex-start",
+      "stuck": true,
+      "focusInside": true,
+      "scrollTop": 180,
+      "fontSize": "16px"
+    },
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "review-pr3935--new-props",
+    "storyObserved": "review-pr3935--new-props",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 600,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 725,
+      "y": 49,
+      "width": 150,
+      "height": 106,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "position": "sticky",
+      "insetBlockStart": "32px",
+      "alignSelf": "flex-start",
+      "stuck": true,
+      "focusInside": true,
+      "scrollTop": 180,
+      "fontSize": "16px"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-3935/shots/new-props.png",
+    "bytes": 17230
+  }
+}

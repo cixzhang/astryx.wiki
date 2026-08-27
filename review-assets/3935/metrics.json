@@ -1,0 +1,80 @@
+{
+  "legacy": {
+    "pane": {
+      "x": 16,
+      "y": 16,
+      "width": 868,
+      "height": 280
+    },
+    "sticky": {
+      "x": 725,
+      "y": 49,
+      "width": 150,
+      "height": 106
+    },
+    "deltaTop": 33,
+    "scrollTop": 180,
+    "scrollHeight": 776,
+    "clientHeight": 278,
+    "position": "sticky",
+    "insetBlockStart": "32px",
+    "alignSelf": "flex-start",
+    "direction": "ltr",
+    "activeText": "Focusable action"
+  },
+  "newProps": {
+    "pane": {
+      "x": 16,
+      "y": 16,
+      "width": 868,
+      "height": 280
+    },
+    "sticky": {
+      "x": 725,
+      "y": 49,
+      "width": 150,
+      "height": 106
+    },
+    "deltaTop": 33,
+    "scrollTop": 180,
+    "scrollHeight": 776,
+    "clientHeight": 278,
+    "position": "sticky",
+    "insetBlockStart": "32px",
+    "alignSelf": "flex-start",
+    "direction": "ltr",
+    "activeText": "Focusable action"
+  },
+  "zoom200": {
+    "pane": {
+      "x": 16,
+      "y": 16,
+      "width": 868,
+      "height": 280
+    },
+    "sticky": {
+      "x": 725,
+      "y": 49,
+      "width": 150,
+      "height": 274
+    },
+    "deltaTop": 33,
+    "scrollTop": 180,
+    "scrollHeight": 776,
+    "clientHeight": 278,
+    "position": "sticky",
+    "insetBlockStart": "32px",
+    "alignSelf": "flex-start",
+    "direction": "ltr",
+    "activeText": "Focusable action"
+  },
+  "matrix": {
+    "columnBaselineWidth": 302,
+    "columnStickyWidth": 173.98,
+    "columnWidthLoss": 128.02,
+    "rtlStickyX": 467,
+    "rtlStickyWidth": 150,
+    "documentDirection": "ltr",
+    "nestedRtlDirection": "rtl"
+  }
+}
