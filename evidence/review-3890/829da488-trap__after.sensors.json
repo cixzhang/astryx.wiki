@@ -1,0 +1,78 @@
+{
+  "label": "default hasButton — after collapse (no way back)",
+  "identity": "story",
+  "build": {
+    "root": "<review-worktree>",
+    "expectedSha": "829da488ae4f62a0cc2aff62c4cd9dd9fbcd55f1",
+    "observedSha": "829da488ae4f62a0cc2aff62c4cd9dd9fbcd55f1"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1000,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "navWidth": 0,
+      "inert": true,
+      "togglesTotal": 1,
+      "togglesReachable": 0
+    }
+  },
+  "observed": {
+    "storyExpected": "scratch-sidenav3890--built-in-button",
+    "storyObserved": "scratch-sidenav3890--built-in-button",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1000,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 1000,
+      "height": 432,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "navWidth": 0,
+      "inert": true,
+      "togglesTotal": 1,
+      "togglesReachable": 0
+    }
+  },
+  "image": {
+    "path": "<review-worktree>/shots/trap__after.png",
+    "bytes": 3865
+  }
+}
