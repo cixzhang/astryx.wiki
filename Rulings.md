@@ -44,18 +44,6 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 
 ## Open
 
-**16. Should Astryx adopt fixed `mobile/tablet/desktop/wide` viewport tiers in `defineTheme` now? — OPEN 2026-08-27**
-
-Blocks [#5543](https://github.com/facebook/astryx/pull/5543). The author is blocked on this decision, not on code fixes; every prior correctness and cleanup finding is fixed at `35bb83e0`. Full evidence: [Review 5543](Review-5543).
-
-- **a. No for now — recommended.** Keep responsive layout local or container-owned and wait for a concrete global-width theme adopter. The need remains asserted, no shipped theme uses tiers, and AppShell already has a different breakpoint vocabulary.
-- **b. Yes, accept the subsystem.** Adopt global viewport semantics, freeze the public tier vocabulary, and accept the measured built-theme metadata cost. The implementation is clean: 922 focused tests, core build, exact-head Storybook, and CI pass.
-
-Existing tier-less themes do not visually change. Opted-in themes vary existing tokens and component overrides by viewport width, not container width. Built themes carry the previously measured +141 gzip bytes of metadata.
-
-*Asked in the 2026-08-27 review-blocker thread. No public PR review or merge action until answered.*
-
----
 
 *Every blocked PR below re-checked against GitHub 2026-08-24 05:00 UTC — all
 still open, all still blocked for the reason stated.*
