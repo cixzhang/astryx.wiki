@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5563](Review-5563) fix(core): forward pass-through props on ten BaseProps components | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 59m · loop 1.5.0 · 1 critic pass | open; pinned head superseded |
+| [#5563](Review-5563) fix(core): forward pass-through props on ten BaseProps components | cixzhang | COMMENT — semantic request-changes (drafted; PR merged before posting) | full 59m · loop 1.5.0 · 1 critic pass · current-main reconciliation | merged; follow-up [#5584](https://github.com/facebook/astryx/issues/5584) open |
 | [#5565](Review-5565) fix(ci): stop shipping template-assets into every PR preview | cixzhang | COMMENT — semantic approve (drafted, no public action) | full 21m · loop 1.5.0 · 3 critic passes · 2 rounds | open |
 | [#5548](Review-5548) fix(docsite): prerender the whole page — 0.23 CLS to 0 on component and theme pages | imdreamrunner | approve at `3acbde9` (drafted; no public action) | full 101m · loop 1.4.0 · 2 critic passes | open; head advanced |
 | [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |

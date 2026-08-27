@@ -1,0 +1,98 @@
+
+ RUN  v4.1.10 <current-main-worktree>
+
+Built pseudo.json — 341 keys
+Built pseudo.json — 341 keys
+ ❯  ui  packages/core/src/TreeList/TreeList.consumer-cancel.repro.test.tsx (1 test | 1 failed) 132ms
+   × lets a consumer prevent built-in TreeList keyboard navigation 130ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   ui  packages/core/src/TreeList/TreeList.consumer-cancel.repro.test.tsx > lets a consumer prevent built-in TreeList keyboard navigation
+Error: expect(element).toHaveFocus()
+
+Expected element with focus:
+  <li
+  aria-level="1"
+  aria-posinset="1"
+  aria-setsize="2"
+  class="focusOutline__focusOutlineStyles.publishFocusVisibleVars x17wzz1v xqih627 xgzxwq1 xqchwus TreeListItem__styles.wrapper x3ct3a4 x1ghz6dp x1717udv x1n2onr6 xh8yej3 x1a2a7pz"
+  data-tree-id="one"
+  data-tree-level="1"
+  role="treeitem"
+  tabindex="-1"
+>
+  <div
+    class="TreeListItem__styles.treeBranches x12gdq22"
+  />
+  <div
+    class="TreeListItem__styles.rowWrapper x1n2onr6 xwo4yc8"
+  >
+    <div
+      class="astryx-tree-list-item balanced TreeListItem__styles.contentWrapper xh6dtrn x78zum5 x6s0dn4 x1txdalj xf314gf xb3r6kr x1n2onr6 x9f619 x1yc453h x12vn87o TreeListItem__densityStyles.balanced xce4md1 xjm74w1 xw6l6zx"
+      data-density="balanced"
+      style="--_tree-indent: calc(0 * var(--tree-list-indent));"
+    >
+      <span
+        class="TreeListItem__styles.content x78zum5 xdt5ytf x98rzlu xeuugli x1yc453h"
+      >
+        <span
+          class="astryx-tree-list-item-label TreeListItem__styles.label x1tgivj0"
+          id="_r_1_"
+        >
+          One
+        </span>
+      </span>
+    </div>
+  </div>
+</li>
+Received element with focus:
+  <li
+  aria-level="1"
+  aria-posinset="2"
+  aria-setsize="2"
+  class="focusOutline__focusOutlineStyles.publishFocusVisibleVars x17wzz1v xqih627 xgzxwq1 xqchwus TreeListItem__styles.wrapper x3ct3a4 x1ghz6dp x1717udv x1n2onr6 xh8yej3 x1a2a7pz"
+  data-tree-id="two"
+  data-tree-level="1"
+  role="treeitem"
+  tabindex="0"
+>
+  <div
+    class="TreeListItem__styles.treeBranches x12gdq22"
+  />
+  <div
+    class="TreeListItem__styles.rowWrapper x1n2onr6 xwo4yc8"
+  >
+    <div
+      class="astryx-tree-list-item balanced TreeListItem__styles.contentWrapper xh6dtrn x78zum5 x6s0dn4 x1txdalj xf314gf xb3r6kr x1n2onr6 x9f619 x1yc453h x12vn87o TreeListItem__densityStyles.balanced xce4md1 xjm74w1 xw6l6zx"
+      data-density="balanced"
+      style="--_tree-indent: calc(0 * var(--tree-list-indent));"
+    >
+      <span
+        class="TreeListItem__styles.content x78zum5 xdt5ytf x98rzlu xeuugli x1yc453h"
+      >
+        <span
+          class="astryx-tree-list-item-label TreeListItem__styles.label x1tgivj0"
+          id="_r_3_"
+        >
+          Two
+        </span>
+      </span>
+    </div>
+  </div>
+</li>
+ ❯ packages/core/src/TreeList/TreeList.consumer-cancel.repro.test.tsx:22:20
+     20|   fireEvent.keyDown(items[0], {key: 'ArrowDown'});
+     21|
+     22|   expect(items[0]).toHaveFocus();
+       |                    ^
+     23|   expect(items[0]).toHaveAttribute('tabindex', '0');
+     24|   expect(items[1]).toHaveAttribute('tabindex', '-1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:32:09
+   Duration  3.48s (transform 949ms, setup 479ms, import 1.07s, tests 132ms, environment 906ms)

@@ -242,3 +242,19 @@ CRITIQUE 1 RESULT AFTER REWRITE: passes R1/R1i, R2 (71 words), R3/R4/R5, R12 att
 ## What changed before posting
 
 Nothing was posted to the PR. The proposed public COMMENT text is archived exactly as drafted; no GitHub review, comment, approval, request-changes action, merge, label change, or contributor-branch push was made.
+
+## Merged-head reconciliation — 2026-08-26
+
+### Current-main result
+
+**The finding persists.** [#5563](https://github.com/facebook/astryx/pull/5563) merged at head `84f3a176516b0ee34daeb3acb969f997a0fe67ba` as [`d1807b87`](https://github.com/facebook/astryx/commit/d1807b87c8c63b55dcc52be25e2532a88e5da038), after narrowing to seven components and dropping TreeList. Current `origin/main` at [`cddf57e5`](https://github.com/facebook/astryx/commit/cddf57e5d474281150bef92f1167228ab0a6e4a5) therefore retains [#5493](https://github.com/facebook/astryx/pull/5493)'s split: `...restProps` puts the consumer handler on the outer `<div>`, while the inner `ul[role="tree"]` runs `handleKeyDown` first ([source](https://github.com/facebook/astryx/blob/cddf57e5d474281150bef92f1167228ab0a6e4a5/packages/core/src/TreeList/TreeList.tsx#L333-L355)).
+
+A focused acceptance test was run against that exact current-main commit. It failed **1/1**: after `onKeyDown={event => event.preventDefault()}` and ArrowDown, focus landed on `Two` with `tabindex="0"`; `One` became `tabindex="-1"` ([log](assets/pr-5563/current-main-cancellation-repro.log)). A builder reserving ArrowDown therefore still cannot stop the user's focus from moving.
+
+### Duplicate search and disposition
+
+GitHub issue search found no issue matching TreeList consumer `onKeyDown`, `preventDefault`, or late focus movement. [#5476](https://github.com/facebook/astryx/issues/5476) is closed and tracks the original dropped-forwarding defect; [#3343](https://github.com/facebook/astryx/issues/3343) is the broader composite-navigation program and does not carry this handler-contract reproduction or acceptance test.
+
+Filed [#5584](https://github.com/facebook/astryx/issues/5584), **“TreeList consumer onKeyDown cannot cancel built-in navigation,”** with the current-main anchor, exact failing test, builder/user impact, and acceptance criteria. It now owns the live fix. The earlier statement that no public action followed this record is superseded by this reconciliation: no PR comment was posted because the PR had merged, but the persistent defect did not evaporate.
+
+AUTHOR CAN PROCEED: yes — [#5584](https://github.com/facebook/astryx/issues/5584) has the complete acceptance test.
