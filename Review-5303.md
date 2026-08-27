@@ -1,8 +1,8 @@
 # Review — PR #5303, `fix(i18n): harden date locale handling`
 
-LOOP VERSION: 1.4.0
-AUDIT RUBRIC: 1.12
-AUTHOR CAN PROCEED: no — one decision is a maintainer's
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+AUTHOR CAN PROCEED: yes — round 4 resolves the standing public-contract finding
 
 Author: nynexman4464 (internal, `.github/ENGOWNERS`) · branch `fix/date-locale-followup` · issue [#5074](https://github.com/facebook/astryx/issues/5074) · carries [#5296](https://github.com/facebook/astryx/pull/5296)
 
@@ -11,6 +11,7 @@ Author: nynexman4464 (internal, `.github/ENGOWNERS`) · branch `fix/date-locale-
 | 1 | `5c2d313e923` | 2026-08-25 | Changes requested — avoid the Gregorian default |
 | 2 | `1ab13812794` | 2026-08-26 | **Needs human** — one API decision; two conditional public variants drafted |
 | 3 | `1ab13812794` | 2026-08-27 | **Request changes** — Gregorian contract accepted; public options type still contradicts it |
+| 4 | `a3ab868f7fb` | 2026-08-27 | **Approve proposed** — explicit calendar is honored; component Gregorian contract is unchanged |
 
 > **Round 1 is reconstructed from GitHub, not from a contemporaneous record.** That
 > review was posted before this page existed; the quotes below are taken verbatim from
@@ -575,3 +576,195 @@ TIME  total 16m
 ## What changed before posting
 
 Not posted — read-only review. The clean-gate presentation is recorded as drafted.
+
+---
+
+## Round 4 — 2026-08-27 (R1e delta re-review)
+
+### PR
+#5303 fix(i18n): harden date locale handling by nynexman4464  (bucket: internal — `.github/ENGOWNERS`; collaborator permission `write`)
+
+### HEAD REVIEWED
+a3ab868f7fbcfe2dbfab109ae1437c8380477b7b
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: unresolved prior changes-requested, an existing public helper changes semantics, and the original PR spans the date/i18n surface. This round is delta-focused but reconciles all prior findings and every affected formatter family.
+
+### PROBLEM
+WHY 1: The prior head accepted `options.calendar` but silently replaced it with Gregorian output.
+WHY 2: A builder could make a valid, typed request and receive a different calendar with no error.
+WHY 3: A low-level formatting helper must preserve explicit caller intent while components keep their own documented Gregorian contract.
+
+USER-FACING PROBLEM: A builder explicitly requesting Buddhist display could compile successfully and still show Gregorian 2026 instead of 2569.
+PROBLEM SEVERITY: harmful friction — the task completed with silently wrong localized output.
+
+VERDICT: clear — current head honors the explicit option and documents the limited compatibility boundary.
+
+### SOLUTION
+The shared low-level formatter uses Gregorian when the caller leaves the calendar unspecified. If the caller explicitly chooses another calendar, that choice wins for display only. Astryx components continue supplying no calendar override, so their date model and visible output remain Gregorian.
+
+DELTA SOLUTION (1 decision · 3 runtime lines plus test/docs)
+1. Preserve an explicit `options.calendar`; otherwise default to `gregory`. [prior public-contract finding]
+
+BURDEN: low — no state, Effect, listener, dependency, export, or new type; one pure formatting branch with a focused output test.
+BURDEN MATCH: proportionate — the branch restores the already-published option contract without widening any component API.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: `plainDateFormat`, the public pure utility that already accepts `Intl.DateTimeFormatOptions`.
+TIER 1: `InternationalizationProvider` continues to supply locale; component formatters keep their own Gregorian option.
+TIER 2: none.
+SEAMS: direct utility caller versus Calendar, DateInput, DateRangeInput, DateTimeInput, Timestamp, PowerSearch, both chart formatter packages, and Schedule.
+BEHAVIOR UNIT: pure utility — one input/output branch covered directly.
+
+| seam | driven result |
+|---|---|
+| direct public helper with `calendar: 'buddhist'` | `2569 BE` |
+| locale extension without explicit calendar | Gregorian `2026` |
+| DateInput + Timestamp + Calendar under `th-TH` | all remain Gregorian `2026` in exact-head Chromium |
+| Schedule, PowerSearch, core charts, lab Chart | focused tests retain Gregorian output |
+
+The behavior lives at the only public seam that exposes raw formatter options; every component-owned formatter remains explicitly Gregorian.
+
+VERDICT: clear
+
+### IMPACT
+Builders using the explicit low-level escape hatch again receive the calendar they requested. Everyone using Astryx date components keeps the resolved contract from round 3: provider-localized language, numbering, and field order with Gregorian values across display, parsing, navigation, and adjacent surfaces.
+
+VERDICT: clear
+
+### API
+
+```ts
+plainDateFormat(date, {year: 'numeric', calendar: 'buddhist'}, 'en-US')
+// "2569 BE"
+```
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | `plainDateFormat(pd, options: Intl.DateTimeFormatOptions, locale: Locale = 'en')` now preserves explicit `options.calendar` and defaults omitted calendar to `gregory` (`packages/core/src/utils/plainDate.ts:322-330`) | yes — existing core utils export | existing `Intl.DateTimeFormatOptions` capability | docblock + changeset + RFC | ok |
+
+OSSIFICATION: no surface is added or narrowed. The existing full options type and pre-PR explicit-calendar behavior stay intact; only the omitted-calendar default changes. API Conventions §Principles says, “If a consumer passes a prop value, the component renders it”; current head now does.
+
+VERDICT: clear
+
+### THEMING
+No theme target, token, variable, style contract, or component styling changes in the delta.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes, intentionally and compatibly — relative to round 3, an explicit calendar request is honored again; omitted calendar remains Gregorian. All component paths stay unchanged from the reviewed head.
+API: no — the published signature is unchanged, and the current behavior preserves rather than rejects previously accepted input.
+VISUAL: direct helper output changes from `2026` to `2569 BE` only when a builder explicitly asks for Buddhist display; exact-head component output remains Gregorian. The controlled frame pair proves both halves.
+THEME: no — no theme surface is touched.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added, changed, moved, or removed.
+RENDER: no React path changes; one nullish option selection occurs per direct helper call.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or meaningful code-size change.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the delta intentionally changes visible text from the public helper while claiming every component surface remains unchanged.
+
+#### Explicit override changes; component contract does not
+
+| Prior reviewed semantics applied to current tree | Exact current head |
+|---|---|
+| ![Before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/evidence/review-5303/a3ab868f-before.png) | ![After](https://raw.githubusercontent.com/wiki/cixzhang/astryx/evidence/review-5303/a3ab868f-after.png) |
+
+SENSOR RECEIPT: both captures use current worktree SHA `a3ab868f7fbcfe2dbfab109ae1437c8380477b7b`, story `review-pr-5303-noon--french-and-thai-gregorian`, neutral/light/LTR, 1200×900@1, fine pointer/hover, no forced colors or reduced motion, semantic state `{sectionLabel: "th-TH date examples", fieldLabel: "Selected date", selectedDay: "22"}`, visible 552px-wide subject, loaded fonts, zero animations, and zero page/Storybook errors. Receipts match on every sensor. The BEFORE arm applies only the [previously reviewed helper semantics](https://raw.githubusercontent.com/wiki/cixzhang/astryx/evidence/review-5303/a3ab868f-before-arm.diff); the common [review story](https://raw.githubusercontent.com/wiki/cixzhang/astryx/evidence/review-5303/a3ab868f-harness.diff) is banked separately.
+
+The explicit helper line moves `2026` → `2569 BE`; DateInput, Timestamp, and Calendar stay on Thai-localized Gregorian 2026 in both frames.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+Exact-head `pr-a11y` and `pr-rtl` passed with no baseline change. The production call-site sweep found no Astryx component passing a non-Gregorian calendar: every built-in date surface stays Gregorian, while only the documented public helper escape hatch honors an explicit calendar. The browser frame confirms DateInput and Timestamp agree under `th-TH`; the focused suite also covers Calendar navigation, touch input, DateRangeInput, DateTimeInput, PowerSearch, charts, and Schedule.
+
+No focus, keyboard, direction, announcement, or translated-string path changes in the delta.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+R1e: cixzhang's round-3 review said, “`plainDateFormat` accepts `calendar` inside `Intl.DateTimeFormatOptions`, then silently overwrites it.” Current head resolves that exact finding by honoring explicit `calendar`, rather than narrowing the published type. Round 1's DateInput/Timestamp mismatch remains fixed, round 2's Gregorian component contract remains documented, and the changeset now records the compatibility exception.
+
+GOAL: met — exact-head tests return `2569 BE` for the explicit helper, Chromium keeps DateInput/Timestamp/Calendar on 2026, all 790 focused tests plus the lint-rule test pass, and all relevant remote checks are green.
+DISPOSITION: prior round-3 block resolved; all earlier findings remain resolved.
+ADVICE: omitted — no defect remains.
+AUTHOR CAN PROCEED: yes — no further change requested.
+WORST OUTCOME: none found → approve
+
+JUDGEMENT NEEDED: none — this preserves an existing public option while keeping the already-settled component contract.
+
+approve
+
+### PROPOSED EVENT
+`APPROVE`
+
+### REVIEW
+> Thanks — honoring an explicit calendar closes the public API edge, while every Astryx date surface stays Gregorian. This is good now.
+>
+> [Full review](https://github.com/cixzhang/astryx/wiki/Review-5303)
+>
+> [Reviewed by Robohands]
+
+### INLINE
+None.
+
+### EVIDENCE I DID NOT SPEND
+- The exact-head visual acceptance, stable visual regression, `pr-a11y`, `pr-rtl`, build, lint, test, sandbox, docsite, and dependency checks are green.
+- The author response is a single-parent commit; current main has not touched the PR's files since the round-3 review.
+- [#5296](https://github.com/facebook/astryx/pull/5296) remains the carried strict subset and is not acted on in this review.
+
+### TIME
+TIME total 14m
+- setup/rules 3m — safety guard, current loop 1.6.0, rubric 1.13, prior rounds
+- install/build/server 2m — fast-install seed, one config build, guarded Storybook
+- browser/a11y 2m — controlled pair, strict receipts, remote a11y/RTL results
+- focused tests 2m — 790 Vitest tests plus lint-rule test
+- code/history analysis 2m — semantic delta, API contract, full formatter radius, main movement
+- critique/wiki 3m — one critic pass and publication
+- CI wait 0m — all relevant checks had completed before this review started
+- waste 1m — first capture hit the known `nativePicker` warning; clean harness replaced it
+
+### WHAT I COULD NOT VERIFY
+- Safari and Firefox rendering; the managed-Mac review policy permits Chromium only.
+- Whether any downstream npm consumer passes `options.calendar`; the public contract permits it, so preserving it is the compatible choice.
+
+### CRITIC
+PASS on the first pass: prior findings are explicitly reconciled; the approve body is 22 words; every claim is tied to current-head source, focused output, or exact-head browser evidence; no new finding was manufactured.
+
+## What changed before posting
+
+Not posted — read-only review. Proposed event and body are recorded as drafted.

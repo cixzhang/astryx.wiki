@@ -62,7 +62,7 @@ a debt register.
 | [#5454](Review-5454) fix(Table): two defects surfaced by frozen columns and grouped rows | ernestt | approve (round 2, drafted; round 1 was request-changes) | full 44m · loop 1.4.0 · 2 rounds | open |
 | [#5493](Review-5493) fix(TreeList): forward BaseProps attributes to the tree element | gonzoblasco | approve (round 4 independent re-review; no public action) | full 20m · loop 1.4.0 · 4 rounds | merged |
 | [#3938](Review-3938) feat(tablist): add isFullBleed to bleed a tab bar to container edges | jiunshinn | request-changes (round 3b — ownership ratified; 2 implementation changes, drafted) · no ruling held | full · loop 1.4.0 · 3 rounds + 3 corrections | open |
-| [#5303](Review-5303) fix(i18n): harden date locale handling | nynexman4464 | request changes (R1e round 3, drafted; no public action) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass · 3 rounds | open; author can proceed |
+| [#5303](Review-5303) fix(i18n): harden date locale handling | nynexman4464 | approve proposed (R1e round 4; no public action) | full 14m · loop 1.6.0 · audit 1.13 · 1 critic pass · 4 rounds | open; reviewed at `a3ab868f7fb` |
 | [#5557](Review-5557) docs(slop): replace em dashes and a curly apostrophe in doc prose | josephfarina | approve with body nit (drafted) | fast 12m · loop 1.4.0 | open |
 | [#5507](Review-5507) test(layer): body contexts and xstyle precedence | jiunshinn | approve | fast 7m · loop 1.4.0 | open |
 | [#5509](Review-5509) fix(theme-stone): secondary text contrast | jiunshinn | approve | full 26m · loop 1.4.0 | open |
