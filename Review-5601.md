@@ -2,12 +2,12 @@
 
 **PR:** [#5601](https://github.com/facebook/astryx/pull/5601) · author `cixzhang`
 (written by the nightly Component Auditor, held to a harder bar)
-**Heads reviewed:** `38db8bed309` (r1) · `121967c3028` (r2) · `f1a5b4cbf95` (r3) · `a64ea2821f7` (r4)
+**Heads reviewed:** `38db8bed309` (r1) · `121967c3028` (r2) · `f1a5b4cbf95` (r3) · `a64ea2821f7` (r4) · `194a4d03aea` (r5)
 **LOOP VERSION:** 1.5.0 · **AUDIT RUBRIC:** v1.13
 **Lane:** full, all three rounds
-**Outcome:** request changes, four times. **Not merged.** Escalated to Cindy after the
-second fix round; she ruled on the mechanism, the implementation was reviewed once more,
-and that round found a new defect of a different kind.
+**Outcome:** request changes x4, then **approve** on round 5. Escalated to Cindy after the
+second fix round; she ruled on the mechanism, the implementation was reviewed twice more.
+**Not merged by the loop** — the visual baseline gate is hers, by her own instruction.
 
 ## The one parent finding
 
@@ -20,6 +20,7 @@ other than the thing that disables the button.**
 | 2 | read `scrollLeft` before `scrollBy` and add the step | mandatory scroll-snap lands the container past what the press asked for, so `core-carousel--cards` still dropped focus to `<body>` |
 | 3 | wait for `scrollend`, then read where it rests | correct everywhere the event fires; 1.03s late where it does not, which the repo's own `useScrollSettle.ts` names as a browser we target |
 | 4 | watch the `overflowStart`/`overflowEnd` transition that disables the button | **the parent finding is closed.** Round 4's block has a different parent: the Effect is right about the moment and wrong about the person |
+| 5 | the same, plus a blur handler that forgets the person when they leave | **approve.** Both parents false; what remained was the record, not the mechanism |
 
 Round 1's gate raised this hypothesis and refuted it, calling prediction the right call
 and the defect one term of it. Round 2 revived it and blocked on it. Round 3 found it
@@ -95,6 +96,35 @@ breaks the first of the ruling's own conditions: only the *currently* focused bu
 Fixed by clearing the tracker on a blur the person caused and leaving the one the commit
 caused alone, which is separable because React sets `disabled` before the browser blurs.
 Driven both directions against a `main` control; all twelve hand-off arms unchanged.
+
+## Round 5 — head `194a4d03aea`, approve
+
+Round 4's remedy was authored by the previous reviewing session, so nobody independent had
+judged it. This round did, and the honest finding is that **its stated justification was
+wrong while its result was right.** Round 4 argued the ordering assumption was proved
+behaviourally — that if `disabled` read false at blur time no hand-off would happen at all.
+Round 5 falsified that by construction: replace the guard with a constant true, the worst
+the ordering could do, and every hand-off arm still hands off and all 37 unit cases stay
+green. The reason is in the code round 4 was reading: the Effect clears the tracker itself
+before it focuses the receiver, so the commit's own blur finds nothing left to clear. The
+assumption is separately *true* — observed, not inferred, by reading `disabled` inside the
+button's own `focusout` — but it is not load-bearing, which retires the Chromium-only
+caveat on it.
+
+The block itself is closed across seven arms and three routes: wheel, a real touch drag
+driven through CDP, and a content reflow with no pointer at all, in both directions, LTR
+and RTL, with `main` as the control each time. The hand-off is intact on all fourteen
+stories, 0-2ms from the button disabling.
+
+Two record-level notes were taken and fixed rather than argued: a test named for something
+it could not test, and a PR body still telling the `scrollend` story. A fourteen-line
+comment duplicated verbatim on both buttons was cut to one line each, with the reasoning
+moved to the Effect's own comment.
+
+**One thing left unverified and named rather than dropped:** React fires no blur when a
+focused element is removed, so a consumer toggling `hasButtons` while someone stands on an
+arrow would leave the tracker set through a door `onBlur` does not cover. Driving it needs a
+scratch story; the reviewer judged the reachability too low to spend one.
 
 ## Accepted, not asked for
 
