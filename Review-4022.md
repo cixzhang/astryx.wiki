@@ -161,4 +161,4 @@ TIME total 10m
 - The separate Vercel preview failure was not diagnosed and is not charged to the focused source delta.
 
 ## What changed before posting
-Not posted to GitHub. Cindy’s ruling was applied before drafting: the disabled-token changes remain reverted, the base-theme border change was reviewed independently, and the request is limited to removing the two scripts.
+Posted as drafted: [request changes](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5043789434). Cindy’s ruling was applied before drafting: the disabled-token changes remain reverted, the base-theme border change was reviewed independently, and the request is limited to removing the two scripts.
