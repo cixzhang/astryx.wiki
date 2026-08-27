@@ -267,3 +267,178 @@ CI on `b6184fe1a2c`: 24 check runs, with `build`, `test`, `lint`, `pr-a11y`, `pr
 `check-scope`, `dependency-check`, `smoke-test`, the CLA check and `Stable visual
 regression` all green. The `Vercel` commit status is red here, and is also red on other
 open PRs and on main's own canary context.
+
+
+## Round 4 — Superseding self-contained R1e re-review at `b6184fe1a2c`
+
+> **Supersedes Round 3.** That round used delegated review work and is invalid under the loop's one-agent requirement. This round independently reread the current kit, reviewed the complete current diff, reran both test arms, and performed both critic passes in one review session.
+
+### PR
+[#5524](https://github.com/facebook/astryx/pull/5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands by bhamodi  (bucket: external contributor — `permission: read`; absent from `.github/ENGOWNERS` and `.github/DESIGNOWNERS`)
+
+### HEAD REVIEWED
+`b6184fe1a2c26b8eaf0b60c6c5806e3c64d9f498`
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: two unresolved prior CHANGES_REQUESTED reviews exist, the head moved, and the change is security-sensitive runtime behavior.
+
+STEP 0: safe to run. The seven changed files are source, tests, and a changeset. No dependency, lockfile, workflow, package script, or executable tooling changed.
+
+PRIOR REVIEW: cixzhang first concluded that explicit `to` remained in `...rest` and overwrote the checked value, then asked for an explicit-`to` regression test. This round extends those reviews: both asks are satisfied at the new head.
+
+MAIN: no commit on `origin/main` changed the six touched source/test paths after the latest prior review at 2026-08-27T04:09:15Z. The reviewed mechanism still exists.
+
+### PROBLEM
+WHY 1: Core has navigation paths that act on caller-provided URLs without React DOM vetting them first.
+WHY 2: A script-scheme value can run code when a person activates a card or row whose destination came from app data.
+WHY 3: The design system owns those navigation exits, so an app cannot consistently repair the guarantee outside the component.
+
+USER-FACING PROBLEM: a person activates an Astryx click surface whose destination came from untrusted data, and script runs in their page session instead of navigation being refused.
+PROBLEM SEVERITY: broken task — the person cannot safely use the navigation path. This round independently traced caller-controlled `href` to `window.open` / `window.location.href` before the guard and ran the focused tests proving rejected schemes no longer reach those calls.
+
+VERDICT: clear
+
+### SOLUTION
+A URL is checked at each core-owned exit that React does not vet: direct browser navigation and the handoff to a custom router component. Ordinary URLs pass unchanged; script schemes become a no-op or an omitted router prop. The shared rule lives in a pure utility, while each navigation owner invokes it at its boundary.
+
+SOLUTION (1 decision · about 30 runtime lines of a 270-line addition)
+1. Apply one shared URL-scheme rule to imperative navigation and custom-router `href`/`to` handoff. [serves the stated problem]
+
+BURDEN: low — one pure utility and event/render-boundary guards; no state, Effect, timer, observer, listener, dependency, or public export.
+BURDEN MATCH: proportionate — the small mechanism closes a demonstrated unsafe navigation path.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the URL-scheme policy, implemented by the internal `safeUrl` utility and invoked by the two hooks that own the exits.
+TIER 1: `useLinkComponent` for router adaptation; `useClickableContainer` for enlarged click surfaces.
+TIER 2: none.
+SEAMS: `LinkProvider` custom component, per-call `as`, native `<a>`, and the `interactiveRef` proxy.
+BEHAVIOR UNIT: pure utility — deterministic string classification with focused unit tests; each sink has focused integration coverage.
+
+| seam | result |
+|---|---|
+| custom component, generated `to` | safe and unsafe values covered at head |
+| custom component, explicit `to` | unsafe value withheld at head; same test fails on the old implementation |
+| explicit ordinary `to` | keeps precedence over `href` on both arms |
+| native `<a>` / click proxy | unchanged; still routed through React-rendered anchor behavior |
+
+The prior blocker is closed at its owner: `to` is destructured, checked separately, and written after `...rest`. A non-blocking duplication remains: `safeUrl.ts` and `Markdown/parser.ts` carry the same rule, already disclosed in the PR body and waived in the first review as “worth knowing rather than fixing here.”
+
+VERDICT: note — two copies of the URL rule remain, disclosed and outside the prior blocking ask.
+
+### IMPACT
+People using ordinary relative, HTTP(S), hash, mail, telephone, and image-data URLs see no change. People activating rejected script-scheme destinations through imperative click surfaces no longer execute them. Builders using a custom `LinkProvider` receive `undefined` for rejected `href`/`to` values; explicit ordinary `to` values still win over `href`.
+
+VERDICT: clear
+
+### API
+No API change. No export, prop, signature, accepted value, or default is added or removed; `isSafeUrl` is internal and absent from the package barrel.
+
+OSSIFICATION: nothing new becomes public. The behavior change restores the existing navigation-safety contract rather than adding a capability.
+
+VERDICT: clear
+
+### THEMING
+No style, token, target, variable, or painting element changes. Added-line style grep across the three runtime files returned zero.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: intentional — rejected script-scheme URLs stop navigating at the imperative sinks and are withheld from custom routers. The far side of that condition is covered by focused tests; ordinary explicit `to` remains unchanged.
+API: no signature, export, prop, or default changes.
+VISUAL: no Astryx-owned DOM, style, geometry, or text changes; nothing grows.
+THEME: no target, token, variable, or override changes.
+
+VERDICT: note — one intentional behavior correction, stated in the PR body and changeset.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added, changed, moved, or deleted. The pre-existing `useClickableContainer` Effect is outside the hunks.
+
+RENDER: no added render pass; the custom-router path performs bounded string checks once per wrapper render, and imperative paths do so once per activation.
+LISTENERS/OBSERVERS: none added or changed.
+LAYOUT: no layout/style read or write.
+BUNDLE: one 35-line internal module, no dependency; CI build is green.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the diff changes navigation decisions and custom-component props, but writes no Astryx-owned DOM, style, geometry, or text. The repo contains no story or app surface with a rejected script-scheme URL; custom router output is consumer-owned DOM. `Stable visual regression`, `build-storybook`, `build-sandbox`, and `docsite-test` all passed at the exact head.
+
+No frames. A frame from an Astryx story cannot exercise the rejected custom-router endpoint, and no visual claim is used in the verdict.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+Added-line grep found zero ARIA, role, translation, locale, direction, or style changes. `pr-a11y` and `pr-rtl` passed at the exact head with no baseline edit. Withholding a rejected navigation prop changes only consumer-supplied custom-router DOM; no Astryx-owned accessible output changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | note — duplicate rule remains, already disclosed |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | note — intended behavior correction |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — at head all 23 focused tests pass; replacing only `useLinkComponent.ts` with the prior reviewed version makes exactly the explicit-`to` regression test fail while 14 sibling tests pass.
+DISPOSITION: prior `to` bypass → resolved at head; requested explicit-`to` regression → resolved and mutation-proved; duplicated rule → accepted as a disclosed follow-up already waived by the prior review; raw NUL in `safeUrl.test.ts` → non-blocking inline nit.
+ADVICE: proven local pattern — encode the raw NUL as `\x00`, matching the escaped control-character cases directly above it while preserving the test input.
+AUTHOR CAN PROCEED: yes — both blocking asks are satisfied; the remaining item is a readable-source nit.
+WORST OUTCOME: “a person activates an Astryx click surface whose destination came from untrusted data, and script runs in their page session” → this is what the PR now prevents, consistent with approval.
+
+JUDGEMENT NEEDED: none — defect fix against an existing contract; no new public concept or design choice.
+
+approve and merge
+
+1. [not blocking] `safeUrl.test.ts` contains one raw NUL byte, so Git classifies the entire new test as binary and hides its line diff and blame.
+   → the next maintainer reviewing the security regression sees a binary blob instead of the assertions; `\x00` preserves the case as text · `packages/core/src/utils/safeUrl.test.ts:29` — `expect(isSafeUrl('\x00javascript:alert(1)')).toBe(false);` (the displayed escape represents the raw byte currently in the file)
+
+### REVIEW
+Thanks — we asked for explicit `to` to pass the same URL check; it now does, and the regression test fails on the old implementation. One nit inline.
+
+[Reviewed by Robohands]
+
+### INLINE (1)
+- `packages/core/src/utils/safeUrl.test.ts:29` — Raw NUL makes this test binary in Git; `\x00` keeps the same case readable.
+
+### EVIDENCE I DID NOT SPEND
+- [#5522](https://github.com/facebook/astryx/pull/5522), the related Markdown fix, merged before this head; there is no competing open safe-URL PR or issue.
+- The exact-head full remote `test`, `lint`, `build`, `pr-a11y`, `pr-rtl`, Storybook, sandbox, and docsite jobs are green; Vercel is red and visual acceptance remains pending outside the code-review evidence.
+
+### TIME
+TIME total 11m
+  setup/rules   4m  full current kit, repo guidance, fresh official/fork wiki clones, isolated worktree; warm main reused: yes
+  build/server  0m  fast-install completed in 4s; no build or server started
+  browser/a11y  0m  static/code-only slot; read exact-head remote pr-a11y, pr-rtl, and visual results
+  focused tests 1m  23/23 at head; pre-fix arm 1 expected failure / 14 pass; one capture rerun
+  code/history  2m  complete diff, source, owner bucket, prior reviews, range-diff, main movement, related work
+  critique/wiki 3m  draft, critic pass, rewrite, clean critic pass, serialized wiki publication
+  CI wait       0m  full remote CI was already complete; no waiting
+  cleanup       1m  restored arm, verified clean worktree, removed worktree and fresh clones
+  waste         1m  repeated the pre-fix arm after using a shell-specific pipeline-status variable
+
+### WHAT I COULD NOT VERIFY
+- Whether a real third-party router throws or renders inert DOM when it receives `to={undefined}`; that consumer-owned output is not represented in Astryx stories and does not change the resolved prior blocker.
+- Whether the red Vercel deployment is caused by external preview infrastructure; the repo's exact-head build and docsite checks passed.
+
+## What changed before posting
+
+Not posted: this task was public-repo read-only. The approval text below is the final draft.
