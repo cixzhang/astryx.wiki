@@ -1,0 +1,88 @@
+{
+  "label": "PR 5550 current head: bounded modal after pane scroll",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-r1e-4fecc8f",
+    "expectedSha": "4fecc8f5c0525c8f5d791fe66c633036c4b2bb38",
+    "observedSha": "4fecc8f5c0525c8f5d791fe66c633036c4b2bb38"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "movedBy": 0,
+      "panelHeight": 298,
+      "scrollTop": 180,
+      "ariaModal": null,
+      "topLayerModal": false,
+      "inertSiblingCount": 1,
+      "blockedFocusRefused": true,
+      "pointerHitBlockedButton": false
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "lab-drawer--bounded-in-a-scrolling-pane",
+    "storyObserved": "lab-drawer--bounded-in-a-scrolling-pane",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 437,
+      "y": 105,
+      "width": 260,
+      "height": 298,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "movedBy": 0,
+      "panelHeight": 298,
+      "scrollTop": 180,
+      "ariaModal": null,
+      "topLayerModal": false,
+      "inertSiblingCount": 1,
+      "blockedFocusRefused": true,
+      "pointerHitBlockedButton": false
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-5550/round-3/current-scroll-modal.png",
+    "bytes": 21726
+  }
+}

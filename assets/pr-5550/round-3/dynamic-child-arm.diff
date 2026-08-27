@@ -1,0 +1,1 @@
+DOM arm: after the bounded modal is open, insert one native <button data-review-late-control> as a direct child of the pane immediately before the Drawer clip box; wait one task; call focus(); do not alter Drawer code or styles.

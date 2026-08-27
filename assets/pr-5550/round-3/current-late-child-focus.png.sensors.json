@@ -1,0 +1,82 @@
+{
+  "label": "PR 5550 current head: late pane control remains keyboard-active",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-r1e-4fecc8f",
+    "expectedSha": "4fecc8f5c0525c8f5d791fe66c633036c4b2bb38",
+    "observedSha": "4fecc8f5c0525c8f5d791fe66c633036c4b2bb38"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "dialogOpen": true,
+      "lateHasInert": false,
+      "lateFocusAccepted": true,
+      "pointerHitLate": false,
+      "lateText": "Late pane control"
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "lab-drawer--bounded-in-a-scrolling-pane",
+    "storyObserved": "lab-drawer--bounded-in-a-scrolling-pane",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 219,
+      "y": 185,
+      "width": 126.421875,
+      "height": 24,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "dialogOpen": true,
+      "lateHasInert": false,
+      "lateFocusAccepted": true,
+      "pointerHitLate": false,
+      "lateText": "Late pane control"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-5550/round-3/current-late-child-focus.png",
+    "bytes": 23608
+  }
+}

@@ -1,10 +1,10 @@
-# Review [#5550](https://github.com/facebook/astryx/pull/5550) — bounded Drawer at `0019e5c`
+# Review [#5550](https://github.com/facebook/astryx/pull/5550) — bounded Drawer
 
 **freddymeta** · contributor · OPEN · [view on GitHub](https://github.com/facebook/astryx/pull/5550)
 
-**Pinned review.** This record judges exactly [`0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`](https://github.com/facebook/astryx/commit/0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7), four files and +641/−50 relative to its GitHub merge-base. No PR review or comment was posted.
+**Original pinned review.** Round 1 judges exactly [`0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`](https://github.com/facebook/astryx/commit/0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7), four files and +641/−50 relative to its GitHub merge-base. No PR review or comment was posted.
 
-**CURRENT DISPOSITION — Round 2:** request changes; the API direction is ratified and **AUTHOR CAN PROCEED: yes**. Drawer owns pane scope, while modality becomes an explicit independent axis. The exact current public draft is in [Round 2](#round-2--api-ruling-ratified-by-decision-window-expiry-2026-08-26). No PR action was taken.
+**CURRENT DISPOSITION — Round 3:** request changes at `4fecc8f`; the author fixed scroll and closed-mount cost, but replaced the ratified independent modality/paint axes with `isModal`, late pane children remain keyboard-active beneath the scrim, and the branch conflicts with landed [#5549](https://github.com/facebook/astryx/pull/5549). **AUTHOR CAN PROCEED: yes.** No PR action was taken.
 
 ### PR
 [#5550](https://github.com/facebook/astryx/pull/5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport by freddymeta  (bucket: contributor)
@@ -369,3 +369,243 @@ TIME  total 7m
 ### ROUND 2 WHAT CHANGED BEFORE POSTING
 
 The API hold was resolved to **Drawer + explicit modality** and `AUTHOR CAN PROCEED` changed from no to yes. The public request-changes draft was rewritten to include that direction. Nothing was posted to the PR; no review, comment, approval, request-changes action, merge, label change, or contributor-branch push was made.
+
+## Round 3 — R1e re-review at current head, 2026-08-27
+
+### PR
+[#5550](https://github.com/facebook/astryx/pull/5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport by freddymeta  (bucket: collaborator; write access)
+
+### HEAD REVIEWED
+`4fecc8f5c0525c8f5d791fe66c633036c4b2bb38` — every claim below is scoped to this commit. Current `main` is `e5e83effd87469c11a9818c9cbfb6e49d32bcca2`.
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: this is an R1e re-review of a new public capability with changed API, six added/changed Effects, observers/listeners, native dialog state, intended visual change, a standing changes-requested review, and a newly landed parent touching the same files.
+
+### PRIOR REVIEW (R1e)
+Our review at `0019e5c9` said: “Please keep scope and modality orthogonal: `containerRef` chooses the host only; expose explicit `modality` (`'modal' | 'nonModal'`) rather than silently changing `hasScrim` and focus behavior.” It also blocked scrollport drift, pointer/keyboard mismatch, target replacement, and the closed mount/style-read cost.
+
+At this head, the scrollport ask passes in real Chromium and the closed cost is fixed at N=1/3/10. The keyboard ask is only partly satisfied: existing direct children become inert, but a control inserted into the pane after open remains keyboard-active. The target-replacement test passes in jsdom but was not browser-driven. The API ask is contradicted, not extended: `hasScrim` and `modality` are both replaced by one `isModal` prop.
+
+Since that review, [#5549](https://github.com/facebook/astryx/pull/5549) landed `useDrawerDialogPresence` on `main`. A three-way merge of current `main` and this head has content conflicts in `Drawer.tsx` and `Drawer.test.tsx`; the reviewed branch still carries the pre-extraction inline dialog lifecycle.
+
+### PROBLEM
+WHY 1: Drawer cannot currently express an inspector scoped to one split-view pane, dashboard card, canvas, or chart panel.
+WHY 2: Builders must either let a local inspector take over the viewport or hand-roll a panel, losing shared dismissal, focus, and motion behavior.
+WHY 3: Multi-pane work should keep the rest of the workspace usable while the inspected pane gets one consistent side-panel interaction.
+USER-FACING PROBLEM: A person inspecting one item in a multi-pane workspace either loses the rest of the workspace to a viewport Drawer or receives a product-specific substitute with inconsistent interaction.
+PROBLEM SEVERITY: missing capability — four use-case classes and a downstream clone establish demand; Ruling 15 assigns the capability to Drawer.
+
+VERDICT: clear
+
+### SOLUTION
+The Drawer accepts a pane ref, portals the panel into that element, and synchronizes a clipping box to the pane’s visible scrollport. One boolean now controls both dimming and blocking; bounded mode applies `inert` to the pane’s current direct children, while document and resize observers follow host replacement and geometry. Existing viewport mode uses the native top layer.
+
+SOLUTION (5 decisions · ~215 changed runtime lines in this response)
+1. Keep `containerRef` as the portal/scope axis — serves pane-scoped inspectors.
+2. Replace both paint and enforcement axes with `isModal` — contradicts Ruling 15.
+3. Pin and size the clip box from scroll/client geometry — fixes scrollport drift.
+4. Follow target replacement through a document-wide mutation observer — fixes stable-ref node replacement.
+5. Snapshot current host children and make them inert while open — fixes existing children but misses later direct children.
+
+BURDEN: high — two public API migrations, six added/changed Effects, DOM-node state, document/resize observers, a scroll listener with per-event writes, imperative inert ownership, a custom scrim, and native dialog synchronization.
+BURDEN MATCH: disproportionate on this head — the capability is real, but current `main` already extracted dialog presence into a named unit and this branch conflicts with it; the pane behavior remains inline and its modal guarantee is incomplete.
+
+VERDICT: BLOCKS — the solution contradicts the ratified API and leaves late pane content interactive.
+
+### ARCHITECTURE
+OWNER: Drawer owns pane scope and the panel; the explicit modality axis owns operability; the consumer pane owns its node/scroll lifetime.
+TIER 1: native `<dialog>`, `useScrollLock`, `useDevWarning`, and the now-landed `useDrawerDialogPresence` on `main`.
+TIER 2: none.
+SEAMS: external portal target, scrollable/replaced pane, content added after open, modal/non-modal, scrim/no-scrim, sibling stacks, RTL, SSR, and exit presence.
+BEHAVIOR UNIT: inline on this head — target resolution, document observation, scroll/resize synchronization, inert ownership, and native dialog presence coordinate through nine Effects/layout Effects in the component. Main now owns the dialog-presence half in `useDrawerDialogPresence`; the two versions conflict rather than compose.
+
+| seam | driven result |
+|---|---|
+| current `main` merge | fails — content conflicts in `Drawer.tsx` and `Drawer.test.tsx` |
+| scroll pane, `scrollTop 0→180` | passes — panel moves 0px and remains 298px high |
+| existing pane control under modal scrim | passes — programmatic focus refused; pointer hit blocked |
+| direct pane control inserted after open | fails — no `inert`, programmatic focus accepted while pointer hit remains blocked |
+| target replaced behind the same ref | jsdom regression passes; not browser-driven |
+
+The late-child failure is independently confirmed by the effect’s one-time `host.children` snapshot (`Drawer.tsx:719-746`) and a real Chromium mutation. The current branch cannot be reviewed as the merge result until it is rebased over the landed presence hook.
+
+VERDICT: BLOCKS — merge conflicts leave the integrated lifecycle undefined, and the inline modal manager does not preserve its contract as pane children change.
+
+### IMPACT
+The scroll fix works at this exact head: after 180px of pane scroll, the panel remains at the same y-position and height. Existing pane children are unavailable to both pointer and keyboard while modal.
+
+A control portalled into the pane after the Drawer opens is different: it is not marked inert, accepts programmatic focus, and stays keyboard-active while the scrim still blocks its pointer path. Builders also cannot express the ratified independent paint and enforcement choices because `isModal` combines them.
+
+VERDICT: BLOCKS — a changing pane can again expose controls to keyboard users that pointer users cannot reach.
+
+### API
+Current story call site:
+
+```tsx
+<div ref={paneRef} style={{position: 'relative'}}>…</div>
+<Drawer
+  containerRef={paneRef}
+  isModal={false}
+  isOpen={selected != null}
+  label="Host details"
+  onOpenChange={setIsOpen}>
+  …
+</Drawer>
+```
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | `containerRef?: React.RefObject<HTMLElement | null>` | exported canary `DrawerProps` | split-view, dashboard, canvas, chart inspectors | en + zh + dense + stories | accepted by Ruling 15 |
+| `-` | `hasScrim?: boolean` | exported canary surface | paint axis | migrated in repo | finding — ruling retains it |
+| `+` | `isModal?: boolean = true` | exported canary surface | combines paint + enforcement | en + zh + dense + stories | finding — ruling requires `modality?: 'modal' | 'nonModal'` |
+
+OSSIFICATION: Ruling 15 already settles the class, owner, and spelling: `containerRef` selects scope, `modality` selects enforcement, and `hasScrim` selects paint. This head does not need a new API ruling; it must apply the existing one. Canary-only lab status makes the migration cheap but does not authorize replacing the ratified contract with one combined boolean.
+
+VERDICT: BLOCKS — `isModal` recombines the two axes the ratified ruling keeps independent.
+
+### THEMING
+No theme target, token, component variable, or variant changes. The panel keeps the existing `drawer` target and tokenized surface/border/shadow/motion values. The custom bounded scrim remains component-owned paint outside the panel target, as in the previously reviewed feature.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: existing viewport call sites are migrated from `hasScrim={false}` to `isModal={false}` inside a canary-only package; bounded modal behavior changes, and late-added direct children remain operable.
+API: yes in source — removes `hasScrim` and adds `isModal`; no stable consumer break because `@astryxdesign/lab` is private/canary-only.
+VISUAL: yes, intentionally — the bounded panel/scrim is pane-scoped; current-head geometry is 260×298 and remains fixed through 180px of pane scroll.
+THEME: no target/token/override is removed or renamed.
+
+VERDICT: note — no stable consumer is broken, but API/behavior defects are owned by API and A11Y rather than counted twice.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: six added/changed in the response — target resolution, target replacement observation, dev-only static-position warning, scroll/resize synchronization, inert ownership, and dialog synchronization. Three pre-existing Effects remain for callback freshness, unmount cleanup, and registry membership.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| layout target sync, no deps (`Drawer.tsx:622-630`) | consumer ref/portal | ref is null on first render and can swap | closed commits improve 2N→N; open commits worsen 2N→3N at N=1/3/10 | every commit; state write bails when equal | only full-component jsdom |
+| document mutation observer (`:634-646`) | target attachment | stable ref identity does not report replacement | current open adds N observers at N=1/3/10 | body subtree while open; disconnects | replacement jsdom test |
+| static warning (`:659-666`) | computed style | browser owns resolved position | closed reads improve N→0; open remains N | portal lifetime | none focused |
+| scroll + resize (`:686-709`) | host scrollport geometry | browser owns scroll/client box | current open adds N ResizeObservers plus one scroll listener per Drawer | open target; both cleaned | jsdom geometry test + Chromium scroll probe |
+| inert ownership (`:719-746`) | browser interaction tree | browser owns inert behavior | no React state write | open modal; cleanup removes owned attributes | full-component jsdom; Chromium exposed late-child gap |
+| dialog sync (`:753-833`) | native dialog/top layer | controlled state drives imperative API | included in 3N open commits | transition listener/timer cleaned | full-component jsdom; main now has focused hook |
+
+RENDER: matched harness at N=1/3/10: previous reviewed head closed 2/6/20 commits, current 1/3/10; previous open 2/6/20, current 3/9/30.
+LISTENERS/OBSERVERS: current open adds one document-subtree MutationObserver and one per-host ResizeObserver/listener per Drawer; counts scale N=1/3/10 and clean up in source.
+LAYOUT: current closed style reads fall from 1/3/10 to 0; current open remains 1/3/10. Scroll reads four host geometry values and writes transform/inline/block size per event.
+BUNDLE: no dependency; response is +484/−86 across four files.
+
+The closed-state regression is fixed. The open-state cost grows, but the branch also fixes previously broken scroll/replacement behavior; it is feature work rather than a same-outcome regression. The actionable issue is architectural: this machinery is inline and conflicts with main’s named presence unit.
+
+VERDICT: note — measured closed improvement and open linear cost; no separate performance ask beyond the architecture/rebase block.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: bounded geometry and modal scrim/inert behavior changed, while exact-head visual CI did not run (only the Visual acceptance initializer ran and failed). Local Storybook used port 6257.
+
+#### Current-head scroll contract
+
+![Current head: bounded modal remains pinned after pane scroll](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5550/round-3/current-scroll-modal.png)
+
+[Sensor receipt](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5550/round-3/current-scroll-modal.png.sensors.json): exact head `4fecc8f5c0525c8f5d791fe66c633036c4b2bb38`; story `lab-drawer--bounded-in-a-scrolling-pane`; neutral/light/LTR; 900×520@1; forced colors/reduced motion/coarse pointer off, hover on; one visible 260×298 dialog; fonts loaded; zero running animations/errors; scrollTop 180, panel moved 0px; existing blocked control refused focus and pointer hit.
+
+#### Finding: content added after open remains keyboard-active
+
+![Current head: late pane control focused beneath the modal scrim](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5550/round-3/current-late-child-focus.png)
+
+[Sensor receipt](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5550/round-3/current-late-child-focus.png.sensors.json): same exact head/story/theme/mode/direction/viewport/media; one visible 126×24 late control; fonts loaded; zero running animations/errors. Inspected [mutation arm](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5550/round-3/dynamic-child-arm.diff): insert one direct pane button before the Drawer clip after open, wait one task, call `focus()`; no component/source/style change. Result: `inert=false`, focus accepted, pointer hit blocked.
+
+The screenshot reader did not expose image pixels in this session, so the frames are embedded for human inspection but no visual styling claim is made from them. The semantic/geometry sensors and browser state establish the interaction defect independently.
+
+VERDICT: not looked at — durable sensored frames exist, but pixels were not visible to this reviewer.
+
+### A11Y & I18N
+Exact-head `pr-a11y` and `pr-rtl` did not run; only 11 checks exist and no CI workflow run is attached to `4fecc8f5`. Local focused tests pass 54/54. Real Chromium confirms the revised current-child contract at N=1: after 180px scroll the modal remains fixed, existing pane content refuses focus, and pointer hit testing stays blocked.
+
+The contract fails when a direct pane child appears after open. The inert Effect snapshots `host.children` once; the document observer does not cause that Effect to rerun when the target itself is unchanged. A late control has no `inert`, accepts focus, and remains keyboard-active while the scrim blocks its pointer path. No new strings, locale formatting, directional glyphs, or physical CSS properties were added; RTL was not rerun at this head.
+
+VERDICT: BLOCKS — a keyboard user can activate late-added pane controls that the modal scrim blocks for pointer users.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — ruling contradicted; late content stays live |
+| ARCHITECTURE | BLOCKS — conflicts with landed parent; inline modal manager misses changing pane content |
+| IMPACT | BLOCKS — keyboard/pointer mismatch returns for late children |
+| API | BLOCKS — combined `isModal` contradicts ratified independent axes |
+| THEMING | clear |
+| BREAKING | note — canary-only API migration; no stable consumers |
+| PERFORMANCE | note — closed improvement, open linear feature cost |
+| VISUAL | not looked at — frames captured but pixels unavailable to reviewer |
+| A11Y & I18N | BLOCKS — late-added control remains keyboard-active |
+
+GOAL: partly met — exact-head Chromium shows scrollTop 180 with 0px panel movement and existing pane content blocked consistently, and the focused suite passes 54/54; a late pane control remains focusable, the API contradicts Ruling 15, and current main does not merge cleanly.
+DISPOSITION: ratified `containerRef`/`modality`/`hasScrim` contract → blocks now; late-child modality failure → blocks now; two-file conflict with landed [#5549](https://github.com/facebook/astryx/pull/5549) presence hook → blocks now; open-state observer/render cost → recorded, not a separate ask because it buys repaired behavior and the rebase changes its architecture.
+ADVICE: proven direction — apply Ruling 15 exactly, rebase onto current main’s `useDrawerDialogPresence`, and preserve the modal invariant for every pane child present or added while open. Acceptance is behavior-based: scope never changes modality/paint, late children cannot be focused or activated, and the rebased branch compiles/tests at its new head.
+AUTHOR CAN PROCEED: yes — no ruling remains; the existing contract and browser reproduction specify the required outcome.
+WORST OUTCOME: “A late pane control has no inert, accepts focus, and remains keyboard-active while the scrim blocks its pointer path.” → request changes
+
+JUDGEMENT NEEDED: none — Ruling 15 already owns scope and fixes the public modality/paint axes.
+
+request changes
+
+1. [BLOCKS] `isModal` recombines the ratified paint and enforcement axes
+   → builders cannot independently choose Drawer scope, modality, and scrim paint as the accepted contract requires · `packages/lab/src/Drawer/Drawer.tsx:478-519`
+
+2. [BLOCKS] bounded modal inertness snapshots only the pane’s current children
+   → a control portalled into the pane after open remains keyboard-active while its pointer path is blocked · `packages/lab/src/Drawer/Drawer.tsx:719-746`
+
+3. [BLOCKS] the branch predates the landed Drawer presence extraction
+   → current head has content conflicts in `Drawer.tsx` and `Drawer.test.tsx`, so its integrated lifecycle cannot build or run · current-main merge tree
+
+### REVIEW
+Thanks—the scroll and closed-cost fixes now pass, but our prior API ask is still open. The ratified Drawer ruling keeps `containerRef` as scope, `modality` as enforcement, and `hasScrim` as paint; `isModal` recombines the last two, so please restore those independent axes (`Drawer.tsx:478-519`).
+
+The inert pass also snapshots only current children. In Chromium, a control inserted into the pane after open had no `inert`, accepted focus, and stayed keyboard-active while the scrim blocked its pointer path (`Drawer.tsx:719-746`). Please keep later pane content unavailable for the full modal lifetime.
+
+This also needs a rebase: [#5549](https://github.com/facebook/astryx/pull/5549) landed `useDrawerDialogPresence`, and current head conflicts in `Drawer.tsx` and `Drawer.test.tsx`.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None. The API, dynamic-pane, and current-main findings are cross-cutting contracts.
+
+### EVIDENCE I DID NOT SPEND
+- The target-replacement regression passes in jsdom, but was not browser-driven at this head.
+- Current-head open cost scales from 2N→3N Profiler commits and adds N document observers plus N ResizeObservers at N=1/3/10; closed cost improves from 2N→N with zero style reads.
+- `isModal` matches Popover’s spelling, but Ruling 15 explicitly chose Drawer’s independent `modality` and `hasScrim` axes; this run does not reopen that decision.
+
+### TIME
+TIME  total 20m
+  setup/rules               5m  full kit, rubric 1.13, prior review, ruling; warm main reused: yes
+  install/build/server      3m  cloned install, targeted builds, Storybook port 6257 (launcher did not emit the OS PID), then stopped and verified empty
+  browser/a11y              3m  2 Chromium probes, 2 sensored frames; visual exploration 2m, capture 1m
+  focused tests             2m  54 Drawer tests, lab typecheck, N=1/3/10 matched perf harness
+  code/history              3m  response diff, current-main movement, merge-tree conflict
+  critique+wiki             4m  2 presentations, 2 critic gates, fresh clone, pull/rebase/push
+  CI wait                   0m  no exact-head CI workflow ran
+  waste                     2m  initial typecheck before core build; first sensor overfit absolute y; occupied port 6255 detected before launch
+
+### WHAT I COULD NOT VERIFY
+- Safari/WebKit; this Mac’s supported Playwright lane is Chromium only.
+- Target replacement in a real browser at current head; the regression is jsdom-only.
+- Pixel appearance of the two captured frames; this session’s image reader returned metadata without visible pixels.
+
+### ROUND 3 CRITIC GATE
+
+VERDICT CHECK: correct — request changes. The ratified API ask is contradicted, the earlier pointer/keyboard blocker remains for late pane children, and the current branch conflicts with its landed parent.
+
+LENGTH: REVIEW 103 words before attribution (cap 150) → ok. No inlines.
+
+VIOLATIONS: none.
+
+WOULD SHE HAVE POSTED IT: yes. It names what the author fixed, applies the existing ruling without reopening it, gives two actionable code findings plus the required rebase, and ends with the exact attribution.
+
+### ROUND 3 WHAT CHANGED BEFORE POSTING
+
+Nothing was posted to the PR. The review is archived exactly as drafted; no review, comment, approval, request-changes action, merge, auto-merge, label change, or contributor-branch push was made.
