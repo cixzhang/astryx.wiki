@@ -441,4 +441,4 @@ TIME total 11m
 
 ## What changed before posting
 
-Not posted: this task was public-repo read-only. The approval text below is the final draft.
+Posted as an approval at the recorded head. The raw-NUL nit moved from an inline into the 30-word summary because Git classifies that new test file as binary and GitHub exposes no line anchor.
