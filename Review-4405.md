@@ -556,12 +556,12 @@ If you'd rather talk it through with someone, we're in [Discord](https://discord
 
 ### TIME
 ```
-TIME  total 27m
-  setup       6m   worktree + merge main (20s) + fast-install (2m) + build + storybook dev on 6265  (warm main reused: yes, as the BEFORE reference commit)
-  reading     7m   brief, critic, loop, harness, diff, Tokenizer + 6 sibling controls
-  measuring  10m   6 probe runs across 4 scripts, 7 frames with sensor receipts, 2 arm reverts, 1 focused vitest, 1 local eslint
-  writing     4m   presentation + critic pass
-  waste       1m   first probe run used the wrong story id (`inputgroup--with-tokenizer`, missing the `core-` prefix); one frame run asserted 3 tokens where the story's maxEntries cap allows the click path to reach 2
+TIME  total 35m
+  setup       6m   worktree + merge main (20s) + fast-install (2m, clone+reconcile) + one @astryxdesign/build build + storybook dev on 6265 (69s)  (warm main reused: yes, as the BEFORE reference commit — no second checkout cut)
+  reading     8m   brief, critic, loop mechanics, harness, the diff, Tokenizer, and the six sibling group-aware controls
+  measuring  11m   6 probe runs across 4 scripts, 7 frames with sensor receipts, 3 arm mutations (2 reverts + 1 overflow story), 1 focused vitest (88 tests, 8.8s), 1 local eslint
+  writing     9m   6 gates, 5 critic passes, wiki page + index row
+  waste       1m   first probe run used the wrong story id (`inputgroup--with-tokenizer`, missing the `core-` prefix); one frame run asserted 3 tokens where the story's maxEntries cap lets the click path reach 2; two review-only story exports were appended before I found that storybook dev does not re-index new exports, so that arm had to be redone as an in-place edit of the existing story
 ```
 
 ### WHAT I COULD NOT VERIFY
