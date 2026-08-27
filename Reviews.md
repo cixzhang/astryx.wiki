@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**136 PRs · 103 reviews posted, 36 drafted**
+**137 PRs · 104 reviews posted, 36 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5199](Review-5199) OverflowList: report the collapsed set with onOverflowChange | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5199#issuecomment-5437709737)) | 8 gates · final full 27m · loop 1.5.0 · audit 1.13 · 2 critic passes | merged as [`7e6b73b`](https://github.com/facebook/astryx/commit/7e6b73b48700105b5ea992d417507fd5c9e4de2f) |
 | [#5592](Review-5592) fix(ci): authorize Repo Owners for visual acceptance | cixzhang | COMMENT — semantic approve with notes (Round 2 drafted; no public PR action) | Round 2 full 25m · loop 1.5.0 · audit 1.13 · 2 critic passes | merged as [`d0536cd`](https://github.com/facebook/astryx/commit/d0536cdd9c52b41931f7850a873ae68587112c1d); exact head `1efb73c`; independently re-verified |
 | [#5588](Review-5588) fix(ci): restore visual acceptance publication | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5038050277)) | post-rebase full 18m · loop 1.5.0 · audit 1.13 · fresh clean pass | open; required checks green; maintainer merge |
 | [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5075#pullrequestreview-5037647610)) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | merged |
