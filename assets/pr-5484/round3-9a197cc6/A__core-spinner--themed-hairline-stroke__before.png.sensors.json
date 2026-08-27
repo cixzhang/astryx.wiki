@@ -1,0 +1,69 @@
+{
+  "label": "core-spinner--themed-hairline-stroke · before",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/main",
+    "expectedSha": "d80c7889649b30cb8cecf59f3f65e929491b7c07",
+    "observedSha": "d80c7889649b30cb8cecf59f3f65e929491b7c07"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "spinner-themed-hairline",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 700,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": "status:Loading",
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "core-spinner--themed-hairline-stroke",
+    "storyObserved": "core-spinner--themed-hairline-stroke",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "spinner-themed-hairline",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 700,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 44,
+      "width": 30,
+      "height": 30,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": "status:Loading"
+  },
+  "image": {
+    "path": "/tmp/shots-5484/A__core-spinner--themed-hairline-stroke__before.png",
+    "bytes": 4925
+  }
+}

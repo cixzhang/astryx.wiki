@@ -73,7 +73,7 @@ a debt register.
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
 | [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
 | [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | APPROVE proposed (read-only re-review; no public PR action) | Round 4 full 12m · loop 1.6.0 · audit 1.13 · 2 critic gates | open; exact head `cb18d4b`; all prior findings fixed; CI green except review/visual acceptance gates |
-| [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | request-changes | current loop | open |
+| [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | APPROVE proposed (Round 3 delta re-review, read-only; no public PR action) | Round 3 full 26m · loop 1.6.0 · audit 1.13 · 2 critic gates · 3 rounds | open; exact head `9a197cc6`; prior approve auto-dismissed by the main merge; `visual-acceptance` PENDING and `needs:design-review` still gate the merge |
 | [#5494](Review-5494) fix(Toast): viewport landmark only while populated | freddymeta | approve | current loop | open |
 | [#5495](Review-5495) feat(Stepper): reflect segment on connector target | freddymeta | approve once undrafted | current loop | draft |
 | [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (Round 3 proposed; browser regression missing) | full 30m · loop 1.6.0 · audit 1.13 · 4 critic gates | open; exact head `6868c2e`; runtime fixed |
