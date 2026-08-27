@@ -386,3 +386,160 @@ MERGE: hold(public exact-head CI is red until generated token docs are updated; 
 
 ### What changed before posting
 Posted unchanged as [`APPROVED`](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5044354609) at exact head `519d3b0bc209d96eba7346c76dedada243773745` on 2026-08-27T18:30:16Z. This clears our previous `CHANGES_REQUESTED`; @ernestt's earlier `CHANGES_REQUESTED` still controls GitHub's overall decision. Exit/list: approved, open, and blocked on the author/reviewer path — regenerate `tokens.doc.mjs`, remove stale script references from the PR body, obtain clearance of the remaining review, and resolve required red checks before merge.
+
+---
+
+## Round 3 — delta re-review at `b5aac840`
+
+[Pull request](https://github.com/facebook/astryx/pull/4022) · [exact head](https://github.com/facebook/astryx/commit/b5aac840f19db1657f8c137401c50a5bbeae8224) · [prior approved head](https://github.com/facebook/astryx/commit/519d3b0bc209d96eba7346c76dedada243773745)
+
+### PR
+#4022 fix: WCAG 2.1 AA contrast failures in core color tokens (#3654) by gonzoblasco (bucket: contributor)
+
+### HEAD REVIEWED
+b5aac840f19db1657f8c137401c50a5bbeae8224
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: fast
+WHY: The delta has zero runtime decisions and changes four generated-document lines only; it adds no API, token, state, dependency, listener, or architecture owner, changes no rendered input, leaves no prior finding unresolved, and one generated-output check settles the goal.
+
+### DELTA AND PRIOR-REVIEW RECONCILIATION
+- The single-parent author commit `b5aac840` has exact parent `519d3b0b` and changes only `packages/cli/assets/docs/tokens.doc.mjs` by 2 additions and 2 deletions.
+- Our prior approval asked for the generated token reference to be refreshed. The new row now matches the source pair `#898D93/#6E7276`; `node scripts/generate-token-docs.mjs --check` reports all 188 tokens up to date and leaves the worktree clean.
+- Our original script-removal block remains fixed: neither script is present in the current PR diff. @ernestt's earlier request to leave disabled tokens unchanged also remains satisfied.
+- The current PR body contains no `audit-contrast.mjs`, `find-compliant-colors.mjs`, `scripts/`, or equivalent stale script-scope reference. Stale body-only scope text would be a non-blocking accuracy nit under the current rules; at this head there is no remaining nit.
+
+VERDICT: clear
+
+### PROBLEM
+The source token changed while its generated CLI reference still showed the old light and dark values, so a builder reading the reference could copy defaults the package no longer uses.
+
+VERDICT: clear
+
+### SOLUTION
+Regenerate the caller-facing token reference from the source token table. The generated row now exposes the same pair as the shipped source, with no hand-authored collateral change.
+
+SOLUTION (1 generated-output decision · 0 runtime lines of 4 changed lines)
+1. Replace the stale documented pair with `#898D93/#6E7276`.
+
+BURDEN: low — one generated row; no runtime state, effect, dependency, or maintained parallel logic.
+BURDEN MATCH: proportionate — the existing generator remains the single owner.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the token source and its existing generated CLI reference.
+TIER 1: `scripts/generate-token-docs.mjs` remains the source-to-reference path.
+TIER 2: none.
+SEAMS: the full generated reference remains byte-consistent with all 188 source tokens.
+BEHAVIOR UNIT: n/a — no runtime behavior.
+
+VERDICT: clear
+
+### IMPACT
+CLI documentation readers now see the same emphasized-border defaults that the package ships. Runtime consumers receive no new change relative to the prior approved head.
+
+VERDICT: clear
+
+### API
+No prop, export, accepted value, default, target, or token key changes in this delta.
+
+OSSIFICATION: none — generated documentation catches up to an already-reviewed existing-token value change.
+
+VERDICT: clear
+
+### THEMING
+No theming runtime changes in this delta. The documented `--color-border-emphasized` pair now exactly matches `light-dark(#898D93, #6E7276)` in the source; every other generated token row remains current.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no — runtime and rendering trees are byte-identical to the prior approved head.
+API: no — no API-bearing file changed.
+VISUAL: no new visual change — the current delta is generated data only.
+THEME: no — no token key, value, cascade, target, or override changes relative to the prior approved head.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no reachable change.
+LISTENERS/OBSERVERS: none.
+LAYOUT: no rendered code changed.
+BUNDLE: no shipped module or dependency changed.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: The only current-head delta is generated CLI reference data. `packages/core`, `packages/lab`, `packages/themes`, `apps/storybook`, and `.storybook` are identical to the prior approved head; the `packages/core` tree hash remains `e72e8c647ceb285d7c1468c075878f23ab75ab8c`. The prior round's exact-runtime-head screenshots therefore remain the evidence for the already-reviewed intended recolor. No Storybook server or browser was started for this docs-only delta.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+The generated values now preserve the already-reviewed 3:1 contrast result. No component, string, role, focus, keyboard, direction, locale, or semantic-state path changed; exact-head `pr-a11y` and `pr-rtl` correctly skipped because no component changed.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| DELTA / PRIOR REVIEW | clear — every prior ask is reconciled |
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear — no current-delta visual obligation |
+| A11Y & I18N | clear |
+
+GOAL: met — the generated-output check passes for all 188 tokens and the documented pair matches source.
+DISPOSITION: prior script block → remains fixed; prior generated-doc note → fixed; prior PR-body note → fixed; no new findings.
+ADVICE: omitted — no work remains from this review.
+AUTHOR CAN PROCEED: yes — no review acceptance criterion remains.
+WORST OUTCOME: “No builder-facing mismatch remains; the generated reference matches its source.” → approve.
+
+JUDGEMENT NEEDED: none.
+
+approve
+
+### REVIEW
+Thanks, the generated token docs now match the source and the stale script references are gone, clearing both notes from my prior approval.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+None.
+
+### CURRENT-HEAD EVIDENCE
+- Current GitHub head is exactly `b5aac840f19db1657f8c137401c50a5bbeae8224`; the commit is author-authored, single-parent, and directly follows prior approved head `519d3b0bc209d96eba7346c76dedada243773745`.
+- `node scripts/generate-token-docs.mjs --check`: `✓ tokens.doc.mjs is up to date (188 tokens)`; worktree clean.
+- Exact-head GitHub-hosted build, test, lint, Storybook, sandbox, smoke, dependency, docsite, component, theme-layer, stable visual, CLA, review-signal, and visual-acceptance checks are terminal and green. Vercel remains separately red, as on the prior approved head; its cause was not needed to settle this generated-doc delta.
+- GitHub reports `MERGEABLE`, but the overall review decision remains `CHANGES_REQUESTED` because @ernestt's historical review is still active.
+
+### TIME
+TIME total 4m
+  setup/rules       1m  fresh loop 1.6.0 wiki, rubric 1.13, fire message, prior rounds, and safety guard
+  build/server      0m  no install, build, or server; current delta has no visual obligation
+  browser/a11y      0m  no rendered or interaction delta
+  focused checks    <1m generated-output check, clean-tree proof, and source/doc comparison
+  code/history      1m  exact parent/delta, all prior findings, PR body, runtime tree identity, and current-head CI
+  critique/wiki     2m  one critic pass and round/index publication
+  CI wait           0m  all exact-head jobs were already terminal
+
+### WHAT I COULD NOT VERIFY
+- The separate Vercel deployment failure's cause; it is unchanged in relevance from the prior approved round and does not affect the generated-output proof.
+
+### What changed before posting
+Proposed as an `APPROVE` event with the review body above. Nothing was posted to GitHub.
