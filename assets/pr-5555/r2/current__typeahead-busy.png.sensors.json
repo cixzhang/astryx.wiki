@@ -1,0 +1,91 @@
+{
+  "label": "current Typeahead busy",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/pr-5555-r1e-1787836984",
+    "expectedSha": "1c3426021c4d46632d69dd8c1fc5d4affaa8cdae",
+    "observedSha": "1c3426021c4d46632d69dd8c1fc5d4affaa8cdae"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 420,
+      "height": 430,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "query": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+      "pending": true,
+      "focused": true,
+      "ariaBusy": "true",
+      "spinnerClearOverlap": 0,
+      "textCovered": false
+    },
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "review-pr5555--busy-pair",
+    "storyObserved": "review-pr5555--busy-pair",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 420,
+      "height": 430,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 44,
+      "y": 44,
+      "width": 256,
+      "height": 56,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 1,
+    "storybookError": null,
+    "state": {
+      "query": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+      "pending": true,
+      "focused": true,
+      "ariaBusy": "true",
+      "spinnerClearOverlap": 0,
+      "textCovered": false
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-5555/round-3-head/current__typeahead-busy.png",
+    "bytes": 14847
+  }
+}

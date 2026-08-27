@@ -226,3 +226,200 @@ Nothing was posted to the PR. This page and its evidence assets are the required
 - Dedicated worktree `review-5555-a9d858`: clean before removal; removed; registry entry absent.
 - Review Storybook on port 6555: stopped; no listener remains.
 - Public PR actions: none.
+
+
+---
+
+## Round 2 — R1e re-review at `1c342602`
+
+### PR
+[#5555](https://github.com/facebook/astryx/pull/5555) fix(Typeahead,Tokenizer): the busy indicator is a Spinner in the field's end lane, not a clock on top of the clear button by freddymeta  (bucket: contributor/collaborator, treated as internal)
+
+### HEAD REVIEWED
+1c3426021c4d46632d69dd8c1fc5d4affaa8cdae
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: R1e re-review with a standing changes-requested review, intended visual/layout change, internal transport on a public props type, two added Effects, a ResizeObserver, and a measured performance claim.
+
+### PROBLEM
+WHY 1: An async Typeahead or Tokenizer used a static clock as progress, placed it over the clear action, and omitted the combobox busy state.
+WHY 2: A person waiting on remote results could misread the icon, lose part of the clear target, or type under end-lane controls.
+WHY 3: Search-as-you-type needs visible and assistive progress feedback without obscuring the query or its escape action.
+USER-FACING PROBLEM: A person waiting on remote suggestions gets ambiguous progress feedback in the same space as the query and clear control.
+PROBLEM SEVERITY: harmful friction — search remains possible, but progress, text, and cancellation are harder to perceive or use.
+
+VERDICT: clear
+
+### SOLUTION
+The search engine continues to own whether a request is active. It tells each field when that state changes, and each field renders the standard Spinner in its own end lane while padding the input by the measured lane width. Direct users of the base engine keep its built-in loading status, and the input exposes `aria-busy`.
+
+SOLUTION (3 decisions · 307 runtime changed lines of 540 total changed lines)
+1. Replace the clock with the canonical Spinner and add `aria-busy` — stated defects 1 and 3.
+2. Hand loading state to Typeahead and Tokenizer through an internal callback while preserving BaseTypeahead's default status — stated defect 2 and the prior review's direct-caller finding.
+3. Measure each absolute end lane and reserve that width from the input — stated defect 2 and the prior review's narrow-query finding.
+
+BURDEN: high — two wrapper states, a layout effect, a cleanup effect, one observer per rendered lane, synchronous initial geometry, dynamic StyleX padding, and browser-only layout verification.
+BURDEN MATCH: disproportionate in its current performance shape — the user-facing fix works, but every search now drives whole-field and token-list commits that the parent did not.
+
+VERDICT: BLOCKS — the corrected layout adds a measured render regression on every async search.
+
+### ARCHITECTURE
+OWNER: BaseTypeahead owns search lifecycle and input ARIA; Typeahead/Tokenizer own field chrome; the shared resize-observer utility owns pooled element measurement.
+TIER 1: Field/input anatomy, `getInputARIA`, `Spinner`, and `observeResize`/`unobserveResize`.
+TIER 2: size cascade and processing-status representation.
+SEAMS: direct BaseTypeahead, Typeahead, Tokenizer with arbitrary `endContent`, selected-token edit mode, threshold cancellation, LTR/RTL.
+BEHAVIOR UNIT: `useEndLaneReserve` named hook — coherent boundary, but its browser path has no focused test and bypasses the existing pooled observer.
+
+| seam | driven result |
+|---|---|
+| Typeahead, selected value + clear + long active query at 280px | current head reserves 43px; text ends 8px before the lane |
+| Tokenizer, token + endContent + clear + active query | current head reserves 132px; text ends 3.72px before the lane |
+| direct BaseTypeahead | visible named Spinner status preserved |
+| 3→2 threshold cancellation | busy state clears; stale request cannot restore it |
+| RTL and reduced motion | lane remains separated; direction mirrors; Spinner duration changes 0.525s→3s |
+
+VERDICT: note — placement and seams work, but the helper should use the existing shared observer and needs focused browser coverage.
+
+### IMPACT
+Typeahead and Tokenizer users now see the standard Spinner, retain a fully separate clear control, keep query text clear of the lane, and expose `aria-busy`; direct BaseTypeahead users keep their visible status. Builders pay a new render cost on every async search: a Tokenizer token renderer runs six times per token instead of once in the same-worktree comparison.
+
+VERDICT: BLOCKS — the visible fix succeeds, but the render cost scales with every selected token.
+
+### API
+The public call site is unchanged.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `BaseTypeaheadProps.__onLoadingChange?: (isLoading: boolean) => void` | emitted on the public props type, intentionally internal by `__`/`@internal` | `__queryEntries` is the landed wrapper-transport precedent | intentionally omitted from caller docs | ok under the prior review's explicit internal-transport direction |
+
+OSSIFICATION: no supported caller API is added. The double-underscore transport follows the adjacent landed convention; changing it later is internal cleanup rather than a documented consumer migration.
+
+VERDICT: clear
+
+### THEMING
+No theme target, CSS variable, or token contract changes. Existing spacing/size tokens position the lane, and Design Conventions' Processing row explicitly calls for “a spinner in the field's end slot; dimensions stay stable.”
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: search, selection, clear, threshold cancellation, creation, and direct-Base loading feedback pass; wrapper render frequency increases.
+API: no supported public call site changes; the transport is an internal double-underscore prop.
+VISUAL: the intended clock→Spinner and lane separation hold; matched sensors show the prior head covered query text and this head does not.
+THEME: no target, token, selector, or override changes.
+
+VERDICT: BLOCKS — behavior remains functionally correct, but the measured render contract regresses on each search transition.
+
+### PERFORMANCE & RESOURCES
+EFFECTS:
+- `+ useEffect []` `useEndLaneReserve.ts:61` — cleanup for an element ResizeObserver; no state update inside the Effect; lifetime is mount→unmount; callback-ref null already disconnects.
+- `+ useIsomorphicLayoutEffect [__onLoadingChange]` `BaseTypeahead.tsx:472` — syncs the latest callback into a ref before paint; no state update, listener, layout read, or extra commit from the Effect itself; no focused test.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| `useEffect []` `useEndLaneReserve.ts:61` | ResizeObserver cleanup | cleanup must survive unmount; callback-ref null already handles node removal | the Effect sets no state; lane width state adds one full-field commit on mount and unmount | one Effect per field; disconnect on ref change and unmount | none for the real observer path |
+| `useIsomorphicLayoutEffect [__onLoadingChange]` `BaseTypeahead.tsx:472` | none; latest React callback ref | avoids a discarded render leaving an abandoned callback | source has one ref write and no state; same-worktree ablation isolates the extra commits to wrapper loading state and lane-width state | every callback identity change; no cleanup needed | callback-count unit test, no Effect-specific browser test |
+
+RENDER: same worktree/browser/harness, parent→head commits are Typeahead 1+1→3+2 and Tokenizer 2+1→4+2 (search start+settle). Token renderer calls are N=1 1→6, N=6 6→36, N=20 20→120. Disabling only the reserve returns them to 3/18/60, independently confirming half the head cost comes from width state; the remaining half is the wrapper loading mirror. `maxEntries` is optional, so selected-token N is consumer-grown; the largest checked-in fixed composition has four Tokenizers on one page.
+LISTENERS/OBSERVERS: one new ResizeObserver per rendered lane; it disconnects on node replacement and unmount. `sharedResizeObserver.ts` already pools this class of observation.
+LAYOUT: one synchronous `getBoundingClientRect()` on lane mount; observer callbacks normally consume `borderBoxSize`, with `offsetWidth` only as the fallback.
+BUNDLE: no dependency added; exact-head build and dependency checks are green.
+
+VERDICT: BLOCKS — the same prior-review render-cost concern remains: a 20-token search multiplies token renders 6×.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the PR intentionally changes the busy indicator and end-lane geometry, and the prior review's blocking visual state had to be re-run at the new head.
+
+#### Prior query coverage → current reserved lane
+
+| Prior reviewed head | Current head |
+|---|---|
+| ![Prior head: query runs under the lane](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5555/r2/prior__typeahead-busy.png) | ![Current head: query clears the lane](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5555/r2/current__typeahead-busy.png) |
+
+SENSOR RECEIPT: prior `a9d858eb014e744ea1e892be8e4fb00853f742b5` and current `1c3426021c4d46632d69dd8c1fc5d4affaa8cdae`; story `review-pr5555--busy-pair`; neutral/light/LTR; 420×430@1; focused Typeahead with the same 46-character pending query; target box 256×56 at (44,44); one running animation; zero Storybook/page errors. Only Build and the asserted outcome differ: `textCovered` true→false. Both frames have passing JSON receipts and an identical review-arm diff.
+
+I invoked the image reader for both PNGs, but this session's renderer returned only file metadata and explicitly did not show the pixels. Geometry and sensor assertions pass; visual judgement itself was not available.
+
+VERDICT: not looked at — the client could not render the captured PNGs to this reviewer.
+
+### A11Y & I18N
+Exact-head Chromium exposes `aria-busy="true"` on all three comboboxes and a translated, named `status "Loading"` for Typeahead, Tokenizer, and direct BaseTypeahead. Clear keeps focus on the combobox; LTR/RTL interaction passes; reduced motion changes Spinner duration from 0.525s to 3s. `pr-a11y` and `pr-rtl` both ran and passed on this head with no baseline change.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — disproportionate render cost |
+| ARCHITECTURE | note — bypasses pooled observer; browser path lacks focused test |
+| IMPACT | BLOCKS — token work scales 6× |
+| API | clear |
+| THEMING | clear |
+| BREAKING | BLOCKS — render frequency regresses |
+| PERFORMANCE | BLOCKS — parent→head 20→120 token renders |
+| VISUAL | not looked at — PNG renderer unavailable; sensors/geometry pass |
+| A11Y & I18N | clear |
+
+R1e: cixzhang’s prior review requested lane reservation, preserved direct-Base feedback, internal transport, no Effect-driven state mirror, a changeset, and a render-count rerun. This head satisfies the first five; the rerun shows the render-cost concern remains.
+
+GOAL: partly met — the prior overlap, direct-Base status, internal transport, no-state-in-Effect, and changeset asks are addressed; the prior render-cost concern remains under a new state owner.
+DISPOSITION: wrapper/lane render multiplication → blocks now; per-instance observer and missing focused browser test → included in the same correction rather than a separate follow-up; unavailable pixel rendering → recorded, with passing exact-state sensors and no approval claim.
+ADVICE: bounded direction — preserve zero text/lane overlap while removing the full-wrapper commits caused by loading and lane-width state; the existing shared observer settles pooling, but the state-free update shape remains the author’s choice.
+AUTHOR CAN PROCEED: yes — keep the current visual, direct-Base, ARIA, threshold, and clear behavior, while removing full-wrapper commits caused by loading and lane-width mirrors; re-run the banked N=1/6/20 probe.
+WORST OUTCOME: “a Tokenizer token renderer runs six times per token instead of once in the same-worktree comparison.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a measured regression against an existing contract, not a new API or design choice.
+
+request changes
+
+1. [BLOCKS] loading and lane width are mirrored into wrapper React state.
+   → every async search re-renders all selected tokens six times instead of once; at N=20 that is 20→120 calls · `packages/core/src/Tokenizer/Tokenizer.tsx:472`; `packages/core/src/Field/useEndLaneReserve.ts:58`
+2. [not blocking] the new helper allocates its own observer instead of the shared pool.
+   → a page with several fields creates one observer per visible end lane · `packages/core/src/Field/useEndLaneReserve.ts:88`
+
+### REVIEW
+Thanks — the prior overlap, direct-Base, internal-transport, and changeset asks are fixed. The render-cost ask is still open: same-worktree A/B takes a 20-token search from 20 to 120 token renders, and disabling only the reserve returns it to 60. Could we keep the zero-overlap result without adding full-field commits at search start and settlement?
+
+| Prior head | Current head |
+|---|---|
+| ![Prior head](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5555/r2/prior__typeahead-busy.png) | ![Current head](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5555/r2/current__typeahead-busy.png) |
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+- `packages/core/src/Field/useEndLaneReserve.ts:88` — Please use the existing shared observer instead of allocating one per field lane.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head targeted Vitest: 130/130 pass; two pre-existing Tokenizer `act(...)` warnings. Core typecheck passes.
+- All 19 named CI checks passed at the reviewed head; `pr-a11y`, `pr-rtl`, Stable visual regression, build, test, and lint all ran.
+- Current `main` changed only `InputClearButton` internals in this review's paths; GitHub's generated merge ref is conflict-free.
+
+### TIME
+TIME total 18m
+  setup      3m  isolated worktree + APFS-cloned install + Storybook 6555 (warm main reused: yes)
+  reading    5m  kit, rubric 1.13, prior review, body, diff, source, history
+  measuring  6m  130 tests, 8 browser paths, matched frames, 3 A/B perf arms, 1 re-measure
+  writing    4m  presentation + two critic passes + wiki record
+  waste      3m  initial checkout used FETCH_HEAD after a multi-ref fetch; two sensor-script callback mistakes
+
+### WHAT I COULD NOT VERIFY
+- The captured PNG pixels: the image reader returned metadata but did not render media in this session.
+- VoiceOver speech; Chromium accessibility state and status-node lifecycle were checked.
+
+### CRITIC
+## #5555
+VERDICT CHECK: correct — the same performance concern from the prior review remains, independently measured at the current head.
+LENGTH: 58 words excluding image markup → ok for request-changes.
+VIOLATIONS: none.
+WOULD SHE HAVE POSTED IT: yes — it thanks the author, reconciles every prior ask, gives the measured user/library cost, asks for an outcome the evidence proves, and keeps the shared-observer note line-anchored.
+REWRITE: none.
+
+## PATTERN
+The clean gate separates a proven performance acceptance criterion from an implementation choice the review did not build.

@@ -1,0 +1,8 @@
+{
+  "query": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+  "pending": true,
+  "focused": true,
+  "ariaBusy": "true",
+  "spinnerClearOverlap": 0,
+  "textCovered": true
+}

@@ -1,0 +1,31 @@
+{
+  "renderCounts": {
+    "typeahead": {
+      "startCommits": 1,
+      "settleCommits": 1,
+      "totalCommits": 2
+    },
+    "tokenizer": {
+      "startCommits": 2,
+      "settleCommits": 1,
+      "totalCommits": 3
+    }
+  },
+  "tokenScale": {
+    "1": {
+      "start": 1,
+      "settle": 0,
+      "total": 1
+    },
+    "6": {
+      "start": 6,
+      "settle": 0,
+      "total": 6
+    },
+    "20": {
+      "start": 20,
+      "settle": 0,
+      "total": 20
+    }
+  }
+}
