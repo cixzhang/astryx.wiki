@@ -144,7 +144,9 @@ error TS2307: Cannot find module '../../../../../core/src/docs-types'
 
 `typecheck:template-docs` fails → `build-storybook` fails → `build` fails → `pr-a11y`, `pr-rtl` and `Stable visual regression` all **skip**. Everything else at this head is green: `test`, `Lint`, `check-components`, `check-scope`, `theme-layers`, `docsite-test`, `build-sandbox`, `CLI Smoke Test`, `Internal Registry`.
 
-Not the author's mistake — the rename landed after they wrote the file — but it is the state of the branch, and it is theirs to push. The prop itself is additive: nothing removed, nothing retyped, no default moved, and no consumer call site stops compiling.
+Not the author's mistake — the rename landed after they wrote the file — but it is the state of the branch, and it is theirs to push.
+
+**This is a class, not an instance.** A concurrent run of this loop hit the identical failure on [#4158](https://github.com/facebook/astryx/pull/4158) the same night: *"doc-types module does not exist → `build-storybook`"*. Every aged PR that added a `*.doc.mjs` before `main` moved these types to `@astryxdesign/cli/authoring` now fails the same gate the moment it is refreshed, and the failure is invisible until someone merges `main` in. Worth a codemod or a one-line note on the migration PR rather than N contributors each losing a round trip — raised here as a system observation, not as anything this PR owes. The prop itself is additive: nothing removed, nothing retyped, no default moved, and no consumer call site stops compiling.
 
 VISUAL: **yes, in one place** — the `settings` page template. Frames below. Everywhere else, no: the `contentWidth`-only story measures identically at the new head.
 
