@@ -75,7 +75,7 @@ a debt register.
 | [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | request-changes | current loop | open |
 | [#5494](Review-5494) fix(Toast): viewport landmark only while populated | freddymeta | approve | current loop | open |
 | [#5495](Review-5495) feat(Stepper): reflect segment on connector target | freddymeta | approve once undrafted | current loop | draft |
-| [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
+| [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (Round 3 proposed; browser regression missing) | full 30m · loop 1.6.0 · audit 1.13 · 4 critic gates | open; exact head `6868c2e`; runtime fixed |
 | [#5531](Review-5531) fix(cli): ASTRYX_NO_PROJECT_CODE=1 keeps the CLI on built-in data | bhamodi | request-changes (R1e Round 2 drafted; no public action) | Round 2 full 10m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `ae4d15f`; author can proceed; CI red |
 | [#5529](Review-5529) fix(theme): a theme declaration always stays one declaration | bhamodi | R1e request-changes (drafted) · loop 1.5.0 · audit 1.13 | 4 | open |
 | [#5528](Review-5528) fix(CodeBlock): escape generated highlight names so any tokenizer type is safe | bhamodi | request-changes (R1e Round 3 drafted; no public PR action) | Round 3 full 18m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `c16568b`; author can proceed; lint red |

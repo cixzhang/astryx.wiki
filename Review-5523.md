@@ -1,8 +1,8 @@
 # #5523 — fix(docsite): give the playground preview an opaque origin
 
-**bhamodi** · open, request changes drafted · reviewed at `e74cc3d46dd` · [view on GitHub](https://github.com/facebook/astryx/pull/5523)
+**bhamodi** · open, request changes proposed (Round 3) · reviewed at `6868c2e642c` · [view on GitHub](https://github.com/facebook/astryx/pull/5523)
 
-**Verdict: request changes — the origin is closed correctly, and the channel never comes back once the preview document is replaced**
+**Verdict: request changes — runtime reload recovery is fixed; its browser regression test is still missing**
 
 The review asks for a one-line re-arm on the frame's own load event, because the offer loop stops for good at `preview-ready` and the preview can only ever adopt a port — it has no way to announce itself. It did not merge because that is a behaviour regression against `main`, measured both ways in one harness: previewed code that reloads or crashes its own frame leaves a playground where nothing anyone types reaches the preview again, nothing in the app notices, and the page has to be reloaded.
 
@@ -184,3 +184,187 @@ The run's cost is worth recording for the harness rather than the review: 15 of 
 Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inline. The opaque origin is the right call and the browser pass came back clean — but the offer loop stops for good at `preview-ready` and the preview can only adopt a port, so once the preview document is replaced the channel never re-establishes and the page has to be reloaded, where `main` recovers from the same event. Both arms were measured. A one-line re-arm on the frame's load event covers it.
 
 The drafted comment carries no full-review link and no invitation to chat elsewhere; if it is posted as drafted, it goes up as written.
+
+---
+
+## Round 3 — 2026-08-27 delta re-review
+
+### PR
+#5523 fix(docsite): give the playground preview an opaque origin by bhamodi  (bucket: contributor)
+
+### HEAD REVIEWED
+6868c2e642c95661c21b333a58a147b47046cfac   <- every claim below was verified at this commit
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: This is a security/trust-boundary change with a prior changes-requested review, changed Effects/listeners, and a browser-only iframe lifecycle.
+
+### PROBLEM
+WHY 1: A same-origin preview with `allow-scripts allow-same-origin` lets previewed playground code reach the docsite’s DOM, cookies, and storage.
+WHY 2: Someone opening a shared playground link executes code they did not author with the docsite’s authority.
+WHY 3: A playground cannot safely support shared, auto-executing examples if an example can escape its preview and act as the docs site.
+
+USER-FACING PROBLEM: A person opening a shared playground cannot safely trust that the example is confined to the preview.
+PROBLEM SEVERITY: broken task — opening shared playground code is unsafe under the old same-origin sandbox.
+
+The prior cixzhang review asked for recovery after the preview document is replaced and a focused production-browser regression. Current head fixes the runtime recovery; the new test stops below the iframe/React integration.
+
+VERDICT: clear — the security problem and the remaining review scope are explicit
+
+### SOLUTION
+The browser gives the preview an opaque origin, so code inside it cannot use the docsite’s identity. The playground gives its own iframe a private channel, and the preview accepts that channel only from its parent. When the frame loads again, the playground reopens the channel and sends the current code and theme state to the replacement document.
+
+SOLUTION (1 decision · ~252 runtime additions of 529 changed lines)
+1. Remove same-origin authority and replace origin-checked broadcasts with a parent-bound, reloadable MessagePort lifecycle. The test, port routing, load hook, and code/theme resend are consequences of that decision.
+
+BURDEN: high — one timer-backed connector, three channel-related Effects, refs for current handlers/state, app-wide message routing, and a focused lifecycle test matrix.
+BURDEN MATCH: proportionate — the machinery closes a stored-XSS boundary and preserves the existing playground lifecycle.
+
+VERDICT: clear — one security decision with proportionate lifecycle machinery
+
+### ARCHITECTURE
+OWNER: `previewChannel.ts` owns the channel lifecycle; `PlaygroundClient` owns the iframe and current editor/theme state.
+TIER 1: browser MessageChannel and iframe sandbox; no Astryx shared component system applies.
+TIER 2: none.
+SEAMS: initial iframe load, replaced iframe document, slow compiler adoption, code/theme resend, preview→parent targeting messages, and untrusted sibling windows.
+BEHAVIOR UNIT: pure utility — `createPreviewConnector` now owns offer/ready/reset/stop and has focused MessagePort tests; the React/iframe wiring is not covered by a browser test.
+
+| seam | driven result |
+|---|---|
+| initial production iframe | opaque origin, TypeScript and fonts loaded, default preview rendered |
+| sibling-window forged connect | rejected |
+| iframe reload → editor edit | recovered; current code rendered and parent reached “Build finished” |
+| iframe reload with custom dark theme | custom dark provider restored before and after the edit |
+| targeting after reload | preview→parent selection round trip completed |
+
+The previous runtime finding is fixed. The remaining gap is the exact integration boundary that caused it: the new Vitest calls `connector.reset()` directly, so deleting `onLoad={handleFrameLoad}` or the parent’s code/theme resend leaves every focused test green.
+
+VERDICT: BLOCKS — the repaired iframe lifecycle still lacks the focused browser regression requested in the prior review
+
+### IMPACT
+Everyone opening the playground gets the intended safety boundary. At current head, reloading the preview document no longer strands later edits: the replacement receives current code and the active custom dark theme, returns to “Build finished,” and the targeting return path still works.
+
+VERDICT: clear — the prior user-visible reload regression is fixed at exact head
+
+### API
+No published API change. `apps/docsite` is private. App-internal changes add `createPreviewConnector()` and `PreviewStage.onFrameLoad`; both serve the existing channel lifecycle and create no package surface.
+
+OSSIFICATION: none — no package barrel, prop contract, theme target, or released default changes.
+
+VERDICT: clear
+
+### THEMING
+No theme target, token, variable, or style contract changes. The exact-head browser pass showed the custom dark provider state restored across reload.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: intended security behavior changes; the prior unintended reload break is fixed. Initial load, slow adoption, reload, edit, theme resend, targeting return, and forged-connect rejection were rechecked.
+API: no — private app-internal surface only.
+VISUAL: no intended pixel change. The initial/recovered whole-page images differ in 20,960 pixels (1.6173%), all within the editor at x89–496; the preview starts at x515 and is pixel-identical.
+THEME: no — active custom dark state is restored after reload.
+
+VERDICT: clear — no unintended current-head break found
+
+### PERFORMANCE & RESOURCES
+EFFECTS:
+- `+ useEffect [code]` mirrors current code into a ref for the stable load handler; it sets no React state.
+- `~ useEffect [postCode, postToPreview]` stores the current port message handler instead of attaching a window listener.
+- `~ useEffect []` owns the connector lifecycle and cleans up timer plus active port.
+- `+ useEffect []` on the preview page listens only for parent connect offers and removes the window listener on unmount.
+- `~ useEffect [tsReady, port, …]` binds and clears the adopted port handler.
+
+Measured across three exact-head production loads: 5 parent MessageChannels each; 15–16 parent React commits; 13–14 preview commits. The added `[code]` Effect performs one ref assignment per code state change and causes no render, listener, layout read, or bundle dependency. Every interval, listener, and port has a cleanup path; the connector stops offering after readiness and re-arms only on frame load.
+
+VERDICT: clear — bounded lifecycle, no measured render/layout regression
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the repaired acceptance endpoint is visible after a preview reload, and the exact-head visual job was skipped because this path has no stable visual scope.
+
+| Initial exact-head preview | Recovered after iframe reload + editor edit |
+|---|---|
+| ![Initial preview](images/review-5523-round-3-initial.png) | ![Recovered preview](images/review-5523-round-3-recovered.png) |
+
+SENSOR RECEIPT: build `6868c2e642c95661c21b333a58a147b47046cfac`; route `/playground`; theme `astryx`; light mode; LTR; 1440×900@1; forced colors off; reduced motion on; fine pointer/hover; one visible 908×834 preview iframe; fonts loaded; zero page errors. Initial state requires heading “Welcome” and action “Get started.” Recovered state additionally requires changed editor hash, `/playground/preview`, current heading/action, and “Build finished.” Preview pixels are identical; the 1.6173% whole-page delta is entirely in the editor region.
+
+VERDICT: clear — current-head recovery is visible and sensored
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No role, ARIA, focus, keyboard, user-visible string, translation, locale, direction, or rendered control change is in the diff. `pr-a11y` and `pr-rtl` were skipped by CI because no component scope changed. The browser pass exercised the existing Target element control after reload and completed its preview→parent state transition with zero page errors.
+
+VERDICT: clear — affected interactive channel remained operable; no a11y/i18n surface changed
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | BLOCKS — browser integration regression absent |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — exact-head production Chromium proves the opaque boundary and reload recovery, including current code/theme resend.
+DISPOSITION: missing browser regression → blocks now; the runtime reload finding from both earlier reviews is deleted as fixed.
+ADVICE: bounded outcome criteria — CI must load the real playground, reload its preview iframe, edit code, and prove the replacement renders with active theme state.
+AUTHOR CAN PROCEED: yes — the required behavior and browser assertion are fully specified; implementation remains theirs.
+WORST OUTCOME: “Removing the iframe load integration leaves every focused test green while the dead-preview regression returns.” → request changes
+
+JUDGEMENT NEEDED: none — this is verification of an existing behavior contract.
+
+request changes
+
+1. The focused test calls `reset()` directly and never crosses the iframe load/React wiring
+   → a future edit can remove the recovery integration while CI stays green and the dead-preview bug returns · `apps/docsite/src/__tests__/playground-preview-channel.test.ts:160`
+
+### REVIEW
+Thanks — the reload behavior is fixed. I verified the replacement document receives current code and active theme state, and targeting still round-trips.
+
+I previously asked for a focused browser regression. The new test calls `connector.reset()` directly, so it remains green if `<iframe onLoad={handleFrameLoad}>` disappears or if code/theme resend stops. That integration is the exact failure fixed here, and this security boundary needs it pinned in CI.
+
+Could you add the browser test from the previous review: load the playground, reload the preview frame, edit, and assert the new document renders with the active theme?
+
+If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+- `apps/docsite/src/__tests__/playground-preview-channel.test.ts:160` — This calls `reset()` directly, so it misses the iframe load wiring and code/theme resend.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head focused Vitest passed 9/9; remote build, test, docsite-test, lint, dependency, and scope checks passed.
+- Main changed only the `Object.hasOwn(themeByValue, rawThemeParam)` hardening in a touched file since the old patch base; current head includes it and it does not alter this lifecycle.
+- Vercel deployment failed, but the exact-head local production build and production server succeeded.
+
+### TIME
+TIME total 30m active
+  setup/rules             5m   full brief, critic, harness, rubric, prior reviews/wiki, worktree
+  install/build/server    6m   fast seed 35s; workspace build 67s; docsite build 224s; server 3s
+  browser/a11y            7m   guarded production probes, sensor captures, targeting and cleanup
+  focused tests           0m   focused Vitest 9/9 in 2s
+  code/history analysis   7m   old/new range diff, main movement, six-file review
+  critique + wiki         5m   four gates, final public round, index update, rebase/push
+  CI wait                 0m   exact-head CI was already complete
+  waste                   3m   bad compare expansion and two probe selector/race corrections
+
+### WHAT I COULD NOT VERIFY
+- WebKit and Firefox are unavailable on this managed Mac; Chromium is the only runnable engine.
+- A renderer-process crash distinct from a document reload was not forced.
+
+
+## What changed before posting
+
+Not posted: this was a read-only re-review. Proposed event is `REQUEST_CHANGES`; Gate 4 passed clean with the runtime finding removed and only the previously requested browser regression remaining.
