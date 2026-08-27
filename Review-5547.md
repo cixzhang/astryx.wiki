@@ -446,7 +446,7 @@ One confirmed blocker remains at the current head. No public action was taken.
 
 ## Inline
 
-None. The single note is clearer in the approval body and already carries its exact line.
+None. The single blocking finding is clearer in the request-changes body and already carries its exact line.
 
 ## Evidence not spent
 
