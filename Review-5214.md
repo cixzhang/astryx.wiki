@@ -346,3 +346,226 @@ fixed. No finding of the critic's was rejected.
 ### What changed before posting
 
 Not posted — this round was drafted read-only and nothing was published to the PR.
+
+---
+
+## Round 7 — current-head re-review 2026-08-26
+
+### PR
+[#5214](https://github.com/facebook/astryx/pull/5214) feat(Spinner): make the ring geometry and colors themeable by `freddymeta` (bucket: internal — collaborator with write access)
+
+### HEAD REVIEWED
+`d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e`
+
+Incremental from reviewed head `42ae22fca045bef8627f833f78957a34967e0a6a`. The intervening merge of `main` changed only the shared derived-var allowlist on this PR's seven-file surface; the authored current-head commit is the 7-file `+134/-66` delta assessed here.
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: permanent public theme surface, two standing CHANGES_REQUESTED reviews, intended pixel correction, and a behavior-precedence correction all rule out fast lane.
+RISK: high — additive public theme surface with permanent naming/tier cost; the current increment itself restores behavior and pixels.
+
+### PRIOR REVIEWS
+- Our latest public ask: *“first-mount registration adds a 21.7 ms style recalculation … Could you move it there?”* It was satisfied at `42ae22f` and remains satisfied: registration is at module evaluation, with zero new Effects/listeners/observers in this increment.
+- `rubyycheung` asked for a name that covers both circles and preservation or separation of box-size precedence. Both are satisfied at this head: `--spinner-stroke-width` replaces the unshipped rail name everywhere; the Spinner-owned inline width/height again wins as on `main`; the obsolete `[breaking]` changeset is deleted.
+- The earlier canvas, relative-unit, mount-sync, rail-zero, flex-shrink, and stale-review findings remain closed. This round extends the prior technical review; it does not silently reverse one.
+
+### PROBLEM
+WHY 1: a theme cannot change Spinner's ring geometry or its two paints through a stable component contract.
+WHY 2: a theme author must accept the stock loading indicator or hand-roll one that can drift from Spinner's motion, sizing, and accessible status.
+WHY 3: loading feedback is reused across controls, so a theme that cannot adapt it cannot keep a coherent system identity without replacing a shared primitive.
+
+USER-FACING PROBLEM: a builder adapting Astryx to a product theme cannot make the shared loading indicator fit that system while retaining Spinner's behavior and semantics.
+PROBLEM SEVERITY: missing capability — existing loading tasks work, but this visual axis has no supported theme seam.
+
+VERDICT: clear — the need and affected builder are stated; whether the paint half earns permanence remains the API decision below.
+
+### SOLUTION
+Spinner declares four public variables on its existing theme target. CSS resolves the geometry pair into registered private lengths, then uses those values for the ring, its dash, and the surrounding box; the paint pair goes directly to the two SVG circles. The current increment renames the shared stroke width, restores the old inline sizing precedence, and replaces `pathLength` with a dash composed from the resolved diameter.
+
+SOLUTION (2 decisions · ~100 runtime lines of +741 total)
+1. expose one geometry pair (`diameter`, shared `stroke-width`) for each named size — stated missing capability
+2. expose one paint pair (arc, track) for each named shade — stated missing capability, but new public concept
+
+BURDEN: medium — four permanent theme variables and two module-scope property registrations; no React state, Effect, listener, observer, or dependency.
+BURDEN MATCH: proportionate for the geometry capability; the paint pair remains a human-owned permanence choice.
+
+VERDICT: [Needs human judgement] — the paint variables remain the first component-scoped paint override accepted with a human in the loop.
+
+### ARCHITECTURE
+OWNER: `Spinner` owns its ring geometry and paint.
+TIER 1: existing `themeProps('spinner', {size, shade})`, public component vars, and the theme builder are reused.
+TIER 2: existing `size` and `shade` axes; no new prop/provider/primitive.
+SEAMS: unlabeled root target; labeled wrapper target with the SVG box inheriting through it; no portal, slot, or custom-render seam.
+BEHAVIOR UNIT: inline CSS geometry plus the existing rotation ref callback — no new state machine.
+
+| seam | driven result |
+|---|---|
+| unlabeled target | default and themed size matrices pass all state/geometry sensors |
+| labeled wrapper | `52×52`, `r=20`, stroke `6px`, accessible name `Fetching data`; the renamed var inherits through the wrapper on both arms |
+| caller inline style | reviewed head produced a `180×180` box around a 36px ring; current head restores the `36×36` Spinner-owned box while preserving opacity and margin |
+
+VERDICT: clear — the capability stays with its owner and survives the only documented target relocation.
+
+### IMPACT
+No existing app gets an intentional visual change: all four default sizes at the current head are pixel-identical to current `main`. A theme that opts in can now change ring geometry and paint. The latest push removes two in-branch regressions: callers no longer get a large empty box when passing inert width/height styles, and the default arc cap returns exactly to `main` instead of rendering 0.64% short.
+
+VERDICT: clear — the incremental changes restore existing behavior and make only opt-in theming visible.
+
+### API
+No React prop, type, default, or export changes. Four public theme variables are added on the existing `spinner` target:
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `--spinner-diameter: <length>` | yes | component metric; Button and TreeList already expose metric vars | en+zh | ok |
+| `+` | `--spinner-stroke-width: <length>` | yes | same metric class; one value drives both circles | en+zh | ok |
+| `+` | `--spinner-color: <color>` | yes | component paint; only `--selectable-card-ring-color` is landed, and it was loop-authored/reviewed/merged | en+zh | Needs human |
+| `+` | `--spinner-track-color: <color>` | yes | same unresolved paint class | en+zh | Needs human |
+
+OSSIFICATION: the geometry pair names durable ring facts and matches existing public metric variables. The paint pair solves host-dependent `currentColor`, but establishes whether core components expose their own paint variables; removing or renaming either after release becomes a migration. `rubyycheung` called the theming capability useful and settled the shared-stroke name, but her design review did not explicitly choose this API tier. The lone landed paint precedent, [#5551](https://github.com/facebook/astryx/pull/5551), had no human review and its loop comment argued the opposite (`currentColor`), so it cannot ratify this decision.
+
+VERDICT: [Needs human judgement] — keep or remove the explicit paint pair before release.
+
+### THEMING
+No new target. The existing `.astryx-spinner` target gains four documented variables. `--spinner-stroke-width` now accurately names the shared width of the animated arc and stationary track; the old `--spinner-rail-width` never shipped. All four variables pass the doc-driven theme-build test and the exact-head reachability/Storybook checks. Public variables remain unregistered; only the private resolved length pair is registered.
+
+VERDICT: clear on implementation; the paint-pair existence decision is owned by API.
+
+### BREAKING
+BEHAVIOR: no — module registration remains at import; zero-stroke semantics are unchanged; caller width/height precedence is restored to `main`.
+API: no released surface is removed or renamed; `--spinner-rail-width` existed only on this open PR.
+VISUAL: no default regression — current head equals current `main` at 0 differing pixels for sm/md/lg/xl with a zero-noise frozen-angle control. The intended old-head→current difference is confined to 11/16/19/30 pixels around the arc cap. The temporary precedence fixture restores the box from 180×180 to 36×36.
+THEME: no existing target/token/override changes; new variables are additive and opt-in.
+
+VERDICT: clear.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added, removed, or moved in the increment.
+RENDER: no state or render-pass change; box and dash values stay CSS-resolved.
+LISTENERS/OBSERVERS: none added or changed.
+LAYOUT: no JS read/write or forced layout; the latest commit removes `pathLength`, adds CSS-resolved dash lengths, and keeps the already-reviewed module-scope registration.
+BUNDLE: no dependency; no bundle finding taken from source size alone.
+
+The prior performance block remains resolved and the increment does not reopen its mechanism.
+
+VERDICT: clear.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the latest commit intentionally restores the arc raster and box-size precedence, and renames the theme variable used by all geometry stories. The exact-head visual job is green but these review-only precedence and label-seam states are outside its baseline.
+
+Sensor receipt (all 11 captures passed):
+
+| Sensor | Expected | Observed | Pass? |
+|---|---|---|---|
+| Build | `42ae22f…` before · `d673c7d…` after · `a7ad8f…` main | exact Git heads/worktrees | yes |
+| Story | Sizes · Themed Geometry · Hairline Rail/Stroke · review sizing fixture · review label fixture | exact ids | yes |
+| Theme | neutral or `spinner-themed-geometry` / `spinner-themed-hairline` | exact rendered `data-astryx-theme` | yes |
+| Mode/direction | light/LTR | light/LTR | yes |
+| Viewport/media | 900×400 (sizing 900×460), DPR 1, forced colors off, reduced motion off, fine pointer, hover | exact | yes |
+| State | authored role/name, box, radius, stroke, 135° arc, public-var name/value, no `pathLength` after, label inheritance | exact in every capture | yes |
+| Geometry | 1 or 4 visible targets, non-zero, in viewport | exact | yes |
+| Settled render | injected rotation-only test override → identity transform; no running animation, page error, or Storybook error | exact | yes |
+| Image | nonblank PNG plus per-element crops | 11 receipts, all written | yes |
+
+#### Default arc returns to main
+
+| reviewed head `42ae22f` | current head `d673c7d` | current `main` |
+|---|---|---|
+| ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/sizes__before.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/sizes__after.png) | ![main](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/sizes__main.png) |
+
+Current vs main is exactly 0 differing pixels at all four sizes. Reviewed-head vs current changes only the arc-cap raster: 11/196, 16/400, 19/576, and 30/1296 pixels. Same-arm repeat controls are 0 pixels for every size.
+
+#### Themed geometry and one-pixel endpoint
+
+| case | reviewed head | current head | result |
+|---|---|---|---|
+| rem/calc geometry | ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/themed__before.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/themed__after.png) | 20/32/42/52 boxes; 135° arcs; only cap pixels change |
+| 1px endpoint | ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/hairline__before.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/hairline__after.png) | 30×30, `r=14`, stroke 1px; 9/900 cap pixels change |
+| labelled target seam | ![before](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/label__before.png) | ![after](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/label__after.png) | 52×52, `r=20`, stroke 6px, wrapper inheritance preserved |
+
+#### Box-size precedence restored
+
+| reviewed head `42ae22f` | current head `d673c7d` |
+|---|---|
+| ![180px empty box](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/sizing__before.png) | ![36px box](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5214/r7/sizing__after.png) |
+
+The identical review fixture passes `style={{width: 180, height: 180, opacity: .5, margin: 7}}`. Before, the caller created a 180×180 box around the 36px ring. After, the Spinner-owned box is 36×36 and the unrelated opacity/margin still apply—the same precedence as `main`.
+
+Every PNG was opened with the image reader. This model surface returned metadata rather than pixels, so the captures were also inspected through deterministic per-pixel diffs and ASCII raster maps. The durable page embeds the pixels for human inspection. This is an evidence limitation, not a sensor failure.
+
+VERDICT: note — all sensors and pixel controls pass; the local image viewer exposed metadata only.
+
+### A11Y & I18N
+The increment changes no user/AT string, role, ARIA state, focus, keyboard path, direction, or hit target. All sensor frames retained the expected `status` role and accessible name, including the labelled-wrapper seam. Exact-head `pr-a11y` and `pr-rtl` are green; no baseline entry was added. The renamed variable is documented in both English and Chinese.
+
+VERDICT: clear.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | Needs human — paint-var permanence |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | Needs human — component paint variables |
+| THEMING | clear implementation; API owns the hold |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | note — reader returned metadata; sensors/pixel controls pass |
+| A11Y & I18N | clear |
+
+GOAL: met — both of Ruby's current-head asks are visibly and mechanically resolved; our earlier module-scope ask remains resolved.
+
+DISPOSITION:
+- `--spinner-rail-width` ambiguity → resolved now; renamed to `--spinner-stroke-width` in source, stories, docs, changeset, tests, and registry.
+- sizing precedence change → resolved now; browser fixture restores 36×36 vs 180×180 at the reviewed head, and the breaking changeset is gone.
+- `pathLength` default raster drift → resolved now; current equals main at 0 pixels across four sizes.
+- explicit paint-pair permanence → held for one API ruling; no author change requested yet.
+- image-reader limitation → recorded as a note; durable pixels, exact state receipts, zero-noise controls, and raster maps are banked.
+
+ADVICE: keep all four variables — `currentColor` is host-dependent, and the current-main call-site sweep shows only Button and CheckboxInput explicitly choose `shade="inherit"`; the remaining input hosts use their own/default shade. The author has already implemented the explicit seam after our reversal. This is a recommendation, not the ruling.
+
+AUTHOR CAN PROCEED: no — no code work remains, but R37 says a contributor cannot proceed while a public-concept choice is withheld. Cindy must choose whether the paint pair is part of Spinner's public theme contract; then JUDGEMENT is rerun.
+
+WORST OUTCOME: “A theme author would have to know which component paints through `currentColor` and which needs its own color variable.” → needs human, not a correctness block.
+
+JUDGEMENT NEEDED: API — keep `--spinner-color` / `--spinner-track-color`, or ship geometry only.
+
+**Verdict: hold.** No code block remains. No public action is safe until the API ruling is applied.
+
+### REVIEW
+PUBLIC BODY: none — held; nothing is posted while the API decision is unresolved.
+
+If Cindy chooses **keep**, the exact approval body is:
+
+> Thanks — our module-scope ask was fixed. Ruby's two are now in too: the name matches both circles, box sizing keeps its old precedence, and defaults are pixel-identical to main.
+>
+> [Reviewed by Robohands]
+
+### INLINE
+None.
+
+### EVIDENCE I DID NOT SPEND
+- The current merge is clean; its only touched-file main delta appends the SelectableCard paint var and Toast's private motion var to the shared allowlist.
+- Eighteen exact-head checks are successful; the review-anchor job is skipped as designed. The successful set includes test, build, Storybook, theme layers, a11y, RTL, stable visual regression, CLA, and preview.
+- Targeted local lane: 3 files / 128 tests pass; changeset check passes 47 changesets; the review worktree is clean at the exact head.
+
+### TIME
+TIME total 39m
+  setup 5m — exact worktree, fresh upstream/fork wiki clones, fast install (warm main reused: yes)
+  reading 13m — full GitHub/wiki history, current kit/rubric, incremental diff and affected source
+  measuring 15m — 11 sensor captures, 2 same-arm controls, 1 targeted test run; 2 recapture rounds
+  writing 6m — presentation plus critic pass
+  waste 5m — first capture froze animation in the wrong order; the control caught it and all frames were replaced
+
+### WHAT I COULD NOT VERIFY
+- WebKit/Firefox rendering: both are unavailable on this managed Mac; the affected CSS/SVG paths were driven in Chromium 149.
+- The image reader returned metadata only; pixel diffs and ASCII raster inspection were used, and the durable wiki record embeds all frames.
+
+### What changed before posting
+Not posted — public actions were explicitly disabled. This round is held for one API ruling.

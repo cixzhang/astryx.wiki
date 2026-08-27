@@ -1,0 +1,16 @@
+diff --git a/apps/storybook/stories/Spinner.stories.tsx b/apps/storybook/stories/Spinner.stories.tsx
+index e4e8fb263cc..c5ca0fa1d17 100644
+--- a/apps/storybook/stories/Spinner.stories.tsx
++++ b/apps/storybook/stories/Spinner.stories.tsx
+@@ -208,3 +208,11 @@ export const ThemedHairlineStroke: Story = {
+     </VStack>
+   ),
+ };
++
++export const ReviewLabelThemeSeam: Story = {
++  render: () => (
++    <Theme theme={themedGeometry} mode="light">
++      <Spinner size="xl" label="Fetching data" aria-label="Fetching data" />
++    </Theme>
++  ),
++};

@@ -1,0 +1,101 @@
+{
+  "label": "themed geometry inherited through the labelled wrapper — before",
+  "identity": "story",
+  "build": {
+    "root": "dedicated review worktree (local path redacted)",
+    "expectedSha": "42ae22fca045bef8627f833f78957a34967e0a6a",
+    "observedSha": "42ae22fca045bef8627f833f78957a34967e0a6a"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "spinner-themed-geometry",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 400,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "runningAnimations": 0,
+    "state": {
+      "roles": [
+        "Fetching data"
+      ],
+      "rings": [
+        {
+          "box": 52,
+          "r": 20,
+          "strokeWidth": 6,
+          "hasPathLength": true,
+          "arcDegrees": 135,
+          "railVar": "0.375rem",
+          "strokeVar": "",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      ]
+    }
+  },
+  "observed": {
+    "storyExpected": "core-spinner--review-label-theme-seam",
+    "storyObserved": "core-spinner--review-label-theme-seam",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "spinner-themed-geometry",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 400,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 16,
+      "width": 94.5,
+      "height": 80,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "roles": [
+        "Fetching data"
+      ],
+      "rings": [
+        {
+          "box": 52,
+          "r": 20,
+          "strokeWidth": 6,
+          "hasPathLength": true,
+          "arcDegrees": 135,
+          "railVar": "0.375rem",
+          "strokeVar": "",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      ]
+    }
+  },
+  "image": {
+    "path": "assets/pr-5214/r7/label__before.png",
+    "bytes": 5494
+  }
+}

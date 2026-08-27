@@ -47,6 +47,33 @@ Every entry names a recommendation. An entry without one is not ready to ask.
 *Every blocked PR below re-checked against GitHub 2026-08-24 05:00 UTC — all
 still open, all still blocked for the reason stated.*
 
+---
+
+**14. Does Spinner expose explicit component paint variables, or rely on `currentColor`?**
+Blocks [#5214](https://github.com/facebook/astryx/pull/5214) (`freddymeta`)
+
+The current head is otherwise clean. `--spinner-diameter` and
+`--spinner-stroke-width` are established metric-shaped surface; the remaining
+choice is whether `--spinner-color` / `--spinner-track-color` become the first
+component paint pair accepted with a human in the loop. `rubyycheung` called the
+theming capability useful and settled the shared-stroke name plus sizing
+precedence, but did not explicitly choose this tier.
+
+Current `main` has one paint-var analogue,
+`--selectable-card-ring-color`, from
+[#5551](https://github.com/facebook/astryx/pull/5551). It had no human review;
+the loop comment on that PR argued the opposite answer—use `currentColor`—so it
+cannot ratify the concept it is being cited to support here.
+
+- **a** keep both explicit paint variables ← *recommended — a theme controls the
+  ring independently of host internals; the current-main call-site sweep shows
+  only Button and CheckboxInput explicitly choose `shade="inherit"`, while the
+  other input hosts use their own/default shade*
+- **b** ship geometry only and keep paint on shade tokens / `currentColor` — the
+  theme API stays smaller, but ring paint again depends on host choices outside
+  the Spinner target
+
+*Raised 2026-08-26 by [Review 5214 round 7](Review-5214#round-7--current-head-re-review-2026-08-26), after every code, test, CI, and visual obligation passed. No author action is requested while this is open.*
 
 ---
 

@@ -1,0 +1,113 @@
+{
+  "label": "caller inline size versus Spinner-owned box size — after",
+  "identity": "story",
+  "build": {
+    "root": "dedicated review worktree (local path redacted)",
+    "expectedSha": "d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e",
+    "observedSha": "d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 460,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "runningAnimations": 0,
+    "state": {
+      "roles": [
+        "Loading"
+      ],
+      "rings": [
+        {
+          "box": 36,
+          "r": 14,
+          "strokeWidth": 4,
+          "hasPathLength": false,
+          "arcDegrees": 135,
+          "railVar": "",
+          "strokeVar": "4px",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      ],
+      "inline": {
+        "width": "var(--_spinner-box-size, 36px)",
+        "height": "var(--_spinner-box-size, 36px)",
+        "opacity": "0.5",
+        "marginTop": "7px"
+      }
+    }
+  },
+  "observed": {
+    "storyExpected": "core-spinner--review-sizing-precedence",
+    "storyObserved": "core-spinner--review-sizing-precedence",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 460,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 23,
+      "y": 23,
+      "width": 36,
+      "height": 36,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "roles": [
+        "Loading"
+      ],
+      "rings": [
+        {
+          "box": 36,
+          "r": 14,
+          "strokeWidth": 4,
+          "hasPathLength": false,
+          "arcDegrees": 135,
+          "railVar": "",
+          "strokeVar": "4px",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      ],
+      "inline": {
+        "width": "var(--_spinner-box-size, 36px)",
+        "height": "var(--_spinner-box-size, 36px)",
+        "opacity": "0.5",
+        "marginTop": "7px"
+      }
+    }
+  },
+  "image": {
+    "path": "assets/pr-5214/r7/sizing__after.png",
+    "bytes": 3413
+  }
+}

@@ -1,0 +1,17 @@
+diff --git a/apps/storybook/stories/Spinner.stories.tsx b/apps/storybook/stories/Spinner.stories.tsx
+index e4e8fb263cc..c018f390b9f 100644
+--- a/apps/storybook/stories/Spinner.stories.tsx
++++ b/apps/storybook/stories/Spinner.stories.tsx
+@@ -208,3 +208,12 @@ export const ThemedHairlineStroke: Story = {
+     </VStack>
+   ),
+ };
++
++export const ReviewSizingPrecedence: Story = {
++  render: () => (
++    <Spinner
++      size="xl"
++      style={{width: 180, height: 180, opacity: 0.5, margin: 7}}
++    />
++  ),
++};
