@@ -542,4 +542,4 @@ TIME total 4m
 - The separate Vercel deployment failure's cause; it is unchanged in relevance from the prior approved round and does not affect the generated-output proof.
 
 ### What changed before posting
-Proposed as an `APPROVE` event with the review body above. Nothing was posted to GitHub.
+Posted unchanged as [`APPROVED`](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5044764291) at exact head `b5aac840f19db1657f8c137401c50a5bbeae8224` on 2026-08-27T19:16:33Z (review id `5044764291`). Exit/list: approved and open in pipeline 4; generated docs and PR-body notes are cleared, while @ernestt's historical `CHANGES_REQUESTED` and the separate red Vercel status still prevent merge. No merge or auto-merge action was taken.
