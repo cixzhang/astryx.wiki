@@ -455,3 +455,221 @@ No `[Full review]` link and no Discord clause — collaborator bucket.
 
 *(not posted — this run was read-only on the PR; the wiki record is the only
 write it made)*
+
+---
+
+## Round 4 — 2026-08-26
+
+**[#5385](https://github.com/facebook/astryx/pull/5385)** · freddymeta · collaborator (write access; not in `ENGOWNERS`/`DESIGNOWNERS`)
+**Head reviewed:** `5067e1039408e561ad41416708345eab82119b74`
+**Incremental from:** `94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10`
+**Versions:** Review Loop **1.5.0** · Component Audit Rubric **1.13**
+**Lane:** full — our Round 3 `CHANGES_REQUESTED` is still open, the PR adds public API and visible behavior, and both prior asks need independent verification.
+**Verdict:** **approve** (drafted; no public PR action)
+
+We asked for two things in Round 3: keep the derived-entry seam off the consumer contract, and document that `hasCreate` can put one Create option above `maxMenuItems`. This round checks each ask at the current head rather than reopening settled design.
+
+| Round 3 ask | Current-head result |
+|---|---|
+| Make `queryEntries` internal | **Satisfied.** It is now `__queryEntries`, carries `@internal`, and follows the landed `DefinedTheme.__inputTokens` convention for internal wiring on an exported type (`BaseTypeahead.tsx:164-171`). No unprefixed `queryEntries` reference remains. |
+| Document the `maxMenuItems` behavior | **Satisfied.** The PR body, changeset, English/Chinese/dense Tokenizer docs, and a focused test now state that the cap counts search results and Create may add one more (`Tokenizer.doc.mjs:133-146`, `:393-406`, `:530-532`; `Tokenizer.test.tsx:732-767`). |
+
+### PROBLEM
+
+**WHY 1:** A remote typeahead searches every non-empty query and can announce “No results found” before the query is specific enough to search.
+**WHY 2:** A person hears or sees a false result while still typing, while the builder pays for requests they meant to suppress.
+**WHY 3:** Search controls over large directories become noisy and look broken at the exact point where users are trying to narrow them.
+**USER-FACING PROBLEM:** People searching a large source get premature requests and false empty feedback, and builders have no composition seam that closes both the request and menu paths.
+**PROBLEM SEVERITY:** harmful friction — the RFC demonstrates the missing control with external precedents and 36 migration call sites; the task remains possible, but the feedback is false and the request cost repeats per keystroke.
+
+VERDICT: clear
+
+### SOLUTION
+
+The search owner declines queries shorter than an opt-in threshold, closes the menu, clears abandoned loading state, and withholds result announcements. Tokenizer derives its Create option separately so a short value can still be created without fetching. The final push changes only the standing of that derived-entry seam and documents/tests the already-reviewed result-cap behavior.
+
+SOLUTION (3 runtime decisions · ~144 runtime lines of 536 added)
+1. Gate search, menu opening, and announcements on one threshold.
+2. Preserve the threshold across ArrowDown and abandoned-search state transitions.
+3. Derive Create entries outside fetched results so creation remains available below the threshold.
+
+BURDEN: medium — one public prop across three surfaces, existing debounce/generation state, one internal callback seam, and focused component/browser coverage; no new Effect, listener, observer, dependency, or global coupling.
+BURDEN MATCH: proportionate — the RFC demonstrates a repeated remote-search class, while the smaller existing source-level workaround cannot control the menu or announcement.
+
+VERDICT: clear
+
+### ARCHITECTURE
+
+OWNER: `BaseTypeahead` owns search, menu-open, result-announcement, and cancellation state; `Typeahead` and `Tokenizer` forward the public threshold.
+TIER 1: existing `SearchSource`, popover, announcement, and generation-control mechanisms are reused.
+TIER 2: none.
+SEAMS: Tokenizer’s Create path stays inside the package as `__queryEntries`; Typeahead has no create affordance and does not receive it.
+BEHAVIOR UNIT: inline plus pure predicate — the threshold extends BaseTypeahead’s existing search state machine, while `isBelowMinQueryLength` isolates the boundary. Extracting handlers would split ownership without a reusable contract; DOM-level tests are the correct boundary because the contract is the combined search, popover, and ARIA state.
+
+| seam | driven result |
+|---|---|
+| `Typeahead` threshold crossing | below 3 stays closed; at 3 searches and opens (prior round, unchanged here) |
+| `Tokenizer` + `hasCreate` below threshold | `QA` offers Create, Enter commits, input clears |
+| `Tokenizer` + `maxMenuItems={3}` | 3 fetched results plus one Create option |
+| abandoned in-flight search | prior 3→2 loading clear remains covered by the passing affected suites; the current delta does not touch that branch |
+
+VERDICT: clear
+
+### IMPACT
+
+Existing callers keep the default threshold of 1. Opted-in builders avoid premature fetches and false empty announcements; Tokenizer users retain short-value creation. The current push changes no runtime outcome from Round 3: both browser frames are byte-identical across the reviewed and current heads.
+
+VERDICT: clear
+
+### API
+
+```tsx
+<Tokenizer
+  label="Tags"
+  searchSource={source}
+  value={tags}
+  onChange={setTags}
+  minQueryLength={3}
+  hasCreate
+  maxMenuItems={3}
+/>
+```
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | `BaseTypeaheadProps.minQueryLength?: number = 1` | yes | remote Typeahead/Tokenizer searches | Base docs | ok |
+| `+` | `Typeahead.minQueryLength?: number` | yes | forwards the same threshold | en docs + story | ok |
+| `+` | `Tokenizer.minQueryLength?: number` | yes | forwards the same threshold | en + zh + dense | ok |
+| `~` | `queryEntries` → `__queryEntries` + `@internal` | internal convention on exported type | one in-package Tokenizer caller | source-only by design | ok |
+
+OSSIFICATION: `minQueryLength` serves the demonstrated remote-search class and matches the component-owned decision the source cannot make. The one-caller derived-entry seam is now explicitly internal using a landed convention, so it no longer asks consumers to depend on an unfinished class. Removing the accidental public spelling before release is the reversible choice.
+
+VERDICT: clear
+
+### THEMING
+
+No target, variable, token, StyleX rule, or painting element changes.
+
+VERDICT: clear
+
+### BREAKING
+
+**BEHAVIOR:** no lost path or changed default for the threshold; with `hasCreate`, a full result menu intentionally gains one Create option above the result cap.
+**API:** no breaking change — `minQueryLength` is additive/optional with default 1; the unreleased accidental seam is narrowed to the repo’s internal naming convention.
+**VISUAL:** one additional menu row is possible on the existing `hasCreate` full-results path; it is now explicit in body/docs/changeset and pinned by test. Old/current incremental frames are byte-identical.
+**THEME:** no.
+
+VERDICT: note — `hasCreate` may render one more option than `maxMenuItems`; this is an explicit result-cap contract, not an undocumented regression.
+
+### PERFORMANCE & RESOURCES
+
+**EFFECTS:** zero added or changed; the existing popover-anchor Effect is untouched.
+**RENDER:** the current push changes names/docs/tests only; identical browser states and pixels at old/current heads. The full PR adds one O(1) derived-entry callback invocation per search or below-threshold input change.
+**LISTENERS/OBSERVERS:** none added.
+**LAYOUT:** no reads, writes, or style changes.
+**BUNDLE:** no dependency; exact-head CI build is green.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+
+**VISUAL CHECK:** manual frames required.
+**WHY:** exact-head `pr-visual` is green, but its default stories do not type into the `hasCreate × minQueryLength` or full-results `maxMenuItems` endpoints. Two receipt-backed Chromium comparisons cover those states.
+
+#### Below-threshold Create survives the internal rename
+
+| Reviewed head `94785a3` | Current head `5067e103` |
+|---|---|
+| ![Reviewed head: Create QA offered](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr4__reviewed-head-create-below-threshold.png) | ![Current head: Create QA offered](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr4__current-head-create-below-threshold.png) |
+
+#### `maxMenuItems={3}` means three results plus Create
+
+| Reviewed head `94785a3` | Current head `5067e103` |
+|---|---|
+| ![Reviewed head: three results plus Create](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr4__reviewed-head-max-menu-items.png) | ![Current head: three results plus Create](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5385/rr4__current-head-max-menu-items.png) |
+
+| sensor | reviewed head | current head | match? |
+|---|---|---|---|
+| Build | `94785a3d…` | `5067e103…` | expected difference |
+| Story/state 1 | `core-tokenizer--creatable`; `QA`; focused; expanded; one `Create "QA"` option | same | yes |
+| Story/state 2 | `core-tokenizer--creatable-with-search`; `i`; focused; expanded; Alice/Bob/Charlie + `Create "i"` | same | yes |
+| Theme/mode/direction | neutral · light · LTR | same | yes |
+| Viewport/media | 520×420@1 · forced colors off · reduced motion off · fine pointer/hover | same | yes |
+| Geometry/readiness/errors | one visible 382×20 input · fonts loaded · no animation · no Storybook/page error | same | yes |
+| PNG SHA-256 | create `aaaca0dd…`; cap `531cf252…` | identical | yes |
+
+Receipts: [old Create](assets/pr-5385/rr4__reviewed-head-create-below-threshold.png.sensors.json) · [current Create](assets/pr-5385/rr4__current-head-create-below-threshold.png.sensors.json) · [old cap](assets/pr-5385/rr4__reviewed-head-max-menu-items.png.sensors.json) · [current cap](assets/pr-5385/rr4__current-head-max-menu-items.png.sensors.json).
+
+Every pixel is identical across the incremental delta. The intended visible behavior is present at both heads; no new visual difference needs design judgment.
+
+VERDICT: clear
+
+### A11Y & I18N
+
+Exact-head `pr-a11y` and `pr-rtl` succeeded, and the PR does not edit the a11y baseline. The report still lists the existing Tokenizer contrast baseline; this diff changes no style or color. Chromium shows a focused combobox with `aria-expanded="true"`, one real option below the threshold, and Enter commits it; the 3-plus-Create menu exposes four options. English, Chinese, and dense docs now carry the same threshold exception and result-cap meaning; no runtime string was added.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | note — documented one-extra-Create behavior |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+**GOAL:** met — at the exact current head, both requested contract changes are present; 127 affected tests pass; Chromium preserves short Create and shows 3 results plus Create; old/current pixels are identical.
+**DISPOSITION:** prior `queryEntries` public-surface finding → fixed; prior undocumented `maxMenuItems` consequence → fixed; one-extra-Create row → accepted as the explicit documented/tested result-cap contract requested in Round 3.
+**ADVICE:** omitted — no remaining defect or decision.
+**AUTHOR CAN PROCEED:** **yes** — both Round 3 acceptance criteria are met and no human-owned API/design decision remains.
+**WORST OUTCOME:** none found.
+
+**JUDGEMENT NEEDED:** none — the public threshold was settled in prior rounds; this push removes accidental surface and documents the already-reviewed behavior.
+
+**approve and merge**
+
+No findings.
+
+### REVIEW
+
+> Thanks — both asks are in: `__queryEntries` is internal, and the `maxMenuItems` exception is documented and tested. Typeahead/Tokenizer suites and both Chromium paths pass at this head.
+>
+> [Reviewed by Robohands]
+
+### INLINE
+
+None.
+
+### EVIDENCE I DID NOT SPEND
+
+- All substantive exact-head checks are green; only `review-required` remains pending behind our standing request-changes.
+- `main` changed only `TypeaheadItem.tsx`/its test in these component paths since the PR’s merge-base; it does not invalidate this mechanism.
+- `tsc --noEmit` for `@astryxdesign/core` passes at the exact head.
+
+### TIME
+
+TIME total 13m
+setup 2m — exact detached worktree, APFS-cloned dependencies, Storybook dev; warm main not needed
+reading 4m — full PR/wiki history, prior rounds, incremental diff, source, current kit/rubric
+measuring 4m — two unit suites, core typecheck, two Chromium scenarios at two heads
+writing 3m — presentation, critic pass, wiki record
+waste 0m
+
+### WHAT I COULD NOT VERIFY
+
+Nothing material. Chromium is the required and supported browser lane on this Mac; exact-head CI covers the repository-wide suite.
+
+### Critic pass
+
+Pass 1 clean: verdict correct, 28 words, no rule violations, postable as written.
+
+### What changed before posting
+
+No public PR action was taken. This is the exact draft for Cindy.

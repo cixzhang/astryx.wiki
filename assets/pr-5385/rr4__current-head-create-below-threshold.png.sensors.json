@@ -1,0 +1,82 @@
+{
+  "label": "current-head — hasCreate + minQueryLength={3}, query QA",
+  "identity": "story",
+  "build": {
+    "root": "<review-worktree>",
+    "expectedSha": "5067e1039408e561ad41416708345eab82119b74",
+    "observedSha": "5067e1039408e561ad41416708345eab82119b74"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 520,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "query": "QA",
+      "focused": true,
+      "expanded": "true",
+      "options": [
+        "Create \"QA\""
+      ]
+    }
+  },
+  "observed": {
+    "storyExpected": "core-tokenizer--creatable",
+    "storyObserved": "core-tokenizer--creatable",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 520,
+      "height": 420,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 25,
+      "y": 46,
+      "width": 382,
+      "height": 20,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "query": "QA",
+      "focused": true,
+      "expanded": "true",
+      "options": [
+        "Create \"QA\""
+      ]
+    }
+  },
+  "image": {
+    "path": "assets/pr-5385/rr4__current-head-create-below-threshold.png",
+    "bytes": 6240
+  }
+}

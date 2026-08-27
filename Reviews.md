@@ -60,7 +60,7 @@ a debt register.
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
 | [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | needs human (round 6, not posted) | full 31m · loop 1.4.0 · 6 rounds | open |
-| [#5385](Review-5385) feat(core): minQueryLength | freddymeta | request-changes (round 3, drafted) | full 25m · loop 1.4.0 · 3 rounds | open |
+| [#5385](Review-5385) feat(core): minQueryLength | freddymeta | approve (round 4, drafted; no public PR action) | full 13m · loop 1.5.0 · audit 1.13 · 1 critic pass · 4 rounds | open; AUTHOR CAN PROCEED: yes |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
 | [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
 | [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | request-changes (re-review) | current loop | open |
