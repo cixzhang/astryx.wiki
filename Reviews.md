@@ -64,7 +64,7 @@ a debt register.
 | [#5538](Review-5538) fix(TransferList): clear three audit BLOCKs | ernestt | approve | loop 1.1.0 | open |
 | [#5520](Review-5520) ci: validate Visual Baseline inputs before promotion | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5540](Review-5540) fix(docsite): scope preview theme icons | imdreamrunner | approve | loop 1.0.0 | open |
-| [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | request-changes (round 2, drafted) | full 57m · loop 1.4.0 · 2 rounds | open; conflicting |
+| [#5543](Review-5543) feat(theme): responsive width tiers in defineTheme | imdreamrunner | withheld (round 3; implementation clean) | full 15m · loop 1.5.0 · 3 rounds | open; mergeable; maintainer decision pending |
 | [#5525](Review-5525) fix(cli): astryx.theme takes npm package names only | bhamodi | request-changes | loop 1.0.0 | open |
 | [#5483](Review-5483) feat(Banner): theme targets for description and actions | freddymeta | request-changes | loop 1.0.0 | open |
 | [#5214](Review-5214) feat(Spinner): make the ring geometry and colors themeable | freddymeta | approve (round 8 drafted; no public action) | full · loop 1.5.0 · audit 1.13 · 8 rounds | open; approval ready to post |

@@ -1,0 +1,78 @@
+{
+  "label": "current head \u00b7 equal-value pin \u00b7 800px",
+  "identity": "route",
+  "build": {
+    "root": "ec5a4d623a16e497c210e170ed41f420a1ffff7d",
+    "expectedSha": "ec5a4d623a16e497c210e170ed41f420a1ffff7d",
+    "observedSha": "ec5a4d623a16e497c210e170ed41f420a1ffff7d"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "pin-differs",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 800,
+      "height": 220,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 2,
+    "state": {
+      "case": "equal-value explicit pin",
+      "differs": "32px",
+      "equals": "14px",
+      "equalsKeptItsPin": true
+    }
+  },
+  "observed": {
+    "storyExpected": "pin.html",
+    "storyObserved": null,
+    "routeObserved": "pin.html",
+    "globals": {},
+    "themeAttr": "pin-differs",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 800,
+      "height": 220,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 2,
+    "visible": true,
+    "box": {
+      "x": 39,
+      "y": 66.796875,
+      "width": 334,
+      "height": 41.59375,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "case": "equal-value explicit pin",
+      "differs": "32px",
+      "equals": "14px",
+      "equalsKeptItsPin": true
+    }
+  },
+  "image": {
+    "path": "assets/pr-5543/round-3/pin-800.png",
+    "bytes": 11705
+  }
+}

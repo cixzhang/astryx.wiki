@@ -1,6 +1,6 @@
 # Review #5543 — Responsive width tiers in defineTheme
 
-**Versions:** Review Loop 1.0.0 · Component Audit Rubric 1.10  
+**Versions:** Review Loop 1.0.0 · Component Audit Rubric 1.10
 **Public verdict:** request changes
 
 ## Problem
@@ -175,3 +175,85 @@ Seven critic passes ran. Gate 4's first pass fixed the causal anchor, added fram
 ### What changed before posting
 
 Nothing was posted to the PR. This run made no GitHub review, comment, code push, merge, auto-merge, or workflow approval. The four decisive frames, portable sensor receipts, and exact empty arm diffs were published only to this fork-wiki record under `assets/pr-5543/round-2/`.
+
+---
+
+## Round 3 — R1e exact-head re-review, 2026-08-27
+
+**Versions:** Review Loop 1.5.0 · Component Audit Rubric 1.13
+**Head:** `ec5a4d623a16e497c210e170ed41f420a1ffff7d`
+**Public verdict:** withheld; no review posted
+**Author can proceed:** no — the implementation is clean, but the separate maintainer-owned API/architecture decision remains outside this public record
+
+### Prior review reconciliation
+
+- rubyycheung's initial approval had no body and made no claim about the later implementation.
+- cixzhang's first block—an unchanged child losing inherited explicit token/component overrides—is fixed and remains withdrawn.
+- cixzhang's second block—an equal-value explicit pin being regenerated inside a tier—is fixed. At 600px it now remains 14px instead of becoming 16px.
+- The semantic `light-dark()` merge conflict is resolved; the branch is mergeable and exact-head CI runs the tier-only guard successfully.
+- The pointer example now changes control-size tokens rather than the global type scale, and the three previously named unused exports are gone.
+
+### Problem
+
+A theme author maintaining globally responsive design values otherwise coordinates theme config with separate media-query CSS. The need is plausible but still asserted: no shipped theme or concrete adopter uses the new tiers.
+
+### Solution
+
+The PR adds four named viewport bands, sparse tier boundaries, tier and whole-theme inheritance, pointer refinements, one resolver shared by runtime and build, and sparse metadata that preserves explicit pins through built-theme inheritance.
+
+### Impact
+
+Existing tier-less theme CSS is unchanged. Opted-in themes vary tokens and component overrides by viewport width. Every built theme module still pays 778 raw / 141 gzip bytes for serialized axis metadata before opting in; resolved tier layers are no longer duplicated in built modules.
+
+### API and theming notes
+
+- The new viewport vocabulary remains a permanent public subsystem with no landed member of its class.
+- `TierBreakpoints` is still exported from the public theme barrel although it only types private query construction.
+- Caller docs say exactly one tier matches at every width, but a lone `mobile` tier matches nothing above 756px. They also say widths below the narrowest tier use the root theme, while a lone `desktop` tier intentionally owns every width through 1440px. Those two sentences need correction if the subsystem is accepted.
+- No component target or CSS variable is added. Explicit token and component precedence now holds through all tested tier and theme-inheritance seams.
+
+### Performance and resources
+
+No Effects, listeners, observers, script layout reads, or runtime width checks are added. Exact current neutral module: 19,304 raw / 3,219 gzip bytes; removing only `__axes`: 18,526 / 3,078. Reproduction: `npx --yes pnpm@11.10.0 -F @astryxdesign/theme-neutral build`, then compare `packages/themes/neutral/dist/neutral.js` with only its `__axes` object removed.
+
+### Visual evidence
+
+The old failing pin frame and current frame use the same 600×220 viewport, light mode, LTR, fine pointer, two visible targets, loaded fonts, zero animations, and no page errors. Build is the intended variable.
+
+| Prior head `f3e521e0` — pin lost to 16px | Current head `ec5a4d62` — pin remains 14px |
+|---|---|
+| ![Before: equal-value pin renders 16px inside the tier](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-2/pin-600.png) | ![After: equal-value pin remains 14px inside the tier](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-3/pin-600.png) |
+
+| Current head at 756px — mobile | Current head at 757px — tablet |
+|---|---|
+| ![At 756px the mobile tier resolves red](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-3/boundary-756.png) | ![At 757px the tablet tier resolves green](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-5543/round-3/boundary-757.png) |
+
+| Evidence | Receipt / delta |
+|---|---|
+| Current pin at 600 / 800 | [600 receipt](assets/pr-5543/round-3/pin-600.png.sensors.json) · [800 receipt](assets/pr-5543/round-3/pin-800.png.sensors.json) · [viewport-only diff](assets/pr-5543/round-3/pin-600-to-800.diff) |
+| Current boundary at 756 / 757 | [756 receipt](assets/pr-5543/round-3/boundary-756.png.sensors.json) · [757 receipt](assets/pr-5543/round-3/boundary-757.png.sensors.json) · [viewport-only diff](assets/pr-5543/round-3/boundary-756-to-757.diff) |
+
+### Verification
+
+- Focused exact-head suite: 20 files / 899 tests pass.
+- Core build and TypeScript typecheck pass.
+- Exact-head CI build, test, lint, docsite, theme-layers, CLI smoke, and Stable visual regression jobs pass.
+- The head is mergeable and the worktree remained clean.
+
+### Judgement
+
+The two public correctness blocks are fixed and withdrawn. No new runtime defect was found. Two before-merge cleanup notes remain: remove the unused public `TierBreakpoints` type and correct the contradictory tier-coverage wording.
+
+A separate maintainer-owned API/architecture decision remains outside this public record. No public PR review is drafted or posted until that decision is incorporated.
+
+### Critic
+
+Gate 7 found two evidence-precision issues: an unsupported runtime-line estimate and a bundle number without a rerunnable receipt. Gate 8 corrected both. The final critic pass returned clean.
+
+### Review as posted
+
+No review was posted in this round.
+
+### What changed before posting
+
+Nothing was posted to the PR. This run made no GitHub review, comment, code push, merge, auto-merge, or workflow approval. Exact-head images and receipts were added only to this fork-wiki record.
