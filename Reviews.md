@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve (posting after record) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | open; CI rerunning |
+| [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5075#pullrequestreview-5037647610)) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | open; CI rerunning |
 | [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
 | [#5109](Review-5109) Document the seven core hooks missing from the CLI hook index | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5109#pullrequestreview-5037127858)) | fast 11m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
 | [#5555](Review-5555) fix(Typeahead,Tokenizer): move busy Spinner to the field end lane | freddymeta | request-changes (drafted, no public PR action) | full 42m · loop 1.5.0 · 2 critic passes | open; stacked on [#5385](https://github.com/facebook/astryx/pull/5385) |
