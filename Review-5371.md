@@ -271,17 +271,17 @@ Full lane. Two gates: gate 1 failed on a unit mismatch between the private slots
 ### TIME
 
 ```
-TIME  total 27m
-  setup       3m   dedicated worktree at the PR head, no install, no build
+TIME  total 22m
+  setup       2m   dedicated worktree at the PR head; no install, no build
                    (warm main reused: yes — read-only, for origin/main and the merge check)
   reading     7m   brief + critic in full, loop version, presentation, harness, the 4 workflow files
   measuring   6m   11 read-only GitHub API queries, 1 local merge preview,
                    2 actionlint runs (base vs head), 0 re-measures
-  writing     6m   presentation + critic pass + round-2 revision
-  publishing  4m   fresh wiki clone, this page, the index row, lock + rebase + push
-  waste       1m   one grep over the four changed files quoted its file list wrong
-                   and had to be re-run; one candidate finding (that the recorded
-                   SHA might be the merge commit) took a file read to kill.
+  writing     4m   presentation + critic pass + round-2 revision
+  publishing  3m   fresh wiki clone, this page, the index row, lock + rebase + push
+  waste       1m   one grep over the four changed files quoted its file list wrong and
+                   had to be re-run; one candidate finding (that the recorded SHA
+                   might be the merge commit) took a file read to kill.
 ```
 
 Remote CI wait: **0m** — CI was already complete and green on this exact head before the run started (19 checks; `pr-a11y`, `pr-rtl` and the review-clear chain correctly skipping). Nothing was queued or waited on.

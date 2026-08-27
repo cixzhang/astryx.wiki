@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5371](Review-5371) ci: publish PR previews as real GitHub deployments | cixzhang | request changes — engineering; mechanically `comment` (GitHub takes no self-review verdict); drafted, nothing posted | full 27m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, MERGEABLE; exact head `aebf786`; CI green; author can proceed — 2 blockers |
+| [#5371](Review-5371) ci: publish PR previews as real GitHub deployments | cixzhang | request changes — engineering; mechanically `comment` (GitHub takes no self-review verdict); drafted, nothing posted | full 22m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, MERGEABLE; exact head `aebf786`; CI green; author can proceed — 2 blockers |
 | [#5094](Review-5094) docs: replace em dashes, en dash, and ellipsis in doc prose | josephfarina | request changes — main has overtaken it; 17 of 19 lines already landed | full 21m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, CONFLICTING; `test` red; [record](Review-5094); exact head `e27a123`; author can proceed; drafted, not posted |
 | [#5604](https://github.com/facebook/astryx/pull/5604) fix(ci): defer broad trusted visual acceptance | cixzhang | APPROVE — judgment only, no public action | full 13m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; [record](Review-5604); exact head `cc907ca`; author can proceed |
 | [#5601](https://github.com/facebook/astryx/pull/5601) | Carousel edge focus (Night Watch audit) | request changes x4 then approve; ruled mid-run | [Review-5601](Review-5601) |
