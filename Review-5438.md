@@ -1,7 +1,7 @@
 # Review [#5438](https://github.com/facebook/astryx/pull/5438) — unknown integration manifest keys
 
 **Versions:** Review Loop 1.6.0 · Component Audit Rubric 1.13  
-**Verdict:** request changes
+**Verdict:** [changes requested](https://github.com/facebook/astryx/pull/5438#pullrequestreview-5044522965)
 
 ### PR
 [#5438](https://github.com/facebook/astryx/pull/5438) fix(cli): an unknown manifest key no longer discards the whole integration by josephfarina  (bucket: internal)
@@ -194,6 +194,6 @@ TIME total 17m
 Nothing material. Remote CI owns the full suite; its test, build, lint, smoke, dependency, docsite, and scope checks all ran successfully on the exact head.
 
 ## What changed before posting
-Drafted only. No GitHub review was posted, and Cindy has not edited this draft.
+Posted as drafted at exact head `4b6f80c8b64fc72879bcb55f987bc479bcf5228b`: [review 5044522965](https://github.com/facebook/astryx/pull/5438#pullrequestreview-5044522965). The posted body is the `REVIEW` block above, including the full-review link and attribution.
 
 MERGE: hold
