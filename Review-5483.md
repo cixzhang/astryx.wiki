@@ -327,10 +327,10 @@ None.
 - The public PR title/body still need metadata cleanup before merge.
 
 ### TIME
-TIME  total 17m
+TIME  total 20m
   setup      6m  rules, safety scan, exact-head worktree, fast install, one build, Storybook dev (warm main reused: yes)
-  reading    4m  prior review, PR body/comments, range-diff, source, convention pages
-  measuring  3m  4 before/after browser pairs, target reachability probe, 1 focused Vitest run
+  reading    5m  prior review, PR body/comments, range-diff, source, convention pages
+  measuring  4m  4 before/after browser pairs, target reachability probe, 1 focused Vitest run
   writing    4m  presentation, wiki record, index update
   waste      1m  first screenshot probe used the wrong story text sensor, then recaptured
 
