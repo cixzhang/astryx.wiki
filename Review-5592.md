@@ -2,7 +2,149 @@
 
 **cixzhang** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5592)
 
-**Verdict: COMMENT — semantic request-changes** (drafted; no public PR action) · exact-head review of superseded commit `1f85e0c7055b733f7646e30b4c36a3d373c91d37`
+**Verdict: COMMENT — semantic approve with notes** (Round 2 drafted; no public PR action) · exact-head review of `1efb73cc462d0677eba824f90bda9adbbc3f6c9f`
+
+
+## Round 2 — current head `1efb73cc462d0677eba824f90bda9adbbc3f6c9f`
+
+### HEAD REVIEWED
+`1efb73cc462d0677eba824f90bda9adbbc3f6c9f` — pinned against both GitHub's PR head and the detached worktree. No other PR head was reviewed.
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: this changes a privileged workflow authorization boundary and an immutable acceptance-record schema.
+
+### PROBLEM
+The prior round's two blockers are resolved. The branch now contains [#5591](https://github.com/facebook/astryx/pull/5591)'s effective maintain/admin normalization, and dependency-free `accept` starts and completes from an isolated archive with no `node_modules`. [#5593](https://github.com/facebook/astryx/pull/5593) landed six minutes after this head and independently added an install to the archive job, so main now has two mechanisms covering the dependency failure.
+
+VERDICT: note — the failure is fixed here, but the later main change leaves redundant setup after merge.
+
+### SOLUTION
+The workflow and CLI share one pure identity parser/checker. It preserves GitHub's reported permission, effective capability, and role; authorizes effective maintain/admin or exact `Repo Owner`; and archives all three values. `pngjs` resolution moved from module load to the synchronous pixel-comparison path used only by promotion.
+
+SOLUTION (3 decisions · about 60 runtime lines of 242 changed lines)
+1. Share identity normalization and archive the reported values.
+2. Admit the exact `Repo Owner` role while refusing ordinary writers and role variants.
+3. Resolve `pngjs` only when promotion compares pixels.
+
+VERDICT: note — the exact-name role fallback is not needed by any current collaborator because all 11 Repo Owners already report effective maintain.
+
+### ARCHITECTURE
+OWNER: visual-acceptance workflow and visual-gate CLI.
+SEAMS: collaborator API payload → identity helper → job outputs → quoted CLI arguments → immutable record → record validation; promotion → lazy pixel dependency.
+BEHAVIOR UNIT: `authorization.mjs`, a pure module reused at authorization, archive, and validation boundaries.
+
+Driven evidence:
+- isolated archive with no `node_modules`: `accept`, `state`, and `plan` complete at this head; the same `accept` probe fails at the prior base on eager `pngjs` resolution;
+- exact workflow import expression executes under `github-script`'s CJS shape with `GITHUB_WORKSPACE` set;
+- the branch merges with current main without conflict, and the 14-file suite remains green on that merged tree.
+
+VERDICT: clear
+
+### IMPACT
+The 33 current collaborators retain the same authorization outcome as main: 11 Repo Owners and 9 admins pass; 13 ordinary writers do not. Accepted records now preserve `permission: write`, `effectivePermission: maintain`, and `roleName: Repo Owner` instead of synthesizing a permission. Legacy maintain/admin records without the new fields still validate.
+
+The literal role fallback has no current beneficiary. If an organization owner later assigns the exact display name `Repo Owner` to a role without maintain/admin capability, that identity would pass on its name alone. This is a non-blocking note because no current collaborator occupies that state.
+
+VERDICT: note
+
+### API
+No public package API changes. Internal additions are the shared identity helpers, two `accept` flags, and additive immutable-record fields. The record shape is backward-compatible in the driven legacy matrix.
+
+VERDICT: clear
+
+### THEMING
+No theme target, token, CSS variable, component class, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+API: no public API change.
+VISUAL: no rendered component path changes.
+THEME: no.
+BEHAVIOR: intended authorization expansion only; all current collaborators receive the same decision as main, and exact role casing is enforced. Legacy records remain valid.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+No React effects, listeners, observers, render work, or package dependency changes. `pngjs` is resolved once, through cached `createRequire`, only when promotion first compares pixels. After [#5593](https://github.com/facebook/astryx/pull/5593), the merged archive job also installs dependencies that this path no longer needs; that cost was not measured.
+
+VERDICT: note — redundant install on the merged accept path, not a regression introduced by this exact head.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all six changed files are workflow, Node CLI, and tests. Stable visual, a11y, and RTL checks are correctly skipped by path scope.
+
+VERDICT: clear
+
+### A11Y & I18N
+No markup, focus, keyboard, ARIA, locale, translation, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | note — later main change also fixes the dependency failure |
+| SOLUTION | note — exact role-name fallback is redundant for current owners |
+| ARCHITECTURE | clear |
+| IMPACT | note — display-name authority could widen if that role's capabilities change |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | note — merged accept path now installs an unused dependency |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — dependency-free acceptance executes; exact owner and effective maintain/admin paths pass; ordinary write and role variants fail; new and legacy records validate; workflow plumbing and permissions remain fail-closed.
+
+DISPOSITION: semantic approve. Three non-blocking follow-ups: prefer capability authority over the redundant role-name fallback; reconcile the lazy load with [#5593](https://github.com/facebook/astryx/pull/5593)'s install; restore a test pinning the authorize job's no-PR-ref checkout invariant.
+
+AUTHOR CAN PROCEED: yes — nothing is withheld.
+
+WORST OUTCOME: a future read-only custom role named exactly `Repo Owner` is admitted by display name. No current collaborator is in that state, so this is a note rather than a block.
+
+comment — semantic approve with notes
+
+1. `roleName === 'Repo Owner'` is authority by display name
+   → all 11 current Repo Owners already report effective maintain; if the role later loses that capability, a read-only identity would still be admitted · `.github/scripts/visual-gate/authorization.mjs:27`
+2. Main now has two fixes for the archive dependency
+   → [#5593](https://github.com/facebook/astryx/pull/5593) installs dependencies in a job whose `accept` path no longer needs them · `.github/scripts/visual-gate/visual-acceptance.mjs:606`
+3. The workflow regression test no longer pins the no-PR-ref checkout invariant
+   → a future `ref:` edit could let pull-request-controlled code run before authorization without this suite catching it · `.github/scripts/visual-gate/workflow-concurrency.test.mjs:59`
+
+### REVIEW
+
+Exact public comment drafted for this self-authored PR; not posted:
+
+> Can't approve my own PR, so: approve, one thing I'd change. [#5593](https://github.com/facebook/astryx/pull/5593) put the install in this job after this head; still merges clean.
+>
+> [Reviewed by Robohands]
+
+### TESTS
+- PASS — visual-gate Vitest suite at the exact head: 14 files, 135 tests (7.02s).
+- PASS — same suite on current main merged with this head: 14 files, 136 tests (7.64s); [#5593](https://github.com/facebook/astryx/pull/5593)'s added test survives.
+- PASS — isolated archive with no `node_modules`: 18 authorization cases plus 7 identity payloads; dependency-free `accept` works at this head and fails at the prior base on eager `pngjs` resolution.
+- PASS — exact `Repo Owner` + `permission=write`; effective maintain/admin; refusal of ordinary write and lowercase, uppercase, padded, newline, no-space, owner-only, and prefixed role variants.
+- PASS — honest new-record round trip and legacy maintain/admin records with new fields absent.
+- PASS — `actionlint .github/workflows/visual-acceptance.yml`; merge-tree against current main has zero conflicts.
+- CI — exact head: 16 success, 6 expected skips, 0 failures; overall status success; `visual-acceptance` success (`No stable visual scope`); mergeable/CLEAN.
+
+### WHAT I COULD NOT VERIFY
+- The changed `authorize` job has not executed on a runner at this head: `pull_request_target` uses the base workflow, while `authorize` and `accept` require an issue comment. Its YAML path was driven locally and checked with actionlint; local Node was 26.7.0, runner Node is 24.
+- Whether the organization can later change the `Repo Owner` custom role's capabilities without changing its name.
+
+### TIME
+TIME total 25m · setup 3m · reading 6m · measuring 7m · writing 6m · waste 3m
+
+---
+
+## Round 1 — superseded head `1f85e0c7055b733f7646e30b4c36a3d373c91d37`
 
 ### PR
 [#5592](https://github.com/facebook/astryx/pull/5592) fix(ci): authorize Repo Owners for visual acceptance by cixzhang  (bucket: the maintainer)
