@@ -169,3 +169,8 @@ TIME total 19m
 
 ## What changed before posting
 No public PR action taken; this is the proposed request-changes review body.
+
+### Posted receipt
+- [Request-changes review](https://github.com/facebook/astryx/pull/4707#pullrequestreview-5045354179) posted at exact head `bc8173163d1ba3a0461f9347c33c30f6681773b6`.
+- One inline was posted on `component-discovery.mjs:771`.
+- No merge or auto-merge action.
