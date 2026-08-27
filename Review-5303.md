@@ -549,6 +549,8 @@ request changes
 > One API edge still needs fixing before merge. `plainDateFormat` accepts `calendar` inside `Intl.DateTimeFormatOptions`, then silently overwrites it; the new test proves `calendar: 'buddhist'` compiles but returns Gregorian. Could we remove `calendar` from the accepted options type so the Gregorian-only contract fails at compile time?
 >
 > [Full review](https://github.com/cixzhang/astryx/wiki/Review-5303)
+>
+> [Reviewed by Robohands]
 
 ### INLINE (0-3, only if genuinely line-anchored)
 - `packages/core/src/utils/plainDate.ts:321` — This still accepts `calendar`, but line 326 ignores it. Could we omit it from the options type?
