@@ -10,6 +10,7 @@ Author: nynexman4464 (internal, `.github/ENGOWNERS`) · branch `fix/date-locale-
 |---|---|---|---|
 | 1 | `5c2d313e923` | 2026-08-25 | Changes requested — avoid the Gregorian default |
 | 2 | `1ab13812794` | 2026-08-26 | **Needs human** — one API decision; two conditional public variants drafted |
+| 3 | `1ab13812794` | 2026-08-27 | **Request changes** — Gregorian contract accepted; public options type still contradicts it |
 
 > **Round 1 is reconstructed from GitHub, not from a contemporaneous record.** That
 > review was posted before this page existed; the quotes below are taken verbatim from
@@ -376,3 +377,199 @@ stays, and asking for work on code that is being removed is churn.
 
 Nothing yet — held for the ruling, nothing posted. This slot is filled when one variant
 goes up.
+
+
+---
+
+## Round 3 — 2026-08-27 (R1e current-head re-review)
+
+
+### PR
+#5303 fix(i18n): harden date locale handling by nynexman4464  (bucket: internal — `.github/ENGOWNERS`; collaborator permission `write`)
+
+### HEAD REVIEWED
+1ab138127940281553bfea743df9e0ddf2a1404b
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: unresolved prior changes-requested, 42 files, public helper semantics, a new lint contract, and intended date-output changes. Current main also moved under four touched component families, so R31c required a merge-tree run.
+
+### PROBLEM
+WHY 1: Date formatting could use a host locale rather than the provider locale, while locale-selected calendars could disagree with Astryx's Gregorian date model.
+WHY 2: One screen could show the same date in different languages or years, and a displayed non-Gregorian year could be parsed back as Gregorian.
+WHY 3: A date control must preserve the selected day across SSR, display, editing, navigation, and adjacent date surfaces; disagreement can replace the server tree or commit a different year.
+
+USER-FACING PROBLEM: A person reading or editing a date can see inconsistent values for one day and can submit a different year from the one the control displayed.
+PROBLEM SEVERITY: broken task — the old Thai display/parser round trip could move 2569 to Gregorian 2569, and host/provider disagreement could trigger hydration recovery.
+
+VERDICT: clear — the updated body now states the Gregorian and hydration problems rather than only listing mechanisms.
+
+### SOLUTION
+The provider's locale now reaches every date display instead of falling back to the machine running the code. The date layer treats that locale as language, numbering, and field-order input while keeping Astryx's date model Gregorian. Shared pure helpers own the formatting rules, and a lint check prevents shipped code from silently dropping the provider locale.
+
+SOLUTION (3 runtime decisions · ~450 runtime lines of 1049 added)
+1. Pure date helpers use deterministic English when no locale is supplied, and internal callers must pass provider locale explicitly. [hydration problem]
+2. Calendar, every DateInput surface, Timestamp, PowerSearch, both chart packages, and every Schedule view receive the locale. [host/provider mismatch]
+3. Every date formatter pins Gregorian semantics while retaining localized language, numbering, and field order. [display/parser mismatch]
+
+BURDEN: medium — no state, Effects, listeners, observers, or dependencies; broad cross-package plumbing, one public semantic change, and a focused lint rule/test matrix.
+BURDEN MATCH: proportionate — the same invariant must hold across every date surface, and each touched surface has focused coverage.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: `InternationalizationProvider` supplies locale; the pure date/instant formatters own interpretation of Gregorian model values.
+TIER 1: provider locale via `useLocale`; pure helpers receive it explicitly, matching Architecture Cheat Sheet §Text/i18n/direction.
+TIER 2: none.
+SEAMS: pointer DateInput, touch DateInput, Calendar navigation/day labels, Timestamp, PowerSearch, chart callbacks, and all Schedule views.
+BEHAVIOR UNIT: pure utility — formatting and parsing are deterministic functions with focused tests; components only pass provider context.
+
+| seam | driven result |
+|---|---|
+| DateInput + Calendar + Timestamp | exact-head Chromium frame: all three show Thai text with Gregorian year 2026 |
+| touch picker rerender/navigation | focused test passes in the exact head and current-main merge |
+| PowerSearch / core and lab chart formatters | focused output tests pass |
+| Schedule views and AT labels | focused monthly-view test passes; locale is carried through the shared context |
+
+The implementation lives with the date-formatting owners. No wrapper, portal, slot, render prop, or custom-surface seam owns this behavior.
+
+VERDICT: clear
+
+### IMPACT
+Existing callers using the 30 shipped locales keep Gregorian years while provider language, numbering, and field order now reach every surface. A Thai user sees `22 สิงหาคม 2026` in both DateInput and Timestamp rather than two years for the same day; the current push resolves the exact mismatch from cixzhang's prior review.
+
+Builders calling the public `plainDateFormat` have one remaining trap: `Intl.DateTimeFormatOptions` still advertises `calendar`, but the implementation discards it. A caller can request Buddhist output, compile cleanly, and receive Gregorian output with no warning.
+
+VERDICT: BLOCKS — the visible mismatch is fixed, but the public helper now accepts an option it intentionally ignores.
+
+### API
+
+```ts
+plainDateFormat(date, {year: 'numeric', calendar: 'buddhist'}, 'en-US')
+// compiles; returns "2026", not Buddhist "2569"
+```
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | `plainDateFormat(pd, options: Intl.DateTimeFormatOptions, locale: Locale = 'en')` | yes — core utils barrel | `formatSharedDate`, `formatInstant` | docblock | finding: options type still exposes unsupported `calendar` |
+| `~` | `formatSharedDate(pd, format, locale: Locale = 'en')` | yes — core utils barrel | same provider-locale fallback as `useLocale()` | docblock | ok |
+| `~` | `parseDateInput(input, locale: Locale = 'en')` | yes — core utils barrel | same | docblock | ok |
+| `~` | `isLocaleDayFirst(locale: Locale = 'en')` | yes — core utils barrel | same | docblock | ok |
+| `+` | locale parameters on chart formatters | no stable consumer — charts/lab are `private: true` | existing formatter family | JSDoc/tests | ok |
+| `+` | `ScheduleContextValue.locale: Locale` | internal to lab | existing provider values in context | file header/tests | ok |
+
+OSSIFICATION: The English defaults extend the landed `useLocale()` fallback and can be changed with a changeset. The Gregorian model is documented in the body and [#5498](https://github.com/facebook/astryx/issues/5498), but `plainDateFormat` exposes a contradictory option: removing `calendar` from its accepted type later is breaking, while leaving it makes an unsupported request silently succeed with different output. API Conventions §Principles says, “If a consumer passes a prop value, the component renders it”; this helper currently does the opposite.
+
+VERDICT: BLOCKS — the public type promises a calendar override the implementation intentionally rejects.
+
+### THEMING
+No theme target, token, CSS variable, style contract, or shipped component style changes. The review harness's only StyleX is untracked test presentation and is banked separately.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes, intentional — ambient/locale-selected calendars become Gregorian across date outputs; the prior DateInput/Timestamp mismatch is removed.
+API: yes — an existing public call with `options.calendar` still compiles but changes meaning because line 326 overrides it.
+VISUAL: yes, intentional — non-Gregorian locales change year/calendar while retaining locale language and numbering; the exact-head frame shows the intended consistent result. No CSS or geometry changes.
+THEME: no — no target, token, or override changes.
+
+VERDICT: BLOCKS — the intended semantic break is documented, but the accepted options type gives existing callers no compile-time signal.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added, changed, moved, or removed.
+
+RENDER: two memo dependencies now include `locale`, so month/weekday labels recompute only when the provider locale changes; no extra render pass is added.
+LISTENERS/OBSERVERS: none added or changed.
+LAYOUT: no layout read/write or geometry change in the diff.
+BUNDLE: no dependency; existing formatter calls gain a calendar option.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the response commit intentionally changes Thai Timestamp output, and the exact-head visual job's report skipped shot comparison because 376 shots exceeded its 240-shot budget.
+
+#### The pushed response resolves the prior Thai year mismatch
+
+| Before — response pin removed from Timestamp only | After — exact PR runtime |
+|---|---|
+| ![Before](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5303/r1e-20260827/before.png) | ![After](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5303/r1e-20260827/after.png) |
+
+SENSOR RECEIPT: both captures use story `review-pr-5303--date-consistency`, neutral/light/LTR, 1200×900@1, fine pointer/hover, no forced colors or reduced motion, semantic state `{sectionLabel: "th-TH date examples", fieldLabel: "Selected date", selectedDay: "22"}`, visible 520×445 subject, loaded fonts, zero animations, and zero page/Storybook errors. Both report head `1ab138127940281553bfea743df9e0ddf2a1404b`; the BEFORE arm removes exactly five `calendar: 'gregory'` lines from `Timestamp/formatInstant.ts` ([arm diff](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5303/r1e-20260827/before-arm-runtime.diff)); the common untracked harness is separately banked ([harness diff](https://raw.githubusercontent.com/cixzhang/astryx/assets/pr-5303/r1e-20260827/harness.diff)). Receipts match on every sensor.
+
+Difference: before, DateInput and Calendar show 2026 while Timestamp shows 2569; after, all three show 2026. Intentional — the body says Gregorian semantics must remain consistent across Timestamp and every date surface.
+
+VERDICT: clear
+
+### A11Y & I18N
+Auto-covered: exact-head `pr-a11y` passed and the PR does not change the baseline. Checked: visible and AT-facing Calendar/DateInput/Schedule dates receive provider locale; no new catalog keys, direction logic, focus path, keyboard path, or live-region mechanism. Browser evidence confirms the selected date and visible Timestamp agree under `th-TH`.
+
+The English weekday abbreviations under the Thai Calendar are pre-existing missing CLDR data and are not charged to this PR.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | BLOCKS — public helper silently ignores an accepted option |
+| API | BLOCKS — `calendar` remains in the accepted options type |
+| THEMING | clear |
+| BREAKING | BLOCKS — existing `calendar` calls change meaning without a type error |
+| PERFORMANCE | clear |
+| VISUAL | clear — current push resolves the prior mismatch |
+| A11Y & I18N | clear |
+
+R1e: cixzhang asked to avoid the Gregorian default because DateInput and Timestamp disagreed. Commit `1ab13812794` fixes that mismatch across Timestamp, PowerSearch, charts, and Schedule and documents the Gregorian model; this review reverses the mechanism objection and extends it with the public-type contradiction introduced by that response.
+
+GOAL: met — the sensor-checked Chromium pair moves Timestamp from 2569 to 2026 beside an unchanged 2026 DateInput, 883 exact-head focused tests pass, and 591 affected tests pass on the clean merge tree with current main.
+DISPOSITION: accepted — the prior mismatch and Gregorian decision are resolved and documented; blocks now — `plainDateFormat` accepts and ignores `calendar`.
+ADVICE: bounded direction — make unsupported calendar selection fail at compile time; removing `calendar` from the accepted options type is one direct shape, but the acceptance criterion is the contract rather than that syntax.
+AUTHOR CAN PROCEED: yes — callers must be unable to pass a calendar option that the helper will discard, and the existing runtime test should remain.
+WORST OUTCOME: “A caller can request Buddhist output, compile cleanly, and receive Gregorian output with no warning.” → BLOCKS
+
+JUDGEMENT NEEDED: none — the PR and [#5498](https://github.com/facebook/astryx/issues/5498) already establish Gregorian-only semantics; the remaining defect is that the type does not encode that settled contract.
+
+request changes
+
+1. [BLOCKS] `plainDateFormat` accepts `Intl.DateTimeFormatOptions.calendar` and overwrites it
+   → a builder can request Buddhist output, compile cleanly, and silently receive Gregorian output · `packages/core/src/utils/plainDate.ts:321-326`
+   Confirmed independently by the public signature and the passing runtime case at `plainDate.test.ts:629-637`; the whole diff contains no narrowed options type.
+
+### REVIEW
+> Thanks — this fixes the DateInput/Timestamp split I called out: the new head makes every date formatter Gregorian, and the focused browser pair now shows both Thai surfaces on 2026.
+>
+> One API edge still needs fixing before merge. `plainDateFormat` accepts `calendar` inside `Intl.DateTimeFormatOptions`, then silently overwrites it; the new test proves `calendar: 'buddhist'` compiles but returns Gregorian. Could we remove `calendar` from the accepted options type so the Gregorian-only contract fails at compile time?
+>
+> [Full review](https://github.com/cixzhang/astryx/wiki/Review-5303)
+
+### INLINE (0-3, only if genuinely line-anchored)
+- `packages/core/src/utils/plainDate.ts:321` — This still accepts `calendar`, but line 326 ignores it. Could we omit it from the options type?
+
+### EVIDENCE I DID NOT SPEND
+- Exact head: 13 focused files, 883 tests passed; 20 checks passed, `pr-visual` passed, and `visual-acceptance` remains pending.
+- Current main `8bb01b1f095` merges cleanly; its local merge tree `06ab7d31913b` passed 591 affected tests across seven files.
+- [#5296](https://github.com/facebook/astryx/pull/5296) is now a conflicting strict subset; this PR carries its commits and credits `@josephfarina` in the changeset.
+
+### TIME
+TIME  total 16m
+  setup       4m  worktree + fast install + build package + Storybook dev on 6323; warm main reused: yes
+  reading     5m  current diff, prior review, response commit, conventions, and current-main movement
+  measuring   4m  883 exact-head tests, 591 merge-tree tests, 3 sensor attempts, 1 deliberate before arm
+  writing     3m  presentation + critic self-grade + wiki publication
+  waste       1m  first checkout used ambiguous FETCH_HEAD; one merge-test command ran from the parent directory
+
+### WHAT I COULD NOT VERIFY
+- Safari and Firefox behavior; managed-Mac policy permits Chromium only.
+- Whether any external consumer currently passes `options.calendar`; the public type permits it, but repository search cannot count downstream npm users.
+
+## What changed before posting
+
+Not posted — read-only review. The clean-gate presentation is recorded as drafted.
