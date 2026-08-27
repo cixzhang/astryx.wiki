@@ -180,13 +180,13 @@ Thanks — preserving known contributions when an older CLI sees a newer manifes
 - Current `main` has not changed any touched file since the PR base, and a three-way merge is clean.
 
 ### TIME
-TIME total 19m
+TIME total 17m
   setup/rules    6m  full loop kit, rubric/API guidance, safe checkout, fast install
   build/server   0m  not needed for a CLI/static review
   browser/a11y   0m  non-rendering paths; no browser started
   focused tests  2m  47 exact-head tests + 40-test parent-code regression arm; no full suite
-  code/history   5m  body, diff, callers, contracts, docs, linked PRs, current main, CI
-  critique/wiki  5m  R16 presentation, two critic gates, fresh wiki record
+  code/history   4m  body, diff, callers, contracts, docs, linked PRs, current main, CI
+  critique/wiki  4m  R16 presentation, two critic gates, fresh wiki record
   CI wait         0m  exact-head workflows were already complete
   waste           1m  recovered one dropped node command and corrected an empty wrong-base diff
 
