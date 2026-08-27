@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**134 PRs · 102 reviews posted, 35 drafted**
+**135 PRs · 103 reviews posted, 35 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5588](Review-5588) fix(ci): restore visual acceptance publication | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5037891337)) | full 8m · loop 1.5.0 · audit 1.13 · 2 full review passes | open; required checks green; maintainer merge |
 | [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5075#pullrequestreview-5037647610)) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | open; CI rerunning |
 | [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
 | [#5109](Review-5109) Document the seven core hooks missing from the CLI hook index | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5109#pullrequestreview-5037127858)) | fast 11m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
