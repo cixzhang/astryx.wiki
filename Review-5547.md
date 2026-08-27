@@ -246,7 +246,7 @@ Nothing was posted to the PR. This run made no GitHub review, comment, merge, au
 **Previously reviewed head:** `b962d810bdebad86f382853ced4bb2db7a820e08`
 **PR merge-base / head's main parent:** `5b5f1903a8eeccde0e404062a44a168e81677279`
 
-**Verdict: approve with one before-merge note (drafted; no public PR action)**
+**Verdict: request changes (drafted; no public PR action)**
 
 ## Versions
 
@@ -299,7 +299,7 @@ The stack keeps the existing clipping boundary while a row opens or closes, then
 
 **BURDEN MATCH: proportionate after one deletion.** The lifecycle state is the bounded cost of retaining entry/exit clipping while showing the resting shadow. Whole-wrapper `pointer-events: none` is broader than the failing state and is unnecessary once `overflow: hidden` returns for exit.
 
-**VERDICT: note — the pointer guard removes the whole still-visible Toast from hit testing, not only the out-of-clip action**
+**VERDICT: BLOCKS — the pointer guard lets a second click activate obscured app UI while the Toast remains fully visible**
 
 ## Architecture
 
@@ -321,7 +321,7 @@ BEHAVIOR UNIT: inline — one transition boundary and one private id set; focuse
 
 The lifecycle owner is correct. The new pointer rule broadens the boundary beyond the defect.
 
-**VERDICT: note — one over-broad interaction declaration; proven one-line correction**
+**VERDICT: BLOCKS — the interaction boundary regresses until the proven one-line correction is applied**
 
 ## Impact
 
@@ -329,7 +329,7 @@ The fix now reaches both tested engines: Chromium 149 and WebKit 26.5 show the e
 
 At current head, a person who clicks Dismiss twice can activate a control obscured beneath the Toast on the second click while the Toast is still fully visible. Main and the one-line candidate instead let the still-visible dismiss control intercept that click.
 
-**VERDICT: note — new round-2 behavior regression, with a verified before-merge correction**
+**VERDICT: BLOCKS — a person can activate unavailable UI underneath a still-visible Toast**
 
 ## API
 
@@ -351,7 +351,7 @@ No token, target, variable, or selector contract changes. The existing `astryx-t
 - **Theme:** no — existing targets, tokens, and overrides retain their meaning.
 - **Empty/loading/error/disabled/controlled/boundary:** not newly reachable; this diff changes Toast entry/settled/exit only.
 
-**VERDICT: note — R1e re-review policy makes the newly found non-shape regression a before-merge note rather than a second request-changes**
+**VERDICT: BLOCKS — concrete interaction regressions cannot be downgraded when they activate obscured UI**
 
 ## Performance & resources
 
@@ -404,39 +404,43 @@ Exact-head `pr-a11y` and `pr-rtl` are green. No role, name, live-region policy, 
 | Slot | Verdict |
 |---|---|
 | Problem | clear |
-| Solution | note — whole-wrapper pointer guard is broader than the defect |
-| Architecture | note — one-line boundary correction |
-| Impact | note — immediate click-through to obscured app UI |
+| Solution | BLOCKS — whole-wrapper pointer guard activates obscured UI |
+| Architecture | BLOCKS — interaction boundary regresses |
+| Impact | BLOCKS — second dismiss click activates unavailable UI |
 | API | clear |
 | Theming | clear |
-| Breaking | note — new non-shape finding in a re-review |
+| Breaking | BLOCKS — user-facing interaction regression |
 | Performance | clear |
 | Visual | clear — Chromium + WebKit |
 | A11y & i18n | clear |
 
 **GOAL: met.** WebKit 26.5 and Chromium 149 both transition `hidden → visible` and paint 10/15 sampled shadow rows at rest; Chromium exit returns to `hidden`, and the formerly out-of-bounds Undo action neither hits nor fires.
 
-**DISPOSITION:** both Round 1 blockers are satisfied. Per R1e, the newly found non-shape click-through regression is a before-merge note rather than another request-changes round.
+**DISPOSITION:** both Round 1 blockers are satisfied. The click-through regression blocks this head now; deleting `pointerEvents: 'none'` is the independently verified correction.
 
 **ADVICE: proven remedy.** Delete `pointerEvents: 'none'` at `ToastViewport.tsx:128`. The banked one-line candidate restores main's immediate interception while preserving current head's WebKit shadow and late exit boundary.
 
 **AUTHOR CAN PROCEED: yes.** No human decision is withheld; the concrete acceptance criterion is that a second click within the still-visible Toast remains intercepted while the late out-of-clip Undo remains unreachable.
 
-**WORST OUTCOME:** “A person who clicks Dismiss twice can activate a control obscured beneath the still-visible Toast.” → approve with a before-merge note under the re-review rule.
+**WORST OUTCOME:** “A person who clicks Dismiss twice can activate a control obscured beneath the still-visible Toast.” → request changes.
 
 **JUDGEMENT NEEDED: none** — the design owner already approved the intended elevation; the remaining correction restores main's interaction boundary.
 
 ### Critic
 
-Gate 1 found the code issue but failed the re-review disposition and screenshot-receipt rules: it initially re-blocked a new non-shape finding, included changed CSS in semantic-state equality, and captured the old right-edge coordinates after [#5353](https://github.com/facebook/astryx/pull/5353) moved the Toast left. The final gate applies R1e, regenerates matching receipts with the correct crop, preserves the two independent confirmations, and returns **PASS — approve with one before-merge note**.
+Gate 1 found the code issue but failed the screenshot-receipt rules: it included changed CSS in semantic-state equality and captured the old right-edge coordinates after [#5353](https://github.com/facebook/astryx/pull/5353) moved the Toast left. Gate 2 regenerated matching receipts and preserved both independent confirmations, but incorrectly let the re-review rule downgrade concrete user harm. Gate 3 applies the standing impact floor: activating obscured UI is a user-facing interaction regression and blocks. **PASS — request changes.**
 
-### Verdict — approve with one before-merge note
+### Verdict — request changes
 
-No blocking finding in this re-review. The existing request-changes would be cleared by an approval, but no public action was taken.
+One confirmed blocker remains at the current head. No public action was taken.
 
 ## Exact public review text
 
-> Both requested fixes now pass in Chromium and WebKit. Before merge, please drop `pointerEvents: 'none'` at `ToastViewport.tsx:128`; a second dismiss click reaches the obscured control underneath.
+> Thanks — both requested fixes now pass in Chromium and WebKit.
+>
+> A person who clicks Dismiss twice can activate an obscured control underneath while the Toast is still fully visible. `pointerEvents: 'none'` at `ToastViewport.tsx:128` removes the whole exiting Toast from hit testing immediately. Main intercepts that second click, and deleting this declaration preserves the WebKit shadow and late-exit Undo fix.
+>
+> Could we drop it before this lands?
 >
 > [Reviewed by Robohands]
 
@@ -452,16 +456,16 @@ None. The single note is clearer in the approval body and already carries its ex
 
 ## What changed before posting
 
-Nothing was posted. This re-review made no GitHub review, comment, merge, auto-merge, label, issue, or contributor-branch push. Only the fork-wiki record and its evidence are published.
+Nothing was posted. This corrected re-review made no GitHub review, comment, merge, auto-merge, label, issue, or contributor-branch push. Only the fork-wiki record and its evidence are published.
 
 ## Time
 
 ```text
-TIME  total 24m
+TIME  total 26m
   setup       4m   exact-head worktree, fresh wiki clones, safe fast install, warm main
   reading     7m   full history, prior review, current kit/rubric, merged-main delta, repo rules
   measuring   9m   Chromium/WebKit paint, main/head/candidate pointer A/B, focused checks
-  writing     4m   presentation, two critic gates, wiki record
+  writing     6m   presentation, three critic gates, verdict correction, wiki record
   waste       3m   cancelled a stray Safari process and recaptured a stale-position white crop
   warm main reused: yes — a7ad8f98; Toast source/story match exact base
   re-measures: 2 — corrected semantic-state receipts and the post-#5353 crop
