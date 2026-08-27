@@ -82,6 +82,20 @@ owe a round-trip path at all?** Much smaller than the original question.
 
 ## Decided
 
+**11. PR #4022 should drop the unreviewable scripts and keep the base-theme contrast fix — DECIDED 2026-08-27 by Cindy.**
+
+For [#4022](https://github.com/facebook/astryx/pull/4022), do not approve running the two added executable files. Ask the author to remove them and keep the emphasized-border contrast update in the base theme as the focused change.
+
+Cindy: *"hmm scripts added are not in english, I think we can suggest skipping the scripts and just taking the contrast update for the emphasized border in the base theme"*
+
+**Now decided without asking:** when a fork PR’s executable additions cannot be confidently reviewed and are not required for its focused source change, request their removal and review the source change separately; do not seek permission to run them.
+
+**Still needs asking:** an executable addition that is essential to the stated change and cannot be separated, after a static safety read explains exactly what it does.
+
+*Ratified from Cindy’s reply in the review-action thread. Routed to the reviewer session for application to [#4022](https://github.com/facebook/astryx/pull/4022).*
+
+---
+
 **10. ChatComposerDrawer keeps the collapsed count chip — DECIDED 2026-08-27 by decision-window expiry.**
 
 [#5399](https://github.com/facebook/astryx/pull/5399) does not replace the collapsed `Badge` with `{count} {label}`. The decision window expired without an owner answer, so the loop applied option a. The plain-text spelling cannot pluralize a free-form consumer label, drops CJK measure words and number formatting, and removes the count's only theme handle. If the chip feels too heavy, its paint is a theme decision on the existing Badge rather than a second count grammar.

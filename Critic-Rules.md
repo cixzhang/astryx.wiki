@@ -2312,6 +2312,8 @@ minute and it is not optional.
 not build, do not start Storybook. Say what you saw and why you stopped. A false
 alarm costs her thirty seconds; the other error costs her laptop.
 
+**If Cindy says the executable additions are unnecessary to the focused change, request their removal instead of asking to run them.** Review the separable source change on its own. Escalate again only when the executable is essential and a static read can explain exactly what it does.
+
 **When the diff is clean** — source, tests, stories, docs only, no dependency or
 script change — proceed normally. That is the overwhelming majority.
 
