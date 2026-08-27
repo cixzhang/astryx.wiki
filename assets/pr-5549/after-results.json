@@ -1,0 +1,264 @@
+{
+  "phase": "after",
+  "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
+  "postCloseBeforeCapture": {
+    "open": false,
+    "modal": false,
+    "display": "none",
+    "visibility": "visible",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "triggerFocused": true,
+    "bodyDirectDialogs": 0,
+    "visibleDialogs": 0
+  },
+  "postCloseReceipt": {
+    "label": "after: first settled frame after native close",
+    "identity": "story",
+    "build": {
+      "root": "review-worktree",
+      "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
+      "observedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436"
+    },
+    "expected": {
+      "globals": {
+        "astryxTheme": "neutral",
+        "colorMode": "light",
+        "direction": "ltr"
+      },
+      "themeAttr": "neutral",
+      "colorMode": "light",
+      "direction": "ltr",
+      "viewport": {
+        "width": 900,
+        "height": 500,
+        "dpr": 1
+      },
+      "media": {
+        "forcedColors": false,
+        "reducedMotion": false,
+        "coarsePointer": false,
+        "hover": true
+      },
+      "targetCount": 1,
+      "surfaceClass": "light",
+      "state": {
+        "semantic": "drawer closed and focus restored",
+        "dialogOpen": false,
+        "triggerFocused": true
+      }
+    },
+    "observed": {
+      "storyExpected": "review-drawer5549--lifecycle",
+      "storyObserved": "review-drawer5549--lifecycle",
+      "routeObserved": "/iframe.html",
+      "globals": {
+        "astryxTheme": "neutral",
+        "colorMode": "light",
+        "direction": "ltr"
+      },
+      "themeAttr": "neutral",
+      "colorMode": "light",
+      "surfaceColor": "rgb(255, 255, 255)",
+      "surfaceLuminance": 0.9999999999999999,
+      "surfaceClass": "light",
+      "direction": "ltr",
+      "viewport": {
+        "width": 900,
+        "height": 500,
+        "dpr": 1
+      },
+      "media": {
+        "forcedColors": false,
+        "reducedMotion": false,
+        "coarsePointer": false,
+        "hover": true
+      },
+      "targetCount": 1,
+      "visible": true,
+      "box": {
+        "x": 140,
+        "y": 70,
+        "width": 620,
+        "height": 360,
+        "insideViewport": true
+      },
+      "fonts": "loaded",
+      "runningAnimations": 0,
+      "storybookError": null,
+      "state": {
+        "semantic": "drawer closed and focus restored",
+        "dialogOpen": false,
+        "triggerFocused": true
+      }
+    },
+    "image": {
+      "path": "/tmp/review-5549/evidence/after__post-close.png",
+      "bytes": 15465
+    }
+  },
+  "closeCommits": [
+    {
+      "phase": "update",
+      "isOpen": false
+    },
+    {
+      "phase": "update",
+      "isOpen": false
+    },
+    {
+      "phase": "update",
+      "isOpen": false
+    }
+  ],
+  "pointer": {
+    "x": 450,
+    "y": 236,
+    "hitTag": "SPAN",
+    "hitText": "Underlay action 0",
+    "hitInsideDialog": false,
+    "underlayActivated": true
+  },
+  "sideDuringClose": {
+    "open": true,
+    "side": "start",
+    "transform": "matrix(1, 0, 0, 1, -271.498, 0)",
+    "rect": {
+      "x": -271.4979553222656,
+      "width": 400
+    }
+  },
+  "sideReceipt": {
+    "label": "after: mid-close after opening from start",
+    "identity": "story",
+    "build": {
+      "root": "review-worktree",
+      "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
+      "observedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436"
+    },
+    "expected": {
+      "globals": {
+        "astryxTheme": "neutral",
+        "colorMode": "light",
+        "direction": "ltr"
+      },
+      "themeAttr": "neutral",
+      "colorMode": "light",
+      "direction": "ltr",
+      "viewport": {
+        "width": 900,
+        "height": 500,
+        "dpr": 1
+      },
+      "media": {
+        "forcedColors": false,
+        "reducedMotion": false,
+        "coarsePointer": false,
+        "hover": true
+      },
+      "targetCount": 1,
+      "surfaceClass": "light",
+      "state": {
+        "semantic": "closing after opening from start",
+        "transformInFlight": true
+      }
+    },
+    "observed": {
+      "storyExpected": "review-drawer5549--lifecycle",
+      "storyObserved": "review-drawer5549--lifecycle",
+      "routeObserved": "/iframe.html",
+      "globals": {
+        "astryxTheme": "neutral",
+        "colorMode": "light",
+        "direction": "ltr"
+      },
+      "themeAttr": "neutral",
+      "colorMode": "light",
+      "surfaceColor": "rgb(255, 255, 255)",
+      "surfaceLuminance": 0.9999999999999999,
+      "surfaceClass": "light",
+      "direction": "ltr",
+      "viewport": {
+        "width": 900,
+        "height": 500,
+        "dpr": 1
+      },
+      "media": {
+        "forcedColors": false,
+        "reducedMotion": false,
+        "coarsePointer": false,
+        "hover": true
+      },
+      "targetCount": 1,
+      "visible": true,
+      "box": {
+        "x": 140,
+        "y": 70,
+        "width": 620,
+        "height": 360,
+        "insideViewport": true
+      },
+      "fonts": "loaded",
+      "runningAnimations": 2,
+      "storybookError": null,
+      "state": {
+        "semantic": "closing after opening from start",
+        "transformInFlight": true
+      }
+    },
+    "image": {
+      "path": "/tmp/review-5549/evidence/after__start-side-mid-close.png",
+      "bytes": 17143
+    }
+  },
+  "closeDuringEntry": {
+    "open": false,
+    "display": "none",
+    "visible": false
+  },
+  "rapidReopen": {
+    "open": true,
+    "display": "flex",
+    "modal": true,
+    "visible": true
+  },
+  "repeatedCycles": [
+    {
+      "open": false,
+      "display": "none",
+      "modal": false
+    },
+    {
+      "open": false,
+      "display": "none",
+      "modal": false
+    },
+    {
+      "open": false,
+      "display": "none",
+      "modal": false
+    }
+  ],
+  "reducedMotion": {
+    "elapsedMs": 1043,
+    "open": false,
+    "display": "none",
+    "transitionDuration": "0.01s"
+  },
+  "nestedAfterInnerClose": {
+    "outerOpen": true,
+    "innerOpen": false,
+    "outerDisplay": "flex",
+    "innerDisplay": "none"
+  },
+  "nestedAfterBothClose": {
+    "outerOpen": false,
+    "innerOpen": false,
+    "visibleDialogs": 0,
+    "pageErrors": []
+  }
+}

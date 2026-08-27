@@ -1,0 +1,83 @@
+{
+  "label": "before: mid-close after opening from start",
+  "identity": "story",
+  "build": {
+    "root": "review-worktree",
+    "expectedSha": "58f95421362527e586c078b9377b1fcab2274910",
+    "observedSha": "58f95421362527e586c078b9377b1fcab2274910"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "surfaceClass": "light",
+    "state": {
+      "semantic": "closing after opening from start",
+      "transformInFlight": true
+    }
+  },
+  "observed": {
+    "storyExpected": "review-drawer5549--lifecycle",
+    "storyObserved": "review-drawer5549--lifecycle",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 140,
+      "y": 70,
+      "width": 620,
+      "height": 360,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 3,
+    "storybookError": null,
+    "state": {
+      "semantic": "closing after opening from start",
+      "transformInFlight": true
+    }
+  },
+  "image": {
+    "path": "/tmp/review-5549/evidence/before__start-side-mid-close.png",
+    "bytes": 17519
+  }
+}

@@ -1,0 +1,154 @@
+diff --git a/apps/storybook/stories/DrawerReview5549.stories.tsx b/apps/storybook/stories/DrawerReview5549.stories.tsx
+new file mode 100644
+index 00000000000..32c7e6f2b8b
+--- /dev/null
++++ b/apps/storybook/stories/DrawerReview5549.stories.tsx
+@@ -0,0 +1,148 @@
++// Copyright (c) Meta Platforms, Inc. and affiliates.
++
++import type {Meta, StoryObj} from '@storybook/react';
++import {Profiler, useState} from 'react';
++import {Drawer} from '@astryxdesign/lab';
++import {Button} from '@astryxdesign/core/Button';
++import {Heading} from '@astryxdesign/core/Heading';
++import {Section} from '@astryxdesign/core/Section';
++import {VStack} from '@astryxdesign/core/Stack';
++import {Text} from '@astryxdesign/core/Text';
++
++const meta: Meta<typeof Drawer> = {
++  title: 'Review/Drawer5549',
++  component: Drawer,
++  parameters: {layout: 'centered'},
++};
++
++export default meta;
++type Story = StoryObj<typeof Drawer>;
++
++type ReviewGlobals = typeof globalThis & {
++  __drawer5549Commits?: Array<{
++    id: string;
++    phase: string;
++    isOpen: boolean;
++  }>;
++  __drawer5549NestedCommits?: Array<{
++    id: string;
++    phase: string;
++    outerOpen: boolean;
++    innerOpen: boolean;
++  }>;
++};
++
++export const Lifecycle: Story = {
++  render: () => {
++    const [side, setSide] = useState<'start' | 'end' | null>(null);
++    const [underlayClicks, setUnderlayClicks] = useState(0);
++    const isOpen = side != null;
++    return (
++      <div
++        data-review-frame="drawer-5549"
++        style={{
++          background: 'white',
++          border: '2px dashed #767676',
++          boxSizing: 'border-box',
++          height: 360,
++          padding: 24,
++          position: 'relative',
++          transform: 'translateZ(0)',
++          width: 620,
++        }}>
++        <VStack gap={3}>
++          <Heading level={3}>Transformed application pane</Heading>
++          <Button label="Open from end" onClick={() => setSide('end')} />
++          <Button label="Open from start" onClick={() => setSide('start')} />
++          <Button
++            data-testid="underlay-target"
++            label={`Underlay action ${underlayClicks}`}
++            onClick={() => setUnderlayClicks(value => value + 1)}
++            style={{position: 'absolute', insetInlineEnd: -120, top: 160}}
++          />
++        </VStack>
++        <Profiler
++          id="drawer"
++          onRender={(id, phase) => {
++            const scope = globalThis as ReviewGlobals;
++            (scope.__drawer5549Commits ??= []).push({id, phase, isOpen});
++          }}>
++          <Drawer
++            isOpen={isOpen}
++            onOpenChange={open => !open && setSide(null)}
++            label="Review drawer"
++            side={side ?? 'end'}
++            style={{transitionDuration: '600ms'}}>
++            <Section padding={4}>
++              <VStack gap={3}>
++                <Heading level={3}>Drawer content</Heading>
++                <Text>The panel must leave the page cleanly.</Text>
++                <Button label="Drawer focus target" data-autofocus />
++              </VStack>
++            </Section>
++          </Drawer>
++        </Profiler>
++      </div>
++    );
++  },
++};
++
++export const NestedLifecycle: Story = {
++  render: () => {
++    const [outerOpen, setOuterOpen] = useState(false);
++    const [innerOpen, setInnerOpen] = useState(false);
++    return (
++      <div data-review-frame="drawer-5549-nested" style={{height: 360, width: 620}}>
++        <Button label="Open outer" onClick={() => setOuterOpen(true)} />
++        <Profiler
++          id="outer"
++          onRender={(id, phase) => {
++            const scope = globalThis as ReviewGlobals;
++            (scope.__drawer5549NestedCommits ??= []).push({
++              id,
++              phase,
++              outerOpen,
++              innerOpen,
++            });
++          }}>
++          <Drawer
++            isOpen={outerOpen}
++            onOpenChange={setOuterOpen}
++            label="Outer review drawer"
++            hasScrim={false}
++            style={{transitionDuration: '80ms'}}>
++            <Section padding={4}>
++              <VStack gap={3}>
++                <Heading level={3}>Outer drawer</Heading>
++                <Button label="Open inner" onClick={() => setInnerOpen(true)} />
++              </VStack>
++            </Section>
++            <Profiler
++              id="inner"
++              onRender={(id, phase) => {
++                const scope = globalThis as ReviewGlobals;
++                (scope.__drawer5549NestedCommits ??= []).push({
++                  id,
++                  phase,
++                  outerOpen,
++                  innerOpen,
++                });
++              }}>
++              <Drawer
++                isOpen={innerOpen}
++                onOpenChange={setInnerOpen}
++                label="Inner review drawer"
++                hasScrim={false}
++                width={280}
++                style={{transitionDuration: '80ms'}}>
++                <Section padding={4}>
++                  <Heading level={3}>Inner drawer</Heading>
++                </Section>
++              </Drawer>
++            </Profiler>
++          </Drawer>
++        </Profiler>
++      </div>
++    );
++  },
++};

@@ -1,0 +1,85 @@
+{
+  "label": "after: first settled frame after native close",
+  "identity": "story",
+  "build": {
+    "root": "review-worktree",
+    "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
+    "observedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "surfaceClass": "light",
+    "state": {
+      "semantic": "drawer closed and focus restored",
+      "dialogOpen": false,
+      "triggerFocused": true
+    }
+  },
+  "observed": {
+    "storyExpected": "review-drawer5549--lifecycle",
+    "storyObserved": "review-drawer5549--lifecycle",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 500,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 140,
+      "y": 70,
+      "width": 620,
+      "height": 360,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "semantic": "drawer closed and focus restored",
+      "dialogOpen": false,
+      "triggerFocused": true
+    }
+  },
+  "image": {
+    "path": "/tmp/review-5549/evidence/after__post-close.png",
+    "bytes": 15465
+  }
+}

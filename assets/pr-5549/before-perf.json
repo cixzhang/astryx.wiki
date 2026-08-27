@@ -1,0 +1,36 @@
+{
+  "phase": "before",
+  "n1Commits": 2,
+  "n2InnerProfilerCommits": 1,
+  "n2OuterProfilerCommitsDuringInnerClose": 1,
+  "n2OuterProfilerCommitsDuringOuterClose": 1,
+  "innerClose": [
+    {
+      "id": "inner",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    }
+  ],
+  "outerClose": [
+    {
+      "id": "inner",
+      "phase": "update",
+      "outerOpen": false,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": false,
+      "innerOpen": false
+    }
+  ],
+  "sensorErrors": []
+}

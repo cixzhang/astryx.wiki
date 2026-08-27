@@ -1,0 +1,54 @@
+{
+  "phase": "after",
+  "n1Commits": 3,
+  "n2InnerProfilerCommits": 2,
+  "n2OuterProfilerCommitsDuringInnerClose": 2,
+  "n2OuterProfilerCommitsDuringOuterClose": 2,
+  "innerClose": [
+    {
+      "id": "inner",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    },
+    {
+      "id": "inner",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": true,
+      "innerOpen": false
+    }
+  ],
+  "outerClose": [
+    {
+      "id": "inner",
+      "phase": "update",
+      "outerOpen": false,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": false,
+      "innerOpen": false
+    },
+    {
+      "id": "outer",
+      "phase": "update",
+      "outerOpen": false,
+      "innerOpen": false
+    }
+  ],
+  "sensorErrors": []
+}
