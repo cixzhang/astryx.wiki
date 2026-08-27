@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**140 PRs · 106 reviews posted, 37 drafted**
+**141 PRs · 106 reviews posted, 38 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#4022](Review-4022) fix: WCAG 2.1 AA contrast failures in core color tokens | gonzoblasco | request changes (drafted; no public PR action) | full 10m · loop 1.6.0 · audit 1.13 · 2 critic gates | open, MERGEABLE; exact head `c469e449`; author can proceed — remove exactly 2 scripts; visual gate green, test red only on those scripts |
 | [#4284](Review-4284) fix(core): preserve multi-line caret navigation in ChatComposerInput | Lee-Dongwook | request-changes (drafted; no public PR action) | full 22m · loop 1.6.0 · audit 1.13 · 3 critic gates | open; exact head `2a02ed2`; author can proceed; performance blocker; Actions green, Vercel failed |
 | [#5371](Review-5371) ci: publish PR previews as real GitHub deployments | cixzhang | [commented](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5043574438) — engineering verdict request changes; self-review cannot set it mechanically | full 22m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, MERGEABLE; exact head `aebf786`; CI green; author can proceed — 2 blockers |
 | [#5094](Review-5094) docs: replace em dashes, en dash, and ellipsis in doc prose | josephfarina | [changes requested](https://github.com/facebook/astryx/pull/5094#pullrequestreview-5043367845) — main overtook it; 17 of 19 lines already landed | full 19m · loop 1.6.0 · audit 1.13 · 2 gates · 2 critic passes | open, CONFLICTING; `test` red; exact head `e27a123`; author can proceed |
