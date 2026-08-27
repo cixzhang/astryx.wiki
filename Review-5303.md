@@ -767,4 +767,13 @@ PASS on the first pass: prior findings are explicitly reconciled; the approve bo
 
 ## What changed before posting
 
-Not posted — read-only review. Proposed event and body are recorded as drafted.
+Posted unchanged as `APPROVE` at exact head `a3ab868f7fbcfe2dbfab109ae1437c8380477b7b` on 2026-08-27 at 19:24:30 UTC: [review 5044829206](https://github.com/facebook/astryx/pull/5303#pullrequestreview-5044829206).
+
+### Delivery receipt
+
+- Event: `APPROVE`
+- Review ID: [`5044829206`](https://github.com/facebook/astryx/pull/5303#pullrequestreview-5044829206)
+- Delivered: 2026-08-27 at 19:24:30 UTC
+- Body: posted unchanged from this round's `REVIEW` block
+- Head: `a3ab868f7fbcfe2dbfab109ae1437c8380477b7b`
+- Exit: approved and open; pipeline 4, awaiting the maintainer's merge double-check. No auto-merge armed.
