@@ -1,8 +1,8 @@
 # #5524 — fix(core): apply one URL scheme rule wherever a link leaves React's hands
 
-**bhamodi** · open, request changes drafted · reviewed at `2ca50dfda6d` · [view on GitHub](https://github.com/facebook/astryx/pull/5524)
+**bhamodi** · open · latest review **R1e** at `b6184fe1a2c` · [view on GitHub](https://github.com/facebook/astryx/pull/5524)
 
-**Verdict: request changes — one line, and then it is an approve**
+**Verdict: approve and merge** — R1e at `b6184fe1a2c`. Rounds 1–2 requested changes at `2ca50dfda6d`; everything below down to the end of Rounds is their record, kept verbatim.
 
 The review asks for `to` to be destructured before `...rest`: the wrapper sets `to: safeHref`, and `...rest` puts the raw value back one line later, so the one prop `LinkWithTo` exists to serve walks around the new check. It did not merge because the same URL is vetted as `href` and unvetted as `to`, in the same wrapper — one spelling works and another silently does not.
 
@@ -188,6 +188,82 @@ One review, three gate passes.
 - **Gate 2 — three new ones, all small.** The risk class was implied and never stated, on the one PR where the class decides whether a future run could post it unattended. A closing adjective — "nothing here is a cost anyone pays" — was doing a measurement's job, above an enumeration that was genuinely good. And [#5522](https://github.com/facebook/astryx/pull/5522) was cited three times as evidence while the question it raises for a same-author overlap — one PR or two — was never adjudicated on the page, so a reader could not tell whether it had been decided or skipped.
 - **Gate 3 — clean.** Every check run mechanically against the artifact: 15 of 15 anchors correct at head, the comment at 128 words and the inlines at 14 and 16, the risk class written out condition by condition, the perf answer as three string operations rather than an adjective, and the overlap decided with its reason. The one thing worth recording about the run itself is that the anchors were noted from diff hunks and repaired afterwards — pasting the line text at the moment a finding is written removes the whole class.
 
+## Round 3 — R1e re-review at `b6184fe1a2c`
+
+Loop 1.6.0 · audit 1.13 · full lane · two critic passes · 21m.
+
+The author amended and force-pushed at `2026-08-27T09:12:49Z` and rebased onto newer
+main, so this round is the first review of `b6184fe1a2c26b8eaf0b60c6c5806e3c64d9f498`.
+Rounds 1 and 2 both reviewed `2ca50dfda6d`.
+
+**Both prior asks are satisfied, and the second one was checked two-sided rather
+than read.** `to` is destructured at `useLinkComponent.ts:39`, `...rest` now spreads
+*before* `href` and `to` at `:57`, and both values pass the scheme rule at `:53`-`:54`
+while `to` keeps its precedence over the href-derived value. Restoring the pre-fix
+file from `2ca50dfda6d` into a worktree at head makes exactly one test fail — *"an
+explicit `to` passes the same check instead of riding through ...rest"* — and nothing
+else, so the new case is a real regression test and not a passing decoration. At head
+the three changed test files are 23/23 green.
+
+**Nothing round 1 waived has got worse.** The native `<a>` branch (`useLinkComponent.ts:98`
+returns the bare string before the wrapper exists), the `interactiveRef.click()` proxy,
+and the second copy of the rule in `Markdown/parser.ts:424` are all still there — and
+each is now stated in the PR body with a reason. The two copies were diffed with
+comments stripped and are identical, so nothing behaves differently until one is
+edited. React DOM 19.2.7 rewrites a `javascript:` href on any rendered anchor, which
+is what makes the "the rendered anchor is React-vetted" reason true for the one scheme
+that executes.
+
+**Visual: not applicable, and both endpoints were checked rather than assumed.** The
+changed code writes no DOM of the repo's own — it sits inside `onClick`/`onMouseUp`
+callbacks, or sets props on a consumer-supplied component. The two repo-owned surfaces
+that *do* wrap a `LinkProvider` (the sandbox polymorphic-link page and the docsite's
+own provider) render ordinary URLs, and for an ordinary URL the vetted value is the
+input, so their pixels cannot move. The one endpoint whose pixels could differ — a
+rejected URL drawn by a custom router component — has no story anywhere in the repo,
+and what that component draws is DOM this repo does not contain.
+
+**Zero Effects added or changed**; the rule is one predicate run at click time, never
+during render. No API change, no theme target, no new export — the helper is
+module-private with two importers.
+
+**One nit, not blocking.** `packages/core/src/utils/safeUrl.test.ts:29` carries a raw
+NUL byte where its two sibling assertions on the lines above use `\t` and `\n`
+escapes. The file parses, its assertions run and CI is green — but git files the whole
+new file as binary, so `git show --stat` reports it as `Bin 0 -> 1282 bytes` with zero
+insertions, the diff renders as *"Binary files … differ"*, and `git grep` answers
+*"Binary file … matches"* with no line. The next person to review, blame or grep the
+test that proves this security rule gets a blob instead of the five assertions.
+`'\x00javascript:...'` reads the same and restores the file to text.
+
+### What the round cost itself
+
+Two minutes of waste, worth recording because it generalises to every re-review: the
+commits endpoint showed one commit with an author date of 2026-08-25, which read as
+*the author never pushed*. A force-push preserves the author date, so that endpoint
+alone cannot tell you the head moved — the timeline and a base/head compare are what
+showed the 09:12:49Z force-push. Reach for the timeline first.
+
+
 ## Status
 
-Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inlines. The presentation's merge trailer is a hold whose whole content is finding 1 — one line, and then it is an approve. If it is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5524)` line goes in before the attribution.
+**Round 3 verdict: approve and merge.** Everything rounds 1 and 2 asked for is done at
+`b6184fe1a2c`, the one remaining item is a nit with its fix named, and nothing is
+withheld from the author.
+
+Rounds 1 and 2 were both **posted** to the PR as CHANGES_REQUESTED (2026-08-26 and
+2026-08-27) — the round-1 record above, written before posting, says otherwise and is
+left as written. Those two reviews are now the only thing blocking the PR:
+`reviewDecision` is `CHANGES_REQUESTED` and the merge state is blocked, and only the
+account that filed them can clear them, so posting the approval from that account is
+what unblocks it. Round 3 itself made no change to the PR: no review, no comment, no
+inline, nothing pushed.
+
+Round 2 (2026-08-27) has no record of its own on this page; only its ask — the
+explicit-`to` regression case — is captured, above, as satisfied.
+
+CI on `b6184fe1a2c`: 24 check runs, with `build`, `test`, `lint`, `pr-a11y`, `pr-rtl`,
+`build-storybook`, `build-sandbox`, `docsite-test`, `theme-layers`, `check-components`,
+`check-scope`, `dependency-check`, `smoke-test`, the CLA check and `Stable visual
+regression` all green. The `Vercel` commit status is red here, and is also red on other
+open PRs and on main's own canary context.
