@@ -1,0 +1,13 @@
+diff --git a/packages/core/src/hooks/focusableSelector.ts b/packages/core/src/hooks/focusableSelector.ts
+index 9917dcc1106..2a9558b81ec 100644
+--- a/packages/core/src/hooks/focusableSelector.ts
++++ b/packages/core/src/hooks/focusableSelector.ts
+@@ -14,7 +14,7 @@
+  * the tab order.
+  */
+ export const FOCUSABLE_SELECTOR =
+-  'button:not([disabled]), a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled]), [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls], iframe, details > summary:first-child';
++  'button:not([disabled]), a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([disabled]), [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls], iframe, details > summary:first-child';
+ 
+ function isVisiblySequentiallyFocusable(element: HTMLElement): boolean {
+   if (
