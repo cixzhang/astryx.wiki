@@ -631,7 +631,7 @@ The focused critic returned **request changes**. Its primary prediction — mobi
 
 **GOAL: not met on mobile.** The taller fallback closes the prior theme-footer jump, but the shared heading still changes geometry twice during the PPR/hydration handoff.
 
-**AUTHOR CAN PROCEED: no.** Fix the mobile server/client heading agreement and the fallback-link focus loss; no human design ruling is needed.
+**AUTHOR CAN PROCEED: yes.** Both impact-led blockers have complete outcome criteria and **JUDGEMENT NEEDED: none**; remedy confidence is not a hold. The request-changes verdict remains.
 
 **WORST OUTCOME:** a mobile reader sees the title and content contract then expand during load; a keyboard reader who reaches the fallback docs link loses focus to the page body when the boundary resolves.
 
