@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**135 PRs · 103 reviews posted, 35 drafted**
+**136 PRs · 103 reviews posted, 36 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5592](Review-5592) fix(ci): authorize Repo Owners for visual acceptance | cixzhang | COMMENT — semantic request-changes (drafted; no public PR action) | full 11m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact reviewed head superseded during review |
 | [#5588](Review-5588) fix(ci): restore visual acceptance publication | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5038050277)) | post-rebase full 18m · loop 1.5.0 · audit 1.13 · fresh clean pass | open; required checks green; maintainer merge |
 | [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5075#pullrequestreview-5037647610)) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | merged |
 | [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
