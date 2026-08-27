@@ -155,3 +155,53 @@ One review, four gate passes.
 ## Status
 
 Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inlines, and the frames are unpublished. The presentation's merge trailer is a hold whose content is the red build — three CI checks failing on the PR's own new test — with the regex finding beside it. If it is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5528)` line goes in before the attribution.
+
+---
+
+## Round 3 — R1e after author push (2026-08-27)
+
+**HEAD REVIEWED:** `c16568b50f6ec156a7f56961f41cb4341afc22e5`
+
+**LOOP VERSION:** 1.5.0
+
+**AUDIT RUBRIC:** 1.13
+
+**Baseline:** `e5e83effd87469c11a9818c9cbfb6e49d32bcca2`
+**Outcome:** request changes — both prior blockers are fixed; exact-head lint and the stale PR body remain.
+
+### Prior-review reconciliation
+
+| earlier ask | current head |
+|---|---|
+| Type the dynamic-style `querySelector` | satisfied — `querySelector<HTMLStyleElement>`; build and build-storybook pass |
+| Replace the narrow regex with identifier escaping | satisfied — both generated names use `CSS.escape`; parser rejection is contained |
+
+The focused test fails 1/4 against `origin/main` at the unescaped `insertRule` and passes 4/4 at this head. Exact-head lint alone fails in changed code: `highlightRanges.test.ts:22` wraps an already-string value in `String()`.
+
+### Current judgement
+
+The runtime fix is one decision at the existing shared owner, with no API, theme target, state, Effect, listener, or dependency change. CodeBlock’s chunked path and CodeEditor’s flat path both reach the same resolver.
+
+The PR description has not moved with the code: it still says a regex allowlist skips non-name-shaped types, while this head escapes and preserves those names. The author can proceed by removing the redundant conversion and updating the description.
+
+### Visual obligation
+
+Manual exact-head frames are required before a later approval: the acceptance claim is visible, and the green Stable visual regression job has no CodeBlock story with a custom tokenizer. This static round did not start Storybook or Chromium; it did not need that evidence to establish the current lint block.
+
+### Public review draft
+
+> Thanks — the two earlier blockers are fixed at this head: the typed `querySelector` leaves build/Storybook green, and `CSS.escape` replaces the narrow allowlist. The focused regression test fails against `main` and passes 4/4 here.
+>
+> Two small pieces remain: lint rejects the no-op `String(value)` in `highlightRanges.test.ts:22`, and the PR body still describes the removed regex/skip behavior. Could you remove that conversion and update the body to match the escaped-name behavior? If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+>
+> [Reviewed by Robohands]
+
+### Verification and timing
+
+- Focused Vitest: current 4/4; baseline 3/4 with the expected parser throw.
+- Focused ESLint: reproduces the redundant conversion; exact-head strict CI treats it as the sole lint error.
+- Exact-head CI read: build, build-storybook, test, pr-a11y, pr-rtl, and Stable visual regression pass.
+- Two critic passes; gate files are session-local under `review-artifacts/pr-5528/`.
+- Wall time: setup/rules 2m; install/build/server 1m; browser/a11y 0m; focused tests 1m; code/history 2m; critique+wiki 2m; CI wait 0m.
+
+No public PR action was taken.

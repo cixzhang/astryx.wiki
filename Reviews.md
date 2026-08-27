@@ -78,7 +78,7 @@ a debt register.
 | [#5523](Review-5523) fix(docsite): give the playground preview an opaque origin | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
 | [#5531](Review-5531) fix(cli): ASTRYX_NO_PROJECT_CODE=1 keeps the CLI on built-in data | bhamodi | request-changes (R1e Round 2 drafted; no public action) | Round 2 full 10m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `ae4d15f`; author can proceed; CI red |
 | [#5529](Review-5529) fix(theme): a theme declaration always stays one declaration | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
-| [#5528](Review-5528) fix(CodeBlock): only name-shaped token types reach the dynamic highlight rule | bhamodi | request-changes (drafted, with Cindy) | 4 | open |
+| [#5528](Review-5528) fix(CodeBlock): escape generated highlight names so any tokenizer type is safe | bhamodi | request-changes (R1e Round 3 drafted; no public PR action) | Round 3 full 8m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `c16568b`; author can proceed; lint red |
 | [#5527](Review-5527) fix(apps): harden the embed theme-sync channel and theme lookups | bhamodi | approve (loop) | 3 | open, merging |
 | [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
