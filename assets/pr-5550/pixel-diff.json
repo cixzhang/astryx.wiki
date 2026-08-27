@@ -1,0 +1,23 @@
+{
+  "beforeFocusDelta": {
+    "a": "control-open__before.png",
+    "b": "focus-reverse-tab__before.png",
+    "pixels": 468000,
+    "changed": 0,
+    "percent": 0,
+    "box": null
+  },
+  "afterFocusDelta": {
+    "a": "control-open__after.png",
+    "b": "focus-reverse-tab__after.png",
+    "pixels": 468000,
+    "changed": 2060,
+    "percent": 0.4402,
+    "box": {
+      "x": 58,
+      "y": 90,
+      "width": 78,
+      "height": 52
+    }
+  }
+}

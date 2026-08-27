@@ -1,0 +1,30 @@
+{
+  "active": {
+    "name": "Open pane drawer (1)",
+    "box": {
+      "x": 68,
+      "y": 100,
+      "width": 444,
+      "height": 32
+    }
+  },
+  "dialog": {
+    "x": 136,
+    "y": 44,
+    "width": 400,
+    "height": 292
+  },
+  "pane": {
+    "x": 40,
+    "y": 40,
+    "width": 500,
+    "height": 300
+  },
+  "scrim": {
+    "x": 44,
+    "y": 44,
+    "width": 492,
+    "height": 292
+  },
+  "activeBehindScrim": true
+}

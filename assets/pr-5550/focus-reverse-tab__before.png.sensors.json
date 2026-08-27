@@ -1,0 +1,87 @@
+{
+  "label": "before — reverse Tab from bounded drawer close",
+  "identity": "story",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-before-da75",
+    "expectedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436",
+    "observedSha": "da75e7b9d2c6d564268ccd20dc120666ad2c4436"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "runningAnimations": 0,
+    "state": {
+      "dialogName": "Pane details",
+      "open": true,
+      "paneText": "Scrollable pane content",
+      "trigger": "Open pane drawer (1)"
+    }
+  },
+  "observed": {
+    "storyExpected": "review-5550--scrollable-pane",
+    "storyObserved": "review-5550--scrollable-pane",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 500,
+      "y": 0,
+      "width": 400,
+      "height": 520,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "dialogName": "Pane details",
+      "open": true,
+      "paneText": "Scrollable pane content",
+      "trigger": "Open pane drawer (1)"
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/pubwiki-5550-1787790541/assets/pr-5550/focus-reverse-tab__before.png",
+    "bytes": 18034
+  }
+}

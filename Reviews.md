@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**128 PRs · 99 reviews posted, 31 drafted**
+**129 PRs · 99 reviews posted, 32 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5550](Review-5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport | freddymeta | request-changes + API hold (drafted; no public action) | full 34m · loop 1.5.0 · 1 critic pass | open; set held with [#5549](https://github.com/facebook/astryx/pull/5549) |
 | [#5204](Review-5204) fix(richtext): close all 8 RichTextEditor audit BLOCKs | AKnassa | request-changes ([posted](https://github.com/facebook/astryx/pull/5204#pullrequestreview-5036298937)) | full 30m · loop 1.5.0 · 3 critic passes | open; conflicts with main |
 | [#5563](Review-5563) fix(core): forward pass-through props on ten BaseProps components | cixzhang | COMMENT — semantic request-changes (drafted; PR merged before posting) | full 59m · loop 1.5.0 · 1 critic pass · current-main reconciliation | merged; follow-up [#5584](https://github.com/facebook/astryx/issues/5584) open |
 | [#5565](Review-5565) fix(ci): stop shipping template-assets into every PR preview | cixzhang | COMMENT — semantic approve (drafted, no public action) | full 21m · loop 1.5.0 · 3 critic passes · 2 rounds | open |

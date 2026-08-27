@@ -1,0 +1,296 @@
+sensors        label=after — open pane drawer control  story=review-5550--scrollable-pane  theme=neutral  mode=light  dir=ltr  viewport=900x520@1  state=pass
+sensors        label=after — reverse Tab from bounded drawer close  story=review-5550--scrollable-pane  theme=neutral  mode=light  dir=ltr  viewport=900x520@1  state=pass
+{
+  "arm": "after",
+  "root": "/Users/cindyxz/astryx/worktrees/review-pr-5550-0019e5c",
+  "sha": "0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7",
+  "port": 6251,
+  "focus": {
+    "tag": "BUTTON",
+    "name": "Open pane drawer (1)",
+    "inDialog": false,
+    "inPane": true,
+    "isUnderlyingTrigger": true,
+    "scrimPresent": true,
+    "pointerHitTag": "SPAN",
+    "pointerHitAriaHidden": null,
+    "keyboardActivatedBehindScrim": true
+  },
+  "geometryAtOpen": {
+    "pane": {
+      "x": 40,
+      "y": 40,
+      "width": 500,
+      "height": 300,
+      "bottom": 340
+    },
+    "dialog": {
+      "x": 136,
+      "y": 44,
+      "width": 400,
+      "height": 292,
+      "bottom": 336
+    },
+    "wrapper": {
+      "x": 44,
+      "y": 44,
+      "width": 492,
+      "height": 292,
+      "bottom": 336
+    },
+    "scrollTop": 0,
+    "visibleDialogHeight": 292
+  },
+  "geometryAfterScroll": {
+    "pane": {
+      "x": 40,
+      "y": 40,
+      "width": 500,
+      "height": 300,
+      "bottom": 340
+    },
+    "dialog": {
+      "x": 136,
+      "y": -96,
+      "width": 400,
+      "height": 292,
+      "bottom": 196
+    },
+    "wrapper": {
+      "x": 44,
+      "y": -96,
+      "width": 492,
+      "height": 292,
+      "bottom": 196
+    },
+    "scrollTop": 140,
+    "visibleDialogHeight": 156
+  },
+  "wideViewportNarrowPane": {
+    "pane": {
+      "x": 40,
+      "y": 40,
+      "width": 300,
+      "height": 300,
+      "bottom": 340
+    },
+    "dialog": {
+      "x": 44,
+      "y": 44,
+      "width": 292,
+      "height": 292,
+      "bottom": 336
+    },
+    "wrapper": {
+      "x": 44,
+      "y": 44,
+      "width": 292,
+      "height": 292,
+      "bottom": 336
+    },
+    "scrollTop": 0,
+    "visibleDialogHeight": 292
+  },
+  "narrowViewportNarrowPane": {
+    "pane": {
+      "x": 40,
+      "y": 40,
+      "width": 300,
+      "height": 300,
+      "bottom": 340
+    },
+    "dialog": {
+      "x": 100,
+      "y": 44,
+      "width": 236,
+      "height": 292,
+      "bottom": 336
+    },
+    "wrapper": {
+      "x": 44,
+      "y": 44,
+      "width": 292,
+      "height": 292,
+      "bottom": 336
+    },
+    "scrollTop": 0,
+    "visibleDialogHeight": 292
+  },
+  "replacementBefore": {
+    "globalDialogs": 1,
+    "dialogOpen": true,
+    "inFirst": true,
+    "inSecond": false
+  },
+  "replacementAfter": {
+    "globalDialogs": 0,
+    "dialogOpen": false,
+    "inFirst": false,
+    "inSecond": false
+  },
+  "stackBefore": [
+    {
+      "name": "Outer details",
+      "open": true,
+      "z": "1000"
+    },
+    {
+      "name": "Inner details",
+      "open": true,
+      "z": "1001"
+    }
+  ],
+  "stackAfterEscape": [
+    {
+      "name": "Outer details",
+      "open": true
+    },
+    {
+      "name": "Inner details",
+      "open": false
+    }
+  ],
+  "rtl": {
+    "direction": "rtl",
+    "paneLeft": 360,
+    "paneRight": 860,
+    "dialogLeft": 364,
+    "dialogRight": 764,
+    "gapAtInlineEnd": 4
+  },
+  "perf": {
+    "1": {
+      "profilerEvents": [
+        {
+          "id": "drawer-0",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-0",
+          "phase": "update"
+        }
+      ],
+      "profilerCount": 2,
+      "paneGetComputedStyleCalls": 2,
+      "dialogsInDocument": 1
+    },
+    "3": {
+      "profilerEvents": [
+        {
+          "id": "drawer-0",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-1",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-2",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-0",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-1",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-2",
+          "phase": "update"
+        }
+      ],
+      "profilerCount": 6,
+      "paneGetComputedStyleCalls": 6,
+      "dialogsInDocument": 3
+    },
+    "10": {
+      "profilerEvents": [
+        {
+          "id": "drawer-0",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-1",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-2",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-3",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-4",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-5",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-6",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-7",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-8",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-9",
+          "phase": "mount"
+        },
+        {
+          "id": "drawer-0",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-1",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-2",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-3",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-4",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-5",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-6",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-7",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-8",
+          "phase": "update"
+        },
+        {
+          "id": "drawer-9",
+          "phase": "update"
+        }
+      ],
+      "profilerCount": 20,
+      "paneGetComputedStyleCalls": 20,
+      "dialogsInDocument": 10
+    }
+  }
+}

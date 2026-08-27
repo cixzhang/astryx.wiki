@@ -1,0 +1,32 @@
+{
+  "close": {
+    "open": false,
+    "active": "Open pane drawer (1)",
+    "scrollTop": 0,
+    "dialogY": 0
+  },
+  "escape": {
+    "open": false,
+    "active": "Open pane drawer (1)",
+    "scrollTop": 0,
+    "dialogY": 0
+  },
+  "scrim": {
+    "open": false,
+    "active": "Open pane drawer (1)",
+    "scrollTop": 0,
+    "dialogY": 0
+  },
+  "outside": {
+    "open": true,
+    "active": "Outside pane",
+    "scrollTop": 0,
+    "dialogY": 44
+  },
+  "wheel": {
+    "open": true,
+    "active": "Drawer content\nClose from content",
+    "scrollTop": 0,
+    "dialogY": 44
+  }
+}

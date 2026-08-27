@@ -1,0 +1,11 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m/Users/cindyxz/astryx/worktrees/review-pr-5550-0019e5c[39m
+
+Built pseudo.json — 340 keys
+Built pseudo.json — 340 keys
+ [32m✓[39m [30m[45m ui [49m[39m packages/lab/src/Drawer/Drawer.test.tsx [2m([22m[2m44 tests[22m[2m)[22m[33m 1110[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 17:32:27
+[2m   Duration [22m 4.80s[2m (transform 2.10s, setup 250ms, import 2.31s, tests 1.11s, environment 671ms)[22m
