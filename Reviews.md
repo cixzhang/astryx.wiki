@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**129 PRs · 99 reviews posted, 32 drafted**
+**131 PRs · 99 reviews posted, 34 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5555](Review-5555) fix(Typeahead,Tokenizer): move busy Spinner to the field end lane | freddymeta | request-changes (drafted, no public PR action) | full 42m · loop 1.5.0 · 2 critic passes | open; stacked on [#5385](https://github.com/facebook/astryx/pull/5385) |
 | [#5550](Review-5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport | freddymeta | request-changes + API hold (drafted; no public action) | full 34m · loop 1.5.0 · 1 critic pass | open; set held with [#5549](https://github.com/facebook/astryx/pull/5549) |
 | [#5549](Review-5549) fix(Drawer): stop the panel repainting into the page after close() | freddymeta | request-changes (drafted; no public action; Drawer set held with [#5550](https://github.com/facebook/astryx/pull/5550)) | full 34m · loop 1.5.0 · audit 1.12 · 2 critic passes | open; set hold |
 | [#5204](Review-5204) fix(richtext): close all 8 RichTextEditor audit BLOCKs | AKnassa | request-changes ([posted](https://github.com/facebook/astryx/pull/5204#pullrequestreview-5036298937)) | full 30m · loop 1.5.0 · 3 critic passes | open; conflicts with main |

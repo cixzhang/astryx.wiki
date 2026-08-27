@@ -1,0 +1,7 @@
+sensors        label=parent busy narrow  story=review-pr5555--busy-pair  theme=neutral  mode=light  dir=ltr  viewport=420x430@1  state=pass
+parent busy    statuses=3  animations=0  typeaheadStatusClearOverlap=340  tokenizerStatusClearOverlap=380  directBaseStatus=true
+parent ltr motion focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=380  durations=0s,0s,0s
+parent rtl motion focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=380  durations=0s,0s,0s
+parent ltr reduce focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=380  durations=0s,0s,0s
+parent renders typeahead=1+1  tokenizer=2+1
+parent threshold belowCalls=0  atCalls=1  backspaceBusy=null  createCalls=0  createVisible=true  tokenVisible=true

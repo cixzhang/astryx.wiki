@@ -1,0 +1,101 @@
+{
+  "label": "parent busy narrow",
+  "identity": "story",
+  "build": {
+    "root": "<review-worktree>",
+    "expectedSha": "94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10",
+    "observedSha": "94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 420,
+      "height": 430,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "queries": [
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ"
+      ],
+      "pendingSearches": [
+        "base",
+        "tokenizer",
+        "typeahead"
+      ],
+      "focusedField": "typeahead"
+    },
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "review-pr5555--busy-pair",
+    "storyObserved": "review-pr5555--busy-pair",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 420,
+      "height": 430,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 32,
+      "y": 32,
+      "width": 280,
+      "height": 280,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "queries": [
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+        "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ"
+      ],
+      "pendingSearches": [
+        "base",
+        "tokenizer",
+        "typeahead"
+      ],
+      "focusedField": "typeahead"
+    }
+  },
+  "image": {
+    "path": "parent__busy-narrow.png",
+    "bytes": 17726
+  }
+}

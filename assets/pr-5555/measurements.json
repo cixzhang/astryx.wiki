@@ -1,0 +1,1457 @@
+{
+  "reviewedHead": "a9d858eb014e744ea1e892be8e4fb00853f742b5",
+  "parent": "94785a3a2d31d9bea0e596d2ee58f65f6d4a5d10",
+  "matchedSemanticState": true,
+  "semanticState": {
+    "queries": [
+      "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+      "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ",
+      "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ"
+    ],
+    "pendingSearches": [
+      "base",
+      "tokenizer",
+      "typeahead"
+    ],
+    "focusedField": "typeahead"
+  },
+  "geometry": {
+    "typeahead": {
+      "parent": {
+        "input": {
+          "x": 53,
+          "y": 74,
+          "width": 210,
+          "height": 20,
+          "top": 74,
+          "right": 263,
+          "bottom": 94,
+          "left": 53
+        },
+        "status": {
+          "x": 267,
+          "y": 72,
+          "width": 24,
+          "height": 24,
+          "top": 72,
+          "right": 291,
+          "bottom": 96,
+          "left": 267
+        },
+        "clear": {
+          "x": 274,
+          "y": 74,
+          "width": 20,
+          "height": 20,
+          "top": 74,
+          "right": 294,
+          "bottom": 94,
+          "left": 274
+        },
+        "inputStatusOverlap": {
+          "width": 0,
+          "height": 20,
+          "area": 0
+        },
+        "inputClearOverlap": {
+          "width": 0,
+          "height": 20,
+          "area": 0
+        },
+        "statusClearOverlap": {
+          "width": 17,
+          "height": 20,
+          "area": 340
+        },
+        "ariaBusy": null,
+        "inputScrollLeft": 147,
+        "inputScrollWidth": 358,
+        "inputClientWidth": 210
+      },
+      "head": {
+        "input": {
+          "x": 53,
+          "y": 74,
+          "width": 238,
+          "height": 20,
+          "top": 74,
+          "right": 291,
+          "bottom": 94,
+          "left": 53
+        },
+        "status": {
+          "x": 256,
+          "y": 77,
+          "width": 14,
+          "height": 14,
+          "top": 77,
+          "right": 270,
+          "bottom": 91,
+          "left": 256
+        },
+        "clear": {
+          "x": 274,
+          "y": 74,
+          "width": 20,
+          "height": 20,
+          "top": 74,
+          "right": 294,
+          "bottom": 94,
+          "left": 274
+        },
+        "inputStatusOverlap": {
+          "width": 14,
+          "height": 14,
+          "area": 196
+        },
+        "inputClearOverlap": {
+          "width": 17,
+          "height": 20,
+          "area": 340
+        },
+        "statusClearOverlap": {
+          "width": 0,
+          "height": 14,
+          "area": 0
+        },
+        "ariaBusy": "true",
+        "inputScrollLeft": 119,
+        "inputScrollWidth": 358,
+        "inputClientWidth": 238
+      }
+    },
+    "tokenizer": {
+      "parent": {
+        "input": {
+          "x": 164.859375,
+          "y": 146,
+          "width": 103.140625,
+          "height": 20,
+          "top": 146,
+          "right": 268,
+          "bottom": 166,
+          "left": 164.859375
+        },
+        "status": {
+          "x": 272,
+          "y": 144,
+          "width": 24,
+          "height": 24,
+          "top": 144,
+          "right": 296,
+          "bottom": 168,
+          "left": 272
+        },
+        "clear": {
+          "x": 271,
+          "y": 146,
+          "width": 20,
+          "height": 20,
+          "top": 146,
+          "right": 291,
+          "bottom": 166,
+          "left": 271
+        },
+        "inputStatusOverlap": {
+          "width": 0,
+          "height": 20,
+          "area": 0
+        },
+        "inputClearOverlap": {
+          "width": 0,
+          "height": 20,
+          "area": 0
+        },
+        "statusClearOverlap": {
+          "width": 19,
+          "height": 20,
+          "area": 380
+        },
+        "ariaBusy": null,
+        "inputScrollLeft": 0,
+        "inputScrollWidth": 363,
+        "inputClientWidth": 103
+      },
+      "head": {
+        "input": {
+          "x": 164.859375,
+          "y": 146,
+          "width": 131.140625,
+          "height": 20,
+          "top": 146,
+          "right": 296,
+          "bottom": 166,
+          "left": 164.859375
+        },
+        "status": {
+          "x": 167.71875,
+          "y": 149,
+          "width": 14,
+          "height": 14,
+          "top": 149,
+          "right": 181.71875,
+          "bottom": 163,
+          "left": 167.71875
+        },
+        "clear": {
+          "x": 271,
+          "y": 146,
+          "width": 20,
+          "height": 20,
+          "top": 146,
+          "right": 291,
+          "bottom": 166,
+          "left": 271
+        },
+        "inputStatusOverlap": {
+          "width": 14,
+          "height": 14,
+          "area": 196
+        },
+        "inputClearOverlap": {
+          "width": 20,
+          "height": 20,
+          "area": 400
+        },
+        "statusClearOverlap": {
+          "width": 0,
+          "height": 14,
+          "area": 0
+        },
+        "ariaBusy": "true",
+        "inputScrollLeft": 0,
+        "inputScrollWidth": 363,
+        "inputClientWidth": 131
+      }
+    },
+    "base": {
+      "parent": {
+        "input": {
+          "x": 53,
+          "y": 245,
+          "width": 154,
+          "height": 20,
+          "top": 245,
+          "right": 207,
+          "bottom": 265,
+          "left": 53
+        },
+        "status": {
+          "x": 53,
+          "y": 265,
+          "width": 24,
+          "height": 24,
+          "top": 265,
+          "right": 77,
+          "bottom": 289,
+          "left": 53
+        },
+        "clear": null,
+        "inputStatusOverlap": {
+          "width": 24,
+          "height": 0,
+          "area": 0
+        },
+        "inputClearOverlap": null,
+        "statusClearOverlap": null,
+        "ariaBusy": null,
+        "inputScrollLeft": 0,
+        "inputScrollWidth": 358,
+        "inputClientWidth": 154
+      },
+      "head": {
+        "input": {
+          "x": 53,
+          "y": 245,
+          "width": 154,
+          "height": 20,
+          "top": 245,
+          "right": 207,
+          "bottom": 265,
+          "left": 53
+        },
+        "status": null,
+        "clear": null,
+        "inputStatusOverlap": null,
+        "inputClearOverlap": null,
+        "statusClearOverlap": null,
+        "ariaBusy": "true",
+        "inputScrollLeft": 0,
+        "inputScrollWidth": 358,
+        "inputClientWidth": 154
+      }
+    }
+  },
+  "visibleStatusCount": {
+    "parent": 3,
+    "head": 2
+  },
+  "runningAnimations": {
+    "parent": 0,
+    "head": 2
+  },
+  "accessibilitySnapshots": {
+    "parent": "- main:\n  - text: Fruit\n  - combobox \"Fruit\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ\n  - status \"Loading\"\n  - button \"Clear selection\":\n    - status\n  - text: Team members\n  - group \"Team members\":\n    - text: Alice Johnson\n    - button \"Remove Alice Johnson\"\n    - combobox \"Team members\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ\n    - status \"Loading\"\n    - text: 1 selected\n    - button \"Clear all\":\n      - status\n  - text: Direct BaseTypeahead consumer\n  - combobox \"Direct BaseTypeahead consumer\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ\n  - status \"Loading\"",
+    "head": "- main:\n  - text: Fruit\n  - combobox \"Fruit\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ\n  - status \"Loading\"\n  - button \"Clear selection\":\n    - status\n  - text: Team members\n  - group \"Team members\":\n    - text: Alice Johnson\n    - button \"Remove Alice Johnson\"\n    - combobox \"Team members\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ\n    - status \"Loading\"\n    - text: 1 selected\n    - button \"Clear all\":\n      - status\n  - text: Direct BaseTypeahead consumer\n  - combobox \"Direct BaseTypeahead consumer\": abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ"
+  },
+  "renderCommits": {
+    "parent": {
+      "typeahead": {
+        "startCommits": 1,
+        "settleCommits": 1,
+        "totalCommits": 2
+      },
+      "tokenizer": {
+        "startCommits": 2,
+        "settleCommits": 1,
+        "totalCommits": 3
+      }
+    },
+    "head": {
+      "typeahead": {
+        "startCommits": 2,
+        "settleCommits": 2,
+        "totalCommits": 4
+      },
+      "tokenizer": {
+        "startCommits": 4,
+        "settleCommits": 2,
+        "totalCommits": 6
+      }
+    }
+  },
+  "tokenRenderScale": {
+    "parent": {
+      "1": {
+        "start": 1,
+        "settle": 0,
+        "total": 1
+      },
+      "6": {
+        "start": 6,
+        "settle": 0,
+        "total": 6
+      },
+      "20": {
+        "start": 20,
+        "settle": 0,
+        "total": 20
+      }
+    },
+    "head": {
+      "1": {
+        "start": 3,
+        "settle": 1,
+        "total": 4
+      },
+      "6": {
+        "start": 18,
+        "settle": 6,
+        "total": 24
+      },
+      "20": {
+        "start": 60,
+        "settle": 20,
+        "total": 80
+      }
+    }
+  },
+  "thresholdCreate": {
+    "parent": {
+      "below": {
+        "calls": 0,
+        "busy": null,
+        "status": false,
+        "expanded": "false"
+      },
+      "atThreshold": {
+        "calls": 1,
+        "busy": null,
+        "status": true
+      },
+      "backspaced": {
+        "busy": null,
+        "status": false,
+        "expanded": "false"
+      },
+      "createBefore": {
+        "calls": 0,
+        "busy": null,
+        "status": false,
+        "createVisible": true
+      },
+      "createAfter": {
+        "calls": 0,
+        "inputValue": "",
+        "tokenVisible": true
+      }
+    },
+    "head": {
+      "below": {
+        "calls": 0,
+        "busy": null,
+        "status": false,
+        "expanded": "false"
+      },
+      "atThreshold": {
+        "calls": 1,
+        "busy": "true",
+        "status": true
+      },
+      "backspaced": {
+        "busy": null,
+        "status": false,
+        "expanded": "false"
+      },
+      "createBefore": {
+        "calls": 0,
+        "busy": null,
+        "status": false,
+        "createVisible": true
+      },
+      "createAfter": {
+        "calls": 0,
+        "inputValue": "",
+        "tokenVisible": true
+      }
+    }
+  },
+  "interactions": {
+    "parent": {
+      "ltr-motion": {
+        "rtl": false,
+        "reducedMotion": false,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 53,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 53,
+              "bottom": 94,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 96.453125,
+              "y": 72,
+              "width": 24,
+              "height": 24,
+              "top": 72,
+              "right": 120.453125,
+              "bottom": 96,
+              "left": 96.453125
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 274,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 294,
+              "bottom": 94,
+              "left": 274
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 164.859375,
+              "y": 146,
+              "width": 103.140625,
+              "height": 20,
+              "top": 146,
+              "right": 268,
+              "bottom": 166,
+              "left": 164.859375
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 103,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 272,
+              "y": 144,
+              "width": 24,
+              "height": 24,
+              "top": 144,
+              "right": 296,
+              "bottom": 168,
+              "left": 272
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 271,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 291,
+              "bottom": 166,
+              "left": 271
+            },
+            "endContent": {
+              "x": 189.71875,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 263,
+              "bottom": 168,
+              "left": 189.71875
+            },
+            "statusClearOverlap": {
+              "width": 19,
+              "height": 20,
+              "area": 380
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 53,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 207,
+              "bottom": 265,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 53,
+              "y": 265,
+              "width": 24,
+              "height": 24,
+              "top": 265,
+              "right": 77,
+              "bottom": 289,
+              "left": 53
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": {
+              "width": 24,
+              "height": 0,
+              "area": 0
+            },
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 5,
+          "visibleStatusCount": 3,
+          "commits": {
+            "typeahead": 6,
+            "tokenizer": 5,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "0s",
+          "0s",
+          "0s"
+        ]
+      },
+      "rtl-motion": {
+        "rtl": true,
+        "reducedMotion": false,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 367,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 367,
+              "bottom": 94,
+              "left": 367
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 299.546875,
+              "y": 72,
+              "width": 24,
+              "height": 24,
+              "top": 72,
+              "right": 323.546875,
+              "bottom": 96,
+              "left": 299.546875
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 126,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 146,
+              "bottom": 94,
+              "left": 126
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 152,
+              "y": 146,
+              "width": 103.140625,
+              "height": 20,
+              "top": 146,
+              "right": 255.140625,
+              "bottom": 166,
+              "left": 152
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 103,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 124,
+              "y": 144,
+              "width": 24,
+              "height": 24,
+              "top": 144,
+              "right": 148,
+              "bottom": 168,
+              "left": 124
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 129,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 149,
+              "bottom": 166,
+              "left": 129
+            },
+            "endContent": {
+              "x": 157,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 230.28125,
+              "bottom": 168,
+              "left": 157
+            },
+            "statusClearOverlap": {
+              "width": 19,
+              "height": 20,
+              "area": 380
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 213,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 367,
+              "bottom": 265,
+              "left": 213
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 343,
+              "y": 265,
+              "width": 24,
+              "height": 24,
+              "top": 265,
+              "right": 367,
+              "bottom": 289,
+              "left": 343
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": {
+              "width": 24,
+              "height": 0,
+              "area": 0
+            },
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 5,
+          "visibleStatusCount": 3,
+          "commits": {
+            "typeahead": 6,
+            "tokenizer": 5,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "0s",
+          "0s",
+          "0s"
+        ]
+      },
+      "ltr-reduce": {
+        "rtl": false,
+        "reducedMotion": true,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 53,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 53,
+              "bottom": 94,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 96.453125,
+              "y": 72,
+              "width": 24,
+              "height": 24,
+              "top": 72,
+              "right": 120.453125,
+              "bottom": 96,
+              "left": 96.453125
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 274,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 294,
+              "bottom": 94,
+              "left": 274
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 164.859375,
+              "y": 146,
+              "width": 103.140625,
+              "height": 20,
+              "top": 146,
+              "right": 268,
+              "bottom": 166,
+              "left": 164.859375
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 103,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 272,
+              "y": 144,
+              "width": 24,
+              "height": 24,
+              "top": 144,
+              "right": 296,
+              "bottom": 168,
+              "left": 272
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": {
+              "x": 271,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 291,
+              "bottom": 166,
+              "left": 271
+            },
+            "endContent": {
+              "x": 189.71875,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 263,
+              "bottom": 168,
+              "left": 189.71875
+            },
+            "statusClearOverlap": {
+              "width": 19,
+              "height": 20,
+              "area": 380
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 53,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 207,
+              "bottom": 265,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": null,
+            "status": {
+              "x": 53,
+              "y": 265,
+              "width": 24,
+              "height": 24,
+              "top": 265,
+              "right": 77,
+              "bottom": 289,
+              "left": 53
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx3nfvp2 astryx6s0dn4 astryxl56j7k astryx9epnlk",
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": {
+              "width": 24,
+              "height": 0,
+              "area": 0
+            },
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 0,
+          "visibleStatusCount": 3,
+          "commits": {
+            "typeahead": 6,
+            "tokenizer": 5,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "0s",
+          "0s",
+          "0s"
+        ]
+      }
+    },
+    "head": {
+      "ltr-motion": {
+        "rtl": false,
+        "reducedMotion": false,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 53,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 53,
+              "bottom": 94,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 256,
+              "y": 77,
+              "width": 14,
+              "height": 14,
+              "top": 77,
+              "right": 270,
+              "bottom": 91,
+              "left": 256
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 274,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 294,
+              "bottom": 94,
+              "left": 274
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 164.859375,
+              "y": 146,
+              "width": 131.140625,
+              "height": 20,
+              "top": 146,
+              "right": 296,
+              "bottom": 166,
+              "left": 164.859375
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 131,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 167.71875,
+              "y": 149,
+              "width": 14,
+              "height": 14,
+              "top": 149,
+              "right": 181.71875,
+              "bottom": 163,
+              "left": 167.71875
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 271,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 291,
+              "bottom": 166,
+              "left": 271
+            },
+            "endContent": {
+              "x": 189.71875,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 263,
+              "bottom": 168,
+              "left": 189.71875
+            },
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 14,
+              "height": 14,
+              "area": 196
+            },
+            "inputClearOverlap": {
+              "width": 20,
+              "height": 20,
+              "area": 400
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 53,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 207,
+              "bottom": 265,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": null,
+            "statusName": null,
+            "statusClass": null,
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": null,
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 7,
+          "visibleStatusCount": 2,
+          "commits": {
+            "typeahead": 7,
+            "tokenizer": 7,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "0.525s",
+          "0.525s"
+        ]
+      },
+      "rtl-motion": {
+        "rtl": true,
+        "reducedMotion": false,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 367,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 367,
+              "bottom": 94,
+              "left": 367
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 150,
+              "y": 77,
+              "width": 14,
+              "height": 14,
+              "top": 77,
+              "right": 164,
+              "bottom": 91,
+              "left": 150
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 126,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 146,
+              "bottom": 94,
+              "left": 126
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 124,
+              "y": 146,
+              "width": 131.140625,
+              "height": 20,
+              "top": 146,
+              "right": 255.140625,
+              "bottom": 166,
+              "left": 124
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 131,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 238.28125,
+              "y": 149,
+              "width": 14,
+              "height": 14,
+              "top": 149,
+              "right": 252.28125,
+              "bottom": 163,
+              "left": 238.28125
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 129,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 149,
+              "bottom": 166,
+              "left": 129
+            },
+            "endContent": {
+              "x": 157,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 230.28125,
+              "bottom": 168,
+              "left": 157
+            },
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 14,
+              "height": 14,
+              "area": 196
+            },
+            "inputClearOverlap": {
+              "width": 20,
+              "height": 20,
+              "area": 400
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 213,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 367,
+              "bottom": 265,
+              "left": 213
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": null,
+            "statusName": null,
+            "statusClass": null,
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": null,
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 7,
+          "visibleStatusCount": 2,
+          "commits": {
+            "typeahead": 7,
+            "tokenizer": 7,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "0.525s",
+          "0.525s"
+        ]
+      },
+      "ltr-reduce": {
+        "rtl": false,
+        "reducedMotion": true,
+        "beforeClear": {
+          "typeahead": {
+            "input": {
+              "x": 53,
+              "y": 74,
+              "width": 0,
+              "height": 20,
+              "top": 74,
+              "right": 53,
+              "bottom": 94,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 0,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 256,
+              "y": 77,
+              "width": 14,
+              "height": 14,
+              "top": 77,
+              "right": 270,
+              "bottom": 91,
+              "left": 256
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 274,
+              "y": 74,
+              "width": 20,
+              "height": 20,
+              "top": 74,
+              "right": 294,
+              "bottom": 94,
+              "left": 274
+            },
+            "endContent": null,
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputClearOverlap": {
+              "width": 0,
+              "height": 20,
+              "area": 0
+            },
+            "focused": false
+          },
+          "tokenizer": {
+            "input": {
+              "x": 164.859375,
+              "y": 146,
+              "width": 131.140625,
+              "height": 20,
+              "top": 146,
+              "right": 296,
+              "bottom": 166,
+              "left": 164.859375
+            },
+            "inputScrollWidth": 363,
+            "inputClientWidth": 131,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": {
+              "x": 167.71875,
+              "y": 149,
+              "width": 14,
+              "height": 14,
+              "top": 149,
+              "right": 181.71875,
+              "bottom": 163,
+              "left": 167.71875
+            },
+            "statusName": "Loading",
+            "statusClass": "astryx-spinner sm default astryxwz0xwf astryx1ku5rj1 astryxb3r6kr astryxxymvpz",
+            "clear": {
+              "x": 271,
+              "y": 146,
+              "width": 20,
+              "height": 20,
+              "top": 146,
+              "right": 291,
+              "bottom": 166,
+              "left": 271
+            },
+            "endContent": {
+              "x": 189.71875,
+              "y": 144,
+              "width": 73.28125,
+              "height": 24,
+              "top": 144,
+              "right": 263,
+              "bottom": 168,
+              "left": 189.71875
+            },
+            "statusClearOverlap": {
+              "width": 0,
+              "height": 14,
+              "area": 0
+            },
+            "inputStatusOverlap": {
+              "width": 14,
+              "height": 14,
+              "area": 196
+            },
+            "inputClearOverlap": {
+              "width": 20,
+              "height": 20,
+              "area": 400
+            },
+            "focused": false
+          },
+          "base": {
+            "input": {
+              "x": 53,
+              "y": 245,
+              "width": 154,
+              "height": 20,
+              "top": 245,
+              "right": 207,
+              "bottom": 265,
+              "left": 53
+            },
+            "inputScrollWidth": 358,
+            "inputClientWidth": 154,
+            "inputScrollLeft": 0,
+            "ariaBusy": "true",
+            "status": null,
+            "statusName": null,
+            "statusClass": null,
+            "clear": null,
+            "endContent": null,
+            "statusClearOverlap": null,
+            "inputStatusOverlap": null,
+            "inputClearOverlap": null,
+            "focused": false
+          },
+          "runningAnimations": 2,
+          "visibleStatusCount": 2,
+          "commits": {
+            "typeahead": 7,
+            "tokenizer": 7,
+            "base": 3
+          }
+        },
+        "afterClear": {
+          "focusRole": "combobox",
+          "clearButtons": 1
+        },
+        "durations": [
+          "3s",
+          "3s"
+        ]
+      }
+    }
+  }
+}

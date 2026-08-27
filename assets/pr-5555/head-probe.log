@@ -1,0 +1,8 @@
+sensors        label=head busy narrow  story=review-pr5555--busy-pair  theme=neutral  mode=light  dir=ltr  viewport=420x430@1  state=pass
+head busy      statuses=2  animations=2  typeaheadStatusClearOverlap=0  tokenizerStatusClearOverlap=0  directBaseStatus=false
+sensors        label=head settled control  story=review-pr5555--busy-pair  theme=neutral  mode=light  dir=ltr  viewport=420x430@1  state=pass
+head ltr motion focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=0  durations=0.525s,0.525s
+head rtl motion focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=0  durations=0.525s,0.525s
+head ltr reduce focusedAfterClear=combobox  typeaheadOverlap=0  tokenizerOverlap=0  durations=3s,3s
+head renders   typeahead=2+2  tokenizer=4+2
+head threshold belowCalls=0  atCalls=1  backspaceBusy=null  createCalls=0  createVisible=true  tokenVisible=true
