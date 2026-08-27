@@ -1,0 +1,8 @@
+{
+  "engine": "Chromium 149",
+  "head": "5eaa259f0d11e557d116e883dbcfdb7d0765c18a",
+  "case": "uniqueID overwrite after the replaced toast has settled",
+  "before": {"wrappers": 1, "id": "astryx-toast-1", "innerOverflow": "visible", "wrapperPointerEvents": "auto"},
+  "afterOverwrite": {"wrappers": 1, "id": "astryx-toast-2", "innerOverflow": "hidden", "wrapperPointerEvents": "auto"},
+  "afterSettle": {"wrappers": 1, "id": "astryx-toast-2", "innerOverflow": "visible", "wrapperPointerEvents": "auto"}
+}

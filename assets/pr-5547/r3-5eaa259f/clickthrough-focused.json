@@ -1,0 +1,10 @@
+{
+  "engine": "Chromium 149",
+  "head": "5eaa259f0d11e557d116e883dbcfdb7d0765c18a",
+  "case": "second dismiss click with an underlying control placed directly behind the dismiss point",
+  "point": {"x": 390, "y": 480.14337158203125},
+  "beforeExit": {"innerOverflow": "visible", "wrapperPointerEvents": "auto", "gridTemplateRows": "48.3594px", "opacity": "0.964502", "wrapperBottom": 504},
+  "immediateAfterFirstDismiss": {"innerOverflow": "hidden", "wrapperPointerEvents": "auto", "gridTemplateRows": "52px", "opacity": "1", "wrapperBottom": 504},
+  "underlyingClicksAfterSecondDismissClick": 0,
+  "undoConsoleLogs": []
+}

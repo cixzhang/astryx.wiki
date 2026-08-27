@@ -1,0 +1,1 @@
+WebKit 26.5 was attempted twice in this round. It launched, then closed before newPage in both headless and headed runs. The WebKit-affecting overflow mechanism is unchanged from Round 2's approved head, where WebKit 26.5 was measured with visible settled shadow.

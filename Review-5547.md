@@ -474,3 +474,238 @@ TIME  total 26m
 ## What I could not verify
 
 - Firefox was not run; the prior engine-specific failure was WebKit, and WebKit 26.5 is verified directly at this head.
+---
+
+# Round 3 — exact-head delta re-review
+
+**Head reviewed:** `5eaa259f0d11e557d116e883dbcfdb7d0765c18a`  
+**Previously reviewed wiki head:** `b962d810bdebad86f382853ced4bb2db7a820e08`  
+**Prior posted request-changes head:** `5df116926a18b8f399f8c0caa854756334a5becc`  
+**Prior approved head with notes:** `a022b53ea1a345b71ec060781111abc8cc42ab8b`
+
+**Verdict: approve (drafted; no public PR action)**
+
+## Versions
+
+```text
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+```
+
+## Lane and safety
+
+**LANE: full.** This is a visual and interaction delta re-review after request-changes: every prior finding, the stale settled-id note, the corrected changeset claim, and the affected Toast interaction radius were rechecked.
+
+Step 0 passed before install/build. The effective PR file list is one Toast source file, its test, and one changeset; no dependency, lockfile, workflow, package script, executable tool, credential, environment-read, or build-network path changed.
+
+## Prior review and delta
+
+Round 1 at `b962d810` blocked on `overflow-clip-margin`: WebKit 26.5 ignored it, and Chromium kept out-of-row Undo hit-testable during exit. Round 2 at `5df11692` verified the hidden/visible mechanism fixed those, then blocked `pointer-events: none` because a second Dismiss click could activate obscured UI underneath. The approved note at `a022b53e` asked for stale settled ids to be pruned on overwrite and the changeset's hit-testing claim corrected.
+
+The `a022b53e` → `5eaa259f` delta is three PR files, +91/−18: add `withoutId`, prune a replaced toast's settled id when `uniqueID` overwrites, reuse the helper for dismissal/exit cleanup, add the overwrite lifecycle test, and rewrite the changeset sentence. The overflow mechanism and wrapper `pointer-events: auto` boundary are unchanged from the prior approved head.
+
+## Problem
+
+**WHY 1:** Toast's collapse wrapper clips at the card border box, hiding the shadow the card already declares.  
+**WHY 2:** A person sees a flat transient message instead of the intended separation from the page beneath it.  
+**WHY 3:** Toast is a temporal overlay; losing elevation weakens the cue that it sits above the task in progress.
+
+**USER-FACING PROBLEM:** A person receiving a Toast sees its elevation disappear even though the theme supplies it.  
+**PROBLEM SEVERITY: polish** — the message and actions remain usable; the defect is the intended elevation treatment.
+
+**VERDICT: clear**
+
+## Solution
+
+The stack clips each Toast while the row opens or closes, then releases only the paint boundary after entry finishes. Dismissal restores clipping before collapse. The viewport owns that lifecycle because it already owns the row transition and removal.
+
+**SOLUTION (2 decisions · private implementation only)**
+
+1. Track settled Toast ids and switch the inner wrapper from `hidden` to `visible` after the real grid transition.
+2. Prune a replaced Toast's settled id when a `uniqueID` overwrite swaps in a new row.
+
+**BURDEN: medium** — one private `Set`, one transition handler, and one post-entry state update per settling Toast; no new Effect, listener, observer, timer, public surface, or layout read.  
+**BURDEN MATCH: proportionate** — the state is scoped to the private row lifecycle needed to keep entry/exit clipped while the settled shadow paints.
+
+**VERDICT: clear**
+
+## Architecture
+
+```text
+OWNER: ToastViewport owns stack-row transition, clipping, and removal; Toast owns the painted surface
+TIER 1: CSS grid transition, React event/state lifecycle
+TIER 2: none
+SEAMS: top-layer viewport, stacked rows, action Toast, uniqueID overwrite, all placements, nested viewport
+BEHAVIOR UNIT: inline — one transition boundary and one private id set; focused browser probes and unit tests cover it
+```
+
+| Seam | Driven result |
+|---|---|
+| Settled shadow, Chromium | main remains `hidden`; head settles `visible`; 0/15 → 13/15 sampled rows below the card contain shadow |
+| WebKit prior finding | mechanism unchanged from the prior approved head, whose WebKit 26.5 measurement showed the settled shadow visible |
+| Second Dismiss click | wrapper remains `pointer-events: auto`; an underlying control placed directly behind the dismiss point received 0 clicks |
+| `uniqueID` overwrite | toast id changes `astryx-toast-1` → `astryx-toast-2`; replacement starts `hidden`, then settles `visible` |
+
+The lifecycle owner remains correct and the stale-id cleanup lives at the overwrite seam that creates the dead id.
+
+**VERDICT: clear**
+
+## Impact
+
+The two blocking interaction/browser findings are resolved: Chromium paints the resting shadow and the still-visible exiting Toast keeps intercepting pointer clicks. The WebKit-affecting mechanism did not change after the prior WebKit pass; this round's WebKit runner launched 26.5 but closed before opening a page, so the exact-head WebKit recheck was not repeatable in this run.
+
+The overwrite fix has no visible end-user change unless a toast is replaced after it settled; in that state the replacement now starts clipped and releases the clip on its own transition instead of inheriting stale settled state.
+
+**VERDICT: clear**
+
+## API
+
+No prop, type, export, default, callback, role, DOM attribute, theme target, or call shape changes. The settled-id set and `withoutId` helper are private implementation.
+
+**VERDICT: clear**
+
+## Theming
+
+No token, target, variable, or selector contract changes. The existing `astryx-toast` painting surface and `--shadow-med` value are unchanged; the patch makes that already-declared output visible after entry.
+
+**VERDICT: clear**
+
+## Breaking
+
+- **Behavior:** intended — settled Toast shadows paint; exit clipping and wrapper pointer interception are preserved.
+- **API:** no.
+- **Visual:** intended — the existing shadow becomes visible at rest. Chromium 149 shows 0/15 → 13/15 sampled non-white rows below the card.
+- **Theme:** no — existing targets, tokens, and overrides retain their meaning.
+- **Empty/loading/error/disabled/controlled/boundary:** not newly reachable; this diff changes Toast entry/settled/exit and overwrite cleanup only.
+
+**VERDICT: clear**
+
+## Performance & resources
+
+**EFFECTS:** zero added or changed.  
+**RENDER:** one post-entry `setSettledIds` update per settling Toast; overwrites and dismissals prune one id.  
+**LISTENERS/OBSERVERS:** none added.  
+**LAYOUT:** no JavaScript layout read/write in production; CSS owns the transition.  
+**BUNDLE:** no dependency.
+
+The private `Set` is bounded by visible/to-be-exited Toast rows, and this round specifically removes the overwrite leak.
+
+**VERDICT: clear**
+
+## Visual evidence
+
+```text
+VISUAL CHECK: manual frames required
+WHY: the patch intentionally restores shadow pixels, and the exact-head visual gate awaits human visual acceptance.
+```
+
+| Sensor | Main control | Exact head |
+|---|---|---|
+| Build | `e6507a95fb13cae83f94e2d4b58009eaf584f1c6` | `5eaa259f0d11e557d116e883dbcfdb7d0765c18a` |
+| Story | `core-toast--deduplication` | same |
+| Theme / mode / direction | neutral / light / LTR | same |
+| Viewport/media | 900×520 @1; forced colors off; reduced motion off; fine pointer; hover | same |
+| Semantic state | one settled Toast, 400×52, no page/Storybook errors | same |
+| Clip state | `hidden` | `visible` |
+
+| Main — shadow clipped | Exact head — shadow visible |
+|---|---|
+| ![Main cropped Toast with no visible shadow below the card](assets/pr-5547/r3-5eaa259f/main__chromium__toast-shadow-crop.png) | ![Exact-head cropped Toast with a visible shadow falloff below the card](assets/pr-5547/r3-5eaa259f/head__chromium__toast-shadow-crop.png) |
+
+[Pixel receipt](assets/pr-5547/r3-5eaa259f/pixel-summary.json): main has 0/15 non-white rows below the card; exact head has 13/15, falling from `232` at row +1 through `254` at row +13.
+
+**VERDICT: clear**
+
+## Remedy search
+
+```text
+REMEDY SEARCH: not triggered — no proven visual defect
+```
+
+## A11y & i18n
+
+Exact-head `pr-a11y` and `pr-rtl` are green. No role, name, live-region policy, focus handoff, string, locale, or direction declaration changes. Pointer click-through was rechecked as behavior and no longer reproduces.
+
+**VERDICT: clear**
+
+## Tests and checks
+
+- Focused test: `ToastViewport.test.tsx` — 32/32 passed.
+- Targeted ESLint on `ToastViewport.tsx` and `ToastViewport.test.tsx` — passed with zero warnings/errors, aside from Node's module-type runtime warning.
+- `git diff --check` on the PR files — passed.
+- Exact-head CI: build, test, lint, Storybook, a11y, RTL, theme layers, sandbox, dependency, scope, Vercel, and review-required passed.
+- CI still pending on `visual-acceptance`: stable visual changes await `/accept-visual`.
+
+## Judgement
+
+| Slot | Verdict |
+|---|---|
+| Problem | clear |
+| Solution | clear |
+| Architecture | clear |
+| Impact | clear |
+| API | clear |
+| Theming | clear |
+| Breaking | clear |
+| Performance | clear |
+| Visual | clear |
+| A11y & i18n | clear |
+
+**GOAL: met.** Chromium exact head restores the 13-row shadow falloff; the WebKit mechanism is unchanged from the prior approved WebKit-measured head; the second Dismiss click no longer reaches an underlying control; overwrite starts a fresh clipped row and then settles it independently.
+
+**DISPOSITION:** Round 1 findings fixed; Round 2 click-through fixed; approved-head notes fixed. No negative finding remains.
+
+**ADVICE: omitted** — no author-facing correction remains.
+
+**AUTHOR CAN PROCEED: yes** — remaining external gate is visual acceptance, not an author code change.
+
+**WORST OUTCOME:** none found.
+
+**JUDGEMENT NEEDED: none** — the design owner already approved the intended elevation, and this round only validates the requested mechanics.
+
+### Critic
+
+Gate 1 failed the visual slot because WebKit could not open a page in this run and the first image receipt did not display to the model. The corrected presentation limits the current-run engine claim to Chromium, carries prior WebKit evidence only for unchanged code, and states the exact verification gap. R1e passes: every prior finding and later note is named and disposed. R16g passes for the former blockers via source diff + browser interaction + focused tests. **PASS — approve.**
+
+### Verdict — approve
+
+No code-review blocker remains. No public action was taken.
+
+## Exact public review text
+
+> Thanks — this addresses my remaining notes. The overwrite path starts clipped, settles independently, and the changeset now matches the current hit boundary. Good to approve once visual acceptance clears.
+>
+> [Reviewed by Robohands]
+
+## Inline
+
+None.
+
+## Evidence not spent
+
+- The last commit is a merge from `main`; the effective PR delta still only touches the Toast source/test and changeset.
+- The visual-acceptance workflow is pending because stable visual changes await `/accept-visual`; that is not a code-review finding.
+- WebKit 26.5 could not be rerun in this round because it closed before page creation twice; the code that mattered for the prior WebKit finding is unchanged since the approved WebKit-measured head.
+
+## What changed before posting
+
+Nothing was posted. This re-review made no GitHub review, comment, merge, auto-merge, label, issue, or contributor-branch push. Only this fork-wiki record and its public-safe evidence assets are published.
+
+## Time
+
+```text
+TIME  total 17m
+  setup/rules       3m   memory, loop 1.6.0, rubric 1.13, fresh wiki clones, safety scan
+  build/server      4m   fast install, one @astryxdesign/build build, exact-head Storybook, warm main reused
+  browser/a11y      6m   Chromium visual/interaction probes; CI a11y/RTL read; WebKit retry failed before page creation
+  focused tests     1m   ToastViewport test, ESLint, diff check
+  code/history      2m   old→new delta, prior reviews, source/tests/changeset
+  critique/wiki     1m   self-critic, wiki append, index update
+  CI wait           0m   exact-head checks already complete except visual-acceptance pending
+  waste             2m   one wrong Vitest cwd and two WebKit launch retries
+  re-measures       2    main/head sensor correction; focused click-through probe with target placed under the click point
+```
+
+## What I could not verify
+
+- Exact-head WebKit 26.5 browser evidence could not be recaptured: WebKit launched and then closed before opening a page in both headless and headed runs. The WebKit-affecting overflow code is unchanged from the prior approved head that was measured in WebKit.
