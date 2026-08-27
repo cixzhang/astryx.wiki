@@ -309,10 +309,11 @@ Thanks — re-approving at the new head; the main merge dismissed my earlier app
 ### TIME
 ```
 TIME  total 26m
-  setup       4m   worktree at the exact head + clone-seeded install (2.3s) + build dist + a dev Storybook on a scratch port  (warm main reused: yes — already at d80c7889 = origin/main, no rebuild)
-  reading     6m   brief, critic, harness, presentation, version file; PR history, both prior reviews, the wiki record, the 783feafc..9a197cc6 delta and the merged Spinner
+  setup       3m   worktree at the exact head + clone-seeded install (2.3s) + build dist + storybook dev on a scratch port  (warm main reused: yes — already at d80c7889 = origin/main, no rebuild)
+  reading     5m   brief, critic, harness, presentation, version file; PR history, both prior reviews, the wiki record, the 783feafc..9a197cc6 delta and the merged Spinner
   measuring   9m   4 probe runs + 1 re-measure of the whole 7-story sweep, forced by the instrument
-  writing     7m   presentation, critic pass 1, rewrite
+  writing     6m   presentation, critic pass 1, rewrite
+  wiki        3m   fresh clone, Round 3 page + index row, two locked pushes (the second scrubbed operator paths out of the committed receipts), URL and image verification, teardown
   waste       4m   the first sweep froze the rings through the Web Animations API; the component's own rAF re-pins `startTime` afterwards, so every frame was captured at a different rotation and all 7 stories reported a false pixel mismatch. Killing the animation in CSS instead is deterministic. Same run, the first "before" arm restored only `overflow: hidden` and not the initial `flex-shrink: 1`, so it measured 0px clipped and hid the bug it existed to show. Also listed a `core-spinner--inline-in-text` story that does not exist.
 
   remote CI wait  0m   CI had already settled green by the time the presentation was written; the poll returned on its first iteration
