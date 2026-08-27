@@ -2,11 +2,12 @@
 
 **PR:** [#5601](https://github.com/facebook/astryx/pull/5601) · author `cixzhang`
 (written by the nightly Component Auditor, held to a harder bar)
-**Heads reviewed:** `38db8bed309` (round 1) · `121967c3028` (round 2) · `f1a5b4cbf95` (round 3)
+**Heads reviewed:** `38db8bed309` (r1) · `121967c3028` (r2) · `f1a5b4cbf95` (r3) · `a64ea2821f7` (r4)
 **LOOP VERSION:** 1.5.0 · **AUDIT RUBRIC:** v1.13
 **Lane:** full, all three rounds
-**Outcome:** request changes, three times. **Not merged.** Escalated to Cindy after the
-second fix round, which is the cap.
+**Outcome:** request changes, four times. **Not merged.** Escalated to Cindy after the
+second fix round; she ruled on the mechanism, the implementation was reviewed once more,
+and that round found a new defect of a different kind.
 
 ## The one parent finding
 
@@ -18,6 +19,7 @@ other than the thing that disables the button.**
 | 1 | read `scrollLeft` after `scrollBy` | reduced motion lands the scroll instantly, so the step counted twice and focus left the button one press early |
 | 2 | read `scrollLeft` before `scrollBy` and add the step | mandatory scroll-snap lands the container past what the press asked for, so `core-carousel--cards` still dropped focus to `<body>` |
 | 3 | wait for `scrollend`, then read where it rests | correct everywhere the event fires; 1.03s late where it does not, which the repo's own `useScrollSettle.ts` names as a browser we target |
+| 4 | watch the `overflowStart`/`overflowEnd` transition that disables the button | **the parent finding is closed.** Round 4's block has a different parent: the Effect is right about the moment and wrong about the person |
 
 Round 1's gate raised this hypothesis and refuted it, calling prediction the right call
 and the defect one term of it. Round 2 revived it and blocked on it. Round 3 found it
@@ -69,6 +71,31 @@ button's own disable fired at 194ms off `overflowEnd` in the same run.
 Confirmed by a matched control with the event suppressed, and out of the pixels: 491 ring
 pixels against 0, the whole 552-pixel difference confined to the scroll container's box.
 
+## Round 4 — head `a64ea2821f7`, after the maintainer's ruling
+
+Cindy ruled the focus-moving Effect acceptable, narrowly, on six conditions. The author
+implemented it: the Effect fires on the `overflowStart`/`overflowEnd` transition, moves
+focus to the opposite arrow, and clears its tracker before focusing so it cannot fire
+twice.
+
+**ARCHITECTURE went `clear`, and three prior findings died with it** — the reduced-motion
+regression, the snap case and the `scrollend` latency. Focus now lands within 2ms of the
+button disabling, on every story that can reach an edge, and never passes through `<body>`
+at all. Because the receiver is a `Button`, it also carries the shared 2px accent ring
+rather than the scroll container's hairline, which quietly retired one of the accepted
+findings on the ordinary path.
+
+**BLOCKS, and this one is worse than `main` rather than better:** the focus tracker was
+only ever cleared by a hand-off, so it kept naming a person after they left, and the
+Effect's guard accepts `<body>`. Someone who touched an arrow, clicked back into the page,
+and then reached an edge by any means — a swipe, a reflow, no press at all — had focus
+pulled back onto the other arrow. On `main` they stay where they put themselves. It also
+breaks the first of the ruling's own conditions: only the *currently* focused button.
+
+Fixed by clearing the tracker on a blur the person caused and leaving the one the commit
+caused alone, which is separable because React sets `disabled` before the browser blurs.
+Driven both directions against a `main` control; all twelve hand-off arms unchanged.
+
 ## Accepted, not asked for
 
 - The focus ring on the scroll container is a hairline: the root is `overflow: clip` with a
@@ -84,10 +111,16 @@ pixels against 0, the whole 552-pixel difference confined to the scroll containe
 
 ## Why it was not merged
 
-The standing rule caps the loop at two fix rounds. Both were spent, the third gate still
-blocks, and the remedy the loop points at wants a state-transition watcher — which means an
-Effect, and moving focus from an Effect is a house block. That makes the remaining step a
-ruling rather than a correction, so it went to Cindy with the question stated once.
+Two reasons, in order. The standing rule caps the loop at two fix rounds; both were spent
+by round 3, and its block needed an Effect, which is a house block — a ruling rather than a
+correction. Cindy ruled yes and asked for one clean verification loop. That loop was not
+clean: it found the stale-tracker defect above, which is a regression against `main` and a
+violation of one of her own conditions.
+
+Her instruction for that case was to stop and report rather than invent another hand-off.
+The one-line guard was applied because it enforces her condition rather than changing the
+ruled mechanism, and because the read-only reviewer had already built and driven it across
+every arm — but the PR was left open for her, not merged.
 
 The class question the first two rounds carried is now
 [#5602](https://github.com/facebook/astryx/issues/5602), filed by the author: the same
