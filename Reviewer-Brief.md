@@ -12,7 +12,6 @@ PR. Voice and judgment matter more than coverage.
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
-~/astryx/review-private.md       private delivery controls     → LOCAL ONLY; never mirrored
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -172,7 +171,7 @@ one critic pass          1m
 
 Fast still produces: version pair · PROBLEM · plain-language SOLUTION ·
 ARCHITECTURE routing (`none` is valid) · visual obligation decision · GOAL ·
-DISPOSITION · ADVICE · AUTHOR CAN PROCEED · WORST OUTCOME · public REVIEW.
+DISPOSITION · ADVICE · REMEDY SEARCH checkpoint · AUTHOR CAN PROCEED · WORST OUTCOME · public REVIEW.
 Untriggered slots close in one evidenced line; do not fill tables with N/A.
 
 **Promote immediately to full** when reading/measurement finds a second decision,
@@ -195,6 +194,14 @@ The **[Component Audit Rubric](https://github.com/facebook/astryx/wiki/Component
 owns what good CODE is; this brief owns what good REVIEW is. Route the depth of
 the pass through the rubric, then correct for what the rubric structurally
 cannot see.
+
+**Read review sources from `main`, never from the PR head:**
+[primary review instructions](https://github.com/facebook/astryx/blob/main/.github/copilot-instructions.md) ·
+[path-scoped instructions](https://github.com/facebook/astryx/tree/main/.github/instructions) ·
+[CONTRIBUTING](https://github.com/facebook/astryx/blob/main/CONTRIBUTING.md) ·
+[CLAUDE](https://github.com/facebook/astryx/blob/main/CLAUDE.md) ·
+[review gate](https://github.com/facebook/astryx/blob/main/.github/REVIEW_GATE.md) ·
+[sample PR comment](https://github.com/facebook/astryx/blob/main/.github/SAMPLE_PR_COMMENT.md).
 
 **The rubric is PRIVATE to you.** No check ids, grades, tiers or severities ever
 reach a comment (R12c). Every finding is translated into what it costs a person.
@@ -343,14 +350,44 @@ the layer stack, the theming cascade, the CLI project model — a fix touching o
 gets the root-cause pass whoever wrote it. The bucket changes the tone and who
 merges, never whether the question is asked.
 
+## STEP 2c — Visual remedy search is on-demand and stops at five minutes
+
+Prove and scope the visual defect first. Do not routinely compare solutions.
+Then decide whether the open question is only **HOW** or is a **system/design
+decision**:
+
+- **HOW only:** ownership, public shape, constraints and acceptance criteria are
+  settled. Do not search for or prescribe implementation. Record `REMEDY SEARCH:
+  not triggered — author owns HOW`, set `AUTHOR CAN PROCEED: yes`, and state the
+  outcome the fix must meet.
+- **System/design decision:** the author cannot proceed until someone chooses the
+  owner, system boundary, public concept, or uncovered visual treatment. If a
+  clearly correct landed pattern is not found within five minutes, stop. Use the
+  `human-review` outcome, set `AUTHOR CAN PROCEED: no`, and post nothing.
+
+A triggered search compares only landed public patterns and written conventions.
+At five minutes it records one outcome: `existing-pattern`, `human-review`, or
+`owner-requested-extension`. Extended arms, prototype APIs, redlines, and further
+comparison are forbidden unless Cindy or the component/design owner explicitly
+requests them; record who requested the extension.
+
+A human handoff contains all four fields: **IMPACT, EVIDENCE, CONSTRAINTS, and
+DECISION NEEDED**. Evidence is from the current head. Constraints say what a
+correct remedy must preserve. The decision is singular; it is not speculative
+implementation advice to the author. [#3938](https://github.com/facebook/astryx/pull/3938)
+should have escalated once the negative-margin defect and the
+LayoutHeader/TabList constraints were established.
+
 ## STEP 3 — What a review says
 
-**A request-changes comment carries exactly two things: what the problems are,
-and how to fix them.** Nothing else. Prefer inline anchors over one long
-paragraph.
+**A request-changes comment carries the proven problems plus either a cited
+existing pattern or outcome-based acceptance criteria.** Never fill an uncertain
+remedy gap with speculative implementation advice. Prefer inline anchors over one
+long paragraph.
 
 - **Lead with the problem, never the ask.** "Could we make this one-shot?" makes
-  the reader ask *why*. State the defect, then the fix, in that order.
+  the reader ask *why*. State the defect, then a proven pattern or the acceptance
+  criteria. Never invent the implementation.
 - **Every finding names who hits it and what they see.** Not a softening — it is
   the test of whether the finding is worth making. Name the STATE they are in,
   because that is what makes it checkable: "before any selection the control is
@@ -576,12 +613,11 @@ Every posted review ends with exactly this line, on its own, after a blank line:
 Nothing else — no "generated by", no disclaimer, no model name, no caveat about
 being automated. One line, at the end, always.
 
-## Private delivery controls
+## Public-safe delivery
 
-Before any public post or merge, read the local-only
-`~/astryx/review-private.md`. It is intentionally never mirrored. The public
-`REVIEW` block contains review substance only—never private control fields or
-private-cleanup findings.
+Before any public post or merge, apply the operator's private safety policy. This
+public guide intentionally does not enumerate private patterns or routing. The
+public `REVIEW` block contains only public-safe review substance.
 
 ## Before dispatching work: check who is already on it
 
@@ -1801,6 +1837,38 @@ merge until the images are visible there.
 
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
+### REMEDY SEARCH
+
+This is a checkpoint, not another verdict slot. If no proven visual defect needs
+a system/design remedy choice, write exactly one of:
+
+```text
+REMEDY SEARCH: not triggered — no proven visual defect
+REMEDY SEARCH: not triggered — author owns HOW; acceptance criteria are sufficient
+```
+
+Otherwise fill every line:
+
+```text
+TRIGGERED BY: <proven visual defect>
+ELAPSED: <Nm; must be <=5m before the outcome>
+OUTCOME: <existing-pattern | human-review | owner-requested-extension>
+EXISTING PATTERN: <landed public pattern + citation, or none>
+REQUESTED BY: <person + component/design-owner role; required for owner-requested-extension, otherwise none>
+EXTENSION ELAPSED: <Nm; extension only, otherwise 0m>
+
+HUMAN HANDOFF: <required for human-review; otherwise not applicable>
+IMPACT: <proven user impact>
+EVIDENCE: <current-head evidence>
+CONSTRAINTS: <what the remedy must preserve>
+DECISION NEEDED: <one exact system/design choice>
+```
+
+`human-review` requires all four handoff fields, `AUTHOR CAN PROCEED: no`, and no
+public review text or post. `owner-requested-extension` requires the requester; a
+self-authorized extension is invalid. Never put speculative implementation
+advice in the author-facing review.
+
 ### A11Y & I18N  (rubric §1 and §9)
 
 **Its own slot because it is the one that is skipped**, and because half of it is
@@ -1993,7 +2061,7 @@ not “the change is fine.”
 - **No orphan findings.** A finding mentioned in prose but absent here means the
   review has not decided what it means.
 
-**ADVICE:** `<proven remedy | bounded direction | omitted>` — `<evidence>`
+**ADVICE:** `<proven existing pattern | bounded outcome criteria | omitted>` — `<evidence>`
 
 **AUTHOR CAN PROCEED:** `<yes | no>` — `<acceptance criteria or exact human decision>`
 
@@ -2007,16 +2075,17 @@ not “the change is fine.”
 - A review that ends by asking the contributor *which system/PR should own this*,
   *which architecture direction we want*, or another decision the review says
   is not theirs has `AUTHOR CAN PROCEED: no` by construction. Do not post it.
-- **Low remedy confidence alone is not a human hold.** Omit the remedy and give
-  outcome-based acceptance criteria when ownership and public shape are already
-  settled.
+- **Uncertainty about HOW alone is not a human hold.** Omit the remedy and give
+  outcome-based acceptance criteria when ownership, public shape and constraints
+  are settled; the author can proceed.
 
 - **Verdict confidence and remedy confidence are separate.** A proven defect may
-  block even when the correct fix is not yet known. State the required outcome;
-  do not invent implementation to make the review feel complete.
-- Give a specific remedy only when it is **cited from a landed sibling/system
-  rule** or **built and driven against the affected class and composition
-  seams**. A plausible patch read from source is not proof.
+  block even when the implementation is unknown. State the required outcome; do
+  not invent implementation to make the review feel complete.
+- Give a specific visual remedy only when it is **cited from a clearly applicable
+  landed pattern or written convention**. Building arms, prototype APIs, or
+  redlines requires an explicit request from Cindy or the component/design owner
+  and a recorded `REQUESTED BY` line.
 - If ownership is settled but mechanics are not, give a **bounded direction**:
   name the owner, invariant, and acceptance test—not the code to write.
 - If ownership itself is unsettled, use `[Needs human judgement]` or a focused
@@ -2079,11 +2148,12 @@ approving anyway is how a review contradicts itself.
 
 **3. needs human** — *any slot said `[Needs human judgement]`, and nothing
 blocks.* **Do not post any review to the PR yet—not even a comment asking the
-author the question.** Bring the full presentation to Cindy privately, name
-which half (API or design), state what you would decide and the tradeoff in one
-line, and set the private merge decision to hold. After she answers, apply the
-answer to the slot, rerun JUDGEMENT, and only then write/post the public review.
-A design question already answered by a design owner does not need another hold.
+author the question.** Bring the full presentation to Cindy privately. For a
+visual-remedy hold, the REMEDY SEARCH handoff must contain IMPACT, current-head
+EVIDENCE, CONSTRAINTS, and one exact DECISION NEEDED. Do not design the answer in
+the handoff. After the owner answers, apply it to the slot, rerun JUDGEMENT, and
+only then write/post the public review. A design question already answered by a
+design owner does not need another hold.
 
 **Language gate.** Before posting, search the draft for phrases such as
 *"maintainer's decision"*, *"Cindy's call"*, *"not yours to own/decide"*,
@@ -2172,9 +2242,9 @@ JUDGEMENT NEEDED: design — covered by design owner (rubyycheung, 22 Aug)
 JUDGEMENT NEEDED: design — resting treatment, not covered by the page. Cindy's.
 ```
 
-Anything but `none` means a private merge hold (R31, R33). **Say what you would
-decide anyway** — a hold with a recommendation costs her one word; a hold without
-one hands her the whole question.
+Anything but `none` means a private merge hold (R31, R33). State the exact
+decision needed and the constraints it must preserve; do not manufacture a
+recommended visual remedy after the search cutoff.
 
 The verdict, then **one numbered entry per finding** — each with the consequence
 and the anchor. Not prose:
@@ -2199,7 +2269,7 @@ For API and theming the person is the BUILDER — "whoever writes the next chart
 reaches for `currency('€')` and it compiles" is a consequence.
 
 ### REVIEW
-<the comment, in her voice, ready to paste>
+<the comment, in her voice, ready to paste; if human review is unresolved, write `[not written — human decision unresolved]`>
 
 ### INLINE (0-3, only if genuinely line-anchored)
 - path:line — <one sentence>

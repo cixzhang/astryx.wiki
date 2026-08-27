@@ -17,7 +17,6 @@ Each rule cites what she actually said.
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
-~/astryx/review-private.md       private delivery controls     → LOCAL ONLY; never mirrored
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -256,16 +255,12 @@ checked and found it honest** when you did — a rule that only ever speaks when
 fires becomes a rule that fires too often. A `fix(...)` that
 only adds a story is the same defect inverted.
 
-### R2d-git — Internal names leak through git, not just comments
-A merge commit reading "Merge branch 'main' into internal-tracker-id-4881-carry" put an
-internal tracker id into a public repo's permanent history. Comments can be
-edited; commit messages cannot, short of rewriting history.
+### R2d-git — Public history must contain only public-safe content
 
-Scratch branches are named for the work (`layer-cancel-gate`), never for a tracking issue,
-task or session id. Merges always carry an explicit `-m`. No unixnames anywhere
-in git — a contributor's GitHub handle is fine, an internal handle is not.
-
-Cindy, on finding one: *"it's fine. Please make sure it never happens again."*
+Branch names, commit messages, review text, and wiki records are permanent public
+artifacts. Apply the operator's private safety policy before publishing. **FAIL
+any draft or history containing non-public context; do not quote or classify that
+context in this public rules file.**
 
 ### R2e — An accidental post is worse than no post
 A review the loop fires by mistake does not just waste a round; it **blocks the
@@ -280,11 +275,11 @@ post, request-changes stays the last permission it earns — an approve that sho
 have been a block costs a review round, a block that should have been an approve
 can cost a fortnight.
 
-### R2d — Apply the local-only private delivery policy
+### R2d — Apply the public-safe-content gate
 
-Before public delivery, apply `~/astryx/review-private.md`. It is intentionally
-not mirrored. **FAIL any public `REVIEW` block containing private control fields
-or material reserved for the private handoff.**
+Before public delivery, apply the operator's private safety policy. **FAIL any
+public `REVIEW` block containing non-public context or private control fields.**
+This public rule intentionally does not enumerate patterns or routing.
 
 ### R1g-principle — Think through the FULL experience, both audiences
 
@@ -1063,8 +1058,9 @@ The weekly report's meat index reads these lines, so the distinction is load
 bearing: only the unedited form counts as PURELY machine.
 
 ### R3 — Content of a request-changes
-**Only what the problems are and how to fix them.** Nothing else. Prefer inline
-anchors over one long paragraph. Two or three findings maximum.
+**Only proven problems plus a cited existing pattern or outcome-based acceptance
+criteria.** Nothing else. Never fill a remedy gap with speculative implementation
+advice. Prefer inline anchors over one long paragraph. Two or three findings maximum.
 
 ### R4 — Lead with the problem, never the ask
 *"'Could we make that one-shot?' — my first question as a reader is why? Lead
@@ -1526,10 +1522,12 @@ the reviewer brief that would prevent the most of them>
 ```
 
 ### R16 — The presentation format is not optional
-Every draft handed to her arrives in the same five slots, in this order:
+Every draft handed to her uses the canonical Review Presentation order:
 
-**PROBLEM · SOLUTION · IMPACT · API · THEME TARGETS · BREAKING · PERFORMANCE ·
-JUDGEMENT**, then the review text. Theme targets get their own slot because they are public surface
+**PROBLEM · SOLUTION · ARCHITECTURE · IMPACT · API · THEMING · BREAKING ·
+PERFORMANCE & RESOURCES · VISUAL EVIDENCE · REMEDY SEARCH · A11Y & I18N ·
+JUDGEMENT · REVIEW.** REMEDY SEARCH is a checkpoint rather than a verdict slot.
+Theme targets get their own slot because they are public surface
 that ossifies exactly like a prop (R1g-surface) and are otherwise waved through
 as free — they add no runtime behavior, so nobody counts them.
 
@@ -3774,10 +3772,11 @@ you say a fix, not about whether you are entitled to one.**
 
 **The line is evidence.** A fix you can point at — a sibling that already works
 this way, a wiki principle, a landed PR — is review: you are telling the author
-what the system already decided (R3k). A fix you designed may also become review
-**after you build it and drive the affected class and composition seams**. Until
-then it is authorship, however plausible it sounds. It carries two costs the
-review never prices:
+what the system already decided (R3k). A fix you designed is authorship, however
+plausible it sounds. For a visual defect, do not turn it into review by routinely
+building arms or prototypes; R43 permits that only after Cindy or the
+component/design owner explicitly requests an extension. Invented fixes carry two
+costs the review never prices:
 
 1. **It is unverified.** You did not build it. Gate 3 recommended one `color`
    line on `inputWrapperStyles.base` and had to admit at the bottom that it was
@@ -3805,12 +3804,11 @@ So, before writing any fix into a review:
 - **Name the constraint the problem depends on**, and ask whether the PR should
   be questioning it. A finding you can only state as "given X, do Y" is a finding
   that owes one sentence about X.
-- **Try to cite the fix.** Cite it and it is a review. Cannot cite it, and you are
-  designing — which is allowed, but it changes what you are writing.
-- **When you are designing, say so and hand it over.** "Here is the problem; the
-  fix is a design call" goes to Cindy as a ruling (R22), not to the contributor as
-  an instruction. Contributors are owed problems and precedent; design decisions
-  are the maintainer's.
+- **Try to cite the fix.** Cite a clearly applicable landed pattern and it is
+  review. If the open question is only HOW, stop and give outcome criteria.
+- **If selecting the correct remedy is a system/design decision, stop at R43's
+  five-minute cutoff and hand it over.** Contributors are owed proven impact and
+  constraints, never speculative implementation advice.
 
 The presentation already separates these — the problem belongs in PROBLEM and
 IMPACT, the fix in JUDGEMENT. **If JUDGEMENT is the longest thing you wrote, you
@@ -3946,9 +3944,10 @@ a performance fix that changes no contract. That is the same line the nightly
 audit already runs on — *an audit PR is never breaking and never adds API* — and
 it holds here for the same reason.
 
-**Say what you would decide, then hold anyway.** A hold with no recommendation
-makes her do the whole thing; a hold that says *"I'd take it — it serves the
-class, `Badge.shape` is the precedent, and the name matches"* costs her one word.
+**Name the decision precisely, then hold.** For a visual-remedy handoff, give
+IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED rather than designing an answer.
+For an API judgement already supported by a public precedent, a recommendation
+may cite that precedent; unsupported solution design is not a recommendation.
 The point is that the word is hers.
 
 The failure this prevents is quiet and expensive: surface is frozen the moment it
@@ -4022,12 +4021,10 @@ is a level-2 finding no amount of level-3 measurement can rescue.
 
 ### R31 — Private merge state never enters public review text
 
-The merger follows the local-only decision protocol in
-`~/astryx/review-private.md`. The `REVIEW` block and public `Review-*` record
-never contain that control field. **FAIL a public draft containing private merge
-control syntax.**
-A missing private decision makes the merger refuse; it does not make the public
-comment incomplete.
+The `REVIEW` block and public `Review-*` record contain only public-safe review
+substance. **FAIL a public draft containing private merge control syntax.** The
+operator's private policy owns control-state handling; this public rule does not
+enumerate it.
 
 ### R31b — Reconcile with our OWN open review before writing a new one
 
@@ -4384,27 +4381,28 @@ reported separately, not attributed to reviewer drift.
 
 Every JUDGEMENT records `AUTHOR CAN PROCEED: yes|no`.
 
-- **Yes** when the defect and acceptance criteria are proven, even if the review
-  wisely omits implementation advice. A reviewer does not owe code design.
+- **Yes** when the defect, constraints and acceptance criteria are proven and the
+  remaining uncertainty is only HOW. Omit implementation advice; the author owns
+  the implementation.
 - **No** when the next step requires choosing a new owner, public API/concept,
   system boundary, uncovered design, or accepted measured cost. That is Needs
-  human: do not post, ask Cindy privately, apply her answer, rerun JUDGEMENT.
+  human: do not post, apply the human answer, then rerun JUDGEMENT.
 
 **FAIL any public draft that asks the contributor which architecture/PR should
 own the solution, offers competing system directions for them to arbitrate, or
 says the decision is not theirs while leaving it open.** The review handed a
 maintainer decision to the person it said should not make it.
 
-Low remedy confidence alone is not Needs human. Remove the speculative remedy
-and state outcome-based acceptance criteria: what must be preserved/fixed and
-which evidence will prove it. A correct rejection with no prescription is better
-than a correct rejection with wrong advice.
+Low remedy confidence alone is not Needs human. Remove speculative advice and
+state outcome-based acceptance criteria. But if a correct visual remedy cannot be
+selected without a system/design choice, R43 requires `human-review`, `AUTHOR CAN
+PROCEED: no`, a complete handoff, and no public review text.
 
-[#5525](https://github.com/facebook/astryx/pull/5525) is the calibration: the
+[#5525](https://github.com/facebook/astryx/pull/5525) is the HOW calibration: the
 released documented config regression and incomplete trust boundary are proven.
 The review can ask to preserve documented behavior and prove all project-code
-load paths share an explicit opt-in without telling the contributor whether this
-PR or another PR owns the shared loader design.
+load paths share an explicit opt-in without prescribing which PR owns the shared
+loader design.
 
 ### R38 — A screenshot without a sensor receipt is not evidence
 
@@ -4480,9 +4478,9 @@ The first promotion trigger changes the run to full and records
 critic pass is the fast maximum; a substantive critic contradiction promotes.
 
 Fast lane still requires the full decision spine: versions, problem, causal
-solution, architecture routing, visual obligation, GOAL, DISPOSITION, ADVICE,
-AUTHOR CAN PROCEED, WORST OUTCOME, and public review. Untriggered slots close in
-one evidenced line. **A missing section is not speed.**
+solution, architecture routing, visual obligation, REMEDY SEARCH checkpoint,
+GOAL, DISPOSITION, ADVICE, AUTHOR CAN PROCEED, WORST OUTCOME, and public
+review. Untriggered slots close in one evidenced line. **A missing section is not speed.**
 
 Judge the review by the same correctness bar. Fast may request changes; it may
 not settle a human-owned decision or use an unknown as a pass.
@@ -4524,3 +4522,39 @@ A separately stated and demonstrated higher-severity problem may justify the
 same machinery; trace each decision to that problem rather than letting polish
 borrow its importance. The review may point to a simpler existing mechanism, but
 it need not invent a replacement to expose the mismatch.
+
+### R43 — Visual remedy search is on-demand and stops at five minutes
+
+After a visual defect is proved and scoped, the reviewer does not routinely
+solutionize it. The presentation must contain a REMEDY SEARCH checkpoint.
+
+- If no visual defect is proven, or only implementation HOW remains and outcome
+  criteria let the author proceed, record `not triggered`. Do not compare fixes.
+- If choosing a system/design remedy is necessary, time the search. Inspect only
+  landed public patterns and written conventions. `ELAPSED` must be at most 5m.
+- A triggered search records
+  `OUTCOME: <existing-pattern | human-review | owner-requested-extension>`. The
+  extension is valid only when `REQUESTED BY` names Cindy or the component/design
+  owner; record extension time separately.
+
+**FAIL when `ELAPSED >5m` without an explicit owner request.** Also fail when
+an extension omits who requested it or when the author-facing review contains
+speculative implementation advice.
+
+`human-review` requires this exact handoff:
+
+```text
+IMPACT: <proven user impact>
+EVIDENCE: <current-head evidence>
+CONSTRAINTS: <what the remedy must preserve>
+DECISION NEEDED: <one exact system/design choice>
+```
+
+It also requires `AUTHOR CAN PROCEED: no` and
+`REVIEW: [not written — human decision unresolved]`. Missing any field, or
+posting anything to the author, fails the pass.
+
+[#3938](https://github.com/facebook/astryx/pull/3938) is the cutoff calibration:
+once the negative-margin defect and LayoutHeader/TabList constraints were proved,
+the loop should have escalated instead of spending another 10–40 minutes designing
+composition remedies.

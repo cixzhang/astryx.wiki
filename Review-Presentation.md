@@ -10,8 +10,8 @@ The review kit on the M5 is the source of truth:
 ## Current slot order
 
 **PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
-PERFORMANCE & RESOURCES → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → REVIEW →
-TIME.**
+PERFORMANCE & RESOURCES → VISUAL EVIDENCE → REMEDY SEARCH → A11Y & I18N →
+JUDGEMENT → REVIEW → TIME.**
 
 Each substantive slot ends with exactly one of:
 
@@ -162,6 +162,27 @@ at` and the review may not approve, post, or merge.>
 
 VERDICT: <...>
 
+### REMEDY SEARCH
+<If no visual defect needs a system/design remedy choice, write exactly one:>
+REMEDY SEARCH: <not triggered — no proven visual defect | not triggered — author owns HOW; acceptance criteria are sufficient>
+
+<Otherwise fill every line:>
+TRIGGERED BY: <proven visual defect>
+ELAPSED: <Nm; <=5m before outcome>
+OUTCOME: <existing-pattern | human-review | owner-requested-extension>
+EXISTING PATTERN: <landed public pattern + citation, or none>
+REQUESTED BY: <person + component/design-owner role; required for owner-requested-extension, otherwise none>
+EXTENSION ELAPSED: <Nm; extension only, otherwise 0m>
+
+HUMAN HANDOFF: <required for human-review; otherwise not applicable>
+IMPACT: <proven user impact>
+EVIDENCE: <current-head evidence>
+CONSTRAINTS: <what the remedy must preserve>
+DECISION NEEDED: <one exact system/design choice>
+
+<human-review requires AUTHOR CAN PROCEED: no and no public review text. Never
+post speculative implementation advice.>
+
 ### A11Y & I18N
 <Run only applicable Component Audit checks. Drive keyboard, focus, dismissal,
 announcement, and composition-sensitive behavior in a browser. Verify translated
@@ -186,7 +207,7 @@ VERDICT: <...>
 
 GOAL: <met | not met | partly met> — <measured evidence>
 DISPOSITION: <each negative finding → blocks now | follow-up link | accepted reason>
-ADVICE: <proven remedy | bounded direction | omitted> — <evidence>
+ADVICE: <proven existing pattern | bounded outcome criteria | omitted> — <evidence>
 AUTHOR CAN PROCEED: <yes | no> — <acceptance criteria or exact human decision>
 WORST OUTCOME: “<strongest user-impact sentence>” → <matching verdict>
 
@@ -199,7 +220,7 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 
 ### REVIEW
 <Public review comment, in Cindy's voice, ready to post. It contains review
-substance only.>
+substance only. For unresolved human review, write `[not written — human decision unresolved]`.>
 
 ### INLINE (0–3, only when genuinely line-anchored)
 - <path:line> — <one sentence>
@@ -224,8 +245,10 @@ TIME  total <N>m
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
 - **request changes** — any slot says `BLOCKS`, or GOAL is not met.
 - **needs human** — one genuine human-owned API/design/cost decision remains and
-  nothing already blocks. Nothing is posted publicly until that decision is
-  incorporated and JUDGEMENT is rerun.
+  nothing already blocks. For visual remedy selection, REMEDY SEARCH must be
+  `human-review` with IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED; AUTHOR
+  CAN PROCEED is `no`, REVIEW is not written, and nothing is posted until the
+  decision is incorporated and JUDGEMENT is rerun.
 - **approve and merge** — every touched slot is evidenced and is `clear` or
   `note`; every negative fact has a disposition; the author can proceed.
 - A touched slot marked `not looked at`, a missing verdict, unsupported advice,
@@ -234,7 +257,8 @@ TIME  total <N>m
 
 ## Fast lane
 
-Fast and full use the same template and evidence bar. Fast is available only for
+Fast and full use the same template, REMEDY SEARCH checkpoint, and evidence
+bar. Fast is available only for
 one runtime decision of roughly 50 lines or fewer, with no changed public/theme
 surface, state/default, Effect/listener/observer, dependency, architecture owner,
 uncovered visual endpoint, unresolved review, conflict, subsystem, or trust

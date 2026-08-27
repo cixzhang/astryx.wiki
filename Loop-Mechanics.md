@@ -19,7 +19,6 @@ what it said.
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
-~/astryx/review-private.md       private delivery controls     → LOCAL ONLY; never mirrored
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -234,8 +233,8 @@ rejected twice.
 ## 8. What she cares about, in order
 
 - **New API surface** is the expensive thing. Precedent order: **nearest sibling
-  → spec protocol (incl. the internal XDS twin under
-  `www/html/intern/js/XDS/core/`) → full API rethink** if the existing code is bad.
+  → published spec protocol or approved internal twin → full API rethink** if the
+  existing code is bad.
 - **Component vs hook**, three probes: (a) the last noun is what the thing IS —
   if you must rename it to a functionality word, smell; (b) functionality-first
   defaults to a hook, but a component is fine when it is the ergonomic answer —
