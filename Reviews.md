@@ -80,7 +80,7 @@ a debt register.
 | [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | request-changes (drafted, with Cindy) | 3 | open |
 | [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
-| [#5517](Review-5517) ci: derive PR-comment inputs from the workflow_run context | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
+| [#5517](Review-5517) ci: resolve fork PRs by head repo and branch in pr-comment | bhamodi | approve (Round 3 drafted; no public PR action; both prior blockers addressed) | Round 3 full 26m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `f10b579`; CI green |
 | [#5375](Review-5375) feat(Toast): add scroll-safe swipe dismissal | rubyycheung | request-changes (architecture: extract gesture hook) | 3 + driven seam calibration | open |
 | [#5533](Review-5533) fix(scripts): trusted-publishing default points at release.yml | bhamodi | approve (loop) | 2 | open, merging |
 | [#5532](Review-5532) fix(docsite): state the playground page's own framing headers | bhamodi | approve (loop) | 2 | open, merging |
