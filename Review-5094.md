@@ -247,12 +247,13 @@ Given it's down to two lines, is a fresh PR cheaper than the rebase?
 - `SideNav.doc.mjs`'s `docsZh` overlay carries untranslated English best-practices on main. Pre-existing, unchanged by this PR, and not this author's to fix.
 
 ### TIME
-TIME  total 21m
+TIME  total 19m
   setup       2m  one worktree at the PR head for the trial merge; warm main reused: yes (read-only — no install, no Storybook, no build, no probe)
-  reading     7m  brief, critic (full), loop, presentation, harness, version file, PR body, full diff
-  measuring   6m  0 browser probes; 1 trial merge, 9 conflict hunks read, 1 scripted line-by-line settled/live count, CI + check-run + job-annotation reads, anchors reopened at head
-  writing     6m  round-1 draft, critic pass, round-2 rewrite
-  waste       1m  one competing-PR sweep looped over 100 open PRs calling `gh pr diff` per PR, timed out into the background, and returned nothing; a single targeted title filter answered it immediately
+  reading     6m  brief, critic (full), loop, presentation, harness, version file, PR body, full diff
+  measuring   5m  0 browser probes; 1 trial merge, 9 conflict hunks read, 1 scripted line-by-line settled/live count, CI + check-run + job-annotation reads, anchors reopened at head
+  writing     5m  round-1 draft, critic pass, round-2 rewrite
+  publishing  1m  wiki clone, page, index row, lock, pull --rebase, push, verify
+  waste       1m  one competing-PR sweep looped over 100 open PRs calling `gh pr diff` per PR, timed out into the background, and returned nothing; a single targeted title filter answered it immediately (counted inside measuring)
   CI wait     0m  no remote CI triggered or waited on; the head's 17 checks all completed on 2026-08-17
 
 ### WHAT I COULD NOT VERIFY
