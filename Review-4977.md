@@ -1,7 +1,7 @@
 # Review 4977 — `feat(lab): add InputMask masked text input`
 
 **Round 2 (delta re-review). Verdict: approve — recommended to land, merge
-left to a person (R26 subsystem; the repo's own high-risk gate agrees)** · exact head
+left to a person (R26 subsystem; the repo's own high-risk gate agrees)** · [posted at exact head](https://github.com/facebook/astryx/pull/4977#pullrequestreview-5045898487) · exact head
 `74c1f21b90fbc52b6f60c4b49456b29940403d1a` · prior reviewed head
 `cd995b3dbffea4299576aff517d5fee20b2ddcba` · author bucket: external
 contributor.
@@ -458,4 +458,4 @@ swapped out.
   same window and no build job in CI reproduces it.
 
 ## What changed before posting
-Posted as drafted.
+Posted as drafted — [approved at exact head `74c1f21b`](https://github.com/facebook/astryx/pull/4977#pullrequestreview-5045898487). No merge or auto-merge action was taken.
