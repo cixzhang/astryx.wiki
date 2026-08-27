@@ -4,6 +4,8 @@
 
 **Pinned review.** This record judges exactly [`0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`](https://github.com/facebook/astryx/commit/0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7), four files and +641/−50 relative to its GitHub merge-base. No PR review or comment was posted.
 
+**CURRENT DISPOSITION — Round 2:** request changes; the API direction is ratified and **AUTHOR CAN PROCEED: yes**. Drawer owns pane scope, while modality becomes an explicit independent axis. The exact current public draft is in [Round 2](#round-2--api-ruling-ratified-by-decision-window-expiry-2026-08-26). No PR action was taken.
+
 ### PR
 [#5550](https://github.com/facebook/astryx/pull/5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport by freddymeta  (bucket: contributor)
 
@@ -281,3 +283,89 @@ This is a strict stack. Commits `6ab800c` and `da75e7b` are exactly [#5549](http
 ## What changed before posting
 
 Nothing was posted to the PR. The proposed public request-changes text is archived exactly as drafted. No GitHub review, comment, approval, request-changes action, merge, label change, or contributor-branch push was made.
+
+## Round 2 — API ruling ratified by decision-window expiry, 2026-08-26
+
+The decision window elapsed without an owner answer, so the loop applied its recorded recommendation under the [Rulings policy](Rulings#15-drawer-owns-pane-scope-modality-is-explicit--decided-2026-08-26-by-decision-window-expiry). The reviewed head remains exactly `0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`; no code, evidence, or blocking runtime finding changed.
+
+### API RULING
+
+**Drawer owns pane-scoped side panels.** Keep `containerRef` as the scope/host axis rather than creating another inspector component or routing this behavior through the media/card Overlay primitive.
+
+**Modality is a separate explicit axis.** Add `modality?: 'modal' | 'nonModal'` with default `'modal'`. `containerRef` chooses only viewport versus element scope; it never changes focus, inertness, pointer blocking, or `aria-modal`. `hasScrim` controls whether scrim paint is present; dismissal and underlying operability follow the chosen modality, never the scrim’s presence.
+
+| explicit mode | required observable contract |
+|---|---|
+| `modal` | content behind the Drawer in the chosen scope is unavailable to both pointer and sequential keyboard interaction; focus restores on close; `aria-modal` is emitted only when its global semantic promise is true |
+| `nonModal` | content behind the Drawer remains operable by both pointer and keyboard; a scrim cannot present or enforce a contradictory blocked state |
+
+**Concrete impact.** A builder can move the same inspector between viewport and pane without silently changing what `hasScrim` means. A keyboard user never activates controls a pointer user is blocked from, and a non-modal caller never acquires an implicit focus policy merely by choosing a host.
+
+This is canary-only lab surface, so the PR may migrate existing Drawer stories/docs/call sites from `hasScrim`-implied modality to the explicit axis without a stable-consumer codemod.
+
+### CURRENT JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — scroll and replacement fail |
+| ARCHITECTURE | BLOCKS — unstable scroll/node ownership and inline multi-Effect protocol |
+| IMPACT | BLOCKS — panel can clip/disappear; keyboard reaches blocked content |
+| API | BLOCKS — current head conditionally changes modality; ruling supplies the accepted shape |
+| THEMING | clear |
+| BREAKING | note — additive canary path; existing no-prop behavior stable |
+| PERFORMANCE | BLOCKS — measured extra commit/style read plus stale target |
+| VISUAL | BLOCKS — focus painted under scrim |
+| A11Y & I18N | BLOCKS — keyboard activates obscured pane control |
+
+GOAL: partly met — the initial bounded render, dismissal, restoration, RTL, and sibling stack work; scroll, node replacement, input-modality parity, and mount cost remain broken.
+DISPOSITION: scrollport ownership → blocks now; target replacement + extra mount pass/style read → blocks now; pointer/keyboard mismatch → blocks now; public owner/API choice → **resolved by Ruling 15**.
+ADVICE: preserve one host against pane scroll and target replacement; remove the ref→state extra mount pass and render-time style read; implement the explicit modality axis so the chosen scope has one pointer/keyboard contract. Preserve the verified close/Escape/scrim restoration, RTL edge, outside-scope reachability, and sibling LIFO behavior.
+AUTHOR CAN PROCEED: yes — acceptance is complete: the Drawer remains attached and fully visible through scroll/replacement; the selected modality behaves consistently for pointer and keyboard; `containerRef` never alters `hasScrim` or focus semantics; and N=1/3/10 returns to one mount commit with no target style read in render.
+WORST OUTCOME: “A keyboard user can activate pane controls beneath a scrim that blocks pointer users, while scrolling or replacing that same pane can clip or remove the open inspector.” → request changes
+
+JUDGEMENT NEEDED: none — [Ruling 15](Rulings#15-drawer-owns-pane-scope-modality-is-explicit--decided-2026-08-26-by-decision-window-expiry) assigns pane scope to Drawer and modality to an explicit independent axis.
+
+request changes
+
+1. [BLOCKS] The absolute portal host scrolls with the target’s content
+   → a person wheeling the revealed part of a scrollable split pane moves the panel from y=44 to −136 and leaves only 116/292px visible · `packages/lab/src/Drawer/Drawer.tsx:290-301,862-885`
+
+2. [BLOCKS] The ref-to-state target does not follow node replacement and adds a render pass
+   → a responsive dashboard that swaps the pane under a stable ref removes its open inspector while `isOpen` stays true; every mounted bounded Drawer also adds one commit and one render-time style read · `packages/lab/src/Drawer/Drawer.tsx:597-612`
+
+3. [BLOCKS] Scope conditionally changes modality and the default scrim blocks pointer but not keyboard interaction
+   → a keyboard user reverse-tabs to and activates the dimmed opener under the scrim, while a pointer user cannot reach it · `packages/lab/src/Drawer/Drawer.tsx:596-603,864-880`
+
+### REVISED EXACT PUBLIC REVIEW
+
+> Thanks—pane-scoped Drawer is the right owner. Please keep scope and modality orthogonal: `containerRef` chooses the host only; expose explicit `modality` (`'modal' | 'nonModal'`) rather than silently changing `hasScrim` and focus behavior.
+>
+> Three runtime paths still block:
+>
+> - In a scrollable pane, wheel input over the reveal moved the absolute portal host: `scrollTop 0→180` moved the 292px drawer from y=44 to −136, leaving 116px visible (`Drawer.tsx:290-301`).
+> - Two reverse Tabs focused the dimmed opener, and Enter activated it while pointer input stayed blocked (`Drawer.tsx:864-880`).
+> - Replacing the target behind the same ref removed the dialog while `isOpen` stayed true; even closed, target resolution doubled Profiler commits at N=1/3/10 and added one style read per Drawer (`Drawer.tsx:598-612`).
+>
+> Please preserve the host through scroll/replacement, make blocking consistent across input modes, and avoid the extra mount pass/read.
+>
+> [Reviewed by Robohands]
+
+Public review length: **133 words before attribution** (request-changes cap: 150).
+
+### ROUND 2 CRITIC
+
+The ruling resolves the only withheld owner/API choice and leaves every measured defect intact. The revision passes the standing impact rule: each finding names the affected user/builder, state, and failure; the API sentence gives the accepted owner and orthogonal axis rather than handing a decision back to the contributor. It passes R2 at 132/150 words, R3/R4 problem-first wording, R12 gratitude/voice, R14 exact anchors/head, R16g independent evidence already banked in Round 1, R31 public/private separation, and R37 with `AUTHOR CAN PROCEED: yes` plus measurable acceptance criteria.
+
+### ROUND 2 TIME
+
+TIME  total 7m
+  setup       1m  fresh fork-wiki clone and exact-head/no-review verification
+  reading     2m  current Review 5550, Reviews index, Rulings policy
+  measuring   0m  no code/head change; Round 1 evidence remains exact
+  writing     4m  ruling, judgement rewrite, critic pass, pull/rebase/push
+  waste       0m
+
+### ROUND 2 WHAT CHANGED BEFORE POSTING
+
+The API hold was resolved to **Drawer + explicit modality** and `AUTHOR CAN PROCEED` changed from no to yes. The public request-changes draft was rewritten to include that direction. Nothing was posted to the PR; no review, comment, approval, request-changes action, merge, label change, or contributor-branch push was made.

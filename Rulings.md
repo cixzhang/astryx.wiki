@@ -181,6 +181,24 @@ the design answer is.*
 
 ## Decided
 
+**15. Drawer owns pane scope; modality is explicit — DECIDED 2026-08-26 by decision-window expiry.**
+
+[#5550](https://github.com/facebook/astryx/pull/5550) keeps pane binding as a Drawer capability. The decision window expired without an owner answer, so the loop applied its recommendation rather than leaving a contributor blocked after the behavior review was complete.
+
+**The contract.** `containerRef` selects scope only: viewport when absent, the referenced element when present. Modality is a separate explicit public axis, `modality?: 'modal' | 'nonModal'`, defaulting to `'modal'`. `hasScrim` controls whether scrim paint is present; dismissal and underlying operability follow modality. Neither `containerRef` nor `hasScrim` may silently change focus containment, inertness, pointer blocking, or `aria-modal`.
+
+A modal Drawer makes content behind it in the chosen scope unavailable to both pointer and sequential keyboard interaction and restores focus on close. A non-modal Drawer leaves that content operable by both. `aria-modal` is emitted only when its global semantic promise is actually true. The implementation may choose the shared mechanism, but it may not ship a scope where the scrim blocks one input modality and not another.
+
+**Impact.** A builder can move the same inspector between a page and a split pane without changing what `hasScrim` means or discovering a hidden focus policy. A keyboard user cannot activate a dimmed control that a pointer user is blocked from. Existing viewport and new pane call sites state modality in the same vocabulary, so a later host change does not silently rewrite interaction.
+
+**Why this owner.** Drawer already owns the side-panel concept, inline edge, width/reveal, entry/exit, close affordances, focus restoration, and sibling LIFO contract. The demonstrated class is still a Drawer—split-view, dashboard, canvas, and chart inspectors—not the card/media scrim owned by Overlay and not a new component. Scope belongs on Drawer; modality does not belong to scope.
+
+**Now decided without asking:** pane/element scope is a Drawer capability; every new Drawer scope must preserve the same explicit modality axis. A scope prop never decides whether content behind the Drawer is interactive.
+
+**Still needs asking:** whether another layer family should adopt the same `modality` spelling, or whether a future stable-core promotion should revise the default. Neither blocks this lab PR.
+
+*Ratified from [Review 5550 round 2](Review-5550#round-2--api-ruling-ratified-by-decision-window-expiry-2026-08-26). The author can proceed against its measured acceptance criteria. No public PR action was taken.*
+
 **14. Spinner keeps explicit arc and track paint variables — DECIDED 2026-08-26 by decision-window expiry.**
 
 [#5214](https://github.com/facebook/astryx/pull/5214) keeps
