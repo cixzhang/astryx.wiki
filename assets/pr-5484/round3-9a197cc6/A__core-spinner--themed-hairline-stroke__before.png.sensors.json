@@ -2,7 +2,7 @@
   "label": "core-spinner--themed-hairline-stroke · before",
   "identity": "story",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/main",
+    "root": "<worktree:origin-main-d80c7889>",
     "expectedSha": "d80c7889649b30cb8cecf59f3f65e929491b7c07",
     "observedSha": "d80c7889649b30cb8cecf59f3f65e929491b7c07"
   },
@@ -63,7 +63,7 @@
     "state": "status:Loading"
   },
   "image": {
-    "path": "/tmp/shots-5484/A__core-spinner--themed-hairline-stroke__before.png",
+    "path": "shots/A__core-spinner--themed-hairline-stroke__before.png",
     "bytes": 4925
   }
 }

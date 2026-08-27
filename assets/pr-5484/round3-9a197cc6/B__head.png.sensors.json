@@ -2,7 +2,7 @@
   "label": "core-spinner--narrow-flex-host · head",
   "identity": "story",
   "build": {
-    "root": "/Users/cindyxz/astryx/worktrees/review-5484-r3",
+    "root": "<worktree:head-9a197cc6>",
     "expectedSha": "9a197cc6608198a2c0c747f64033150e51247c76",
     "observedSha": "9a197cc6608198a2c0c747f64033150e51247c76"
   },
@@ -63,7 +63,7 @@
     "state": "status:Loading|status:Loading|status:Loading"
   },
   "image": {
-    "path": "/tmp/shots-5484/B__head.png",
+    "path": "shots/B__head.png",
     "bytes": 16581
   }
 }
