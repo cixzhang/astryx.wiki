@@ -237,3 +237,236 @@ One artifact-only critic pass found four presentation defects and they were corr
 ### WHAT CHANGED BEFORE POSTING
 
 Nothing was posted to the PR. This run made no GitHub review, comment, merge, auto-merge, or contributor-branch push. Only this fork-wiki review record and its evidence assets will be published.
+
+---
+
+# Round 2 — current-head re-review
+
+**Head reviewed:** `5df116926a18b8f399f8c0caa854756334a5becc`
+**Previously reviewed head:** `b962d810bdebad86f382853ced4bb2db7a820e08`
+**PR merge-base / head's main parent:** `5b5f1903a8eeccde0e404062a44a168e81677279`
+
+**Verdict: approve with one before-merge note (drafted; no public PR action)**
+
+## Versions
+
+```text
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+```
+
+The original Round 1 record remains unchanged above. This is a fresh re-review under the versions current when this gate began.
+
+## Lane and safety
+
+**LANE: full.** This round must re-drive two prior cross-engine/interaction blocks, inspect a merged-main conflict resolution, and validate intentional paint plus exit hit testing.
+
+Step 0 passed. The current PR patch is three safe paths: one Toast source file, its test, and a changeset. No dependency, lockfile, workflow, package script, executable tool, credential, environment read, or build-network path changed.
+
+## Prior review and delta
+
+Our Round 1 request at `b962d810` asked for two outcomes at `ToastViewport.tsx:101`: restore the resting shadow in WebKit 26.5, and prevent an out-of-bounds Undo action from firing during Chromium exit. Rubyycheung's design approval said the intended elevation and dismissal motion were correct.
+
+The new head merges [#5353](https://github.com/facebook/astryx/pull/5353) from main and resolves the Toast conflict. Relative to exact base `5b5f1903`, the PR is three files, **+102/−13**:
+
+1. keep `overflow: hidden` through entry and exit, then switch to `visible` after the opening grid transition;
+2. track settled Toast ids in viewport state;
+3. set the exiting wrapper to `pointer-events: none`;
+4. add a lifecycle test and rewrite the changeset around the new mechanism.
+
+Current `origin/main` is three unrelated commits ahead at `a7ad8f98`; its Toast source and story blobs are byte-identical to the exact PR base, so main has not invalidated this patch.
+
+## Problem
+
+**WHY 1:** The collapse wrapper clips at the Toast card's border box, hiding the shadow the card already declares.
+**WHY 2:** A person sees a flat transient message instead of the intended separation from the page beneath it.
+**WHY 3:** Toast is a temporal overlay; losing elevation weakens the visual cue that it sits above the task in progress.
+
+**USER-FACING PROBLEM:** A person receiving a Toast sees its elevation disappear even though the theme supplies it.
+
+**PROBLEM SEVERITY: polish.** The message and actions remain usable; the defect is the intended elevation treatment.
+
+**VERDICT: clear**
+
+## Solution — 2 decisions
+
+The stack keeps the existing clipping boundary while a row opens or closes, then releases only the paint boundary after entry finishes. Dismissal restores clipping before collapse. The viewport owns that lifecycle because it already owns the row transition and removal.
+
+1. Track settled Toasts and switch the inner wrapper from `hidden` to `visible` after the real grid transition — the cross-engine shadow fix.
+2. Remove pointer hit testing from the entire wrapper as soon as dismissal starts — additional behavior intended to prevent the old out-of-clip action.
+
+**BURDEN: medium.** One private Set, one transition handler, and one post-entry state update are added; no Effect, listener, observer, timer, public surface, or extra layout read appears.
+
+**BURDEN MATCH: proportionate after one deletion.** The lifecycle state is the bounded cost of retaining entry/exit clipping while showing the resting shadow. Whole-wrapper `pointer-events: none` is broader than the failing state and is unnecessary once `overflow: hidden` returns for exit.
+
+**VERDICT: note — the pointer guard removes the whole still-visible Toast from hit testing, not only the out-of-clip action**
+
+## Architecture
+
+```text
+OWNER: ToastViewport owns stack-row transition, clipping, and removal; Toast owns the painted surface
+TIER 1: CSS @starting-style + grid transition; React event/state lifecycle
+TIER 2: none
+SEAMS: top-layer viewport, stacked rows, action Toast, all placements, nested dialog viewport
+BEHAVIOR UNIT: inline — one transition boundary and one private id set; focused browser probes are the behavioral test
+```
+
+| Seam | Driven result |
+|---|---|
+| Entry → settled, Chromium 149 | starts `hidden`; real grid `transitionend` observed; settles `visible`; 10/15 sampled rows below card contain shadow |
+| Entry → settled, WebKit 26.5 | starts `hidden`; real grid `transitionend` observed; settles `visible`; 10/15 rows contain shadow |
+| Late exit, Chromium | current head restores `hidden`; Undo center is outside the 2–3px inner box; Undo hit/fire are both false |
+| Immediate exit, Chromium | current head is still 52px high and opacity 1, but `pointer-events: none` sends the second dismiss click to the control underneath |
+| One-line candidate | deleting only `pointerEvents: 'none'` restores main's immediate interception and keeps the late Undo hit/fire false |
+
+The lifecycle owner is correct. The new pointer rule broadens the boundary beyond the defect.
+
+**VERDICT: note — one over-broad interaction declaration; proven one-line correction**
+
+## Impact
+
+The fix now reaches both tested engines: Chromium 149 and WebKit 26.5 show the existing stock shadow after settling, while entry and exit remain clipped. The two exact Round 1 failures are resolved.
+
+At current head, a person who clicks Dismiss twice can activate a control obscured beneath the Toast on the second click while the Toast is still fully visible. Main and the one-line candidate instead let the still-visible dismiss control intercept that click.
+
+**VERDICT: note — new round-2 behavior regression, with a verified before-merge correction**
+
+## API
+
+No prop, type, export, default, callback, role, DOM attribute, theme target, or call shape changes. The settled-id set is private implementation and adds no ossified surface.
+
+**VERDICT: clear**
+
+## Theming
+
+No token, target, variable, or selector contract changes. The existing `astryx-toast` painting surface and `--shadow-med` value are unchanged; this patch makes their output visible after entry in both tested engines.
+
+**VERDICT: clear**
+
+## Breaking
+
+- **Behavior:** yes, unintentionally at exact head — the whole exiting Toast stops intercepting pointers immediately, so a second click can reach obscured app UI. The previous out-of-clip Undo behavior is fixed.
+- **API:** no.
+- **Visual:** yes, intentionally — the existing shadow becomes visible at rest. Entry and exit remain clipped; card geometry stays 400×52 in the measured default.
+- **Theme:** no — existing targets, tokens, and overrides retain their meaning.
+- **Empty/loading/error/disabled/controlled/boundary:** not newly reachable; this diff changes Toast entry/settled/exit only.
+
+**VERDICT: note — R1e re-review policy makes the newly found non-shape regression a before-merge note rather than a second request-changes**
+
+## Performance & resources
+
+**EFFECTS:** zero added or changed.
+**RENDER:** one post-entry `setSettledIds` state update per settling Toast; dismissal's settled/exiting updates occur in the same event.
+**LISTENERS/OBSERVERS:** none added.
+**LAYOUT:** no JavaScript layout read/write in production; CSS still owns the transition.
+**BUNDLE:** no dependency; 51 runtime additions and 13 removals relative to the exact base.
+
+The added render is the mechanism that releases the clip after the browser transition; no hot or user-sized loop is introduced.
+
+**VERDICT: clear**
+
+## Visual evidence
+
+```text
+VISUAL CHECK: manual frames required
+WHY: the patch intentionally restores shadow pixels, and Toast lacked a compared visual baseline in the PR report.
+```
+
+| Case | Main control | Current head | Result |
+|---|---|---|---|
+| Chromium 149, settled default Toast | ![Main: clipped shadow](assets/pr-5547/r2-5df116/main__chromium__toast-shadow.png) | ![Current: visible shadow](assets/pr-5547/r2-5df116/current__chromium__toast-shadow.png) | sampled rows below card: 0/15 → 10/15 non-white |
+| WebKit 26.5, settled default Toast | Round 1 exact-head evidence: 0/15 rows | ![Current WebKit: visible shadow](assets/pr-5547/r2-5df116/current__webkit__toast-shadow.png) | 10/15 rows now contain the shadow |
+
+Canonical receipts sit beside every PNG. [Pair check](assets/pr-5547/r2-5df116/sensor-pair-check.log) confirms story, theme, mode, direction, viewport/media, semantic state, geometry readiness, animation state, and errors match across the compared arms; only Build differs for main/current. Chromium and WebKit both observed the real grid transition before settled `overflow: visible`.
+
+The frames were recropped after the first capture used the pre-[#5353](https://github.com/facebook/astryx/pull/5353) right-edge position and contained white space; the final files above contain the Toast and shadow pixels.
+
+**VERDICT: clear — the requested cross-engine paint outcome is now measured**
+
+## A11y & i18n
+
+Exact-head `pr-a11y` and `pr-rtl` are green. No role, name, live-region policy, focus handoff, string, locale, or direction declaration changes. Keyboard activation remains on the exiting control; the new defect is pointer click-through and is owned by IMPACT/BREAKING rather than duplicated here.
+
+**VERDICT: clear**
+
+## Tests and checks
+
+- Exact head and current base confirmed before execution; `git diff --check` clean.
+- `ToastViewport.test.tsx`: **31/31 passed**.
+- Targeted ESLint on source and test: passed with zero warnings/errors (Node's pre-existing module-type warning only).
+- Exact-head CI: build, test, lint, Storybook, a11y, RTL, theme layers, sandbox, dependency, scope, and Vercel checks green; review gate remains pending because our prior request-changes is still open.
+- Chromium 149 and WebKit 26.5 paint probes passed with canonical receipts and zero page errors.
+- Chromium main/head/candidate exit probes passed with real pointer clicks and zero page errors.
+- [Reproduction bundle](assets/pr-5547/r2-5df116/README).
+
+## Judgement
+
+| Slot | Verdict |
+|---|---|
+| Problem | clear |
+| Solution | note — whole-wrapper pointer guard is broader than the defect |
+| Architecture | note — one-line boundary correction |
+| Impact | note — immediate click-through to obscured app UI |
+| API | clear |
+| Theming | clear |
+| Breaking | note — new non-shape finding in a re-review |
+| Performance | clear |
+| Visual | clear — Chromium + WebKit |
+| A11y & i18n | clear |
+
+**GOAL: met.** WebKit 26.5 and Chromium 149 both transition `hidden → visible` and paint 10/15 sampled shadow rows at rest; Chromium exit returns to `hidden`, and the formerly out-of-bounds Undo action neither hits nor fires.
+
+**DISPOSITION:** both Round 1 blockers are satisfied. Per R1e, the newly found non-shape click-through regression is a before-merge note rather than another request-changes round.
+
+**ADVICE: proven remedy.** Delete `pointerEvents: 'none'` at `ToastViewport.tsx:128`. The banked one-line candidate restores main's immediate interception while preserving current head's WebKit shadow and late exit boundary.
+
+**AUTHOR CAN PROCEED: yes.** No human decision is withheld; the concrete acceptance criterion is that a second click within the still-visible Toast remains intercepted while the late out-of-clip Undo remains unreachable.
+
+**WORST OUTCOME:** “A person who clicks Dismiss twice can activate a control obscured beneath the still-visible Toast.” → approve with a before-merge note under the re-review rule.
+
+**JUDGEMENT NEEDED: none** — the design owner already approved the intended elevation; the remaining correction restores main's interaction boundary.
+
+### Critic
+
+Gate 1 found the code issue but failed the re-review disposition and screenshot-receipt rules: it initially re-blocked a new non-shape finding, included changed CSS in semantic-state equality, and captured the old right-edge coordinates after [#5353](https://github.com/facebook/astryx/pull/5353) moved the Toast left. The final gate applies R1e, regenerates matching receipts with the correct crop, preserves the two independent confirmations, and returns **PASS — approve with one before-merge note**.
+
+### Verdict — approve with one before-merge note
+
+No blocking finding in this re-review. The existing request-changes would be cleared by an approval, but no public action was taken.
+
+## Exact public review text
+
+> Both requested fixes now pass in Chromium and WebKit. Before merge, please drop `pointerEvents: 'none'` at `ToastViewport.tsx:128`; a second dismiss click reaches the obscured control underneath.
+>
+> [Reviewed by Robohands]
+
+## Inline
+
+None. The single note is clearer in the approval body and already carries its exact line.
+
+## Evidence not spent
+
+- Current `origin/main` is three unrelated commits ahead of the merge base; Toast source and story blobs are identical, so no rebase-only finding exists.
+- The merged [#5353](https://github.com/facebook/astryx/pull/5353) changes explain the large history delta but are already main; the current PR patch remains three files.
+- Closed [#5541](https://github.com/facebook/astryx/pull/5541) is superseded by [#5353](https://github.com/facebook/astryx/pull/5353) and no longer competes with this fix.
+
+## What changed before posting
+
+Nothing was posted. This re-review made no GitHub review, comment, merge, auto-merge, label, issue, or contributor-branch push. Only the fork-wiki record and its evidence are published.
+
+## Time
+
+```text
+TIME  total 24m
+  setup       4m   exact-head worktree, fresh wiki clones, safe fast install, warm main
+  reading     7m   full history, prior review, current kit/rubric, merged-main delta, repo rules
+  measuring   9m   Chromium/WebKit paint, main/head/candidate pointer A/B, focused checks
+  writing     4m   presentation, two critic gates, wiki record
+  waste       3m   cancelled a stray Safari process and recaptured a stale-position white crop
+  warm main reused: yes — a7ad8f98; Toast source/story match exact base
+  re-measures: 2 — corrected semantic-state receipts and the post-#5353 crop
+```
+
+## What I could not verify
+
+- Firefox was not run; the prior engine-specific failure was WebKit, and WebKit 26.5 is verified directly at this head.

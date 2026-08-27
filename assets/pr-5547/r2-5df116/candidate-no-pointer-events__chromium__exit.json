@@ -1,0 +1,68 @@
+{
+  "engine": "chromium",
+  "browserVersion": "149.0.7827.55",
+  "story": "core-toast--with-action",
+  "build": {
+    "root": "<exact-head-worktree>",
+    "expectedSha": "5df116926a18b8f399f8c0caa854756334a5becc",
+    "observedSha": "5df116926a18b8f399f8c0caa854756334a5becc"
+  },
+  "toastSourceBlob": "731c69e9312f3503d8385118649503e9f753fe83",
+  "start": {
+    "point": {
+      "x": 390,
+      "y": 378
+    },
+    "wrapperPointerEvents": "auto"
+  },
+  "early": {
+    "point": {
+      "x": 390,
+      "y": 378
+    },
+    "hitTag": "path",
+    "hitLabel": null,
+    "hitText": null,
+    "pointerEvents": "auto",
+    "overflow": "hidden",
+    "wrapperHeight": 52,
+    "toastOpacity": 1
+  },
+  "earlyCounts": {
+    "underlay": 0,
+    "undo": 0,
+    "dismiss": 2
+  },
+  "late": {
+    "point": {
+      "x": 338.3046875,
+      "y": 424.24163818359375
+    },
+    "innerRect": {
+      "top": 392.078125,
+      "bottom": 394.8125,
+      "height": 2.734375
+    },
+    "undoRect": {
+      "top": 410.24163818359375,
+      "bottom": 438.24163818359375,
+      "height": 28
+    },
+    "pointInsideInner": false,
+    "hitTag": "BUTTON",
+    "hitLabel": "underlay sink",
+    "hitText": "",
+    "hitIsUndo": false,
+    "pointerEvents": "auto",
+    "overflow": "hidden",
+    "wrapperHeight": 11.921875,
+    "toastOpacity": 0.229561
+  },
+  "finalCounts": {
+    "underlay": 1,
+    "undo": 0,
+    "dismiss": 2
+  },
+  "consoleMessages": [],
+  "pageErrors": []
+}

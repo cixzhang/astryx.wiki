@@ -1,0 +1,4 @@
+shadow-main-current: MATCH
+shadow-chromium-webkit: MATCH
+exit-main-current: MATCH
+exit-main-candidate: MATCH

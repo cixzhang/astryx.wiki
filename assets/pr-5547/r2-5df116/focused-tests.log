@@ -1,0 +1,22 @@
+--- vitest ---
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.10 [39m[90m<exact-head-worktree>[39m
+
+Built pseudo.json — 341 keys
+Built pseudo.json — 341 keys
+ [32m✓[39m [30m[45m ui [49m[39m packages/core/src/Toast/ToastViewport.test.tsx [2m([22m[2m31 tests[22m[2m)[22m[33m 1278[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+[2m   Start at [22m 19:06:10
+[2m   Duration [22m 4.37s[2m (transform 1.43s, setup 267ms, import 1.60s, tests 1.28s, environment 680ms)[22m
+
+--- eslint ---
+(node:99607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<exact-head-worktree>/eslint.config.js?mtime=1787795814904 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to <exact-head-worktree>/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+--- diff check ---
+--- clean exact head ---
+## HEAD (no branch)
+5df116926a18b8f399f8c0caa854756334a5becc

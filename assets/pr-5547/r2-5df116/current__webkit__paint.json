@@ -1,0 +1,168 @@
+{
+  "engine": "webkit",
+  "browserVersion": "26.5",
+  "story": "core-toast--default",
+  "build": {
+    "root": "<exact-head-worktree>",
+    "expectedSha": "5df116926a18b8f399f8c0caa854756334a5becc",
+    "observedSha": "5df116926a18b8f399f8c0caa854756334a5becc"
+  },
+  "entry": {
+    "overflow": "hidden",
+    "pointerEvents": "auto"
+  },
+  "toast": {
+    "left": 16,
+    "top": 452,
+    "right": 416,
+    "bottom": 504,
+    "width": 400,
+    "height": 52
+  },
+  "overflow": "visible",
+  "clipMargin": "unsupported",
+  "cssSupportsClipMargin": false,
+  "shadow": "oklch(0 0 0 / 0.05) 0px 2px 4px 0px, oklch(0 0 0 / 0.1) 0px 4px 12px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 1px inset",
+  "pointerEvents": "auto",
+  "transitionEvents": [
+    {
+      "propertyName": "grid-template-rows",
+      "elapsedTime": 0.125,
+      "overflow": "hidden"
+    },
+    {
+      "propertyName": "opacity",
+      "elapsedTime": 0.125,
+      "overflow": "hidden"
+    },
+    {
+      "propertyName": "transform",
+      "elapsedTime": 0.125,
+      "overflow": "hidden"
+    }
+  ],
+  "rowsBelowCard": [
+    {
+      "offset": 1,
+      "rgb": [
+        230,
+        230,
+        230
+      ]
+    },
+    {
+      "offset": 2,
+      "rgb": [
+        234,
+        234,
+        234
+      ]
+    },
+    {
+      "offset": 3,
+      "rgb": [
+        239,
+        239,
+        239
+      ]
+    },
+    {
+      "offset": 4,
+      "rgb": [
+        243,
+        243,
+        243
+      ]
+    },
+    {
+      "offset": 5,
+      "rgb": [
+        245,
+        245,
+        245
+      ]
+    },
+    {
+      "offset": 6,
+      "rgb": [
+        247,
+        247,
+        247
+      ]
+    },
+    {
+      "offset": 7,
+      "rgb": [
+        248,
+        248,
+        248
+      ]
+    },
+    {
+      "offset": 8,
+      "rgb": [
+        250,
+        250,
+        250
+      ]
+    },
+    {
+      "offset": 9,
+      "rgb": [
+        251,
+        251,
+        251
+      ]
+    },
+    {
+      "offset": 10,
+      "rgb": [
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "offset": 11,
+      "rgb": [
+        253,
+        253,
+        253
+      ]
+    },
+    {
+      "offset": 12,
+      "rgb": [
+        254,
+        254,
+        254
+      ]
+    },
+    {
+      "offset": 13,
+      "rgb": [
+        254,
+        254,
+        254
+      ]
+    },
+    {
+      "offset": 14,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "offset": 15,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    }
+  ],
+  "nonWhiteRows": 10,
+  "pageErrors": []
+}

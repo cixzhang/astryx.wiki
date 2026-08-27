@@ -1,0 +1,88 @@
+{
+  "label": "current: chromium settled Toast shadow",
+  "identity": "story",
+  "build": {
+    "root": "<exact-head-worktree>",
+    "expectedSha": "5df116926a18b8f399f8c0caa854756334a5becc",
+    "observedSha": "5df116926a18b8f399f8c0caa854756334a5becc"
+  },
+  "expected": {
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "text": "This is an info toast",
+      "role": "status",
+      "ariaLive": "polite",
+      "dismissCount": 1
+    },
+    "runningAnimations": 0,
+    "surfaceClass": "light"
+  },
+  "observed": {
+    "storyExpected": "core-toast--default",
+    "storyObserved": "core-toast--default",
+    "routeObserved": "/iframe.html",
+    "globals": {
+      "astryxTheme": "neutral",
+      "colorMode": "light",
+      "direction": "ltr"
+    },
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgb(255, 255, 255)",
+    "surfaceLuminance": 0.9999999999999999,
+    "surfaceClass": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 900,
+      "height": 520,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 16,
+      "y": 452,
+      "width": 400,
+      "height": 52,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "text": "This is an info toast",
+      "role": "status",
+      "ariaLive": "polite",
+      "dismissCount": 1
+    }
+  },
+  "image": {
+    "path": "<review-root>/evidence-round2/current__chromium__toast-shadow.png",
+    "bytes": 3822
+  }
+}

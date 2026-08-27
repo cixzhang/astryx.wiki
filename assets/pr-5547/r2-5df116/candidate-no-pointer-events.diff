@@ -1,0 +1,12 @@
+diff --git a/packages/core/src/Toast/ToastViewport.tsx b/packages/core/src/Toast/ToastViewport.tsx
+index 731c69e9312..02d2ca86c0c 100644
+--- a/packages/core/src/Toast/ToastViewport.tsx
++++ b/packages/core/src/Toast/ToastViewport.tsx
+@@ -125,7 +125,6 @@ const styles = stylex.create({
+     // is stricter than relying on the shrinking clip for hit testing: even if
+     // a descendant paints outside its row, an Undo or close cannot fire after
+     // the toast has already been dismissed.
+-    pointerEvents: 'none',
+   },
+   toastWrapperInner: {
+     width: '100%',
