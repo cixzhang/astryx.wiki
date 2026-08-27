@@ -153,6 +153,193 @@ One review, three gate passes.
 
 ## Status
 
-Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inlines, and the frames are unpublished. The presentation's merge trailer is a hold whose content is the first finding — the stated guarantee is not true for the prose path — with the red build beside it. If it is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5529)` line goes in before the attribution.
+This first-round draft was subsequently posted as changes requested. Its prose-path, invalid-token, data-URI, and rebase asks are the baseline for the current R1e pass below.
 
 Two brief changes this run earned and did not write, because it was read-only: a harm sentence on every verdict line, and a check that reads the posted comment beside the numbered findings item for item, so a blocking finding cannot arrive in the comment looking optional.
+
+---
+
+## Round 2 — R1e re-review at current head
+
+### PR
+#5529 fix(theme): a theme declaration always stays one declaration by bhamodi  (bucket: contributor)
+
+### HEAD REVIEWED
+019c3fbe45ea597a92059244017b2b98cc490a43
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: this is a security/trust boundary with our own unresolved changes-requested review; fast lane is ineligible.
+
+### PROBLEM
+WHY 1: A stored theme value can end its intended CSS declaration and add another declaration or rule.
+WHY 2: A builder using stored brand or white-label input cannot trust the theme generator to contain that input to the property they selected.
+WHY 3: The theme system exists to turn theme data into bounded styles; if one value can reshape the stylesheet, an app user can receive styling the builder never authored.
+
+USER-FACING PROBLEM: Preventative hardening — a user of an app whose theme comes from stored input can receive unintended page styling because one theme value extends beyond its declaration.
+PROBLEM SEVERITY: broken task — the generated stylesheet can change unrelated presentation rather than safely applying the selected theme value.
+
+VERDICT: clear — the preventative failure and affected builder/user path are explicit.
+
+### SOLUTION
+The generator checks each property/value pair before writing it into CSS. Structural characters outside strings or URLs are rejected, while valid punctuation inside strings and URLs is preserved. The responsibility remains in the shared generator used by runtime injection and theme builds; the current string scanner does not understand escaped quotes, so it can erase the wrong span before checking.
+
+SOLUTION (2 decisions · ~67 changed runtime lines of 97)
+1. Route declaration assembly and prose token interpolation through one safety predicate — closes the previously reported prose path.
+2. Ignore quoted strings and `url()` bodies while searching for top-level structure — preserves the previously reported data-URI case, but the chosen regex does not model CSS escapes.
+
+BURDEN: medium — no state, Effects, listeners, public surface, or new dependency; the maintenance burden is correctly parsing enough CSS string/URL syntax to enforce a security boundary in both output paths.
+BURDEN MATCH: proportionate — a shared parser check is justified by a broken containment guarantee, but it must cover CSS escapes before it can carry that guarantee.
+
+VERDICT: BLOCKS — the second decision still permits a top-level declaration break after an escaped quote.
+
+### ARCHITECTURE
+OWNER: the shared theme CSS generator
+TIER 1: runtime `<Theme>` injection and `astryx theme build` share this generator
+TIER 2: none
+SEAMS: token declarations, component base/pseudo declarations, on-media declarations, prose token interpolation
+BEHAVIOR UNIT: pure utility — the predicate and declaration joiner are deterministic and focused-testable without component DOM.
+
+| seam | driven result |
+|---|---|
+| component declaration generation | escaped-quote payload emits a second `background` declaration |
+| runtime browser consumption | exact-head Storybook Chromium applies the emitted second declaration |
+| prose interpolation | author regression now rejects the previously reported `--text-body-size` payload |
+| data URI | author regression now preserves a semicolon inside `url()` |
+
+Placement is correct: the shared generator owns the boundary, and both runtime/build consumers inherit it. The defect is correctness inside that unit, not a new owner or extension mechanism.
+
+VERDICT: clear — correct owner and test boundary; the blocking parser defect is recorded in SOLUTION/THEMING.
+
+### IMPACT
+A builder can supply a CSS value containing an escaped quote followed by a semicolon; the scanner accepts it and the generated stylesheet contains the following declaration. In the exact-head Button story, the payload's second background declaration is applied with no page or Storybook error, so an app user receives styling outside the property value the builder intended to accept.
+
+VERDICT: BLOCKS — the original containment failure remains reachable through CSS escape syntax.
+
+### API
+No API change. No export, type, prop, default, token, or theme target is added; the new helpers remain module-local.
+
+OSSIFICATION: none — internal implementation can be changed without consumer migration.
+
+VERDICT: clear.
+
+### THEMING
+No theme target or token changes. The author's focused tests preserve ordinary gradients, `calc()`, `light-dark()`, quoted font stacks, and a data URI, while rejecting the previously reported raw top-level separators. An escaped quote still hides a top-level semicolon from `OPAQUE_SPANS`, so a theme value can emit another declaration.
+
+VERDICT: BLOCKS — the theme-value boundary still does not match CSS string escape semantics.
+
+### BREAKING
+BEHAVIOR: the PR improves the prior prose and data-URI cases, but the core unsafe behavior is unchanged for escaped quotes; main and the exact head emit/apply the same second declaration.
+API: no — no signature, type, export, or default changes.
+VISUAL: no intended change for legitimate themes; the adversarial before/head frames are byte-identical because both accept the same second declaration.
+THEME: no shipped target/token changes; the security guarantee remains incomplete rather than introducing a migration.
+
+VERDICT: BLOCKS — the titled behavior is still false for a valid CSS escape sequence.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no React work; validation runs while generating theme CSS.
+LISTENERS/OBSERVERS: none.
+LAYOUT: no DOM reads/writes in the changed generator.
+BUNDLE: no dependency; one module-local predicate and regex scanner.
+
+VERDICT: clear — no added render/resource lifecycle; no performance finding.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the visible acceptance case is an adversarial theme value not represented by the stable visual job's named stories; exact-head local Storybook is required to show whether the emitted declaration reaches Chromium.
+
+#### The escaped-quote payload still changes a second declaration
+
+| Warm main | Exact PR head |
+|---|---|
+| ![Warm main accepts the second declaration](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/Review-5529/main.png) | ![PR head still accepts the second declaration](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/Review-5529/head.png) |
+
+Both 900×400 frames are byte-identical (3,823 bytes) and show the same red primary Button after the banked payload is injected. That expected red state was derived before capture from the payload's literal `background: rgb(255, 0, 0)` and the focused generator output—not copied from the observed pixels.
+
+SENSOR RECEIPT: main `d80c7889649b30cb8cecf59f3f65e929491b7c07`; head `019c3fbe45ea597a92059244017b2b98cc490a43`; story `core-button--primary`; globals `astryxTheme=neutral;colorMode=light;direction=ltr`; rendered theme `neutral`; mode `light`; direction `ltr`; viewport 900×400@1; forced colors/reduced motion/coarse pointer false, hover true; semantic state `Primary Button`, background `rgb(255, 0, 0)`; one visible target at 123.03125×32; fonts loaded; zero page/Storybook errors. Receipts match on every sensor except Build. `main.diff` and `head.diff` bank the exact injected style arm; no source files changed.
+
+VERDICT: BLOCKS — the exact head renders the same unintended second declaration as main.
+
+### A11Y & I18N
+Changed paths add no DOM, role, ARIA, focus, keyboard, direction, locale, or user/AT string. The console warning is developer-facing. CI's component a11y/RTL jobs were skipped because no component surface changed; the Chromium evidence retained the existing native Button and reported no page errors.
+
+VERDICT: clear — no reachable a11y or i18n change.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — escaped quotes bypass the structural scan |
+| ARCHITECTURE | clear |
+| IMPACT | BLOCKS — a second declaration remains reachable |
+| API | clear |
+| THEMING | BLOCKS — scanner does not match CSS escape semantics |
+| BREAKING | BLOCKS — titled containment behavior remains false |
+| PERFORMANCE | clear |
+| VISUAL | BLOCKS — exact head matches vulnerable main |
+| A11Y & I18N | clear |
+
+GOAL: partly met — the prose path, valid TokenNames, data URI, and main rebase from our prior review are addressed; the generated declaration boundary is still bypassable with an escaped quote.
+DISPOSITION: escaped-quote bypass → blocks now; it is the same unsatisfied boundary from our prior review, not a new R1e nit.
+ADVICE: bounded direction — account for CSS escape semantics and add the banked regression; no parser implementation is prescribed.
+AUTHOR CAN PROCEED: yes — a value with escaped quotes must not hide top-level declaration/rule separators, while valid separators inside closed strings and URLs remain accepted.
+WORST OUTCOME: “an app user receives styling outside the property value the builder intended to accept” → request changes.
+
+JUDGEMENT NEEDED: none — this is a proved correctness defect against the PR's stated contract.
+
+request changes
+
+1. `OPAQUE_SPANS` treats an escaped quote as the end of a CSS string
+   → a builder's stored theme value passes validation and emits a second declaration that exact-head Chromium applies · `generateThemeRules.ts:348`
+
+### REVIEW
+Thanks — our prior review asked for top-level declaration breaks to stay rejected while valid semicolons inside strings and URLs remain valid.
+
+`OPAQUE_SPANS` still treats an escaped quote as the end of a quoted string:
+
+```ts
+backgroundColor: '"x\\"safe"; background: red; "y"'
+```
+
+That value passes the check and the generated CSS contains the second `background` declaration. The original boundary is still bypassable despite the new prose and data-URI coverage.
+
+Could the scanner account for CSS escapes before this lands? If you'd rather talk it through with someone, we're in [Discord](https://discord.com/invite/XnsUcFykEP).
+
+[Reviewed by Robohands]
+
+### INLINE
+- `packages/core/src/theme/generateThemeRules.ts:348` — `OPAQUE_SPANS` stops at an escaped quote, so the following semicolon passes as quoted.
+
+### EVIDENCE I DID NOT SPEND
+- The author's focused file passes 60/60; the banked escaped-quote regression fails on the intended generated-CSS assertion.
+- Remote test, build, lint, theme-layer, Storybook, sandbox, and stable visual jobs ran green on this exact head; they do not include this adversarial value.
+- Current main has not semantically invalidated the touched generator since the author's rebase; the PR remains mergeable.
+
+### TIME
+TIME total 84m
+  setup/rules             6m   full brief + critic + harness + versions; dedicated worktree
+  install/build/server    5m   fast-install twice after sweep; APFS build-dist guard passed; no build; warm main reused: yes
+  visual exploration      3m   generated-CSS probe plus main/head Chromium comparison
+  screenshot capture      5m   one synchronized main/head pair with sensor receipts; 0 re-measures after capture
+  browser/a11y            1m   exact-head story state, errors, and unchanged surface check
+  focused tests           2m   author file 60/60; one banked failing regression
+  code/history            6m   prior review reconciliation, current-head delta, main invalidation and CI checks
+  critique + wiki        10m   draft, critic pass, immutable gates, public record and serialized push
+  CI wait                 0m   checks were already settled; no waiting
+  suspended              51m   session pause between evidence setup and browser execution
+  waste                   5m   two module-format probe retries, stale-main receipt retry, swept-worktree recreation
+
+### WHAT I COULD NOT VERIFY
+- The correct implementation choice for CSS tokenization; the review intentionally gives outcome-based acceptance criteria instead of speculative parser advice.
+- The unrelated Vercel deployment failure; the focused and repository CI evidence needed for this finding had already run.
+
+
+## What changed before posting
+
+Not posted: this was a read-only re-review. The public review block above is the exact candidate returned to Cindy.
