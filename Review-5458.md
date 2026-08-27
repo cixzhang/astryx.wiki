@@ -6,6 +6,9 @@
 ### HEAD REVIEWED
 `0ca75baa1ef79ca9c966756eb789612bd72bab6f`
 
+### MERGED
+[`38e58e4026a08475280ba6d5737708c8cce5140c`](https://github.com/facebook/astryx/commit/38e58e4026a08475280ba6d5737708c8cce5140c)
+
 ### VERSIONS
 LOOP VERSION: 1.5.0  
 AUDIT RUBRIC: 1.13

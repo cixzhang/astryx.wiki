@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | open; CI running |
+| [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |
 | [#5555](Review-5555) fix(Typeahead,Tokenizer): move busy Spinner to the field end lane | freddymeta | request-changes (drafted, no public PR action) | full 42m · loop 1.5.0 · 2 critic passes | open; stacked on [#5385](https://github.com/facebook/astryx/pull/5385) |
 | [#5550](Review-5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport | freddymeta | request-changes; API ratified, author can proceed (drafted; no public action) | full 34m + ruling 7m · loop 1.5.0 · 2 critic passes | open; set coordination remains with [#5549](https://github.com/facebook/astryx/pull/5549) |
 | [#5549](Review-5549) fix(Drawer): stop the panel repainting into the page after close() | freddymeta | request-changes (drafted; no public action; Drawer set held with [#5550](https://github.com/facebook/astryx/pull/5550)) | full 34m · loop 1.5.0 · audit 1.12 · 2 critic passes | open; set hold |
