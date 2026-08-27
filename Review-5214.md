@@ -569,3 +569,76 @@ TIME total 39m
 
 ### What changed before posting
 Not posted — public actions were explicitly disabled. This round is held for one API ruling.
+
+---
+
+## Round 8 — decision-window resolution 2026-08-26
+
+**Versions:** Review Loop 1.5.0 · Component Audit Rubric 1.13
+**Head:** `d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e` · **Verdict: approve**
+
+The head is unchanged from Round 7. Every technical conclusion and all 11 sensor
+captures remain current; this round resolves only the API hold.
+
+### Ruling 14 ratified
+
+The decision window expired without an answer, so the loop takes its recorded
+recommendation: **keep `--spinner-color` and `--spinner-track-color`.**
+
+Impact and rationale:
+
+- A theme author can control arc and track independently on the `spinner` target,
+  instead of depending on whether each host happened to establish a usable
+  `currentColor`.
+- Current `main` has 23 production `<Spinner>` call sites; only Button and
+  CheckboxInput explicitly choose `shade="inherit"`. Making inherited host paint
+  the only seam would make equivalent loading indicators theme differently by
+  composition, with no signal to the theme author.
+- The track already has an independent visual role (`--color-track` and reduced
+  opacity on on-media/inherit shades). Keeping its paint separate preserves that
+  role without requiring a theme to encode it as a ratio of the arc.
+- The cost is two permanent public names. The current head earns it with one
+  documented target, both locales, real theme-build coverage, exact-head
+  reachability, and browser evidence for default, themed, hairline, and labelled
+  states.
+
+This decides the tier, not a new implementation. No author change is needed.
+
+### JUDGEMENT
+
+GOAL: met — the feature works, our module-scope ask remains fixed, and both of
+Ruby's public-contract asks are resolved at this exact head.
+
+DISPOSITION: the only Round 7 hold is accepted as explicit component paint
+surface; all technical findings remain resolved.
+
+ADVICE: keep the four variables exactly as reviewed; no follow-up is required.
+
+AUTHOR CAN PROCEED: yes — the code and API direction are settled. The PR remains
+blocked only because no public review action was authorized in this run.
+
+WORST OUTCOME: none found at the current head — defaults are pixel-identical to
+main, and opt-in themes gain independent paint control.
+
+JUDGEMENT NEEDED: none.
+
+**Verdict: approve.**
+
+### REVIEW
+
+> Thanks — our module-scope ask was fixed. Ruby's two are now in too: the name matches both circles, box sizing keeps its old precedence, and defaults are pixel-identical to main.
+>
+> [Reviewed by Robohands]
+
+### INLINE
+None.
+
+### Exit
+
+Approval drafted; no public GitHub action taken. [Ruling 14](Rulings#decided) is
+ratified, and this PR remains on the Reviews list as open with an approval ready
+to post.
+
+### What changed before posting
+
+Not posted — public actions were explicitly disabled.

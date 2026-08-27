@@ -49,34 +49,6 @@ still open, all still blocked for the reason stated.*
 
 ---
 
-**14. Does Spinner expose explicit component paint variables, or rely on `currentColor`?**
-Blocks [#5214](https://github.com/facebook/astryx/pull/5214) (`freddymeta`)
-
-The current head is otherwise clean. `--spinner-diameter` and
-`--spinner-stroke-width` are established metric-shaped surface; the remaining
-choice is whether `--spinner-color` / `--spinner-track-color` become the first
-component paint pair accepted with a human in the loop. `rubyycheung` called the
-theming capability useful and settled the shared-stroke name plus sizing
-precedence, but did not explicitly choose this tier.
-
-Current `main` has one paint-var analogue,
-`--selectable-card-ring-color`, from
-[#5551](https://github.com/facebook/astryx/pull/5551). It had no human review;
-the loop comment on that PR argued the opposite answer—use `currentColor`—so it
-cannot ratify the concept it is being cited to support here.
-
-- **a** keep both explicit paint variables ← *recommended — a theme controls the
-  ring independently of host internals; the current-main call-site sweep shows
-  only Button and CheckboxInput explicitly choose `shade="inherit"`, while the
-  other input hosts use their own/default shade*
-- **b** ship geometry only and keep paint on shade tokens / `currentColor` — the
-  theme API stays smaller, but ring paint again depends on host choices outside
-  the Spinner target
-
-*Raised 2026-08-26 by [Review 5214 round 7](Review-5214#round-7--current-head-re-review-2026-08-26), after every code, test, CI, and visual obligation passed. No author action is requested while this is open.*
-
----
-
 **5. treegrid v1: row focus, or full cell navigation?**
 Blocks [#4690](https://github.com/facebook/astryx/pull/4690) (AKnassa)
 
@@ -208,6 +180,41 @@ the design answer is.*
 ---
 
 ## Decided
+
+**14. Spinner keeps explicit arc and track paint variables — DECIDED 2026-08-26 by decision-window expiry.**
+
+[#5214](https://github.com/facebook/astryx/pull/5214) keeps
+`--spinner-color` and `--spinner-track-color` alongside its geometry pair. The
+decision window expired without an answer, so the loop applied its recorded
+recommendation rather than parking a technically clean contributor PR.
+
+**Impact.** A theme author can control the moving arc and stationary track
+independently on the `spinner` target. They do not have to know whether each host
+established a usable `currentColor`; on current `main`, only Button and
+CheckboxInput explicitly choose `shade="inherit"` among 23 production Spinner
+call sites. Equivalent loading indicators therefore keep one predictable theme
+contract across hosts.
+
+**Why this tier.** The track has its own visual role (`--color-track`, plus the
+existing reduced-alpha treatment for on-media/inherit shades), so it is not
+merely a fixed ratio of the arc. Two permanent names buy a capability the host
+cascade cannot guarantee. The current head pays the public-surface cost with one
+existing target, both locales, doc-driven theme-build coverage, exact-head
+reachability, and browser evidence across default, themed, hairline, sizing, and
+labelled states.
+
+**Now decided without asking:** a component may expose an explicit paint var
+when a theme must control paint independently of host `currentColor`, the visual
+part has its own semantic role, and the variable is documented and driven
+through the component's existing target. This is not permission to expose every
+token as a component variable; a guaranteed inherited color or ordinary theme
+target property remains cheaper.
+
+**Still needs asking:** a new paint variable that only aliases a token, has no
+independent role, or adds a second spelling for a property the existing target
+already exposes.
+
+*Ratified from [Review 5214 round 8](Review-5214#round-8--decision-window-resolution-2026-08-26). No public PR action was taken.*
 
 **13. PR 5204 disposition — INSTRUCTED 2026-08-27.**
 
