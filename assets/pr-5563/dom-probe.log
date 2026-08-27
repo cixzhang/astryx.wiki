@@ -1,0 +1,11 @@
+
+ RUN  v4.1.10 <exact-head-worktree>
+
+Built pseudo.json — 340 keys
+Built pseudo.json — 340 keys
+ ✓  ui  packages/core/src/review5563-probe.test.tsx (5 tests) 165ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:25:35
+   Duration  2.49s (transform 1.18s, setup 179ms, import 1.32s, tests 165ms, environment 456ms)

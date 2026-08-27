@@ -1,0 +1,47 @@
+[
+  {
+    "selector": "[data-case=\"topnav\"] > button",
+    "bbox": [
+      32,
+      336,
+      137.625,
+      368
+    ],
+    "outline": [
+      "2px",
+      "solid",
+      "rgb(217, 70, 239)"
+    ],
+    "text": "Products"
+  },
+  {
+    "selector": "[data-case=\"mega\"] > button",
+    "bbox": [
+      534,
+      336,
+      641.546875,
+      368
+    ],
+    "outline": [
+      "2px",
+      "solid",
+      "rgb(217, 70, 239)"
+    ],
+    "text": "Solutions"
+  },
+  {
+    "selector": "[data-case=\"typeahead\"] > div",
+    "bbox": [
+      534,
+      416,
+      1012,
+      436
+    ],
+    "outline": [
+      "2px",
+      "solid",
+      "rgb(217, 70, 239)"
+    ],
+    "text": "Typeahead result"
+  }
+]

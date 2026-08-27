@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**126 PRs · 98 reviews posted, 30 drafted**
+**127 PRs · 98 reviews posted, 31 drafted**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5563](Review-5563) fix(core): forward pass-through props on ten BaseProps components | cixzhang | COMMENT — semantic request-changes (drafted, no public action) | full 59m · loop 1.5.0 · 1 critic pass | open; pinned head superseded |
 | [#5565](Review-5565) fix(ci): stop shipping template-assets into every PR preview | cixzhang | COMMENT — semantic approve (drafted, no public action) | full 21m · loop 1.5.0 · 3 critic passes · 2 rounds | open |
 | [#5548](Review-5548) fix(docsite): prerender the whole page — 0.23 CLS to 0 on component and theme pages | imdreamrunner | approve at `3acbde9` (drafted; no public action) | full 101m · loop 1.4.0 · 2 critic passes | open; head advanced |
 | [#5559](Review-5559) fix(Text, Heading): a truncated label shows one tooltip, not two | freddymeta | approve and merge (drafted, no public action) | full 24m · loop 1.5.0 · 2 critic passes | open |

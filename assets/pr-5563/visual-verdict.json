@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "status": "skipped",
+  "generatedAt": "2026-08-26T12:02:37.377Z",
+  "reason": "344 shots exceeds the 240-shot budget (9 components touched) — too broad to review shot by shot here. The daily release gate covers this change against the full baseline.",
+  "counts": {
+    "total": 344,
+    "unchanged": 0,
+    "changed": 0,
+    "added": 0,
+    "removed": 0,
+    "failed": 0
+  },
+  "components": [
+    "List",
+    "Markdown",
+    "MetadataList",
+    "NavMenu",
+    "Timestamp",
+    "Token",
+    "TopNav",
+    "TreeList",
+    "Typeahead"
+  ],
+  "changes": []
+}

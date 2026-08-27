@@ -1,0 +1,109 @@
+{
+  "label": "before \u2014 ten-component forwarding matrix",
+  "identity": "story",
+  "build": {
+    "root": "<exact-head-worktree>",
+    "expectedSha": "af004c602b65f7f85c3b5a17111492a50a7560a1",
+    "observedSha": "af004c602b65f7f85c3b5a17111492a50a7560a1"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1200,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "headings": [
+        "List",
+        "Markdown",
+        "MetadataListItem",
+        "NavHeadingMenu",
+        "Timestamp",
+        "Token",
+        "TopNavMenu styled pass-through",
+        "TopNavMegaMenu styled pass-through",
+        "TreeList",
+        "TypeaheadItem styled pass-through"
+      ],
+      "hasList": true,
+      "hasTree": true,
+      "triggerNames": [
+        "Products",
+        "Solutions"
+      ],
+      "typeaheadLabel": "Typeahead result"
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "review-pr5563--matrix",
+    "storyObserved": "review-pr5563--matrix",
+    "routeObserved": "/iframe.html",
+    "globals": {},
+    "themeAttr": "neutral",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1200,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": false,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 32,
+      "y": 32,
+      "width": 980,
+      "height": 460,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "headings": [
+        "List",
+        "Markdown",
+        "MetadataListItem",
+        "NavHeadingMenu",
+        "Timestamp",
+        "Token",
+        "TopNavMenu styled pass-through",
+        "TopNavMegaMenu styled pass-through",
+        "TreeList",
+        "TypeaheadItem styled pass-through"
+      ],
+      "hasList": true,
+      "hasTree": true,
+      "triggerNames": [
+        "Products",
+        "Solutions"
+      ],
+      "typeaheadLabel": "Typeahead result"
+    }
+  },
+  "image": {
+    "path": "assets/pr-5563/before__matrix.png",
+    "bytes": 40587
+  }
+}
