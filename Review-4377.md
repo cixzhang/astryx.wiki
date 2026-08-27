@@ -282,10 +282,6 @@ TIME  total 25m
 
 ---
 
-## Merge decision
-
-MERGE: hold(request-changes — head is CONFLICTING and 4 of the PR's tests fail on a correctly merged tree; needs a rebase and a narrowed scope from the author)
-
 ## What changed before posting
 
 Not posted — this review is a read-only draft. The run was dispatched read-only
