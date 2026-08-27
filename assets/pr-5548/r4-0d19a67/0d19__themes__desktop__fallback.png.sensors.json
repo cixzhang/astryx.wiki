@@ -1,0 +1,106 @@
+{
+  "label": "0d19 theme desktop PPR fallback",
+  "identity": "route",
+  "build": {
+    "root": "/Users/cindyxz/astryx/worktrees/review-pr-5548-r1e-063742",
+    "expectedSha": "0d19a67ba94364ead8ea3e7be9c9e7d7c58d1c6e",
+    "observedSha": "0d19a67ba94364ead8ea3e7be9c9e7d7c58d1c6e"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "state": {
+      "loadingName": "Loading theme explorer",
+      "heading": "Themes",
+      "headingFont": "29px",
+      "headingLineBox": 36,
+      "docsLinkTabIndex": -1,
+      "sequentialFocusables": [],
+      "skeletonTotal": 17,
+      "skeletonVisible": 10,
+      "footerBelowViewport": true,
+      "statusCount": 1
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/themes",
+    "storyObserved": null,
+    "routeObserved": "/themes",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": false,
+      "hover": true
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 24,
+      "y": 184,
+      "width": 1392,
+      "height": 820,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "loadingName": "Loading theme explorer",
+      "heading": "Themes",
+      "headingFont": "29px",
+      "headingLineBox": 36,
+      "docsLinkTabIndex": -1,
+      "sequentialFocusables": [],
+      "skeletonTotal": 17,
+      "skeletonVisible": 10,
+      "footerBelowViewport": true,
+      "statusCount": 1
+    }
+  },
+  "image": {
+    "path": "/Users/cindyxz/astryx/review-artifacts/pr-5548/round4-evidence/0d19__themes__desktop__fallback.png",
+    "bytes": 51191,
+    "sha256": "7adc43a9a6cfbe82d00a5d778bbd5443167dd8d741555719ef2fcc42d4039314",
+    "pixelDimensions": "1440x900"
+  },
+  "exactState": {
+    "loadingName": "Loading theme explorer",
+    "heading": "Themes",
+    "headingFont": "29px",
+    "headingLineBox": 36,
+    "docsLinkTabIndex": -1,
+    "sequentialFocusables": [],
+    "skeletonTotal": 17,
+    "skeletonVisible": 10,
+    "footerBelowViewport": true,
+    "statusCount": 1
+  },
+  "route": "/themes?theme=butter"
+}

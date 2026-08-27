@@ -1,0 +1,63 @@
+[
+  {
+    "route": "/themes",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "fallback": {
+      "heading": {
+        "font": "35px",
+        "lineBox": 43.984375,
+        "x": 24,
+        "y": 324
+      },
+      "linkTabIndex": -1,
+      "focusables": [
+        {
+          "tag": "DIV",
+          "role": null,
+          "label": null,
+          "tabIndex": 0,
+          "outerHTML": "<div tabindex=\"0\" class=\"x78zum5 x6s0dn4 xw2csxc x10wlt62 x1j85h84 x1jyxor1 x7p5m3t xkcv6ua xg83hb1 x1rohswg xw4ya9i x157bb6t x80gvsz x12w9bfk xlr8y92 xjcht0a xhfbhpw\"><div role=\"group\" aria-roledescription=\"slide\" aria-label=\"Slide 1 of 4\" class=\"x1bhewko x78zum5 x2lah0s\"><div class=\"p2lah0s pifkd7f\"><div aria-hidden=\"true\" class=\"astryx-skeleton xprdx6m x1j0df82 x1o55y2u xvpkmg4 x1tbh5bv xpz12be xqgcaz xa4qsjk xeuoslp x1aquc0h x193epu2 x1hviunn x5lhr3w x16ye13r xvo38ju\" style=\"--x-width:100%;-"
+        }
+      ],
+      "focused": {
+        "tag": "DIV",
+        "role": null,
+        "label": null
+      }
+    },
+    "settled": {
+      "heading": {
+        "font": "35px",
+        "lineBox": 43.984375,
+        "x": 24,
+        "y": 324
+      },
+      "active": {
+        "tag": "BODY",
+        "role": null,
+        "label": null
+      },
+      "statusCount": 0
+    },
+    "headingSamples": [
+      {
+        "loading": true,
+        "font": "35px",
+        "lineBox": 43.984375,
+        "x": 24,
+        "y": 324
+      },
+      {
+        "loading": false,
+        "font": "35px",
+        "lineBox": 43.984375,
+        "x": 24,
+        "y": 324
+      }
+    ],
+    "errors": []
+  }
+]

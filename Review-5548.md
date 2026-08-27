@@ -665,3 +665,182 @@ Nothing was posted. This review remained read-only by request.
 ## What I could not verify
 
 - No second browser engine was run; the confirmed mismatches follow React server snapshot, DOM replacement and CSS geometry rather than an engine-specific API.
+
+---
+
+# Round 4 — R1e current-head re-review
+
+### PR
+#5548 fix(docsite): stabilize PPR loading states by imdreamrunner  (bucket: internal)
+
+### HEAD REVIEWED
+0d19a67ba94364ead8ea3e7be9c9e7d7c58d1c6e
+
+### VERSIONS
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: This is an R1e re-review with an unresolved focus block, intentional loading-state pixels, shared responsive layout, and more than one runtime decision.
+
+### PROBLEM
+WHY 1: Query-dependent PPR sections previously left empty holes, and the footer initially rendered desktop geometry on phones.
+WHY 2: Streamed content moved the page while readers were orienting or navigating it, and temporary focusable content could disappear under keyboard focus.
+WHY 3: A reference site must preserve a reader’s visual and keyboard position while the requested documentation arrives.
+USER-FACING PROBLEM: A reader opening component or theme documentation sees an unstable loading page and can lose their place while trying to navigate it.
+PROBLEM SEVERITY: harmful friction — the page remains available, but readers repeat navigation or lose visual position during load.
+
+VERDICT: clear
+
+### SOLUTION
+The static shell now includes stable headings and geometry while only query-dependent content streams. The theme fallback and resolved page share the same responsive layout parts, and the footer uses CSS rather than a server-unknown viewport value. Temporary controls are intended to stay out of keyboard focus until the resolved content arrives.
+
+SOLUTION (3 decisions · ~821 production-file additions of 919 total additions)
+1. Narrow the component-page query boundary and render a geometry-preserving Skeleton fallback.
+2. Share the theme explorer’s responsive shell between fallback and resolved content, while suppressing temporary link focus.
+3. Render one footer tree and switch its responsive geometry with CSS.
+
+BURDEN: medium — two loading surfaces and ten internal layout primitives add maintenance, but no public surface, new state, or new Effect.
+BURDEN MATCH: proportionate — the shared structure prevents the fallback and resolved layouts from drifting while fixing measured loading instability across two routes and the global footer.
+
+VERDICT: BLOCKS — the theme fallback still mounts a keyboard-focusable Carousel that is destroyed when the boundary resolves.
+
+### ARCHITECTURE
+OWNER: each route owns its PPR boundary; ThemeExplorerLayout owns shared responsive geometry; Carousel owns scroll focusability.
+TIER 1: Next Suspense/PPR, Astryx Skeleton, Carousel, and CSS media queries.
+TIER 2: none.
+SEAMS: static fallback → streamed content; mobile/desktop; direct query links; component tab selection; global footer hosts.
+BEHAVIOR UNIT: framework boundary — no new Effect state machine; the loading handoff is exercised in production Chromium.
+
+| seam | driven result |
+|---|---|
+| mobile heading fallback → resolved | 35px font, 43.984px line box, x=24 and y=324 throughout |
+| desktop heading fallback → resolved | 29px font, 36px line box, x=41 and y=201 throughout |
+| temporary docs link | `tabIndex=-1`; no longer sequentially focusable |
+| temporary mobile Carousel | its inner scroller remains `tabIndex=0`; focus moves to `BODY` when replacement removes it |
+
+The heading extraction fixes the responsive server-snapshot mismatch. The fallback’s use of the real Carousel crosses the same replacement seam as the removed link, so the prior focus defect remains at a different descendant.
+
+VERDICT: BLOCKS — temporary interactive ownership still sits inside the replaced Suspense subtree.
+
+### IMPACT
+The heading no longer shrinks and grows during the mobile handoff, and the docs link no longer enters sequential focus. A keyboard reader can still tab to the fallback Carousel’s unnamed scroll container; when the resolved explorer replaces it, focus drops to the page body and they must navigate forward again.
+
+The component-page and footer implementations are byte-identical to the prior reviewed head, and main did not move under any of the seven changed files after that review.
+
+VERDICT: BLOCKS — the prior focus-loss outcome remains reachable.
+
+### API
+No package API, route pathname, exported type, prop, default, or theme surface changes. The extracted layout components are internal docsite modules.
+
+OSSIFICATION: none — no consumer-facing surface is added or changed.
+
+VERDICT: clear
+
+### THEMING
+No theme target, token, component variable, or override changes. New fallback styles use semantic spacing, radius, border, surface, and shadow tokens; fixed widths/heights are layout constraints permitted by rubric T2b.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes — the new theme loading state adds a temporary keyboard stop that disappears and drops focus.
+API: no — no public signature, route, export, or default changes.
+VISUAL: yes, intentionally — empty holes become Skeleton layouts; the pushed fix keeps mobile and desktop heading geometry stable across replacement.
+THEME: no — existing targets, tokens, and overrides continue to resolve.
+
+VERDICT: BLOCKS — focus management regresses during the loading handoff.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero added or changed. The existing theme-carousel observer is unchanged from the PR base.
+
+RENDER: the loading state renders 17 bounded Skeletons and one Carousel only until the PPR boundary resolves; no growing render loop was added.
+LISTENERS/OBSERVERS: none added or changed.
+LAYOUT: no JavaScript layout reads or writes were added; responsive switching is CSS-owned.
+BUNDLE: no dependency or package-surface change; exact-head production build and remote build passed.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the PR intentionally replaces empty PPR holes with visible responsive Skeleton layouts, and stable visual regression was skipped on this head.
+
+#### Mobile theme fallback at the prior reviewed head and current head
+
+| Case | Prior head `6bfd9a8` | Current head `0d19a67` |
+|---|---|---|
+| 390×844 fallback | ![Prior mobile fallback](assets/pr-5548/r3-6bfd9a8/6bfd__themes__mobile__fallback.png) | ![Current mobile fallback](assets/pr-5548/r4-0d19a67/0d19__themes__mobile__fallback.png) |
+| 1440×900 fallback | ![Prior desktop fallback](assets/pr-5548/r3-6bfd9a8/6bfd__themes__desktop__fallback.png) | ![Current desktop fallback](assets/pr-5548/r4-0d19a67/0d19__themes__desktop__fallback.png) |
+
+SENSOR RECEIPT: both use `/themes`, Astryx light rendering, LTR, 390×844 at DPR 1, reduced motion, eight visible of 17 total Skeletons, one named loading status, loaded fonts, zero page errors, and a 342×947.984 fallback box at x=24/y=304. Current SHA is `0d19a67ba94364ead8ea3e7be9c9e7d7c58d1c6e`; the current receipt additionally proves the docs link is `tabIndex=-1` and the Carousel scroller is the sole remaining `tabIndex=0` descendant.
+
+Current receipts: [mobile](assets/pr-5548/r4-0d19a67/0d19__themes__mobile__fallback.png.sensors.json) · [desktop](assets/pr-5548/r4-0d19a67/0d19__themes__desktop__fallback.png.sensors.json) · [focus handoff](assets/pr-5548/r4-0d19a67/handoff-focus.json).
+
+VERDICT: clear — exact-head mobile and desktop fallback pixels are durable and the responsive heading geometry holds.
+
+### A11Y & I18N
+Auto-covered: exact-head CI build, lint, test, and docsite-test passed; component-scoped `pr-a11y` was skipped by the path filter.
+
+Browser-checked: the fallback docs link is `tabIndex=-1`, but Carousel intentionally hardcodes its inner scroller to `tabIndex=0` (`Carousel.tsx:524`, backed by its focusability test). On a throttled 390×844 production load, the fallback had exactly that one sequential focus target; focusing it and waiting for replacement left `document.activeElement === BODY` with no page errors.
+
+No translation catalog, locale behavior, directional interaction, or existing accessible name changed.
+
+VERDICT: BLOCKS — a keyboard focus path still terminates at the page body.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — fallback Carousel preserves the focus-loss class |
+| ARCHITECTURE | BLOCKS — temporary interactive owner is inside replacement |
+| IMPACT | BLOCKS — keyboard position is lost |
+| API | clear |
+| THEMING | clear |
+| BREAKING | BLOCKS — focus management |
+| PERFORMANCE | clear |
+| VISUAL | clear — current mobile/desktop frames and receipts are durable |
+| A11Y & I18N | BLOCKS — focus drops to body |
+
+GOAL: partly met — the exact-head heading remains 35/43.984px at x=24/y=324 across mobile fallback and resolution, but the fallback still offers a keyboard stop that disappears.
+DISPOSITION: fallback Carousel focus loss → blocks now; the prior heading mismatch is resolved.
+ADVICE: proven remedy — keep the temporary skeleton strip in shared CSS geometry without mounting the focusable Carousel; acceptance is zero sequential-focus descendants in the fallback and preserved active focus through replacement.
+AUTHOR CAN PROCEED: yes — remove the temporary tab stop and add a focused production/browser regression that fails if fallback replacement drops focus.
+WORST OUTCOME: “A keyboard reader can still tab to the fallback Carousel’s unnamed scroll container; when the resolved explorer replaces it, focus drops to the page body.” → request changes.
+
+JUDGEMENT NEEDED: none — this is the same previously reviewed focus-management defect, not a new API or design decision.
+
+request changes
+
+1. The fallback Carousel remains a temporary keyboard stop
+   → a keyboard reader loses focus to the page body when the PPR boundary resolves · `apps/docsite/src/app/(site)/themes/page.tsx:173`
+
+### REVIEW
+Thanks — cixzhang’s prior review asked for stable heading geometry and preserved focus. The heading now holds, but the fallback Carousel remains a tab stop; replacing it still drops focus to the page body. Could we keep every temporary fallback descendant out of the tab order?
+
+[Full review](https://github.com/cixzhang/astryx/wiki/Review-5548)
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only if genuinely line-anchored)
+- `apps/docsite/src/app/(site)/themes/page.tsx:173` — Carousel keeps this temporary skeleton strip tabbable; replacement drops focus to `BODY`. Could the fallback use inert shared layout?
+
+### EVIDENCE I DID NOT SPEND
+- The component-page and footer files are byte-identical to the prior reviewed head; their prior evidence remains applicable.
+- The focused source-shape test passes, but it checks the docs link and shared component names rather than enumerating every temporary focus target.
+- The exact-head mobile and desktop heading timelines both stayed geometrically stable.
+
+### TIME
+TIME  total 25m
+  setup/rules          7m  kit, rubric, prior review, isolated worktree; warm main reused: yes
+  install/build/server 4m  APFS clone hit, workspace + docsite production build; docsite 62459, Storybook 62458 reserved unused
+  browser/a11y         5m  heading and focus handoffs in exact-head Chromium
+  screenshot capture  2m  2 current sensor-gated frames; 0 post-finding re-measures
+  focused tests        1m  static-shell Vitest and changed-file ESLint
+  code/history         4m  current diff, prior-head delta, Carousel contract, main movement
+  critique+wiki        2m  one failed durability gate, revision, append, rebase, push
+  CI wait              0m  exact-head remote CI already green
+  waste                4m  wrong focused-test invocation and three probe wiring/readiness corrections
+
+### WHAT I COULD NOT VERIFY
+- No second browser engine was run; managed macOS supports Chromium only.
