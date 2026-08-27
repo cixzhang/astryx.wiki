@@ -200,4 +200,6 @@ TIME  total 28m
 - Safari/WebKit rendering was unavailable in this run; the change uses standard logical sticky CSS and Chromium evidence is complete.
 
 ## What changed before posting
-Not posted. Dedicated review attempt only; public text remains a draft.
+Posted exactly as drafted at the unchanged reviewed head: [CHANGES_REQUESTED review](https://github.com/facebook/astryx/pull/3935#pullrequestreview-5044861435). No body edits.
+
+Current exit: open, MERGEABLE, CHANGES_REQUESTED at `f4408f06200d3e447011548f6d7f3f5e47647ce6`; merge remains held by the blocking cross-axis sizing finding, red full test, failed Vercel deployment, and pending visual-acceptance status. No merge or auto-merge action.
