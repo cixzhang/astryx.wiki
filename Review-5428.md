@@ -228,3 +228,206 @@ The non-painting targets are gone, landmark behavior is split into #5494, and st
 > Could the slot own mount/unmount registration, stay inactive without `renderContent`, and get a focused child-only toggle test?
 >
 > [Reviewed by Robohands]
+
+---
+
+## Round 4 — re-review — 2026-08-27
+
+### PR
+[#5428](https://github.com/facebook/astryx/pull/5428) — `feat(Toast): renderContent — custom toast layout, with a DismissButton that cannot be lost`, by **freddymeta**
+
+### HEAD REVIEWED
+[`cb18d4b72aed2d4a80207076bb4981db508bff6c`](https://github.com/facebook/astryx/commit/cb18d4b72aed2d4a80207076bb4981db508bff6c)
+
+### VERSIONS
+LOOP VERSION: 1.6.0
+AUDIT RUBRIC: 1.13
+
+### LANE
+LANE: full
+WHY: public API, visible behavior, effect/state machinery, and standing changes-requested reviews.
+
+### PRIOR REVIEW AND DELTA
+The last GitHub review at `4f7c9e17026eff74db6f5051e565a19b95f67712` asked for exactly one dismiss control through server rendering and hydration, while preserving the nested-child fallback. The only author single-parent commit after that review is `cb18d4b`; `91c0a07` is a merge from `main`.
+
+| prior finding | current-head result |
+|---|---|
+| non-painting theme targets | fixed earlier; still absent |
+| landmark behavior mixed into this feature | split earlier into [#5494](https://github.com/facebook/astryx/pull/5494) |
+| omitted close traps persistent errors | fixed earlier; fallback remains |
+| nested child can remove its close without restoring fallback | fixed; focused test passes |
+| unchanged default Toast incurs extra commits | fixed; Profiler guard remains one commit |
+| SSR emits two closes before hydration | fixed; server and hydrated DOM each contain exactly one |
+| stale `dismissButton` example and `ToastProps` wording | fixed |
+
+### PROBLEM
+WHY 1: A product-specific notification layout otherwise needs CSS that hides Astryx controls globally.
+WHY 2: Unrelated persistent error toasts can lose their only dismiss control.
+WHY 3: A notification system must let users recover from failures while products customize layout.
+USER-FACING PROBLEM: A person receiving a persistent error toast under a product theme can be left with no way to close it.
+PROBLEM SEVERITY: broken task — the user cannot dismiss the persistent error.
+
+VERDICT: clear — demonstrated consumer and browser reproduction.
+
+### SOLUTION
+Each toast may opt into custom content while Astryx keeps the card, status semantics, timer, and close. The layout receives Astryx’s `DismissButton`; placing it moves the close, while omitting or later removing it restores a corner fallback. The latest commit keeps the fallback as the one server/hydration close, then swaps to the placed control before client paint.
+
+SOLUTION (1 current-head decision; feature shape already accepted)
+1. A hydration-safe client snapshot distinguishes server/first hydration render from ordinary client rendering, so SSR emits one fallback and client placement still claims the slot.
+
+BURDEN: medium — internal registration state, one layout registration effect, one hydration-safe external-store read, and focused tests.
+BURDEN MATCH: proportionate — it prevents undismissable persistent toasts and duplicate SSR controls while staying inactive on ordinary toasts.
+
+VERDICT: clear.
+
+### ARCHITECTURE
+OWNER: `Toast` owns dismissal; the internal dismiss-slot module owns custom-layout placement registration.
+TIER 1: Astryx `Button`, `MediaTheme`, translation, and Toast status/live-region behavior.
+TIER 2: status semantics.
+SEAMS: built-in layout; custom layout with placed close; omitted close; nested child unmount; direct `Toast` SSR/hydration.
+BEHAVIOR UNIT: the internal dismiss-slot module, with focused lifecycle and hydration tests.
+
+| seam | current-head result |
+|---|---|
+| built-in Toast | unchanged; Profiler guard remains one commit |
+| custom, placed | one translated Astryx dismiss button in Chromium |
+| custom, omitted | one fallback; F6 reaches it; click dismisses |
+| nested child unmount | focused test restores fallback |
+| SSR/hydration | focused test counts exactly one before and after hydration |
+
+VERDICT: clear.
+
+### IMPACT
+Only builders opting into `renderContent` change layout. Their users keep one translated dismiss control, alert/status semantics, and timer behavior; calls without `renderContent` remain ordinary Toasts.
+
+VERDICT: clear.
+
+### API
+```tsx
+showToast({
+  body: 'Upload failed',
+  type: 'error',
+  renderContent: ({body, DismissButton}) => (
+    <><strong>{body}</strong><DismissButton /></>
+  ),
+});
+```
+
+| | change | public? | class | docs | verdict |
+|---|---|---|---|---|---|
+| `+` | `ToastOptions.renderContent?: ToastContentRenderFn` | yes | established render-function composition | yes | accepted in prior review |
+| `+` | `ToastContentRenderProps.DismissButton: ComponentType` | yes | injected system-owned control | yes | accepted in prior review |
+| `+` | `ToastContentRenderFn` | yes | render-function type | yes | accepted in prior review |
+
+OSSIFICATION: the first review said “The render prop is the right shape and we want it”; rubyycheung approved the design. This round does not reopen either settled decision.
+
+VERDICT: clear.
+
+### THEMING
+No current-delta target or token change. The previously disputed non-painting targets remain absent; the existing `astryx-toast` card and `astryx-button` close targets remain.
+
+VERDICT: clear.
+
+### BREAKING
+BEHAVIOR: no regression found; direct SSR/hydration improves from two pre-hydration closes to one.
+API: no existing call site changes; `renderContent` remains opt-in.
+VISUAL: no unintended change found; fallback and placed endpoints each show one close.
+THEME: no target or override semantics change in the current delta.
+
+VERDICT: clear.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: the changed registration layout effect keeps the same dependency, registration lifetime, and cleanup; the new external-store read uses stable no-op subscription and constant snapshots.
+RENDER: the exact-head default-toast Profiler test remains one commit; custom registration remains opt-in and unchanged from the previously reviewed head.
+LISTENERS/OBSERVERS: no browser listener or observer added.
+LAYOUT: no layout reads or writes.
+BUNDLE: no dependency change.
+
+VERDICT: clear.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: manual frames required
+WHY: the visual-acceptance status is red and the fallback/placed runtime endpoints require exact-head evidence; Stable visual regression alone does not cover the choice.
+
+| Fallback when the custom layout omits `DismissButton` | Placed Astryx `DismissButton` |
+|---|---|
+| ![Error toast with one fallback dismiss button](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/review-5428/round-4/fallback-dismiss.png) | ![Custom error toast with one placed dismiss button](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/review-5428/round-4/placed-dismiss.png) |
+
+| sensor | fallback | placed |
+|---|---|---|
+| build | `cb18d4b72aed2d4a80207076bb4981db508bff6c` | same |
+| story | `core-toast--custom-content` | same |
+| theme / mode / direction | neutral / light / LTR | same |
+| viewport / media | 1000×500@1; forced colors off; reduced motion off; fine pointer | same |
+| semantic state | `alert`, `aria-live=assertive`, one “Dismiss notification” | same |
+| visible box | 400×52, in viewport | 400×60, in viewport |
+| readiness | fonts loaded; no page or Storybook error | same |
+
+Both frames were captured from the local exact-head Storybook and inspected.
+
+VERDICT: clear.
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+Exact-head Chromium: the omitted-close error toast exposes `role=alert`, `aria-live=assertive`, and one translated “Dismiss notification” button; F6 focuses that button and click dismisses. Placed custom content exposes the same single named control. Exact-head `pr-a11y` is green without a baseline change.
+
+VERDICT: clear.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — focused SSR/hydration evidence and exact-head Chromium each show one dismiss; nested fallback and default render-count guards pass.
+DISPOSITION: every prior finding is fixed; no negative finding remains.
+ADVICE: omitted — no defect remains.
+AUTHOR CAN PROCEED: yes — no further change requested.
+WORST OUTCOME: none found at current head.
+JUDGEMENT NEEDED: none — API and design were settled in prior reviews.
+
+**Verdict: approve.**
+
+### REVIEW
+> Thanks — my last review asked for exactly one dismiss control through SSR and hydration. This head does that, preserves nested fallback, and fixes the stale docs. Looks good.
+>
+> [Reviewed by Robohands]
+
+### INLINE
+None.
+
+### EVIDENCE I DID NOT SPEND
+- All 44 focused Toast tests passed locally.
+- Exact-head CI, lint, build, Storybook build, `pr-a11y`, `pr-rtl`, stable visual regression, registry, and smoke jobs passed.
+- `91c0a07` contains only the merge from `main`; `cb18d4b` is the author’s one single-parent response.
+
+### CRITIC GATES
+Gate 1 failed the explicit prior-review reconciliation sentence. Gate 2 added it. The next gate was clean: correct approve verdict, 26-word body, no violations, ready as written.
+
+### TIME
+- setup/rules: 3m
+- install/build/server: 2m (generated output and warm dependency donor reused)
+- browser/a11y: 2m
+- focused tests: <1m
+- code/history analysis: 2m
+- critique + wiki publication: 3m
+- CI wait: 0m
+- total active: 12m
+- waste: 1m — failed filename/tool lookups; no redundant build
+
+### WHAT I COULD NOT VERIFY
+- WebKit and Firefox were unavailable; Chromium plus exact-head CI supplied browser coverage.
+
+### WHAT CHANGED BEFORE PUBLICATION
+The first gate’s review body did not explicitly name the prior request. The final 26-word body does. No code finding or verdict changed.

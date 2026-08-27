@@ -71,7 +71,7 @@ a debt register.
 | [#5385](Review-5385) feat(core): minQueryLength | freddymeta | approve (round 4, drafted; no public PR action) | full 13m · loop 1.5.0 · audit 1.13 · 1 critic pass · 4 rounds | open; AUTHOR CAN PROCEED: yes |
 | [#5418](Review-5418) feat(TextArea): expose theme targets for the control and counter | freddymeta | approve (re-review) | current loop | open; CI hold |
 | [#5420](Review-5420) feat(Table): expose theme targets for sort/filter affordances | freddymeta | request-changes (re-review) | current loop | open |
-| [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | request-changes (re-review) | current loop | open |
+| [#5428](Review-5428) feat(Toast): renderContent custom toast layout | freddymeta | APPROVE proposed (read-only re-review; no public PR action) | Round 4 full 12m · loop 1.6.0 · audit 1.13 · 2 critic gates | open; exact head `cb18d4b`; all prior findings fixed; CI green except review/visual acceptance gates |
 | [#5484](Review-5484) fix(Spinner): stop narrow flex host compressing the box | freddymeta | request-changes | current loop | open |
 | [#5494](Review-5494) fix(Toast): viewport landmark only while populated | freddymeta | approve | current loop | open |
 | [#5495](Review-5495) feat(Stepper): reflect segment on connector target | freddymeta | approve once undrafted | current loop | draft |
