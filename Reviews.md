@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**144 PRs · 108 reviews posted, 39 drafted · 1 invalidated**
+**145 PRs · 108 reviews posted, 40 drafted · 1 invalidated**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#4707](Review-4707) fix(cli): filter skeleton component lists to resolvable components ([#4677](https://github.com/facebook/astryx/issues/4677)) | MeGaurav4 | request-changes (Round 1 drafted; no public PR action) | full 19m · loop 1.6.0 · audit 1.13 · 1 critic pass | open, BLOCKED, CHANGES_REQUESTED; exact head `bc817316`; author can proceed; Actions green, Vercel failed; 1 blocker |
 | [#3935](Review-3935) feat(core): add isSticky/stickyOffset props to Stack family | jiunshinn | [changes requested](https://github.com/facebook/astryx/pull/3935#pullrequestreview-5044861435) — posted exactly as drafted | full 28m · loop 1.6.0 · audit 1.13 · 2 critic passes | open, MERGEABLE, CHANGES_REQUESTED; exact head `f4408f0`; author can proceed; merge held; CI test + Vercel red; visual acceptance pending; 1 blocker |
 | [#3934](Review-3934) feat(chat): add useChatSpeech hook and ChatSpeechButton for text-to-speech | jiunshinn | request-changes (drafted; no public PR action) | Round 2 full 35m · loop 1.6.0 · audit 1.13 · 1 critic pass; previous stale-head round invalidated | open, BLOCKED; exact head `3364f381`; author can proceed on 3 blockers; one API judgement for `isPaused`; CI red on build/Storybook/sandbox/Vercel; review-required pending |
 | [#5438](Review-5438) fix(cli): an unknown manifest key no longer discards the whole integration | josephfarina | [changes requested](https://github.com/facebook/astryx/pull/5438#pullrequestreview-5044522965) | full 17m · loop 1.6.0 · audit 1.13 · 2 critic gates | open, MERGEABLE, CHANGES_REQUESTED; exact head `4b6f80c`; author can proceed; exact-head CI green; 2 blockers |
