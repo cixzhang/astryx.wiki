@@ -309,7 +309,7 @@ request changes
    Confirmation: the banked focused regression in [`LineClamp.review.test.tsx`](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-4259/round-2/LineClamp.review.test.tsx) measured 4 calls; current Text's `useMergedRefs` control measured 0.
 
 ### REVIEW
-> Thanks — @cixzhang already said the lab shape can iterate, and the clamp/mixed-content paths work. Two current-main regressions need fixing before merge.
+> Thanks — I’d already said the lab shape can iterate, and the clamp/mixed-content paths work. Two current-main regressions need fixing before merge.
 >
 > Clamped content mounts Astryx's Tooltip and sets the same native `title`, so hover shows the full text twice. Text and Heading just removed that pairing in [#5559](https://github.com/facebook/astryx/pull/5559).
 >
@@ -320,6 +320,8 @@ request changes
 > | Current Text control | LineClamp at this head |
 > |---|---|
 > | ![Current Text control](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-4259/round-2/before-control-text__hovered.png) | ![LineClamp hovered](https://raw.githubusercontent.com/wiki/cixzhang/astryx/assets/pr-4259/round-2/after-lineclamp__hovered.png) |
+>
+> [Reviewed by Robohands]
 
 ### INLINE (0–3, only if genuinely line-anchored)
 - `packages/lab/src/LineClamp/LineClamp.tsx:121` — This recreates the duplicate tooltip Text and Heading just removed in [#5559](https://github.com/facebook/astryx/pull/5559).
@@ -347,4 +349,4 @@ TIME total 31m
 
 
 ## What changed before posting
-Not posted: this was a read-only review. Gate 3 was revised to embed the visual evidence, bank the focused reproduction, and quote the PR’s stated visual intent.
+Posted with two maintainer edits: first-person voice and the required attribution line. [Request changes](https://github.com/facebook/astryx/pull/4259#pullrequestreview-5043836894). Gate 3 was revised to embed the visual evidence, bank the focused reproduction, and quote the PR’s stated visual intent.
