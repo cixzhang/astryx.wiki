@@ -322,7 +322,7 @@ Could the scanner account for CSS escapes before this lands? If you'd rather tal
 - Current main has not semantically invalidated the touched generator since the author's rebase; the PR remains mergeable.
 
 ### TIME
-TIME total 84m
+TIME total 75m (phase wall clocks overlap where work ran concurrently)
   setup/rules             6m   full brief + critic + harness + versions; dedicated worktree
   install/build/server    5m   fast-install twice after sweep; APFS build-dist guard passed; no build; warm main reused: yes
   visual exploration      3m   generated-CSS probe plus main/head Chromium comparison
@@ -330,9 +330,9 @@ TIME total 84m
   browser/a11y            1m   exact-head story state, errors, and unchanged surface check
   focused tests           2m   author file 60/60; one banked failing regression
   code/history            6m   prior review reconciliation, current-head delta, main invalidation and CI checks
-  critique + wiki        10m   draft, critic pass, immutable gates, public record and serialized push
+  critique + wiki         4m   draft, critic pass, immutable gates, public record and serialized push
   CI wait                 0m   checks were already settled; no waiting
-  suspended              51m   session pause between evidence setup and browser execution
+  suspended              56m   session pause between evidence setup and browser execution
   waste                   5m   two module-format probe retries, stale-main receipt retry, swept-worktree recreation
 
 ### WHAT I COULD NOT VERIFY
