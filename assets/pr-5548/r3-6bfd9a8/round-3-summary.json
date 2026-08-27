@@ -1,0 +1,118 @@
+{
+  "reviewedHead": "6bfd9a8a67c3361878e73033f400bffea4ef450d",
+  "previouslyReviewedHead": "1bd9da727745cf014cfd44df19b81f081dcc39bc",
+  "currentPrBase": "5b5f1903a8eeccde0e404062a44a168e81677279",
+  "reviewLoopVersion": "1.5.0",
+  "auditRubricVersion": "1.12",
+  "revisionScope": {
+    "files": 4,
+    "insertions": 181,
+    "deletions": 86
+  },
+  "mobileHeadingTimeline": [
+    {
+      "route": "/themes",
+      "samples": [
+        {
+          "tMs": 1192.6,
+          "fontSize": "35px",
+          "lineBoxPx": 43.984375,
+          "headingY": 324,
+          "loadingStatus": true
+        },
+        {
+          "tMs": 1267.6,
+          "fontSize": "29px",
+          "lineBoxPx": 36,
+          "headingY": 324,
+          "loadingStatus": false
+        }
+      ]
+    },
+    {
+      "route": "/themes?theme=butter",
+      "samples": [
+        {
+          "tMs": 1177.4,
+          "fontSize": "35px",
+          "lineBoxPx": 43.984375,
+          "headingY": 324,
+          "loadingStatus": true
+        },
+        {
+          "tMs": 1562.1,
+          "fontSize": "29px",
+          "lineBoxPx": 36,
+          "headingY": 324,
+          "loadingStatus": false
+        }
+      ]
+    }
+  ],
+  "hydratedReceipt": {
+    "fontSize": "35px",
+    "lineBoxPx": 43.984375,
+    "headingY": 304,
+    "controlPx": 36
+  },
+  "cls": {
+    "390x844": {
+      "/themes": 0.018530581074099862,
+      "/themes?theme=butter": 0.01975840394967745
+    },
+    "1440x900": {
+      "/themes": 0.0009431487241726679,
+      "/themes?theme=butter": 0.003602846925837513
+    },
+    "1440x1200": {
+      "/themes": 0.000792469869229038,
+      "/themes?theme=butter": 0.0028552516795970775
+    },
+    "1440x1280": {
+      "/themes": 0.0007701742384168836,
+      "/themes?theme=butter": 0.0026808664004007972
+    }
+  },
+  "focusProbe": {
+    "routes": [
+      "/themes",
+      "/themes?theme=butter"
+    ],
+    "fallback": {
+      "statusCount": 1,
+      "activeTag": "A",
+      "activeHref": "/docs/theme"
+    },
+    "afterReplacement": {
+      "statusCount": 0,
+      "activeTag": "BODY",
+      "activeHref": null
+    },
+    "result": "confirmed focus loss when the focused fallback link is replaced",
+    "receipt": "ax-focus-summary.json"
+  },
+  "routePayload": {
+    "route": "/themes",
+    "base": {
+      "htmlBytes": 315275,
+      "htmlGzipBytes": 53429,
+      "scriptCount": 47,
+      "scriptBytes": 4153486,
+      "scriptGzipBytes": 1120224
+    },
+    "head": {
+      "htmlBytes": 340761,
+      "htmlGzipBytes": 55328,
+      "scriptCount": 46,
+      "scriptBytes": 4159145,
+      "scriptGzipBytes": 1120076
+    },
+    "delta": {
+      "htmlBytes": 25486,
+      "htmlGzipBytes": 1899,
+      "scriptCount": -1,
+      "scriptBytes": 5659,
+      "scriptGzipBytes": -148
+    }
+  }
+}

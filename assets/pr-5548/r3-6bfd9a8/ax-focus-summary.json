@@ -1,0 +1,130 @@
+[
+  {
+    "route": "/themes",
+    "before": {
+      "statusCount": 1,
+      "activeTag": "A",
+      "activeHref": "/docs/theme",
+      "activeText": "Learn how theming works"
+    },
+    "status": {
+      "name": "Loading theme explorer",
+      "descendants": [
+        {
+          "role": "heading",
+          "name": "Themes"
+        },
+        {
+          "role": "StaticText",
+          "name": "Themes"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Themes"
+        },
+        {
+          "role": "StaticText",
+          "name": "Astryx comes with a default theme built in. To make it your own, copy any theme you see here into a theme file you own."
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Astryx comes with a default theme built in. To make "
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "it your own, copy any theme you see here into a "
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "theme file you own."
+        },
+        {
+          "role": "link",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "StaticText",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "generic",
+          "name": ""
+        }
+      ]
+    },
+    "after": {
+      "statusCount": 0,
+      "activeTag": "BODY",
+      "activeHref": null
+    },
+    "errors": []
+  },
+  {
+    "route": "/themes?theme=butter",
+    "before": {
+      "statusCount": 1,
+      "activeTag": "A",
+      "activeHref": "/docs/theme",
+      "activeText": "Learn how theming works"
+    },
+    "status": {
+      "name": "Loading theme explorer",
+      "descendants": [
+        {
+          "role": "heading",
+          "name": "Themes"
+        },
+        {
+          "role": "StaticText",
+          "name": "Themes"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Themes"
+        },
+        {
+          "role": "StaticText",
+          "name": "Astryx comes with a default theme built in. To make it your own, copy any theme you see here into a theme file you own."
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Astryx comes with a default theme built in. To make "
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "it your own, copy any theme you see here into a "
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "theme file you own."
+        },
+        {
+          "role": "link",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "StaticText",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "InlineTextBox",
+          "name": "Learn how theming works"
+        },
+        {
+          "role": "generic",
+          "name": ""
+        }
+      ]
+    },
+    "after": {
+      "statusCount": 0,
+      "activeTag": "BODY",
+      "activeHref": null
+    },
+    "errors": []
+  }
+]

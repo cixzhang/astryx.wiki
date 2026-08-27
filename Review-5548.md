@@ -520,3 +520,148 @@ TIME  revalidation 58m
 
 - The body’s historical `0.2281` / `0.2061` numbers remain under-specified by viewport and cache state; the exact current base/head comparison above replaces them for this round.
 - No second browser engine was run; the changed mechanism is Next PPR plus CSS/DOM geometry, not an engine-specific API.
+
+---
+
+# Round 3 — exact-head delta validation
+
+**Head reviewed:** `6bfd9a8a67c3361878e73033f400bffea4ef450d`
+**Previously reviewed head:** `1bd9da727745cf014cfd44df19b81f081dcc39bc`
+**Current PR base:** `5b5f1903a8eeccde0e404062a44a168e81677279`
+
+**Verdict: request changes (drafted; no public PR action)**
+
+## Versions and scope
+
+```text
+LOOP VERSION: 1.5.0
+AUDIT RUBRIC: 1.12
+```
+
+Round 1 and Round 2 above remain unchanged and pinned to their own heads. GitHub still resolved to the requested exact target immediately before this record was written.
+
+The branch was force-rebased again, so the direct old-head/new-head history contains unrelated main commits. The review unit is the old patch (`824a181..1bd9da7`) against the current patch (`5b5f190..6bfd9a8`). The four PR files are byte-identical between the two bases; their revision-content delta is exactly **4 files, +181/−86**:
+
+- `ThemeHeading.tsx` extracts the heading, description, docs link and mode-control slot;
+- the `/themes` fallback now mirrors the resolved desktop/mobile composition and adds theme-card/preview Skeletons;
+- `ThemePackagePage.tsx` adopts the shared heading;
+- `static-shell.test.ts` changes source-shape assertions for the extraction.
+
+`ComponentDetailClient.tsx` and `SiteFooter.tsx` are byte-identical to the reviewed Round 2 head, so component behavior, footer behavior and their evidence premises did not change and were not re-reviewed. [Current patch](assets/pr-5548/r3-6bfd9a8/exact-current-pr.patch) · [revision-content delta](assets/pr-5548/r3-6bfd9a8/revision-content.diff).
+
+Step 0 passed before install/build/server/browser: only docsite source and a test changed. No package, lockfile, workflow, lifecycle script, executable tool, dependency, credential, environment or build-network trigger changed.
+
+## Blocking finding
+
+### Mobile readers see the title shrink and then grow during one load
+
+The mobile fallback passes literal `isMobile` and renders `display-2`. The streamed resolved page instead passes `isMobile={isMobile}` from `useMediaQuery`; that hook’s server snapshot defaults to `false`, so the resolved server markup renders `display-3` until hydration.
+
+On both `/themes` and `/themes?theme=butter` at 390×844, the production timeline recorded:
+
+```text
+fallback                    35px font / 43.984px line box
+streamed resolved boundary  29px font / 36px line box
+hydrated settled            35px font / 43.984px line box
+```
+
+A mobile reader therefore sees the page title shrink and re-expand, moving the copy and actions below it on the exact handoff this PR is meant to stabilize. The route’s total measured CLS was **0.0185–0.0198**; that score also contains site-shell movement, so it is not attributed wholly to the heading. The three-phase heading geometry itself is directly observed.
+
+Source chain: [mobile fallback](https://github.com/facebook/astryx/blob/6bfd9a8a67c3361878e73033f400bffea4ef450d/apps/docsite/src/app/%28site%29/themes/page.tsx#L216-L220) → [type choice](https://github.com/facebook/astryx/blob/6bfd9a8a67c3361878e73033f400bffea4ef450d/apps/docsite/src/components/ThemeHeading.tsx#L70-L80) → [resolved mobile call](https://github.com/facebook/astryx/blob/6bfd9a8a67c3361878e73033f400bffea4ef450d/apps/docsite/src/components/ThemePackagePage.tsx#L910-L919).
+
+**VERDICT: blocking.** The two responsive blocks are already selected by CSS. Passing fixed desktop/mobile values at their respective call sites removes the server/client disagreement; the regression test should assert that fallback and resolved variants agree, not only count component names.
+
+## Second blocking finding
+
+### Keyboard focus is destroyed when the fallback link is replaced
+
+The expanded fallback now exposes a real `Learn how theming works` link inside the temporary Suspense subtree. With the fallback held on a throttled production load, the link was focused successfully on both `/themes` and `/themes?theme=butter`; when the resolved boundary replaced it, `document.activeElement` became `BODY` in both runs.
+
+A keyboard reader who reaches the link during a slower load loses their place and must navigate from the page start again. The fallback AX subtree also confirms the named `status` contains the heading, description and link rather than only decorative Skeletons. [AX/focus receipt](assets/pr-5548/r3-6bfd9a8/ax-focus-summary.json).
+
+**VERDICT: blocking.** Keep interactive content outside the replaceable boundary, omit it from the fallback, or deliberately restore focus to the corresponding resolved control.
+
+## Affected visual and performance evidence
+
+| Case | Fallback | Settled | Result |
+|---|---|---|---|
+| 390×844 `/themes` | ![mobile fallback](assets/pr-5548/r3-6bfd9a8/6bfd__themes__mobile__fallback.png) | ![mobile loaded](assets/pr-5548/r3-6bfd9a8/6bfd__themes__mobile__loaded.png) | first/final heading geometry matches; timeline catches the intermediate 35→29→35 phase |
+| 1440×900 `/themes` | ![desktop fallback](assets/pr-5548/r3-6bfd9a8/6bfd__themes__desktop__fallback.png) | ![desktop loaded](assets/pr-5548/r3-6bfd9a8/6bfd__themes__desktop__loaded.png) | heading y 203→201; 40px fallback controls settle to 36px; copy/link move 4px |
+
+Every PNG has a neighboring sanitized `.sensors.json` proving exact SHA, viewport, media, theme, semantic state, fonts, animation state and geometry. [Round 3 machine-readable summary](assets/pr-5548/r3-6bfd9a8/round-3-summary.json).
+
+The expanded theme fallback fixes Round 2’s tall-theme far side:
+
+| Viewport | `/themes` | Butter |
+|---|---:|---:|
+| 390×844 | 0.01853 | 0.01976 |
+| 1440×900 | 0.00094 | 0.00360 |
+| 1440×1200 | 0.00079 | 0.00286 |
+| 1440×1280 | 0.00077 | 0.00268 |
+
+Round 2’s 1440×1280 theme values were 0.0523–0.0561. The unchanged component route retains its Round 2 tall-viewport note; this delta neither fixes nor worsens it.
+
+**Current-base route payload:** exact head adds **1,899B gzip HTML** (53,429B → 55,328B) for the richer fallback while route JavaScript is flat (**−148B gzip**, 1,120,224B → 1,120,076B; 47 → 46 script requests). [Base receipt](assets/pr-5548/r3-6bfd9a8/base-route-metrics.json) · [head receipt](assets/pr-5548/r3-6bfd9a8/head-route-metrics.json).
+
+## Accessibility and test disposition
+
+The fallback’s `status` now contains real heading/copy/link content in addition to hidden Skeletons. The driven focus handoff confirms that focusing its docs link and then replacing the boundary drops focus to `BODY` on both bare and Butter routes; this is the second blocking finding.
+
+The changed source-shape test passes while the real responsive variants disagree. That is evidence the gate misses the broken invariant, not a separate user-facing defect.
+
+## Checks rerun
+
+- exact target and GitHub head: matched `6bfd9a8a67c3361878e73033f400bffea4ef450d` before finalization;
+- Step-0 current-patch safety: passed;
+- `static-shell.test.ts`: **3/3 passed**;
+- workspace package build: passed;
+- exact-head docsite production build: passed; `/themes` remains partial prerender;
+- docsite typecheck: passed;
+- focused ESLint on all four delta files: passed;
+- production Chromium: mobile/desktop fallback and settled frames, two mobile phase timelines, eight CLS routes, fallback AX, and focus handoff on bare/Butter routes passed without page errors;
+- exact-head CI: build, Storybook, scope, dependency, docsite-test, lint and test passed; visual/a11y/RTL jobs skipped by path filter;
+- isolated current-base workspace/docsite production builds: passed; `/themes` stayed partial prerender;
+- exact-base/head `/themes` route payload: **+1,899B gzip HTML, −148B gzip JavaScript, one fewer script request**.
+
+## Critic disposition
+
+The focused critic returned **request changes**. Its primary prediction — mobile `display-2 → display-3 → display-2` — was confirmed in exact-head production Chromium. Its fallback-link focus-loss concern was also confirmed on both bare and Butter routes. The 40→36px control mismatch was confirmed but is folded into the heading geometry issue rather than filed separately. Its component tall-viewport point is unchanged Round 2 evidence, not a Round 3 delta finding.
+
+## Judgement
+
+**GOAL: not met on mobile.** The taller fallback closes the prior theme-footer jump, but the shared heading still changes geometry twice during the PPR/hydration handoff.
+
+**AUTHOR CAN PROCEED: no.** Fix the mobile server/client heading agreement and the fallback-link focus loss; no human design ruling is needed.
+
+**WORST OUTCOME:** a mobile reader sees the title and content contract then expand during load; a keyboard reader who reaches the fallback docs link loses focus to the page body when the boundary resolves.
+
+**JUDGEMENT NEEDED: none.** Skeleton loading remains an approved existing representation; this is an implementation mismatch.
+
+### Verdict — request changes
+
+1. **[blocking]** mobile fallback and resolved server markup choose different heading types
+   → a mobile reader sees 35/44px → 29/36px → 35/44px and the content below reflows · `ThemePackagePage.tsx:916`
+2. **[blocking]** the temporary fallback contains a focusable link that is destroyed on replacement
+   → a keyboard reader loses focus to `BODY` and must navigate from the page start again · `themes/page.tsx:218`
+
+## Exact public review text
+
+> Thanks — the expanded fallback closes the tall theme-page jump, but two handoff problems remain. On mobile the title renders 35/44px → 29/36px → 35/44px across fallback, stream and hydration. A keyboard reader who focuses the fallback docs link also loses focus to the page body when the boundary resolves. Two blocking inlines.
+>
+> [Full review](https://github.com/cixzhang/astryx/wiki/Review-5548)
+>
+> [Reviewed by Robohands]
+
+### Inlines
+
+`apps/docsite/src/components/ThemePackagePage.tsx:916` — Mobile readers see this title shrink from 35/44px to 29/36px when the streamed server markup replaces the fallback, then grow back after hydration, moving the content below it. `useMediaQuery`’s server snapshot is false; could the desktop/mobile call sites pass fixed values so their server markup matches the fallback?
+
+`apps/docsite/src/app/(site)/themes/page.tsx:218` — Keyboard readers can focus this fallback’s docs link, but when the resolved boundary replaces it focus drops to `BODY` on both bare and Butter routes. Could the fallback avoid temporary interactive content, or keep this link outside the replaced subtree so focus survives?
+
+## What changed before posting
+
+Nothing was posted. This review remained read-only by request.
+
+## What I could not verify
+
+- No second browser engine was run; the confirmed mismatches follow React server snapshot, DOM replacement and CSS geometry rather than an engine-specific API.

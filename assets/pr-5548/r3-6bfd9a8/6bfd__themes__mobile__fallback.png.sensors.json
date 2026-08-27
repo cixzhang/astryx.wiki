@@ -1,0 +1,127 @@
+{
+  "label": "6bfd themes mobile fallback",
+  "identity": "route",
+  "build": {
+    "root": "/path/to/astryx",
+    "expectedSha": "6bfd9a8a67c3361878e73033f400bffea4ef450d",
+    "observedSha": "6bfd9a8a67c3361878e73033f400bffea4ef450d"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "state": {
+      "heading": "Themes",
+      "loadingName": "Loading theme explorer",
+      "skeletonTotal": 17,
+      "skeletonVisible": 8
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/themes",
+    "storyObserved": null,
+    "routeObserved": "/themes",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light dark",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 24,
+      "y": 304,
+      "width": 342,
+      "height": 947.984375,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "heading": "Themes",
+      "loadingName": "Loading theme explorer",
+      "skeletonTotal": 17,
+      "skeletonVisible": 8
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r3-6bfd9a8/6bfd__themes__mobile__fallback.png",
+    "bytes": 40927,
+    "sha256": "e0074426263525f00a6b2f30c8c3c54b8d078bec7fdf9e8ae7e7cb14ecba8d6b",
+    "pixelDimensions": "390x844"
+  },
+  "decisiveGeometry": {
+    "heading": {
+      "x": 24,
+      "y": 304,
+      "width": 294,
+      "height": 43.984375,
+      "bottom": 347.984375
+    },
+    "font": "35px",
+    "copy": {
+      "x": 24,
+      "y": 355.984375,
+      "width": 342,
+      "height": 60,
+      "bottom": 415.984375
+    },
+    "link": {
+      "x": 114.703125,
+      "y": 419.984375,
+      "width": 160.59375,
+      "height": 20,
+      "bottom": 439.984375
+    },
+    "control": {
+      "x": 326,
+      "y": 305.984375,
+      "width": 40,
+      "height": 40,
+      "bottom": 345.984375
+    },
+    "row": {
+      "x": 24,
+      "y": 304,
+      "width": 342,
+      "height": 43.984375,
+      "bottom": 347.984375
+    },
+    "footer": {
+      "x": 0,
+      "y": 1275.984375,
+      "width": 390,
+      "height": 365,
+      "bottom": 1640.984375
+    },
+    "documentHeight": 1641
+  }
+}

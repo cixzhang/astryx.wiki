@@ -1,0 +1,125 @@
+{
+  "label": "6bfd themes mobile loaded",
+  "identity": "route",
+  "build": {
+    "root": "/path/to/astryx",
+    "expectedSha": "6bfd9a8a67c3361878e73033f400bffea4ef450d",
+    "observedSha": "6bfd9a8a67c3361878e73033f400bffea4ef450d"
+  },
+  "expected": {
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "state": {
+      "heading": "Themes",
+      "selected": "Butter",
+      "skeletons": 0
+    },
+    "runningAnimations": 0
+  },
+  "observed": {
+    "storyExpected": "/themes",
+    "storyObserved": null,
+    "routeObserved": "/themes",
+    "globals": {},
+    "themeAttr": "astryx",
+    "colorMode": "light",
+    "surfaceColor": "rgba(0, 0, 0, 0)",
+    "surfaceLuminance": null,
+    "surfaceClass": "unknown",
+    "direction": "ltr",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 1
+    },
+    "media": {
+      "forcedColors": false,
+      "reducedMotion": true,
+      "coarsePointer": true,
+      "hover": false
+    },
+    "targetCount": 1,
+    "visible": true,
+    "box": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 6944.21875,
+      "insideViewport": true
+    },
+    "fonts": "loaded",
+    "runningAnimations": 0,
+    "storybookError": null,
+    "state": {
+      "heading": "Themes",
+      "selected": "Butter",
+      "skeletons": 0
+    }
+  },
+  "image": {
+    "path": "assets/pr-5548/r3-6bfd9a8/6bfd__themes__mobile__loaded.png",
+    "bytes": 83831,
+    "sha256": "8ed3502fba992b2fc47f8db845e70133320daffb711bcb9dec4dd2e7d38c656d",
+    "pixelDimensions": "390x844"
+  },
+  "decisiveGeometry": {
+    "heading": {
+      "x": 24,
+      "y": 304,
+      "width": 298,
+      "height": 43.984375,
+      "bottom": 347.984375
+    },
+    "font": "35px",
+    "copy": {
+      "x": 24,
+      "y": 355.984375,
+      "width": 342,
+      "height": 60,
+      "bottom": 415.984375
+    },
+    "link": {
+      "x": 114.703125,
+      "y": 419.984375,
+      "width": 160.59375,
+      "height": 20,
+      "bottom": 439.984375
+    },
+    "control": {
+      "x": 330,
+      "y": 307.984375,
+      "width": 36,
+      "height": 36,
+      "bottom": 343.984375
+    },
+    "row": {
+      "x": 24,
+      "y": 304,
+      "width": 342,
+      "height": 43.984375,
+      "bottom": 347.984375
+    },
+    "footer": {
+      "x": 0,
+      "y": 6579.21875,
+      "width": 390,
+      "height": 365,
+      "bottom": 6944.21875
+    },
+    "documentHeight": 6944
+  }
+}
