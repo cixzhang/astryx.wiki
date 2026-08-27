@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**144 PRs · 108 reviews posted, 38 drafted · 1 invalidated**
+**144 PRs · 108 reviews posted, 39 drafted · 1 invalidated**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -24,7 +24,7 @@ a debt register.
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
 | [#3935](Review-3935) feat(core): add isSticky/stickyOffset props to Stack family | jiunshinn | [changes requested](https://github.com/facebook/astryx/pull/3935#pullrequestreview-5044861435) — posted exactly as drafted | full 28m · loop 1.6.0 · audit 1.13 · 2 critic passes | open, MERGEABLE, CHANGES_REQUESTED; exact head `f4408f0`; author can proceed; merge held; CI test + Vercel red; visual acceptance pending; 1 blocker |
-| [#3934](Review-3934) feat(chat): add useChatSpeech hook and ChatSpeechButton for text-to-speech | jiunshinn | **invalidated / withheld** — mandatory aged-PR refresh gate missed; no public PR action | stale-head preliminary work only · not counted as a full review | open, CONFLICTING; awaiting branch conflict resolution, then a fresh exact-head full review; historical evidence only |
+| [#3934](Review-3934) feat(chat): add useChatSpeech hook and ChatSpeechButton for text-to-speech | jiunshinn | request-changes (drafted; no public PR action) | Round 2 full 35m · loop 1.6.0 · audit 1.13 · 1 critic pass; previous stale-head round invalidated | open, BLOCKED; exact head `3364f381`; author can proceed on 3 blockers; one API judgement for `isPaused`; CI red on build/Storybook/sandbox/Vercel; review-required pending |
 | [#5438](Review-5438) fix(cli): an unknown manifest key no longer discards the whole integration | josephfarina | [changes requested](https://github.com/facebook/astryx/pull/5438#pullrequestreview-5044522965) | full 17m · loop 1.6.0 · audit 1.13 · 2 critic gates | open, MERGEABLE, CHANGES_REQUESTED; exact head `4b6f80c`; author can proceed; exact-head CI green; 2 blockers |
 | [#4022](Review-4022) fix: WCAG 2.1 AA contrast failures in core color tokens | gonzoblasco | [approved](https://github.com/facebook/astryx/pull/4022#pullrequestreview-5044764291) | Round 3 fast 4m · loop 1.6.0 · audit 1.13 · 1 critic pass | open, MERGEABLE, overall CHANGES_REQUESTED; exact head `b5aac840`; generated docs and PR body notes cleared; exact-head substantive CI green; Vercel red and @ernestt's historical review remain; no merge or auto-merge action |
 | [#4284](Review-4284) fix(core): preserve multi-line caret navigation in ChatComposerInput | Lee-Dongwook | request-changes (drafted; no public PR action) | full 22m · loop 1.6.0 · audit 1.13 · 3 critic gates | open; exact head `2a02ed2`; author can proceed; performance blocker; Actions green, Vercel failed |
