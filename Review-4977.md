@@ -443,15 +443,21 @@ None — nothing is line-anchored on an approve with no findings.
 
 ### TIME
 ```
-TIME  total 28m
-  setup/rules    14m  wiki clone + kit read + worktree + install + Storybook (warm main reused: n/a — behavior delta, before arm driven in-place)
-  reading         6m  prior-review reconstruction, delta, engine, tests, history
-  measuring       9m  3 probe runs, 2 arms, 1 re-measure after restoring the head
-  writing         8m  presentation + critic pass + wiki
-  waste           6m  the first dependency install spent five minutes scanning for a donor before being restarted with one named
+TIME  total 33m
+  setup/rules    14m  wiki clone + kit read + worktree + dependency install
+  reading         6m  round-1 reconstruction from GitHub, delta, engine, tests, history
+  build/server    3m  Storybook dev at the exact head (warm main not applicable — the
+                      before arm is the prior PR head, driven in the same dev server)
+  browser/a11y   11m  3 Chromium probe runs, 2 arms, frames, a11y and RTL passes
+  focused tests   0m  13s — 29 engine + 37 component tests, all green
+  critique/wiki   5m  2 critic passes, presentation, wiki, assets branch
+  CI wait         0m  read the exact-head results already on the PR
+  waste           6m  the first dependency install spent five minutes scanning for a
+                      donor worktree; restarting it with the donor named took 7s
 ```
 Re-measures: one, to prove the after arm returned after the before arm was
-swapped out.
+swapped out. Warm main port 6100 was not used and not needed: the comparison
+this review owes is against the prior PR head, not against `main`.
 
 ### WHAT I COULD NOT VERIFY
 - Why the Vercel preview deployment is red; it is red on unrelated PRs in the
