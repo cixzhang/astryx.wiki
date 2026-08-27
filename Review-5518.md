@@ -1,6 +1,8 @@
 # #5518 — ci: resolve the preview deploy target from the CI run's head commit
 
-**bhamodi** · open, request changes drafted · reviewed at `0fbe445b30a` · [view on GitHub](https://github.com/facebook/astryx/pull/5518)
+**bhamodi** · open, approval drafted (not posted) · latest reviewed at `c7f86b736ec70f27e73ffed63f40340744d98087` · [view on GitHub](https://github.com/facebook/astryx/pull/5518)
+
+## Original review — 2026-08-25, head `0fbe445b30a858058b2ba2ee0fce10011637c0d8`
 
 **Verdict: request changes — the hash half is right, and the PR-number half dies on exactly the seam the workflow was written for**
 
@@ -132,4 +134,127 @@ One review, two gate passes.
 
 ## Status
 
-Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inlines. The presentation's merge trailer is a hold, and the reason is the finding itself — fork previews regress — rather than any repo gate. If it is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5518)` line goes in before the attribution.
+Drafted, held for Cindy's judgement, **not posted**. Nothing is on the PR: no review, no comment, no inlines. Fork previews would regress at that reviewed head. If it is posted as drafted, a `[Full review](https://github.com/cixzhang/astryx/wiki/Review-5518)` line goes in before the attribution.
+
+---
+
+## Re-review — 2026-08-27, exact head `c7f86b736ec70f27e73ffed63f40340744d98087`
+
+**LOOP VERSION: 1.6.0**
+**AUDIT RUBRIC: 1.13**
+
+**Verdict: approve with one non-blocking PR-description nit.** This was a read-only review; no GitHub review was posted.
+
+### Prior-review delta
+
+The valid request-changes at `0fbe445b…` asked for three things: resolve fork PRs from the run's head owner and branch, fail when built previews cannot be attributed, and retain the exact-SHA stale-run guard. Current head does all three. The exact CI run has `pull_requests: []`, owner `bhamodi`, branch `ci/deploy-preview-pin-to-run`, and head `c7f86b7…`; the workflow's owner:branch query returns #5518 at that same head, while `commits/<sha>/pulls` remains empty.
+
+The later request-changes text on #5518 is not about this PR's code. It cites `b4124d4…`, says “analysis comment,” and asks for `pr-comment.yml`/generator changes; `b4124d4…` is #5517's old head, and the same review was posted to #5517 one second later. #5517 has since merged those fixes. It is reconciled here rather than treated as an open #5518 finding.
+
+### Problem
+
+The privileged preview publisher previously trusted a PR number and artifact hash from an artifact produced by pull-request-controlled CI. A fork could therefore select another PR's preview directory, so a maintainer reviewing one change could be shown another build under a legitimate preview URL. This is preventative work: no incident was reported, but the reachable failure breaks the visual-review task.
+
+**VERDICT: clear.**
+
+### Solution
+
+The trusted job now takes its identity from GitHub's completed CI run, resolves the PR from the run's fork owner and branch, and requires the PR's current head to equal the run's exact SHA. It separates an unattributable built preview (red error) from a real PR that moved on after the run (clean stale-run skip). Two decisions, 38 additions and 14 deletions in one workflow; one REST lookup, no new dependency or persistent state.
+
+**VERDICT: clear.**
+
+### Architecture
+
+Owner: `deploy-preview.yml`, the trusted post-CI publisher. Checked seams: fork and same-repo heads, force-pushed/advanced heads, missing analysis artifact, missing preview artifacts, and current main's separately landed analysis-comment/visual path. The exact run payload and live API query prove the fork seam now resolves; the exact-SHA comparison preserves stale-run safety.
+
+**VERDICT: clear.**
+
+### Impact
+
+Every PR preview uses this path after merge. Contributors retain working preview links, and maintainers can trust that a published preview belongs to the exact CI run and current PR head. No application or package consumer changes.
+
+**VERDICT: clear.**
+
+### API
+
+No public library API change. Existing workflow outputs remain `pr_number`, `short_hash`, and `deploy`, with unchanged consumers. Nothing new ossifies.
+
+**VERDICT: clear.**
+
+### Theming
+
+No theme, style, target, token, DOM, or component changes; the sole changed path is GitHub Actions YAML.
+
+**VERDICT: clear.**
+
+### Breaking
+
+API: no. Visual: no. Theme: no. Behavior: intended hardening only—current fork and same-repo heads publish, a stale run skips, an unattributable built preview fails red, and missing artifacts retain their existing skips.
+
+**VERDICT: clear.**
+
+### Performance and resources
+
+Zero effects. One owner:branch REST lookup replaces one commit-association lookup; there is no loop, new runner, dependency, listener, or build.
+
+**VERDICT: clear.**
+
+### Visual evidence
+
+**VISUAL CHECK: not applicable.** The only changed file is workflow YAML; no rendered source, DOM, geometry, color, or visible endpoint changes. Exact-head visual status reports no stable visual scope, so no frames are owed.
+
+**VERDICT: clear.**
+
+### Remedy search
+
+**REMEDY SEARCH: not triggered — no proven visual defect.**
+
+### A11y and i18n
+
+No accessibility or internationalization surface is reachable from the workflow-only diff. Component-scoped a11y, RTL, and visual jobs correctly skipped; no baseline, role, ARIA, locale, direction, or application string changed.
+
+**VERDICT: clear.**
+
+### Judgement
+
+**GOAL: met.** The live owner:branch lookup resolves #5518 from the exact run payload, and publishing remains gated on equality with the run's head SHA.
+
+All code findings from the applicable prior review are fixed. The PR body still describes the superseded commits-to-pulls lookup and a green unmatched-run skip; that is a non-blocking before-merge nit, not a reason to re-block a contributor after the code correction.
+
+**AUTHOR CAN PROCEED: yes.** Update the Summary, Changes, and Test plan to describe owner:branch lookup, a hard error for unresolved built previews, and a clean skip only for a resolved stale head.
+
+**WORST OUTCOME: none found in the current code.**
+
+### Proposed GitHub review
+
+Event: **APPROVE**
+
+> Thanks — the fork lookup and unmatched-run failure are fixed, while the exact-SHA guard still holds. One nit: the body still describes the superseded lookup and green skip.
+>
+> [Reviewed by Robohands]
+
+No inline comments.
+
+### Gate
+
+Gate 3: **clean**. The approval body is 26 words before attribution; every prior review was reconciled; the exact head, public-safety gate, non-rendering visual decision, and version pair were rechecked.
+
+### CI and verification
+
+Exact-head CI, lint, CLI smoke, internal registry, build, test, and docsite checks completed successfully. Vercel failed on this head and on the old reviewed head; it is not a required status and this workflow-only diff does not touch the docsite. The changed `workflow_run` workflow cannot execute until it is on the default branch, so it was not run locally; its identity lookup was reproduced read-only against the exact run payload.
+
+### Timing
+
+- Setup and rules: 2m
+- Install/build/server: 0m
+- Browser/a11y: 0m
+- Focused tests: 0m
+- Code/history analysis: 4m
+- Critique and wiki publication: 3m
+- CI wait: 0m
+- Total active: 9m
+- Waste: 1m, included above
+
+### What changed before posting
+
+Nothing was posted. This re-review was requested read-only.

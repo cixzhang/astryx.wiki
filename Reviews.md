@@ -82,7 +82,7 @@ a debt register.
 | [#5527](Review-5527) fix(apps): harden the embed theme-sync channel and theme lookups | bhamodi | approve (loop) | 3 | open, merging |
 | [#5526](Review-5526) ci: pin pnpm/action-setup by commit SHA | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
 | [#5524](Review-5524) fix(core): apply one URL scheme rule wherever a link leaves React's hands | bhamodi | approve (superseding self-contained R1e; both prior blockers closed) | R1e full 11m · loop 1.6.0 · audit 1.13 · 2 critic passes | open; exact head `b6184fe`; 23/23 focused tests green; pre-fix arm fails only the requested regression; PR remains unmodified |
-| [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | request-changes (drafted, with Cindy) | 2 | open |
+| [#5518](Review-5518) ci: resolve the preview deploy target from the CI run's head commit | bhamodi | approve (drafted, not posted) | 3 | open |
 | [#5517](Review-5517) ci: resolve fork PRs by head repo and branch in pr-comment | bhamodi | approve (Round 3 drafted; no public PR action; both prior blockers addressed) | Round 3 full 26m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `f10b579`; CI green |
 | [#5375](Review-5375) feat(Toast): add scroll-safe swipe dismissal | rubyycheung | approve with notes (Round 2 drafted; no public PR action) | full 16m · loop 1.5.0 · audit 1.13 · 2 critic gates | open; conflicting; reset/rebase before merge |
 | [#5533](Review-5533) fix(scripts): trusted-publishing default points at release.yml | bhamodi | approve (loop) | 2 | open, merging |
