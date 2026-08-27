@@ -23,7 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
-| [#5592](Review-5592) fix(ci): authorize Repo Owners for visual acceptance | cixzhang | COMMENT — semantic approve with notes (Round 2 drafted; no public PR action) | Round 2 full 25m · loop 1.5.0 · audit 1.13 · 2 critic passes | open; exact head `1efb73c`; CI green; AUTHOR CAN PROCEED |
+| [#5592](Review-5592) fix(ci): authorize Repo Owners for visual acceptance | cixzhang | COMMENT — semantic approve with notes (Round 2 drafted; no public PR action) | Round 2 full 25m · loop 1.5.0 · audit 1.13 · 2 critic passes | merged as [`d0536cd`](https://github.com/facebook/astryx/commit/d0536cdd9c52b41931f7850a873ae68587112c1d); exact head `1efb73c`; independently re-verified |
 | [#5588](Review-5588) fix(ci): restore visual acceptance publication | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5588#pullrequestreview-5038050277)) | post-rebase full 18m · loop 1.5.0 · audit 1.13 · fresh clean pass | open; required checks green; maintainer merge |
 | [#5075](Review-5075) fix(SideNav): give collapse a single owner across collapsible and resizable | cixzhang | comment — semantic approve ([posted](https://github.com/facebook/astryx/pull/5075#pullrequestreview-5037647610)) | full 44m · loop 1.5.0 · audit 1.13 · 2 critic passes · 2 gates | merged |
 | [#5458](Review-5458) docs(storybook): show how to theme a toast's chrome and its content | cixzhang | approve and merge ([posted](https://github.com/facebook/astryx/pull/5458#issuecomment-5434270419)) | full 16m · loop 1.5.0 · audit 1.13 · 1 critic pass | merged |

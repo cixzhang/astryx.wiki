@@ -1,6 +1,6 @@
 # #5592 — fix(ci): authorize Repo Owners for visual acceptance
 
-**cixzhang** · open · [view on GitHub](https://github.com/facebook/astryx/pull/5592)
+**cixzhang** · merged · [view on GitHub](https://github.com/facebook/astryx/pull/5592) · squash commit [`d0536cd`](https://github.com/facebook/astryx/commit/d0536cdd9c52b41931f7850a873ae68587112c1d)
 
 **Verdict: COMMENT — semantic approve with notes** (Round 2 drafted; no public PR action) · exact-head review of `1efb73cc462d0677eba824f90bda9adbbc3f6c9f`
 
@@ -122,7 +122,7 @@ comment — semantic approve with notes
 
 Exact public comment drafted for this self-authored PR; not posted:
 
-> Can't approve my own PR, so: approve, one thing I'd change. [#5593](https://github.com/facebook/astryx/pull/5593) put the install in this job after this head; still merges clean.
+> Thanks — isolated `accept` now passes without `node_modules`, and [#5591](https://github.com/facebook/astryx/pull/5591)'s effective maintain/admin normalization remains intact alongside exact `Repo Owner`. Semantic approve.
 >
 > [Reviewed by Robohands]
 
@@ -133,7 +133,15 @@ Exact public comment drafted for this self-authored PR; not posted:
 - PASS — exact `Repo Owner` + `permission=write`; effective maintain/admin; refusal of ordinary write and lowercase, uppercase, padded, newline, no-space, owner-only, and prefixed role variants.
 - PASS — honest new-record round trip and legacy maintain/admin records with new fields absent.
 - PASS — `actionlint .github/workflows/visual-acceptance.yml`; merge-tree against current main has zero conflicts.
-- CI — exact head: 16 success, 6 expected skips, 0 failures; overall status success; `visual-acceptance` success (`No stable visual scope`); mergeable/CLEAN.
+- CI — exact head at review time: 16 success, 6 expected skips, 0 failures; after merge, 18 success and 8 expected skips; all three commit statuses are green.
+
+### INDEPENDENT RE-VERIFICATION
+- PASS — 4 focused files / 43 tests, including the isolated archive acceptance child process.
+- PASS — full visual-gate suite: 14 files / 135 tests.
+- PASS — an additional archive copy with neither local nor parent `node_modules` reaches `accept()` validation without resolving `pngjs`.
+- PASS — #5591's `user.permissions.admin` / `maintain` normalization remains in the shared identity parser; exact `Repo Owner` passes, ordinary `write`, lowercase, and padded role variants fail.
+- PASS — `actionlint .github/workflows/visual-acceptance.yml`.
+- No PR review, comment, push, or merge action was taken by this re-review session; the PR was squash-merged independently at 12:56 AM PT.
 
 ### WHAT I COULD NOT VERIFY
 - The changed `authorize` job has not executed on a runner at this head: `pull_request_target` uses the base workflow, while `authorize` and `accept` require an issue comment. Its YAML path was driven locally and checked with actionlint; local Node was 26.7.0, runner Node is 24.
