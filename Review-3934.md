@@ -507,15 +507,15 @@ Could you tighten those, then I’ll recheck the public API shape? If you'd rath
 - Effect-cost probe: documented N=1, `voiceschanged` causes +1 render/+1 commit; listener and global speech cleanup both verified.
 
 ### TIME
-TIME total 35m  
-  setup/rules       6m  full loop 1.6.0 kit, rubric 1.13, safety screen, fresh wikis, exact-head worktree  
-  build/server      6m  fast install, one build, guarded Storybook; warm main reused and untouched  
-  browser/a11y      8m  shipped states, reduced motion, shared seam, sensored frames  
-  focused tests     4m  one over-scoped invocation plus corrected 2-file/20-test run  
-  code/history      7m  full diff/body/issues/reviews, API/design guidance, current main, CI diagnosis  
-  critique/wiki     4m  critic pass, final presentation, page/index update  
-  CI wait           0m  exact-head jobs already showed terminal build failures  
-  waste             4m  over-scoped Vitest invocation and one Storybook readiness timeout
+TIME total 18m  
+  setup/rules       3m  full loop 1.6.0 kit, rubric 1.13, safety screen, fresh wikis, exact-head worktree  
+  build/server      4m  fast install, one build, guarded Storybook; warm main reused and untouched  
+  browser/a11y      3m  shipped states, reduced motion, shared seam, sensored frames  
+  focused tests     1m  one over-scoped invocation plus corrected 2-file/20-test run  
+  code/history      3m  full diff/body/issues/reviews, API/design guidance, current main, CI diagnosis  
+  critique/wiki     4m  critic pass, final presentation, public-safe evidence assets, page/index update  
+  CI wait           0m  terminal build failures were visible before reporting  
+  waste             2m  over-scoped Vitest invocation and one Storybook readiness timeout
 
 ### WHAT I COULD NOT VERIFY
 - Exact-head axe/visual acceptance could not run because the CI build failed first.
