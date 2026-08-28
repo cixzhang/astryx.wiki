@@ -798,7 +798,7 @@ TIME total 18m
 - Full repository CI has not run for this stacked exact head.
 
 ## Current CI and landing gate
-At exact head `89c9f042ddc4d481271fb1be9f7ad21cb7743c54`, GitHub reports no Actions workflow runs; Meta CLA and Vercel Preview Comments are green, while the Vercel status is pending. That absence is not the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
+At exact head `89c9f042ddc4d481271fb1be9f7ad21cb7743c54`, Meta CLA, Vercel Preview Comments, and the Vercel status are green. Delivery triggered [Review signal run 33155046851](https://github.com/facebook/astryx/actions/runs/33155046851), whose two jobs were skipped; no substantive repository CI/test workflow has run. That absence is not the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
 
 ## Focused evidence
 - Current/current late arrival: exact-head run 900 owns shared, then exact-head lower run 899 enqueues; 900 times out behind legacy 899 and 899 times out behind shared 900, with all four tickets left and no legacy holder.
