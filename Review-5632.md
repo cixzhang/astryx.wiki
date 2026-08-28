@@ -412,3 +412,211 @@ TIME  total 12m
 
 ## What changed before posting
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051068824); GitHub recorded `COMMENTED` at `d8d553774f79b80672035c0fbd8c2cf8a082d732`.
+
+
+---
+
+## Round 3 — exact-head delta re-review
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9`](https://github.com/facebook/astryx/commit/fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9) — direct child of approved [#5630](https://github.com/facebook/astryx/pull/5630) head `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`, stacked on approved [#5608](https://github.com/facebook/astryx/pull/5608).
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this re-review must settle a standing architecture block across changed-path classification, trusted visual routing, exact a11y/RTL filters, and lab-readiness contract parsing.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 2 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051068824) at `d8d553774f79b80672035c0fbd8c2cf8a082d732` asked for one executable classifier/root source consumed by workflows and readiness, every non-exempt path to produce exact scope or explicit deferral, mixed scope to preserve both outcomes, `parseStyleKey.ts` to defer rather than enter rejected planning, and current syntax to fail closed while legacy syntax remains compatible.
+
+This replacement commit has the same approved parent. Ignoring formatting-only rewrites, the prior-head delta changes three files by +38/−8: the helper becomes directly executable, visual scope consumes its component parser, and CI invokes the helper before the visual wrapper. Current `main` remains `936256386b74d67f88a41adee235b91699977b2f`, the stack base; no current-main commit invalidates these paths.
+
+### PROBLEM
+WHY 1: one component path must produce the same exact a11y and RTL filter everywhere it is used.
+WHY 2: if a workflow rebuilds that filter independently, changing the shared classifier can leave the gate green while the browser job receives no component.
+WHY 3: the maintainer then cannot trust a green routing contract to mean the named component was actually audited.
+USER-FACING PROBLEM: a maintainer extending or correcting component scope can update the advertised owner while a11y/RTL keep using a shadow parser; the tests still report green and the required exact check can silently disappear or broaden.
+PROBLEM SEVERITY: broken task — the PR exists to eliminate scope drift, but an executable mutation proves that drift remains undetected at the workflow boundary.
+NEW FEATURE CASE: not a product feature — this repairs existing CI evidence routing.
+EARLY STOP: clear — prior acceptance criteria, exact-head source, workflow output tracing, direct syntax probes, and a mutation run establish both the intended and actual contracts.
+
+VERDICT: BLOCKS — exact component identity still has multiple executable owners
+
+### SOLUTION
+The changed-path helper now correctly owns the named path classifications and the stable visual wrapper consumes its component parser. It also emits exact component names as workflow outputs. The a11y and RTL steps do not consume those outputs: they rebuild their filters from the older analysis component lists, while readiness recognizes command text and can load a helper outside the inspected repository after failure.
+
+SOLUTION (3 decisions · one new module plus four runtime/workflow consumers)
+1. Make the shared helper executable and serialize exact/deferred scope — correct and useful.
+2. Route stable visual component identity through the helper — fixes the prior rejected exact-plan path.
+3. Keep a11y/RTL selection on the older analysis parser and readiness on a catch-all loader fallback — leaves the one-source contract incomplete.
+
+BURDEN: medium — 14 top-commit files, +916/−195 against the approved parent; one classifier module, two workflow classifier invocations, two component-list representations, one readiness command marker/fallback, and 158 focused tests.
+BURDEN MATCH: disproportionate at the remaining seam — the new executable output is written but discarded before the two browser jobs that need it.
+
+VERDICT: BLOCKS — the repair adds an output without removing the consumers’ shadow parser
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` should own component identity, component roots, and exact/deferred changed-path scope; visual, a11y, RTL, reporting, and readiness should consume source-identified projections.
+TIER 1: git changed paths, Core/Lab roots, Storybook/theme/browser/dependency inputs, trusted visual publisher, a11y/RTL browser jobs, and lab-readiness derivation.
+TIER 2: none.
+SEAMS: nested barrels, shared theme parsers, Node/workspace globals, mixed exact+broad unions, exact a11y/RTL filters, current helper syntax, malformed/missing helper syntax, and legacy pathspec compatibility.
+BEHAVIOR UNIT: one pure classifier plus one executable serialization; workflows should pass its component list rather than reconstruct it.
+COMPLEXITY BUDGET: one classifier/root source, one exact component set, one exact-or-deferred decision per path, one mixed union, and zero shadow parsers or fallback sources.
+ACTUAL BURDEN: one helper module; visual scope consumes it; analysis both imports it and separately rebuilds component identity; CI writes `affected_components`/`affected_core_components` but exports neither and both browser jobs read `newComponents + modifiedComponents`; readiness conditionally requires the helper but catches failure by loading from the process working directory.
+BURDEN TREND: Round 1 had one incomplete classifier plus a copied root marker; Round 2 added the named cases but also shadow visual/root predicates; Round 3 contracts visual component identity into the helper, but exact a11y/RTL identity and readiness failure behavior remain independently writable. Owner count shrinks by one and remains above the stated budget.
+RESET TRIGGER: remains triggered — the prior architecture reset required one executable owner, while this round leaves the same disputed component fact in the helper and the analysis parser and adds an unused workflow serialization.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| changed-path dependency class | `affected-scope.js` | visual scope and analysis metadata | none for the named inputs |
+| exact component identity | intended helper `components` | `affected_components` / `affected_core_components` | `analyze-pr.js` independently derives `newComponents` / `modifiedComponents`, and a11y/RTL consume those instead |
+| current component roots | helper `COMPONENT_ROOTS` | `component-roots` CLI output | readiness first parses CI command text, then can load a helper from another working directory |
+| exact/broad visual routing | helper plus stable story/theme metadata | trusted scope JSON | no rejected exact plan for the named broad-only cases |
+
+| seam | driven result |
+|---|---|
+| nested `Calendar/hooks/index.ts` | fixed: exact Core/Calendar component and exact visual scope |
+| `parseStyleKey.ts` | fixed: exact visual false, broad visual/a11y true; protected-main deferral precedes exact planning |
+| `.nvmrc` / `pnpm-workspace.yaml` | fixed: explicit broad visual/a11y deferral |
+| Core/Button + `.nvmrc` | exact Button plus broad visual/a11y flags are both retained |
+| Lab/Drawer | helper reports exact `@astryxdesign/lab:Drawer` |
+| workflow use of exact components | helper writes the names, but the check-components job does not expose them; a11y and RTL read the independent analysis arrays |
+| shadow-parser mutation | changing only analysis’s Lab directory makes its exact list empty while the helper still reports Lab/Drawer; all 80 focused contract tests pass |
+| current helper syntax | real repository returns Core + Lab roots |
+| legacy pathspec syntax | explicit compatibility parser returns Core + Lab roots |
+| missing current helper | readiness still returns Core + Lab by loading the process-working-directory helper |
+| mistyped `component-roots-broken` syntax | readiness still returns Core + Lab for the same reason |
+| exact-head Actions | parent-stack workflow/script paths defer broadly; a11y, RTL, and visual are skipped, so the run does not exercise an exact component filter |
+
+The representative workflow boundary is [`ci.yml` lines 478–484](https://github.com/facebook/astryx/blob/fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9/.github/workflows/ci.yml#L478-L484): a11y builds its component filter from `analysis.json`; the RTL step repeats the same expression at lines 722–740. The helper’s emitted component outputs are only defined and tested, not consumed. Readiness’s cross-checkout fallback is at [`automated.mjs` lines 100–112](https://github.com/facebook/astryx/blob/fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9/internal/lab-readiness/automated.mjs#L100-L112).
+
+VERDICT: BLOCKS — component identity and current-syntax failure still have multiple executable sources
+
+### IMPACT
+A maintainer changing the shared classifier’s roots or component policy can get a green helper contract while the exact a11y and RTL jobs receive a different filter. The executable Lab mutation demonstrates the full failure: the advertised owner still reports Drawer, the browser-job source becomes empty, and every focused contract test remains green. A missing or mistyped current helper can also be certified by unrelated local code rather than failing the inspected repository.
+NEW FEATURE IMPACT: not a product feature.
+
+VERDICT: BLOCKS — required evidence can silently use a different component set from the advertised scope owner
+
+### API
+No published package API changes. Internal workflow surface adds executable JSON/GitHub outputs for affected components and deferred reasons.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `affected_components` / `affected_core_components` | internal workflow output | existing component filter | source/tests | BLOCKS — written but not consumed by a11y/RTL |
+| `~` | stable visual exact scope from helper component identity | internal trusted scope | existing visual scope | source/tests | clear |
+| `~` | readiness current helper syntax + legacy pathspec | internal audit parser | existing compatibility contract | source/tests | BLOCKS — missing/malformed current syntax false-passes |
+
+OSSIFICATION: no consumer package surface. These internal values gate whether required evidence runs, so independent parsers create the exact silent-drift class the PR is intended to remove.
+
+VERDICT: BLOCKS — the internal exact-component contract is serialized but not authoritative
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme output changes. The named shared parser now correctly broad-defers before exact planning.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes inside CI — nested barrels and named global inputs now route correctly, but the exact a11y/RTL component filter still comes from the prior parser.
+API: no published package API.
+VISUAL: no product pixel change.
+THEME: no theme contract change; only evidence routing changes.
+
+VERDICT: BLOCKS — the intended one-source routing behavior is incomplete at two browser-job consumers
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. Classification remains one bounded pass over changed paths; the defect is ownership and workflow consumption, not cost.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the top commit changes CI scripts/tests, workflows, and lab-readiness tooling only. No component implementation, story, style, asset, theme package, or rendered app path changes. No Storybook server or browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product role, accessible state, focus path, string, locale, or direction behavior changes. The affected boundary decides whether exact a11y/RTL evidence runs: both jobs still derive their component list from `analysis.json` rather than the helper output, and the mutation test proves the two can diverge without a failing contract test.
+
+VERDICT: BLOCKS — exact a11y/RTL selection does not consume the shared component source
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — one-source evidence routing remains unproved |
+| SOLUTION | BLOCKS — executable output is discarded before a11y/RTL |
+| ARCHITECTURE | BLOCKS — exact component identity still has shadow parsers |
+| IMPACT | BLOCKS — browser jobs can receive a different component set |
+| API | BLOCKS — internal output is not authoritative |
+| THEMING | clear |
+| BREAKING | BLOCKS — intended routing is incomplete |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | BLOCKS — exact filters remain independently derived |
+
+GOAL: partly met — nested barrels, `parseStyleKey.ts`, `.nvmrc`, `pnpm-workspace.yaml`, and mixed exact+broad classification now produce the required values; the exact component outputs are not consumed by a11y/RTL, and missing/malformed current readiness syntax still false-passes.
+DISPOSITION: the prior one-source architecture finding still blocks now. Acceptance criteria: (1) the executable classifier’s exact component set is the filter input for a11y and RTL, not merely another artifact field; (2) a drift mutation in any former parser fails a contract test; (3) current helper syntax loads only the inspected repository and missing/malformed current syntax fails closed; (4) legacy pathspec compatibility remains explicit; (5) the passing named path and mixed-union cases remain.
+ADVICE: bounded contraction criteria — consume the existing executable output and remove or demote shadow derivation; no new owner is needed.
+AUTHOR CAN PROCEED: yes — the ownership defect, failed mutation guard, and exact acceptance criteria are deterministic.
+WORST OUTCOME: “the shared classifier says a component is in scope while both browser-job filters receive no component and every contract test stays green” → request changes.
+
+JUDGEMENT NEEDED: none — correctness and architecture defect inside an existing CI contract.
+
+request changes
+
+1. Exact component identity is emitted by one module but consumed from another parser.
+   → a maintainer changing scope can silently lose the exact a11y/RTL component filter while the advertised classifier and all contract tests stay green · [`ci.yml:478`](https://github.com/facebook/astryx/blob/fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9/.github/workflows/ci.yml#L478-L484)
+   → confirmed independently by source/output tracing and a Lab-parser mutation that produced divergent filters while 80 focused tests passed.
+
+### REVIEW
+Semantic verdict: request changes
+
+We asked for one executable scope owner; the named path cases now route correctly, but the contract still stops at classification.
+
+At [the browser-job filter boundary](https://github.com/facebook/astryx/blob/fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9/.github/workflows/ci.yml#L478-L484), a11y—and the matching RTL step—rebuild their component filter from `analysis.json`’s independent `newComponents + modifiedComponents` parser instead of consuming the component list emitted by `affected-scope.js`. Mutating only that shadow parser to drop Lab leaves the shared classifier reporting `Lab/Drawer` while both jobs receive no component; all 80 focused contract tests still pass. Lab readiness likewise accepts missing or mistyped current helper syntax by loading another checkout through its fallback.
+
+Please make the executable classifier’s component set the a11y/RTL workflow input and make current-syntax readiness fail closed, while keeping legacy syntax as an explicit compatibility branch.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — one cross-file ownership defect carries the verdict.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head focused Vitest passed 9 files / 158 tests; the drift mutation passed 5 files / 80 tests while producing the helper-versus-analysis mismatch.
+- Actionlint passed the four interacting workflows; six changed runtime files passed `node --check`; `git diff --check` and `check:repo` passed.
+- Exact-head [CI run 33171909063](https://github.com/facebook/astryx/actions/runs/33171909063) is green for every executed job; exact a11y, RTL, and visual jobs are path-skipped because this stack’s workflow/script files broad-defer.
+
+### TIME
+TIME  total 12m
+  setup      3m  exact heads, fresh code/wiki checkouts, live rules/rubric, trust screening, dependency seed
+  reading    3m  every parent/current round, prior-head semantic delta, workflow and readiness consumers
+  measuring  4m  158 tests, path/syntax matrix, shadow-parser mutation, actionlint, syntax, repository and CI checks
+  writing    2m  presentation, two critic passes, exact-head GitHub/wiki delivery
+  waste      1m  one broad source search produced irrelevant component-path references and was replaced with targeted consumer reads
+
+### WHAT I COULD NOT VERIFY
+- The changed trusted `workflow_run` publisher cannot execute PR-head workflow code; current Actions prove repository checks and broad deferral, not an exact component consumer path.
+- The protected scheduled Release Gate was not dispatched. No Storybook/browser run was needed for this non-rendering CI change.
+
+## What changed before posting
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051400672); GitHub recorded `COMMENTED` at `fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9`.
