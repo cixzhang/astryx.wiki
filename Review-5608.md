@@ -271,3 +271,201 @@ TIME  total 13m
 
 ## What changed before posting
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5608#pullrequestreview-5048599638) after re-reading the unchanged head and all six required contexts.
+
+---
+
+## Round 8 — exact-head delta re-review
+
+### PR
+[#5608 — fix(ci): keep accepted stable shots in the release gate](https://github.com/facebook/astryx/pull/5608) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`37d70566fd5203763877d8f93f8e8469255f9005`](https://github.com/facebook/astryx/commit/37d70566fd5203763877d8f93f8e8469255f9005)
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.1
+
+### LANE
+LANE: full
+WHY: this changes trusted release authority and durable baseline metadata, and it answers an unresolved architecture block from the prior review.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 7 review](https://github.com/facebook/astryx/pull/5608#pullrequestreview-5048599638) at `a89027dfc94cbf9c8bedcc2f94544aa0277f63fb` asked for one baseline-owned membership source, current deletion/failure verdicts, no silently unreachable accepted keys, and no added ownership registry. The author-authored child commit is the only delta after that reviewed head.
+
+Current `main` is still `936256386b74d67f88a41adee235b91699977b2f`, already merged into the PR parent. No current-main commit touches the ten PR files, so this round extends rather than invalidates the prior review.
+
+### PROBLEM
+WHY 1: the prior head derived accepted membership from the current Storybook index and reduced 974 stored keys to 880.
+WHY 2: a deleted accepted story or a capture failure exited before a current release verdict, while 94 stored keys had no actionable lane.
+WHY 3: the release maintainer could read yesterday's successful answer at today's cut instead of an explicit deletion or failure decision.
+USER-FACING PROBLEM: the maintainer cutting a release needs every accepted picture accounted for and every failed run visibly current; the prior head could silently narrow the set or stop before publishing that answer.
+PROBLEM SEVERITY: broken task — the sole removal authority could leave the release cut without today's reliable decision.
+NEW FEATURE CASE: not a new feature.
+EARLY STOP: clear — the prior review, exact-head source, live baseline, and before/after production-module probes establish the failure and the required outcome.
+
+VERDICT: clear
+
+### SOLUTION
+Each accepted picture now keeps or derives its package and theme membership from the durable baseline record. A release run partitions every stored key before capture: current stable keys are planned, metadata-excluded keys are counted, deleted stable keys stay in the comparison baseline, and unknown keys become failures. Capture failures take a no-removal comparison path, then the normal report writer publishes a failed current verdict.
+
+SOLUTION (3 decisions · 6 runtime/workflow files, +633/−140)
+1. Ordinary PR comparison, acceptance, and post-merge promotion remain add/update-only.
+2. The daily release lane remains the sole canonical removal-reporting authority.
+3. Accepted baseline membership gets an exact baseline-owned partition, and every incomplete outcome becomes a current no-removal failure.
+
+BURDEN: medium-high — one scheduled release lane, durable per-shot baseline metadata, one derived in-memory partition, no new module/registry, and 243 focused tests across 18 files.
+BURDEN MATCH: proportionate — the authority protects a release decision; the repair stays inside the existing ten files and adds no second owner or workflow.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the accepted baseline owns accepted-shot membership; package manifests own eligibility, and the built Storybook index describes what exists now.
+TIER 1: existing baseline manifest, workspace package manifests, built Storybook index, canonical release planner, and explicit prune command.
+TIER 2: none.
+SEAMS: daily release capture, deleted story, metadata eligibility change, capture failure, unclassified legacy record, PR acceptance, post-merge promotion, explicit prune.
+BEHAVIOR UNIT: pure utilities plus one CLI orchestration path — accounting and comparison are driven without rendering; mutation remains in the existing accept/promote boundaries.
+COMPLEXITY BUDGET: one removal authority, one durable membership source, one current verdict per outcome, zero new registries/maps/workflows.
+ACTUAL BURDEN: 10 files, +963/−222 total; 6 runtime/workflow files +633/−140; 4 test files +330/−82; one existing baseline schema extended per shot; no added file, registry, ownership map, or workflow; 243 focused tests.
+BURDEN TREND: first reviewed design grew into 23 files and was reset; prior blocked head was 10 files +653/−221; current remains 10 files at +963/−222. The +309 net delta adds the missing baseline accounting and regression evidence rather than another authority.
+RESET TRIGGER: not triggered — the same baseline becomes the source; the four category arrays are derived per run and are neither persisted nor independently writable.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| accepted shot membership | baseline per-shot metadata; legacy stored component/title/theme | current accounting categories; capture metadata | none |
+| package/theme eligibility | workspace `package.json` | `stableVisual` / `stableThemeVisual` on captures | none |
+| stories that exist now | built Storybook index | current story metadata | none |
+| complete release plan | internal release planner for that capture | sorted keys + digest in capture/verdict | none |
+| PR promotion | existing baseline manifest and PNGs | immutable acceptance record | none; accepted keys only |
+
+| seam | driven result |
+|---|---|
+| live 974-key baseline + exact-head CI-built index | 882 planned stable + 92 metadata-excluded + 0 preserved legacy + 0 unclassified; all 974 keys appear exactly once |
+| baseline with no current index | 882 preserved stable + 92 metadata-excluded + 0 unclassified, proving stored metadata alone classifies every key |
+| two formerly lost Layer Dismissal keys | both resolve to `@astryxdesign/core` and re-enter the stable plan |
+| delete accepted `core-alertdialog--delete` story | both light/dark keys become preserved legacy and the current verdict reports 2 removals |
+| one simulated capture failure | current verdict is `failed`, `failed=1`, `removed=0` |
+| unclassified baseline record | exact key becomes a failure; failure path cannot report removals |
+| PR acceptance/promotion | removed evidence is rejected; promotion writes only named changed/added keys; `pruned: []` |
+| explicit prune | only reviewed removal keys named in `--keys` are removed; canonical release proof is required |
+
+The membership owner and partition are in [`plan.mjs` lines 155–250](https://github.com/facebook/astryx/blob/37d70566fd5203763877d8f93f8e8469255f9005/.github/scripts/visual-gate/lib/plan.mjs#L155-L250). The current-verdict path is in [`gate.mjs` lines 303–460](https://github.com/facebook/astryx/blob/37d70566fd5203763877d8f93f8e8469255f9005/.github/scripts/visual-gate/gate.mjs#L303-L460), and the no-removal failure comparison is in [`compare.mjs` lines 163–177](https://github.com/facebook/astryx/blob/37d70566fd5203763877d8f93f8e8469255f9005/.github/scripts/visual-gate/lib/compare.mjs#L163-L177). PR promotion remains upsert-only at [`visual-acceptance.mjs` lines 789–959](https://github.com/facebook/astryx/blob/37d70566fd5203763877d8f93f8e8469255f9005/.github/scripts/visual-gate/visual-acceptance.mjs#L789-L959).
+
+VERDICT: clear
+
+### IMPACT
+The release maintainer now gets an explicit current answer for every accepted key. A deleted stable story is a reviewed removal, a metadata exclusion is counted rather than lost, and a failed capture cannot emit removals or leave a successful result looking current.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: clear
+
+### API
+No public package API change. The changed surface is internal release tooling: optional per-shot membership metadata in the existing baseline manifest, an exact accounting object in release verdict context, and package-owner normalization for built stories.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | baseline shot `packageName` / `themePackageName` / `membershipSource` normalization | internal persisted CI record | existing shot metadata | source, body, tests | clear |
+| `+` | verdict `context.baselineAccounting` exact partition | internal machine-readable report | existing verdict context | source, summary, tests | clear |
+| `~` | mixed-import/theme-title story owner resolution | internal generated metadata | existing package resolver | source and focused tests | clear |
+
+OSSIFICATION: no consumer package surface. The durable additions extend the baseline record that already owns accepted shots; legacy records remain readable from their stored component/title/theme, so there is no parallel migration registry.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme behavior changes. Theme package metadata is read only to classify release eligibility.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes, intentionally inside CI — deleted accepted stories now reach a removal verdict, and capture/unclassified failures reach a failed zero-removal verdict.
+API: no published API or caller default changes.
+VISUAL: no rendered component/story/style path changes.
+THEME: no theme target, token, or override changes.
+
+VERDICT: note — intentional internal release-gate behavior change; the before/after probes cover both moved outcomes
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no UI render path changes. Accounting adds one scheduled O(B) pass over the 974-key baseline; current stories use map lookups, and only missing legacy stories use the package fallback.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta.
+
+VERDICT: note — one bounded scheduled metadata pass; not timed, with no user runtime or dependency change
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all ten changed files are CI scripts/tests or `release-gate.yml`; no component, story, app, style, package manifest, or changeset changes. No Storybook server or browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, accessible state, focus path, user/AT string, locale formatting, or directional layout changes. `pr-a11y`, `pr-rtl`, and Stable visual regression are exact-head path skips, not claimed as coverage.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | note — intended internal behavior correction |
+| PERFORMANCE | note — bounded scheduled accounting pass |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — the same public 974-key baseline and exact-head CI-built index move from the prior 880/94 split to 882 planned + 92 excluded + 0 legacy + 0 unclassified; the same deleted story moves from a pre-verdict throw to 2 removals, and the same capture failure moves from a throw to a failed zero-removal verdict.
+DISPOSITION: the prior baseline-ownership/current-verdict architecture block is fixed; no negative current-head finding remains.
+ADVICE: omitted — the requested outcomes are met without a new registry or speculative follow-up.
+AUTHOR CAN PROCEED: yes — semantic review is complete; no code or evidence change is requested.
+WORST OUTCOME: none found — every accepted key has one state, and incomplete runs cannot report removals.
+
+JUDGEMENT NEEDED: none — defect correction inside existing release authority.
+
+comment — semantic approve (self-authored PR)
+
+No findings.
+
+### REVIEW
+Semantic verdict: approve
+
+Thanks — the accepted baseline now accounts for all 974 keys. Deleted stories emit current removals, capture failures emit failed zero-removal verdicts, and PR promotion stays upsert-only.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head local focused suite: 18 files, 243/243 tests; five changed runtime files also pass `node --check`.
+- Exact-head [CI run 33150565430](https://github.com/facebook/astryx/actions/runs/33150565430) passed all executed jobs; the head has 15 successful and 4 path-skipped checks, plus successful `review-required`, Vercel, and `visual-acceptance` statuses.
+- The trust scan found no package/dependency/lifecycle-script delta, repair-delta workflow change, new permission, off-host build call, internal reference, or new durable registry/map.
+
+### TIME
+TIME  total 14m
+  setup      2m  exact-head verification, untrusted-script guard, fresh worktree, clone/reconcile install (warm main reused: dependency donor only)
+  reading    4m  full public kit/rubric, all prior Review-5608 revisions/comments, old→new delta and affected write paths
+  measuring  5m  243 focused tests, exact-head CI index + live-baseline before/after probes, CI/security/source checks
+  writing    3m  draft, two critic passes, exact-head GitHub/wiki delivery
+  waste      1m  first deletion probe expected one key before accounting for the story’s light/dark pair
+
+### WHAT I COULD NOT VERIFY
+- The scheduled Release Gate itself was not dispatched, as requested.
+- No Storybook server/browser capture was run; this is a non-rendering CI change, and the exact-head CI-built index was used only as data for the production accounting functions.
+
+## What changed before posting
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5608#pullrequestreview-5049000623); GitHub recorded `COMMENTED` at `37d70566fd5203763877d8f93f8e8469255f9005`.
