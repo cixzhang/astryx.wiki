@@ -185,14 +185,14 @@ None — the three findings cross workflow/module boundaries and belong in the s
 - No dependency, lockfile, package hook, rendered path, private residue, or unrelated `main` change appears in the exact delta.
 
 ### TIME
-TIME total 20m
-- setup/rules: 5m — loop 1.9.1, official audit 1.14.4, public kit, parent approval rounds, exact metadata, and untrusted-code preflight
-- worktree/install: 2m — dedicated detached checkout and lockfile-matched dependency clone/reconcile
+TIME total 18m
+- setup/rules: 4m — loop 1.9.1, official audit 1.14.4, public kit, parent approval rounds, exact metadata, and untrusted-code preflight
+- worktree/install: 1m — dedicated detached checkout and lockfile-matched dependency clone/reconcile
 - build/server: 0m — not applicable
 - browser/a11y: 0m — non-rendering change
-- focused tests: 4m — 37/37 focused tests, actionlint, syntax, diff-check, and `check:repo`
-- code/history/probes: 6m — caller/permission/writer census plus isolated retry, idempotency, subtree, retention, and compaction probes
-- critique/wiki/delivery: 3m — presentation, critic passes, exact-head recheck, fallback COMMENT, record/index update, and readback
+- focused tests: 3m — 37/37 focused tests, actionlint, syntax, diff-check, and `check:repo`
+- code/history/probes: 5m — caller/permission/writer census plus isolated retry, idempotency, subtree, retention, and compaction probes
+- critique/wiki/delivery: 5m — presentation, two critic passes, exact-head recheck, fallback COMMENT, record/index updates, and readback
 - CI wait: 0m — no substantive Actions run exists at this stacked head
 - waste: 2m — one shell variable shadowed the command path and the first writer census matched JavaScript `.push()` calls
 
@@ -223,10 +223,10 @@ At exact head `33bbe50edd5cd3b665440b43cad3ba63a143b0ab`, Meta CLA, Vercel Previ
 - Security preflight: all nine changed workflow/script/test files were read before execution; no dependency, lockfile, package-hook, or off-registry change exists.
 
 ## What changed before posting
-Pending critic pass and delivery.
+Posted as drafted after two critic passes; the public fallback comment is 118 words.
 
 ## Delivery
-GitHub review: pending.
+GitHub review: https://github.com/facebook/astryx/pull/5633#pullrequestreview-5050154867
 
 ## Cleanup
-Pending final exact-head readback and removal of the isolated code/wiki worktrees and scratch probes.
+No long-lived process was started. The dedicated code/wiki worktrees and scratch probes are removed at run completion.
