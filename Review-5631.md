@@ -815,3 +815,213 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
+
+## Round 5 — d8738a1b
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`d8738a1bcaa99e27e56e9c465ba74c46083046cf`](https://github.com/facebook/astryx/commit/d8738a1bcaa99e27e56e9c465ba74c46083046cf) — every claim below was verified at this exact head, whose sole parent is approved/green [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.1
+
+### LANE
+LANE: full
+WHY: this is a fifth-round re-review of a privileged two-queue rollout bridge with a standing current/current deadlock finding; atomicity, every publisher scope, both arrival orders, simultaneous claims, terminal cleanup, push retry, permissions, and regression specificity require the full concurrency and security radius.
+
+### PROBLEM
+WHY 1: During rollout, old and current workflows can mutate `gh-pages` while using two queue representations.
+WHY 2: If current runs can reserve or hold those representations independently, two jobs can wait on one another or both believe they own publication.
+WHY 3: Visual and release decisions are trustworthy only when every legacy/current and current/current overlap has one owner and makes progress.
+
+USER-FACING PROBLEM: A maintainer running overlapping publication workflows can otherwise wait until timeout for evidence, reports, acceptance, or baseline state that never publishes.
+PROBLEM SEVERITY: broken task — both queued publications can fail to complete.
+NEW FEATURE CASE: not a product feature — this completes the repository-owned publication migration approved in [#5629](https://github.com/facebook/astryx/pull/5629).
+EARLY STOP: clear — the approved parent and four prior rounds establish the need; this round judges the exact prior concurrency acceptance criteria.
+
+VERDICT: clear
+
+### SOLUTION
+Every current publisher creates both queue tickets in one branch update. It reads both queues from one fresh checkout and writes both holders in one commit only if no earlier ticket or holder exists in either representation; release removes both tickets and both holders in the same way. Current publishers therefore have one atomic ownership decision, while the legacy representation remains a same-source rollout projection that can still exclude old baseline-only runs.
+
+SOLUTION (1 delta decision · 282 added / 84 removed publisher lines; 10 added / 14 removed test lines)
+1. Replace sequential queue lifecycle and holder acquisition with same-commit dual-queue enqueue, claim, and release, rechecking both orderings immediately before the claim.
+
+BURDEN: high overall, medium in this delta — two temporary queue projections remain, but current enqueue/claim/release now have one mutation owner, one remote snapshot, one ref update, bounded push retries, and one focused module boundary.
+BURDEN MATCH: proportionate in runtime code — rollout compatibility requires observing the old queue, and atomic projection removes the independently writable current-run ordering that caused the prior deadlocks. The evidence burden is not met because the committed suite does not enforce the new atomic invariant.
+
+The Round 4 review said a late lower current run made run 900 wait on its legacy ticket while run 899 waited on run 900’s shared holder, and asked for one current ordering authority plus that exact current/current regression. The implementation now satisfies the ordering ask. The checked-in tests still exercise a legacy-only run 899, not a second current publisher, so the regression ask remains open.
+
+VERDICT: BLOCKS — the runtime model is corrected, but the required regression contract does not fail when atomic dual-holder claim is replaced by sequential claims.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns every current publication turn; the former baseline queue is a temporary same-commit projection for old-run exclusion.
+TIER 1: the global run-id FIFO and GitHub Actions run status accepted in [#5629](https://github.com/facebook/astryx/pull/5629).
+TIER 2: none.
+SEAMS: legacy-only/current overlap, current/current overlap in both arrival orders, all five current scopes, simultaneous enqueue/claim, terminal holder cleanup, rejected-push retry, and release after publication failure.
+BEHAVIOR UNIT: pure utility/module — exported queue operations were driven against isolated bare remotes with a fake run-status endpoint and forced non-fast-forward injection.
+COMPLEXITY BUDGET: one current ordering authority; one ref update per enqueue/claim/release; one temporary generated legacy projection; no partial current holder; focused tests for every ordering transition.
+ACTUAL BURDEN: 7 changed files; 1,716 additions / 260 deletions over the approved parent; 1 shared publisher; 2 durable queue roots updated together for current runs; 4 migrated visual workflows plus parent site/report writers; 12 publisher integration tests and 15 workflow-contract tests.
+BURDEN TREND: first reviewed `311ba8cd` → `d64f8728` added a second state machine; `7c03d407` and `89c9f042` changed scope and holder order without removing independent current ordering; `89c9f042` → `d8738a1b` grew 198 net publisher lines but contracted current ownership to one dual-queue transaction.
+RESET TRIGGER: runtime reset satisfied — the current model has one atomic claim instead of another interleaving guard; verification remains incomplete because the test model still permits sequential claims.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current run order | shared run-id ticket order | matching legacy ticket written/removed in the same commit | none in current code |
+| current publication ownership | one dual-queue claim mutation | matching holder JSON in both roots from the same commit | none in current code |
+| rollout exclusion | active legacy-only ticket/holder | current run’s legacy projection | old workflow writes only the legacy root by design |
+| workflow liveness | GitHub Actions run status | immutable run id in both tickets | none; every caller has the required Actions permission |
+
+| seam | driven result |
+|---|---|
+| active legacy-only run → current writer | all five scopes leave shared unheld, then acquire matching holders after old release |
+| lower current arrives after higher claim | lower waits on the single dual holder; after release it acquires both and completes |
+| lower current arrives before higher claim | higher cannot claim; lower acquires/releases first, then higher completes |
+| simultaneous enqueue/claim | exactly one run owns both holders; the second completes after release |
+| terminal current dual holder | successor prunes both tickets and both holders, then acquires both |
+| forced non-fast-forward during claim | retry preserves the competing commit and creates both holders in one later commit |
+| committed regression strength | sequential shared-then-legacy claim mutant passes all 27 focused tests — BLOCKS |
+
+VERDICT: BLOCKS — the architecture is correct in production code, but the checked-in behavior boundary does not lock the atomic invariant that resolved the prior model-level failure.
+
+### IMPACT
+At this head, overlapping current publishers complete in one run-id order without dual holders, deadlock, livelock, or starvation from later higher run ids; old baseline-only runs remain excluded through the compatibility root. A future refactor can nevertheless restore sequential acquisition and its 75-minute wait cycle while every committed focused test stays green.
+NEW FEATURE IMPACT: not a new feature — maintainers gain reliable serialized publication only if the atomic ownership invariant remains enforced.
+
+VERDICT: BLOCKS — current behavior is correct, but the repository does not yet prevent the exact prior deadlock class from returning unnoticed.
+
+### API
+No installed-consumer API changes. The repository-internal queue lifecycle changes from separate shared/legacy operations to atomic dual-queue enqueue, claim, and release.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | current ticket and holder lifecycle becomes one dual-queue transaction | no — repository workflow contract | rollout serialization | production names plus tests | clear in code; regression gap |
+
+OSSIFICATION: repository automation depends on the atomic invariant during rollout; the legacy representation remains temporary and source-identified rather than becoming a second current-run authority.
+
+VERDICT: note — internal coordination changed; the blocking verification gap belongs to ARCHITECTURE.
+
+### THEMING
+No CSS, token, target, rendered element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: intended — the prior current/current deadlock is removed; both arrival orders and simultaneous claims progress in isolated production-code probes.
+API: no installed-consumer API change.
+VISUAL: no rendered UI change; all changed paths are workflow YAML, Node publication code, or tests.
+THEME: no theme change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI cost: current enqueue/claim/release each clone both sparse queue roots together; retries are bounded to ten attempts with linear backoff, and no application runtime changes.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes only Node queue coordination and its tests; the full PR changes workflow YAML, Node publication code, and tests, with no UI, CSS, DOM, story, or rendered component path.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — required current/current regression remains absent |
+| ARCHITECTURE | BLOCKS — sequential claim mutant passes all focused tests |
+| IMPACT | BLOCKS — prior deadlock class can return under green tests |
+| API | note — internal transaction contract changed |
+| THEMING | clear |
+| BREAKING | clear — runtime deadlock is fixed |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — the exact production code passes independent all-scope, both-order, simultaneous-claim, terminal-cleanup, and forced-retry probes with same-commit holders and no partial ownership. The committed 27-test suite also passes after replacing that atomic claim with separate shared-then-legacy claims, so the prior review’s regression requirement is not met.
+DISPOSITION: Round 4 current/current deadlock → resolved in runtime code; missing current/current/simultaneous/retry regression → blocks now; exact-head substantive GitHub Actions CI absent on the stacked draft → post-parent-landing landing gate, not the code finding.
+ADVICE: bounded outcome criteria — check in a production-code race that places a lower current run between a higher run’s observation and claim, plus simultaneous claim and forced dual-queue push-retry coverage; the tests must fail if holders can come from separate commits or either root can be held alone.
+AUTHOR CAN PROCEED: yes — the runtime design is settled; add the missing focused integration coverage without changing the queue model.
+WORST OUTCOME: “A future queue change can restore the 75-minute current/current deadlock while every focused test stays green.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a required regression-evidence gap for a reproduced correctness failure, not a new owner or API decision.
+
+request changes (self-authored fallback COMMENT)
+
+1. The late-arrival regression drives a legacy-only run instead of two current publishers, and no test races claims or dual-queue retry.
+   → the prior current/current deadlock model can return without making the focused suite red · `.github/scripts/lib/gh-pages-publisher.test.mjs:516`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the prior 900/899 deadlock is fixed in the implementation. I verified one same-commit dual-holder claim across all five scopes, both current-run orderings, simultaneous claims, terminal cleanup, and a forced push retry.
+
+The checked-in regression still does not protect that fix. [`lets a late older legacy run finish…`](https://github.com/facebook/astryx/blob/d8738a1bcaa99e27e56e9c465ba74c46083046cf/.github/scripts/lib/gh-pages-publisher.test.mjs#L516-L530) drives the legacy-only CLI for 899; it never starts a second current publisher. I replaced the atomic claim with separate shared-then-legacy claims and all 27 focused tests still passed, so the prior wait-cycle model can return under green tests. There is also no simultaneous-claim or dual-queue retry test.
+
+Could we check in the current/current late-arrival race plus simultaneous/retry coverage before this lands?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the gap is the missing cross-run test boundary, not one incorrect assertion.
+
+### EVIDENCE I DID NOT SPEND
+- Exact code uses one fresh dual-queue checkout, rechecks both blocker sets inside the claim mutation, writes both holder files before one commit, and retries from a new clone after a rejected push.
+- All queued publisher jobs retain `actions: read`; each has the required contents permission, and promotion retains `actions: write`.
+- Security preflight found no dependency, lockfile, package-hook, executable-mode, shell-evaluation, user-controlled queue path, credential expansion, or public-repo private residue in the delta.
+
+### TIME
+TIME total 25m
+- setup/rules: 5m — fresh loop 1.9.1, fresh official audit 1.14.1, all four prior rounds, exact-head metadata, untrusted-code preflight, and parent relation
+- worktree/install: 1m — dedicated detached checkout and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 3m — exact and mutant Vitest, actionlint, syntax, Prettier, diff-check, and `check:repo`
+- code/history/probes: 11m — exact delta, atomicity proof, all-scope matrix, both current orderings, simultaneous claims, terminal cleanup, forced push retry, permissions, and current-main invalidation
+- critique/wiki/delivery: 5m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no substantive Actions run exists at this stacked head
+- waste: 6m — the first terminal-cleanup probe used the wrong fake-CLI argument, waited on an active status, and was cancelled before the corrected clean rerun
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because it would mutate shared `gh-pages`; the production queue module and schemas were instead driven against isolated bare remotes.
+- Full repository CI has not run for this stacked exact head.
+
+## Current CI and landing gate
+At exact head `d8738a1bcaa99e27e56e9c465ba74c46083046cf`, Meta CLA, Vercel Preview Comments, and the Vercel status are green; GitHub reports zero Actions workflow runs for the head. That absence is separate from the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
+
+## Focused evidence
+- Runtime atomicity: each current enqueue, holder claim, and release updates both queue roots in one commit; the five-scope matrix observed no partial holder.
+- Current/current orderings: lower 899 arriving after higher 900’s claim waits on the same dual holder and completes after release; lower tickets arriving first prevent 900 from claiming, so 899 completes first.
+- Simultaneous claims: concurrent enqueue/claim produced exactly one dual holder, then the waiting run completed after release; no dual holder, deadlock, livelock, or starvation appeared.
+- Terminal/retry: a completed current dual holder was removed from both roots before the successor claimed; a forced non-fast-forward preserved the competing commit, retried, and created both holders together.
+- Legacy/current and scopes: an active old holder excluded each of `whole-tree`, reports, evidence, acceptances, and baseline; after old release, each acquired and cleaned both roots.
+- Permissions: every queued publisher job has `actions: read`; required contents access is unchanged, and promotion keeps `actions: write`.
+- Checks: exact-head Vitest 2 files / 27 tests passed in 74.78s; actionlint 1.7.12 passed all six relevant workflows; five Node syntax checks, Prettier, `git diff --check`, and `pnpm check:repo` passed.
+- Negative control: a sequential shared-then-legacy claim mutant passed the same 27 tests in 33.46s, proving the committed suite does not enforce the atomic claim or prior current/current interleaving.
+
+## What changed before posting
+Posted as drafted after one critic pass.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5049580767
+
+## Successor stack safety
+[#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
