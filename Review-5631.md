@@ -383,7 +383,7 @@ TIME total 10m
 - focused tests: 1m — 25/25 Vitest, actionlint, syntax, and check:repo
 - code/history: 3m — old→new delta, permissions, bridge state machine, current-main check, two negative controls, and actual old-lock/current-publisher probes
 - critique/wiki: 2m — presentation, critic pass, delivery, and record/index update
-- CI wait: 0m — no repository Actions run exists for this stacked exact head
+- CI wait: 0m — delivery triggered one Review signal run; both jobs skipped, so no substantive repository CI ran
 - waste: 1m — large rule/rubric reads exceeded one output window and were repeated in smaller chunks
 
 ### WHAT I COULD NOT VERIFY
@@ -391,7 +391,7 @@ TIME total 10m
 - Full repository CI has not run for this stacked draft head.
 
 ## Current CI and landing gate
-At exact head `d64f87286431e6003d6b5da1df379706f09844e9`, GitHub reports Meta CLA and Vercel Preview Comments green plus the Vercel status green. There is no repository Actions run for this head. That absent inherited CI is a separate landing gate: after [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run before landing; it is not being used as a code blocker or as evidence of correctness here.
+At exact head `d64f87286431e6003d6b5da1df379706f09844e9`, GitHub reports Meta CLA and Vercel Preview Comments green plus the Vercel status green. Delivery triggered one Review signal run, but both jobs skipped; no substantive repository CI/test workflow has run. That absent inherited CI is a separate landing gate: after [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run before landing; it is not being used as a code blocker or as evidence of correctness here.
 
 ## Focused evidence
 - Vitest: 2 files, 25/25 tests passed in 38.31s.
