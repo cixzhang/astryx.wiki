@@ -231,7 +231,7 @@ The exact PR head remained `d8d553774f79b80672035c0fbd8c2cf8a082d732`, clean and
 WHY 1: component-only pull requests need bounded visual, RTL, and accessibility checks, while shared or unknown rendering inputs need explicit protected-main deferral.
 WHY 2: a third outcome — neither exact work nor deferral — makes a green-looking skip indistinguishable from irrelevant files; a split exact+broad result can also route into a workflow path that refuses its own scope.
 WHY 3: the maintainer needs one truthful, executable routing decision for every non-exempt changed path before trusting the review evidence.
-USER-FACING PROBLEM: a maintainer changing a nested barrel, shared parser/hook, or newly introduced workflow input can still receive missing evidence or a trusted-plan failure even though the classifier reports a relevant change.
+USER-FACING PROBLEM: a maintainer changing a nested barrel, shared parser/hook, or the shared RTL audit harness can still receive missing evidence or a trusted-plan failure even though the classifier reports a relevant change.
 PROBLEM SEVERITY: broken task — the named `parseStyleKey.ts` case deterministically enters exact capture and is then refused as broad-only, while other non-exempt paths still emit no visual or a11y scope.
 NEW FEATURE CASE: not a product feature — this repairs existing CI coverage routing.
 EARLY STOP: clear — the prior acceptance criteria, current source, GitHub-output probes, workflow predicates, and production CLI failure establish the intended and actual behavior.
@@ -255,7 +255,7 @@ VERDICT: BLOCKS — multiple predicates still own the same scope facts
 OWNER: `.github/scripts/lib/affected-scope.js` should own component identity, component roots, global/uncertain classification, and exact-or-deferred outcomes; workflows and readiness should consume that result.
 TIER 1: changed-file list, Core/Lab component roots, Storybook inputs, theme/build infrastructure, browser/setup inputs, package/dependency inputs, and protected-main coverage.
 TIER 2: none.
-SEAMS: nested barrels, component metadata exemptions, shared Core hooks/utilities, known/unknown workflows, named global inputs, exact+broad mixtures, trusted-plan routing, current helper syntax, malformed helper syntax, and legacy pathspec syntax.
+SEAMS: nested barrels, component metadata exemptions, shared Core hooks/utilities, known/unknown audit inputs, named global inputs, exact+broad mixtures, trusted-plan routing, current helper syntax, malformed helper syntax, and legacy pathspec syntax.
 BEHAVIOR UNIT: one pure classifier plus one executable serialization of its result; callers should not re-derive component/root/scope semantics.
 COMPLEXITY BUDGET: one classifier, one component-root source, one exact-or-deferred result per non-exempt path, one mixed union, zero shadow predicates or fallback data sources.
 ACTUAL BURDEN: `COMPONENT_ROOTS`, `componentSource()`'s separate `core|lab` regex, `visual-scope.mjs`'s separate `isRuntimeCoreFile()` and component extraction, an unused workflow `COMPONENT_ROOTS` variable, and a readiness parser that recognizes the command text then can load another checkout through a catch-all fallback; 10-file delta, +169/−43.
@@ -277,7 +277,7 @@ RESET TRIGGER: triggered — the prior one-source finding was repaired by adding
 | nested `Calendar/hooks/index.ts` | a11y exact `Calendar`; visual outputs `has_stable_visual=false` and `stable_visual_deferred=false` |
 | `parseStyleKey.ts` | reports exact=true + broad=true, no exact component/story; exact workflow calls `trusted-plan`, which exits 1: `broad stable scope must be deferred instead of captured` |
 | component + `.nvmrc` | exact and broad booleans both true; exact a11y components retained, but visual broad-defer step is suppressed when exact is true and report generation does not carry its deferred reasons |
-| unknown `.github/workflows/new-visual-job.yml` | all exact/deferred visual+a11y outputs false — silent no-scope |
+| unknown `apps/storybook/rtl-audit/rtl-audit.mjs` | all exact/deferred visual+a11y outputs false — the real RTL harness is silent no-scope |
 | shared `packages/core/src/hooks/useLayer.tsx` | exact visual=true + broad visual=true with no component; no a11y component or deferral; trusted-plan rejection shape |
 | helper-root mutation | advertising Core only still classifies Lab/Drawer exact — the list does not own classification |
 | valid current helper CLI | prints Core + Lab roots |
@@ -290,7 +290,7 @@ The representative split is [`visual-scope.mjs` lines 154–171](https://github.
 VERDICT: BLOCKS — component identity, roots, and routing still have multiple owners and disagree on real inputs
 
 ### IMPACT
-A maintainer changing `parseStyleKey.ts` reaches a trusted publisher failure rather than protected-main deferral. A nested barrel still receives no visual scope, a new workflow path can receive no scope anywhere, and a shared hook can lack a11y/RTL deferral. Mixed known input retains its exact checks, but the visual evidence path does not publish the broad half of the routing decision.
+A maintainer changing `parseStyleKey.ts` reaches a trusted publisher failure rather than protected-main deferral. A nested barrel still receives no visual scope, the real RTL audit harness can receive no scope anywhere, and a shared hook can lack a11y/RTL deferral. Mixed known input retains its exact checks, but the visual evidence path does not publish the broad half of the routing decision.
 NEW FEATURE IMPACT: not a product feature.
 
 VERDICT: BLOCKS — required review evidence can still be absent, incomplete, or deterministically red
@@ -376,7 +376,7 @@ JUDGEMENT NEEDED: none — correctness defect in an existing CI contract.
 request changes
 
 1. Scope and root facts still have multiple owners, producing silent or rejecting third outcomes.
-   → a maintainer changing a nested barrel, shared parser/hook, or new workflow input can lose visual/a11y evidence or receive a deterministic trusted-plan failure · [`visual-scope.mjs:154`](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-scope.mjs#L154-L171)
+   → a maintainer changing a nested barrel, shared parser/hook, or the real RTL audit harness can lose visual/a11y evidence or receive a deterministic trusted-plan failure · [`visual-scope.mjs:154`](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-scope.mjs#L154-L171)
    → confirmed independently by production CLI output/failure plus root/parser mutations that leave the test suite green while breaking the claimed contract.
 
 ### REVIEW
