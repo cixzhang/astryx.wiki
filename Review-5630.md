@@ -224,3 +224,238 @@ TIME  total 13m
 ## What changed before posting
 
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049395503). An accidental leading blank line was removed immediately so `Semantic verdict: request changes` is literally the first line; no review words changed.
+
+---
+
+## Round 2 — exact-head delta re-review
+
+### PR
+
+[#5630 — fix(ci): simplify PR visual scope](https://github.com/facebook/astryx/pull/5630) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+
+[`c51b1b93fa6267ab5470f2af0fc2fb58564619d3`](https://github.com/facebook/astryx/commit/c51b1b93fa6267ab5470f2af0fc2fb58564619d3) — direct child of approved [#5608](https://github.com/facebook/astryx/pull/5608) head `37d70566fd5203763877d8f93f8e8469255f9005`.
+
+### VERSIONS
+
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.1
+
+### LANE
+
+LANE: full
+WHY: this re-review changes trusted visual evidence, persisted baseline mutation, and the release authority; it must resolve the prior lifecycle block and preserve every affected path.
+
+### PRIOR REVIEW AND CURRENT MAIN
+
+The prior [Robohands review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049395503) at `1fc6cbe3d65123d3c3e60e6e3c9b7a54f9838cd7` concluded that accepted Probe images entered the release baseline and then became uncapturable and unprunable. The `c51b1b9` delta fixes that finding: post-merge verification still recaptures Neutral and Probe, but promotion persists only Neutral and records Probe as reviewed current-only evidence. This round extends rather than contradicts that finding with a separate scope-lifecycle defect.
+
+Current `main` remains `936256386b74d67f88a41adee235b91699977b2f`, already represented in the approved parent stack, and no later main commit touches the reviewed files.
+
+### PROBLEM
+
+WHY 1: full component/theme visual plans are too large for useful pull-request review, while truncating them makes partial evidence look complete.
+WHY 2: maintainers need a compact exact-head plan and a protected full release decision without letting private Probe evidence become stable release state.
+WHY 3: the scope contract must remain usable for the whole file lifecycle, including removing an opted-in story.
+
+USER-FACING PROBLEM: a maintainer deleting a `stable-visual` story file receives a failed trusted publisher instead of a clean PR scope handoff to the release authority.
+PROBLEM SEVERITY: broken task — the deletion is classified from the default-branch file after the head lookup returns 404, but the exact-head Storybook contains no matching story, so `trusted-plan` refuses the empty plan.
+NEW FEATURE CASE: not a product feature — this changes internal CI scope and evidence policy.
+EARLY STOP: clear — source tracing and a production-CLI reproducer establish the deletion failure independently.
+
+VERDICT: BLOCKS — the new opt-in scope cannot remove its own story file
+
+### SOLUTION
+
+The trusted publisher builds a complete compact plan before budgeting it. Changed Core components use their Theme Sheet in Neutral and Probe; tagged stories use Neutral; broad or over-budget plans defer without truncation. Probe is verified again after merge but filtered before the stable baseline write. The same head-snapshot path does not represent deletion, so classification substitutes the default-branch file and asks the exact-head planner for a story that no longer exists.
+
+SOLUTION (4 decisions · 5 runtime/workflow files, +479/−170; 12 files, +1268/−261 total)
+1. Component scope uses one required Theme Sheet in Neutral and Probe, light and dark.
+2. Changed `stable-visual` stories add Neutral light/dark coverage.
+3. Plans warn above 24 and defer intact above 40; theme/global scope defers directly.
+4. Probe remains current-only through recapture and is excluded from baseline mutation.
+
+BURDEN: medium-high — one trusted publisher, one compact-plan helper, one changed-story projection, one current-only policy, fixed budget thresholds, and 266 focused tests.
+BURDEN MATCH: proportionate except for the missing deleted-file state in the new story-scope projection.
+
+VERDICT: BLOCKS — exact-head absence is not represented in the scope snapshot
+
+### ARCHITECTURE
+
+OWNER: GitHub’s exact PR head owns changed-file content and absence; the built exact-head Storybook owns current stories; the accepted baseline owns stable persisted keys.
+TIER 1: trusted `workflow_run` publisher, Storybook index/tags, visual-gate config, accepted baseline, and protected release gate.
+TIER 2: none.
+SEAMS: file-scope classification, compact planning, trusted capture/report, acceptance, post-merge recapture/promotion, next-PR planning, release accounting, explicit prune, and capture failure.
+BEHAVIOR UNIT: pure scope/planner/accounting/comparison functions plus the existing trusted workflow and acceptance CLI.
+COMPLEXITY BUDGET: one exact-head scope source, one PR-plan owner, one stable-baseline owner, one removal authority, two fixed thresholds, zero substituted stale content.
+ACTUAL BURDEN: 12 files; 5 runtime/workflow files +479/−170; 5 test files +770/−78; 2 docs +19/−13; no dependency, module, workflow, registry, or public API added; 19 focused files / 266 tests.
+BURDEN TREND: prior reviewed head `1fc6cbe3` → current adds 38/−7 runtime lines and 201 tests to make Probe current-only; the prior baseline-membership defect contracts, but the new story-scope path remains incomplete for deletion.
+RESET TRIGGER: not triggered — the prior model-level baseline finding is fixed; this is one bounded missing state in the PR scope source.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| changed story content or absence | GitHub exact PR head | `fileSnapshots` | default-branch file incorrectly substitutes for an absent head file |
+| compact PR plan | exact-head Storybook index + trusted scope | capture manifest and immutable evidence | none |
+| Probe current-only policy | trusted plan/config | accepted recapture plan and `reviewedCurrentOnly` decision entry | none |
+| stable baseline membership | gh-pages baseline manifest | release accounting categories | none |
+| removal authority | canonical protected release verdict | explicit named prune | none |
+
+| seam | driven result |
+|---|---|
+| Theme Sheet | 4 exact keys: Neutral light/dark + Probe light/dark |
+| `stable-visual` | 2 exact keys: Neutral light/dark |
+| missing Theme Sheet | one actionable error naming the missing component |
+| 121-story component | 4 shots; no truncation |
+| budget | 24 captures; 25 warns; 40 captures with warning; 41 defers with all 41 counted |
+| global scope | shared Core and stable-theme changes both defer |
+| Neutral + Probe acceptance | both are recaptured; only Neutral is written to manifest/PNG baseline |
+| next PR | Probe light/dark are regenerated with current-only policy despite no Probe baseline |
+| removed Probe evidence | scoped acceptance rejects it before mutation; no Probe key exists for release accounting or prune |
+| capture failure | failed verdict, zero removals |
+| upsert-only | promotion decision has `promoted: [Neutral]`, `reviewedCurrentOnly: [Probe]`, `pruned: []` |
+| live baseline + exact-head CI index | 974 = 882 current stable + 92 intentionally excluded + 0 legacy + 0 unclassified; zero Probe keys/files |
+| deleted `stable-visual` file | 404 leaves no head snapshot; classifier falls back to base file, returns stable scope; exact-head plan is empty and production CLI exits `trusted visual plan has invalid size 0` |
+
+The blocking path begins at [`pr-comment.yml` lines 228–238](https://github.com/facebook/astryx/blob/c51b1b93fa6267ab5470f2af0fc2fb58564619d3/.github/workflows/pr-comment.yml#L228-L238): a listed story file that is absent at the PR head reaches the literal catch `if (error.status !== 404) throw error;`, leaving no authoritative snapshot. [`visual-scope.mjs` lines 44–47](https://github.com/facebook/astryx/blob/c51b1b93fa6267ab5470f2af0fc2fb58564619d3/.github/scripts/visual-scope.mjs#L44-L47) then reads the default-branch copy.
+
+VERDICT: BLOCKS — exact-head absence is replaced by stale default-branch content, so deletion cannot complete
+
+### IMPACT
+
+The prior Probe lifecycle is fixed with no stable Probe baseline or orphan. Separately, a maintainer deleting a file that contains an opted-in stable story cannot get the trusted publisher green: scope says the deleted story still exists, while the exact-head Storybook correctly says it does not.
+
+NEW FEATURE IMPACT: not a product feature; the affected person is the maintainer changing visual evidence policy, and the observable failure is a red trusted plan before capture.
+
+VERDICT: BLOCKS — deleting opt-in coverage is not a usable builder path
+
+### API
+
+No published package API change.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | Storybook tag `stable-visual` | internal CI/story metadata | existing Storybook tags | both READMEs + tests | BLOCKS on deleted-file lifecycle |
+| `+` | scope field `stableStoryFiles: string[]` | internal immutable workflow data | existing component/theme scope | source + tests | BLOCKS because absence is not encoded |
+| `+` | `baselinePolicy: 'current-only'` for Probe plan shots | internal immutable evidence metadata | private Probe contract | source + tests | clear |
+| `~` | promotion filters current-only/Probe before baseline mutation | internal persisted CI policy | existing upsert-only promotion | source + tests | clear |
+
+OSSIFICATION: no consumer surface. The internal scope field is still workflow contract; treating missing head content as base content freezes an incorrect deletion behavior into that contract.
+
+VERDICT: BLOCKS — the changed-story scope has no correct deletion representation
+
+### THEMING
+
+No CSS, token, target, variable, selector, or rendered theme behavior changes. Probe remains private; Neutral remains the only PR evidence theme eligible for stable promotion.
+
+VERDICT: clear
+
+### BREAKING
+
+BEHAVIOR: yes inside CI — compact scope, opt-in story coverage, defer thresholds, and current-only Probe promotion; deleting an opted-in story newly fails the trusted publisher.
+API: no published package API.
+VISUAL: no component/story/style pixels change.
+THEME: no theme contract changes.
+
+VERDICT: BLOCKS — the new scope behavior makes a valid story deletion fail
+
+### PERFORMANCE & RESOURCES
+
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no UI render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. A 121-story component reduces to 4 shots; plans above 40 defer before browser installation and keep the full count.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+
+VISUAL CHECK: not applicable
+WHY: all changed behavior is CI planning, trusted evidence, workflow orchestration, and documentation. No component, story implementation, style, or rendered output changes. Exact-head `Stable visual regression` is path-skipped and is not claimed as evidence; no Storybook server/browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+
+No rendered element, role, accessible state, focus path, translation, locale formatting, or directional layout changes. Exact-head `pr-a11y` and `pr-rtl` are path-skipped and are not claimed as coverage.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — deleting opted-in story coverage fails trusted planning |
+| SOLUTION | BLOCKS — exact-head absence is not represented |
+| ARCHITECTURE | BLOCKS — default-branch content substitutes for the head source |
+| IMPACT | BLOCKS — a valid builder deletion cannot complete |
+| API | BLOCKS — new internal scope lacks a deletion state |
+| THEMING | clear |
+| BREAKING | BLOCKS — new CI regression |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: partly met — the prior Probe lifecycle blocker is fixed and all requested compact-plan/budget/accounting behaviors pass, but deleting a `stable-visual` story produces false scope and a zero-plan failure.
+DISPOSITION: one new scope finding blocks now. A listed story file absent at the exact head must not be classified from default-branch content; its PR path must remain non-removal-authoritative and let the protected release gate own any baseline deletion.
+ADVICE: bounded outcome criteria — represent exact-head absence authoritatively; no implementation is prescribed.
+AUTHOR CAN PROCEED: yes — the failure, affected state, and required outcome are deterministic.
+WORST OUTCOME: “A maintainer cannot delete an opted-in visual story because trusted scope resurrects the base file and then asks exact-head Storybook to plan a story that no longer exists.” → request changes.
+
+JUDGEMENT NEEDED: none.
+
+comment — semantic request changes (self-authored draft)
+
+1. [BLOCKS] Exact-head story absence is replaced with default-branch content.
+   → a maintainer deleting a `stable-visual` story gets a zero-plan publisher failure instead of a release-owned removal · [`pr-comment.yml:228`](https://github.com/facebook/astryx/blob/c51b1b93fa6267ab5470f2af0fc2fb58564619d3/.github/workflows/pr-comment.yml#L228-L238)
+   → confirmed independently by source tracing and an executable production-CLI reproduction. This is new in Round 2 but changes the PR’s scope contract, so re-blocking is warranted.
+
+### REVIEW
+
+Semantic verdict: request changes
+
+Thanks — the Probe lifecycle from my prior review is fixed: promotion recaptures both themes but persists only Neutral, the next PR regenerates Probe evidence, and neither PR acceptance nor release accounting can prune or strand a Probe key.
+
+One scope case still blocks undrafting. Deleting a `stable-visual` story makes the head-content request return 404; [the snapshot loop leaves that absence unrecorded](https://github.com/facebook/astryx/blob/c51b1b93fa6267ab5470f2af0fc2fb58564619d3/.github/workflows/pr-comment.yml#L228-L238), so classification falls back to the default-branch file while exact-head Storybook has no matching story. `trusted-plan` fails with `invalid size 0`, and the builder cannot remove opt-in coverage.
+
+Please make head-file absence authoritative while keeping the protected release gate as the only removal authority.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+
+None — the defect crosses trusted head retrieval, scope classification, and exact-head planning.
+
+### EVIDENCE I DID NOT SPEND
+
+- Exact-head local focused suite: 19 files, 266/266 tests; six runtime scripts pass `node --check`; actionlint passes all three interacting workflows.
+- Exact-head checks: 14 check-run successes + 5 documented skips; `review-required`, Vercel, and `visual-acceptance` statuses are success. [CI run 33156738791](https://github.com/facebook/astryx/actions/runs/33156738791) is green at `c51b1b9`.
+- Independent lifecycle probe used production modules/CLI with capture-shaped Probe metadata (no persisted policy field): Neutral alone entered the baseline; Probe remained current-only, reappeared in the next plan, could not authorize removal, and release capture failure reported zero removals.
+
+### TIME
+
+TIME  total 15m
+  setup      3m  rules, exact heads, trust guard, isolated code/wiki worktrees, clone/reconcile install
+  reading    4m  prior #5608/#5630 rounds, delta, workflow and lifecycle source
+  measuring  5m  266 tests, actionlint, syntax, live baseline/index accounting, lifecycle and deletion probes
+  writing    3m  presentation, two critic passes, exact-head GitHub/wiki delivery
+  waste      1m  corrected one artifact-path/accounting probe setup error
+
+### WHAT I COULD NOT VERIFY
+
+- The protected scheduled Release Gate was not dispatched, as requested.
+- No Storybook server/browser was run; this is a non-rendering CI change, and the exact-head CI-built index was read only as data.
+
+## What changed before posting
+
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049716751); GitHub recorded `COMMENTED` at `c51b1b93fa6267ab5470f2af0fc2fb58564619d3`.
