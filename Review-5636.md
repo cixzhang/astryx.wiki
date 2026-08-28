@@ -607,10 +607,10 @@ None — the root cause spans index validation, browser execution, and lifecycle
 - Structural actionlint, nine Node syntax checks, Prettier on all 10 PR files, `git diff --check`, and `pnpm check:repo` pass. Default actionlint also reports the repository-specific custom runner label and one SC2086 info diagnostic on the unchanged workflow.
 
 ### TIME
-TIME total 9m
+TIME total 11m
   setup      3m  trust-first diff, exact detached worktree/install, fresh kit/current loop/rubric/parent/prior records; warm main reused: no build needed
-  reading    2m  exact six-file delta, producer/consumer contracts, retained workflow/publisher boundaries
-  measuring  2m  56 focused + 11 forced-colors tests, seven negative/synthetic cases, two actual CLI controls, static/repository checks; 0 re-measures
+  reading    3m  exact six-file delta, producer/consumer contracts, retained workflow/publisher boundaries
+  measuring  3m  56 focused + 11 forced-colors tests, seven negative/synthetic cases, two actual CLI controls, static/repository checks; 0 re-measures
   writing    2m  presentation, critic pass, exact-head delivery and record preparation
   waste      1m  stale rubric remote-tracking ref and unconfigured actionlint runner labels were corrected
 
