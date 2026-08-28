@@ -4592,6 +4592,12 @@ verdict.
 - Old age or mergeability never turns an unresolved system choice into an
   implementation task. Decide whether the capability is still wanted first.
 
+[#4228](https://github.com/facebook/astryx/pull/4228) is the regression case:
+commit `7eb427ea` fixed the prior 16px/20px icon-alignment block with a `1rem`
+indicator column, but that settled implementation correctness, not whether the new
+TreeList render surface belongs in the system. The PR stays human-blocked.
+
 **FAIL any review that treats issue detail, an old implementation plan, or a template
-workaround as maintainer approval.**
+workaround as maintainer approval, or that converts a fixed code finding into
+acceptance while the human-owned system question remains.**
 
