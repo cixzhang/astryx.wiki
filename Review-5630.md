@@ -865,3 +865,201 @@ TIME  total 8m
 
 ## What changed before posting
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050467467); GitHub recorded `COMMENTED` at `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`.
+
+---
+
+## Round 5 — exact-head restack revalidation
+
+### PR
+[#5630 — fix(ci): simplify PR visual scope](https://github.com/facebook/astryx/pull/5630) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`04246c0051029d017e6aa76b3b649bc55bb622dc`](https://github.com/facebook/astryx/commit/04246c0051029d017e6aa76b3b649bc55bb622dc) — the sole commit above current `main` `a83c559a51fb86260f8309f695b68acd612b2eef`, the landed [#5608](https://github.com/facebook/astryx/pull/5608).
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is an exact-head restack revalidation of trusted visual evidence, acceptance state, post-merge promotion, and human-review budgeting after four prior rounds.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 4 review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050467467) approved `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`: removal-only and mixed evidence finished, both plan shapes shared 25/41 budgets, promotion remained no-prune, and Probe remained current-only.
+
+The restack changes only commit identity. The old parent `37d70566` and landed #5608 parent `a83c559a` have the same tree `3d673168`; the old and new #5630 heads have the same tree `d696514f`; both commits have stable patch id `8aa2e884`; and their tree diff is empty. The new head is a direct child of current `main`, with exactly one commit in `origin/main..HEAD`.
+
+### PROBLEM
+WHY 1: full component/theme visual plans can be too large for useful pull-request review, while truncation makes partial evidence look complete.
+WHY 2: maintainers need compact exact-head captures, before-only evidence for deleted opt-in stories, and a protected full release decision.
+WHY 3: every valid evidence bundle needs a bounded terminal path without giving PR acceptance baseline-removal authority.
+USER-FACING PROBLEM: a maintainer needs deletion-only and mixed visual evidence to finish safely, with the same review budget as current-shot evidence and no PR-side pruning.
+PROBLEM SEVERITY: broken task — before the approved head, removal evidence could not finish and removal-bearing plans bypassed the budget.
+NEW FEATURE CASE: not a product feature — this repairs an internal CI contract.
+EARLY STOP: clear — the prior failure and approved remedy are established, and the restack is byte-equivalent.
+
+VERDICT: clear
+
+### SOLUTION
+The trusted planner carries current pictures and before-only removals as one logical review bundle. Acceptance records the immutable decision, while post-merge promotion recaptures and upserts only current entries; protected release remains the sole removal authority. One normalized total drives warning and deferral for both supported plan representations.
+
+SOLUTION (3 decisions · unchanged from approved head)
+1. Accept removal-only and mixed evidence as terminal reviewed bundles.
+2. Filter removed entries from post-merge recapture and promotion so PR promotion cannot prune.
+3. Count current plus removed entries identically at warning 25 and deferral 41, retaining shot-array compatibility.
+
+BURDEN: medium — 13 files and +1860/−340 over landed #5608; no new dependency, owner, module, workflow, persisted schema version, or public package API.
+BURDEN MATCH: proportionate — every consumer uses the existing current-plus-removed contract, and this restack adds no code or representation.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the trusted PR plan owns current shots plus expected removals; the immutable acceptance record owns the human decision; the protected release gate remains the only baseline-removal authority.
+TIER 1: exact-head Storybook index, trusted baseline, default-branch publisher, acceptance state, post-merge recapture/promotion, and protected release gate.
+TIER 2: none.
+SEAMS: removal-only evidence, mixed evidence, preimage validation, terminal status, array/object budgets, trusted deferral, Probe current-only recapture, #5510-shaped component scope, post-merge promotion, and unrelated baseline entries.
+BEHAVIOR UNIT: pure plan normalization plus existing acceptance/promotion CLI paths; every requested state is executable without rendering product UI.
+COMPLEXITY BUDGET: one logical plan contract, one human count, one immutable acceptance record, one non-pruning PR promotion path, and one protected removal authority.
+ACTUAL BURDEN: byte-identical to approved Round 4 — 13 files and +1860/−340; one normalized removal field, one array compatibility path, no new owner/module/workflow, 99 focused tests plus an independent lifecycle fixture.
+BURDEN TREND: approved `d7681c97` → restacked `04246c00` is flat: identical base trees, identical head trees, identical stable patch id, and zero tree diff.
+RESET TRIGGER: not triggered — no implementation, owner, representation, guard, or policy changed during restack.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current shots + expected removals | trusted exact plan | capture context, report deltas, budget total | none |
+| reviewed bundle | immutable acceptance record | required status and post-merge recapture plan | none |
+| PR baseline mutation | existing promotion path | decision log with `pruned: []` | none; removed entries are filtered |
+| stable baseline removal | protected release verdict | explicit enumerated prune | none in PR acceptance/promotion |
+| Probe policy | trusted plan metadata | current-only recapture and decision log | none |
+
+| seam | driven result |
+|---|---|
+| removal-only evidence | before-only delta; preimage required; after hash, after file, and shot absent |
+| mixed acceptance | changed + removed accepted together; state is `success / accepted` |
+| post-merge plan | contains only the changed key |
+| promotion | changed key upserts; removed and unrelated keys remain; `pruned: []` |
+| negative controls | missing removal preimage and forbidden removal after image both reject |
+| warning boundary | array 25 and object 24+1 both count 25 |
+| defer boundary | array 41 and object 40+1 both count 41; object `trusted-defer` records total 41 |
+| Probe lifecycle | Theme Sheet Probe shots remain `current-only`, recaptured, and absent from stable mutation |
+| #5510-shaped scope | 121 indexed stories contract to four Theme Sheet shots |
+
+VERDICT: clear
+
+### IMPACT
+The maintainer sees the same terminal state and the same 25/41 review boundary for deletion-only, mixed, and current-only plans. Restacking on landed #5608 changes no runtime behavior.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: clear
+
+### API
+No published package API change.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | exact plan `{shots, expectedRemoved}` with shot-array compatibility | internal trusted workflow | existing exact-plan contract | source/tests | clear |
+| `~` | acceptance entries may be `removed` with preimage and no after/shot | internal immutable evidence | existing delta kinds | source/tests | clear |
+| `~` | post-merge plan/promotion filter removed entries | internal CI behavior | existing upsert-only promotion | source/tests | clear |
+
+OSSIFICATION: no consumer surface; the restack adds no contract change.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme behavior changes. Probe remains private and current-only.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no restack delta; the approved internal CI behavior is byte-identical.
+API: no published API, prop, export, or default change.
+VISUAL: no component, story, style, or pixel output change.
+THEME: no theme contract change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product UI render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta; array/object plans both defer at 41 before browser installation/capture.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact diff changes CI planning, evidence validation, workflow budgeting, acceptance, promotion, tests, and docs only. Local scope classification is `hasStableVisual: false`; exact-head `Stable visual regression`, `pr-a11y`, and `pr-rtl` are correctly path-skipped, while `visual-acceptance` is success with `No stable visual scope.` No Storybook or browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, role, accessible state, focus path, translation, locale formatting, or directional layout changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — the restacked commit is byte-equivalent to the approved head, and exact-head fixtures re-prove terminal mixed acceptance, removal preimage/no-after, no-prune promotion, 25/41 parity, trusted object deferral, Probe current-only semantics, and 121→4 scope reduction.
+DISPOSITION: no negative current-head finding remains; semantic approval is unchanged.
+ADVICE: omitted — the approved implementation and invariants are unchanged.
+AUTHOR CAN PROCEED: yes — restack revalidation is complete; no code or design decision remains.
+WORST OUTCOME: none found — the new commit changes only parent/identity, not source or behavior.
+
+JUDGEMENT NEEDED: none — defect correction inside the existing CI authority.
+
+comment — semantic approve (self-authored draft)
+
+No findings.
+
+### REVIEW
+Semantic verdict: approve
+
+Restack revalidated at `04246c0`: identical patch/tree to the approved head, one commit on current `main`; lifecycle, 25/41 budgets, Probe, and no-prune promotion remain green.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Restack proof: old/new base trees `3d673168`, old/new head trees `d696514f`, stable patch id `8aa2e884`, empty old→new tree diff, and exactly one commit above current main.
+- Exact-head focused Vitest: 5 files, 99/99; selected invariant rerun 8/8; five runtime scripts pass `node --check`; three interacting workflows pass actionlint with the unchanged custom-runner label ignored; `check:repo` passes.
+- Exact-head remote state: 17 passing checks/statuses, 5 documented path skips, 0 pending/failed; CI run [33183589053](https://github.com/facebook/astryx/actions/runs/33183589053) is green; `visual-acceptance` is success with no stable scope.
+
+### TIME
+TIME  total 14m
+  setup      4m  exact heads, fresh code/wiki checkouts, public rules/rubric, untrusted workflow guard
+  reading    3m  all four prior rounds, restack topology, and current acceptance/promotion/budget paths
+  measuring  4m  99 tests, selected invariant rerun, independent lifecycle fixture, syntax/actionlint/check:repo, exact CI
+  writing    3m  presentation, literal template gate, two critic passes, and delivery
+  waste      2m  corrected the standalone negative fixture and excluded a pre-existing custom-runner lint diagnostic
+
+### WHAT I COULD NOT VERIFY
+- The changed `workflow_run` publisher cannot execute from PR-head YAML; exact-head contract tests and production-CLI fixtures cover it instead.
+- The protected scheduled Release Gate remained disabled and was not dispatched. No Storybook/browser run was needed for this non-rendering CI change.
+
+## What changed before posting
+
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5052641672); GitHub recorded `COMMENTED` at `04246c0051029d017e6aa76b3b649bc55bb622dc`.
