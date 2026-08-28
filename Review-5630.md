@@ -459,3 +459,212 @@ TIME  total 15m
 ## What changed before posting
 
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049716751); GitHub recorded `COMMENTED` at `c51b1b93fa6267ab5470f2af0fc2fb58564619d3`.
+
+---
+
+## Round 3 — exact-head delta re-review
+
+### PR
+[#5630 — fix(ci): simplify PR visual scope](https://github.com/facebook/astryx/pull/5630) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`640b1d4b57737a2a411c86f13e42835e2e5c0119`](https://github.com/facebook/astryx/commit/640b1d4b57737a2a411c86f13e42835e2e5c0119) — direct child of approved [#5608](https://github.com/facebook/astryx/pull/5608) head `37d70566fd5203763877d8f93f8e8469255f9005`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this exact-head re-review changes trusted visual evidence, scope budgeting, and the accepted-baseline lifecycle after two prior request-changes rounds.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 1 review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049395503) found that Probe entered the stable baseline and then had no release lifecycle; Round 2 verified that fix. Our [Round 2 review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5049716751) found that deleting a `stable-visual` story fell back to base content and then failed with an empty exact-head plan. The new commit fixes that planning/reporting defect: the deleted story is absent from head capture, zero head shots are valid, and the baseline image becomes separate before-only expected-removal evidence.
+
+Current `main` remains `936256386b74d67f88a41adee235b91699977b2f`, already represented in the approved parent stack, and no later main commit touches the reviewed files.
+
+### PROBLEM
+WHY 1: full component/theme visual plans can be too large for useful pull-request review, while truncation makes partial evidence look complete.
+WHY 2: maintainers need compact exact-head captures, before-only evidence for deleted opt-in stories, and a protected full release decision.
+WHY 3: every emitted evidence bundle must have one bounded review path and a terminal status; otherwise valid story deletion cannot land.
+USER-FACING PROBLEM: a maintainer deleting an opted-in stable story now gets the correct before-only evidence, but the PR stays pending forever because the only acceptance command refuses removal evidence; mixed bundles are stranded too.
+PROBLEM SEVERITY: broken task — `visual-acceptance` requires `/accept-visual` and the endpoint deterministically refuses the bundle.
+NEW FEATURE CASE: not a product feature — this changes internal CI scope and evidence policy.
+EARLY STOP: clear — exact-head production CLI probes establish the stuck removal-only and mixed states, plus a separate 24/40-budget bypass.
+
+VERDICT: BLOCKS — correct removal evidence has no terminal PR state
+
+### SOLUTION
+The trusted planner now separates current head captures from baseline-backed expected removals. The capture and report paths support zero current shots, preserve before-only pixels, and avoid inferring unrelated removals. Two downstream consumers still implement the old shots-only contract: acceptance cannot close any bundle containing a removal, and workflow budgeting reads array `.length` from a conditional object plan.
+
+SOLUTION (4 decisions · 6 runtime/workflow files, +449/−68 since the last reviewed head)
+1. Derive deleted stable-story keys from the baseline and exact-head Storybook absence.
+2. Carry expected removals beside, never inside, the head capture plan.
+3. Publish before-only removal evidence while preserving unrelated baseline keys.
+4. Keep Probe current-only, the release lane removal-authoritative, and PR baseline mutation upsert-only.
+
+BURDEN: medium-high — one trusted publisher, a conditional array/object plan format, capture context, report derivation, acceptance state, fixed budgets, and 270 focused tests.
+BURDEN MATCH: disproportionate at the downstream contract — the extra plan representation is not consumed consistently, so valid removal evidence cannot finish and its budget is not enforced.
+
+VERDICT: BLOCKS — the new removal representation stops before terminal state and budget enforcement
+
+### ARCHITECTURE
+OWNER: the exact trusted PR plan owns both current shots and expected removals; the PR status machine owns review completion; the protected release gate remains the only baseline-removal authority.
+TIER 1: exact-head Storybook index, trusted baseline, trusted default-branch publisher, visual acceptance state, and protected release gate.
+TIER 2: none.
+SEAMS: file-scope classification, trusted plan, zero-shot capture, report publication, removal-only state, mixed state, acceptance, warning/defer, post-merge promotion, Probe filtering, and release accounting.
+BEHAVIOR UNIT: pure planner/comparator functions plus the existing trusted workflow and acceptance CLI.
+COMPLEXITY BUDGET: one exact plan schema, one count covering current plus before-only evidence, one terminal PR state that never mutates removal keys, one protected removal authority.
+ACTUAL BURDEN: 13 files, +1716/−328 over approved #5608; latest delta 6 files, +449/−68; the exact plan now has two wire shapes (array or `{shots, expectedRemovals}`), while the shell budget, deferral reader, and acceptance state retain shots-only assumptions; 270 focused tests.
+BURDEN TREND: prior reviewed head `c51b1b93` → current grew by 449/−68 across six files to add the missing removal state; planning/reporting improved, but downstream contract burden grew because not every consumer moved with the new representation.
+RESET TRIGGER: triggered — the missing deletion state was repaired by adding a second plan representation, and old consumers now disagree about that same plan fact. Contract the plan to one normalized shape/count rather than adding per-consumer guards.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current shots + expected removals | trusted plan | capture manifest, evidence verdict, budget count | array-only assumptions in workflow/deferral |
+| PR evidence decision | immutable evidence + explicit review acknowledgement | commit status | `state` requires acceptance that `accept` forbids |
+| stable baseline removal | protected release verdict | explicit enumerated prune | none; PR remains non-mutating |
+| Probe policy | current-only plan metadata | recapture and `reviewedCurrentOnly` decision | none |
+
+| seam | driven result |
+|---|---|
+| removal-only plan | 0 head shots + expected removals; capture exits 0 with `Captured 0/0` |
+| removal-only report | changed verdict with before-only delta and no after image |
+| mixed current + deleted | current shots and expected removal are reported; unrelated baseline key is absent |
+| removal-only state | `pending / decision` — “Stable visual changes await /accept-visual.” |
+| removal-only acceptance | refused: `scoped PR acceptance cannot authorize baseline removals` |
+| mixed acceptance | same refusal; valid changed/added current images cannot be accepted either |
+| object-plan budget | workflow `.length` is `undefined`; 24/40 comparisons emit integer errors and capture proceeds |
+| object-plan deferral | `trusted-defer` refuses `invalid size unknown` |
+| Probe lifecycle | recaptured as current-only, omitted from stable baseline, removed Probe evidence cannot prune |
+| live release accounting | 974 = 882 current stable + 92 intentionally excluded + 0 legacy + 0 unclassified |
+| capture failure | inherited exact-release comparison returns failed evidence with zero removals |
+| #5510-shaped plan | 121 stories → 4 Theme Sheet shots; both Probe shots carry `current-only` |
+| global scope | trusted deferral succeeds with all 974 baseline shots represented |
+
+The stuck state is at [`visual-acceptance.mjs` lines 365–370](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L365-L370) and [510–520](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L510-L520). The plan-shape mismatch is at [`pr-comment.yml` lines 338–359](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/workflows/pr-comment.yml#L338-L359) and [`visual-acceptance.mjs` lines 643–652](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L643-L652).
+
+VERDICT: BLOCKS — the plan/evidence model has no consistent downstream completion contract
+
+### IMPACT
+A maintainer deleting one opted-in story sees correct evidence but can neither accept it nor reach a successful required status. A mixed bundle also strands valid current-image changes. At 25/41 total review items, the promised warning/defer boundary silently disappears, so the same removal lane can exceed the human-review budget it was introduced to protect.
+NEW FEATURE IMPACT: not a product feature.
+
+VERDICT: BLOCKS — valid story deletion cannot complete, and large deletion sets bypass review bounds
+
+### API
+No published package API change.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | exact plan: array or `{shots, expectedRemovals}` | internal trusted workflow | existing exact-plan contract | source/tests | BLOCKS — consumers disagree on shape/count |
+| `+` | expected-removal capture context/evidence | internal immutable evidence | existing delta model | source/tests | BLOCKS — no terminal status path |
+| `~` | Probe current-only promotion | internal persisted CI policy | existing upsert-only promotion | source/tests | clear |
+
+OSSIFICATION: no consumer API. The internal wire contract is still durable across workflow steps; a conditional representation without one parser creates the observed split.
+
+VERDICT: BLOCKS — internal plan and evidence consumers do not share one contract
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme behavior changes. Probe remains private/current-only, and live baseline accounting contains zero Probe keys.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes inside CI — deleted stable stories now emit before-only evidence, but that evidence cannot reach success and mixed bundles cannot be accepted.
+API: no published API.
+VISUAL: no component/story/style pixel output changes.
+THEME: no theme contract changes.
+
+VERDICT: BLOCKS — the new valid deletion path deadlocks its required status
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no UI render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. Array plans still warn above 24 and defer above 40; any plan containing an expected removal bypasses both thresholds because its count is `undefined`.
+
+VERDICT: BLOCKS — removal plans can run beyond the explicit human-review capture budget
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all changed behavior is CI planning, evidence publication, workflow orchestration, and documentation. No component, story implementation, style, or rendered product output changed. Exact-head `Stable visual regression`, `pr-a11y`, and `pr-rtl` are path-skipped and are not claimed as evidence. No Storybook server/browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, role, accessible state, focus path, translation, locale formatting, or directional layout changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — correct removal evidence has no terminal state |
+| SOLUTION | BLOCKS — downstream consumers retain shots-only assumptions |
+| ARCHITECTURE | BLOCKS — one plan fact has two incompatible representations |
+| IMPACT | BLOCKS — valid deletion cannot land; large sets bypass bounds |
+| API | BLOCKS — internal plan/evidence contract is incomplete |
+| THEMING | clear |
+| BREAKING | BLOCKS — required status deadlock |
+| PERFORMANCE | BLOCKS — 24/40 budget bypass |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: partly met — prior Probe and empty-plan blockers are fixed through capture/reporting, but removal-only and mixed evidence cannot reach success, and any plan containing removals bypasses the warning/defer budget.
+DISPOSITION: one plan/evidence lifecycle finding blocks now. Acceptance criteria: (1) removal-only and mixed evidence can reach a terminal successful PR state without PR-side baseline removal; (2) one normalized plan count includes shots plus expected removals; (3) 25 warns and 41 defers before Playwright for array and removal-bearing plans; (4) protected release remains the only removal mutation authority; (5) unrelated keys, Probe policy, capture-failure zero-removal, accounting, and promotion invariants remain.
+ADVICE: bounded contraction criteria — use one plan schema/count and one non-mutating completion contract; implementation details remain the author’s.
+AUTHOR CAN PROCEED: yes — the two failing states and required invariants are deterministic.
+WORST OUTCOME: “A maintainer receives valid before-only evidence, but the required status can only ask for an acceptance the endpoint refuses.” → request changes.
+
+JUDGEMENT NEEDED: none.
+
+comment — semantic request changes (self-authored draft)
+
+1. Expected-removal evidence is produced but cannot complete the PR, and its plan bypasses review budgets.
+   → a maintainer deleting a stable story remains permanently pending; mixed bundles are also unacceptable, while 25/41-item plans skip warning/deferral · [`visual-acceptance.mjs:365`](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L365-L370)
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the prior deletion blocker is fixed through report generation: deleted stable stories stay out of head capture, zero-shot capture succeeds, and removal-only/mixed evidence preserves unrelated keys.
+
+The new removal lane still has no terminal PR state: [`state`](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L510-L520) requires `/accept-visual`, while [`accept`](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/scripts/visual-gate/visual-acceptance.mjs#L365-L370) rejects every bundle containing a removal. Mixed bundles are stranded too. Also, [the 24/40-shot budget](https://github.com/facebook/astryx/blob/640b1d4b57737a2a411c86f13e42835e2e5c0119/.github/workflows/pr-comment.yml#L338-L359) reads array `.length`; removal plans are objects, so neither warning nor deferral runs and `trusted-defer` rejects that shape.
+
+Please give removal evidence a non-mutating terminal state and make one normalized plan count drive capture, warning, and deferral.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the defect crosses planning, workflow budgeting, evidence state, and acceptance.
+
+### EVIDENCE I DID NOT SPEND
+- Full exact-head visual-gate suite: 19 files, 270/270 tests; selected changed tests: 6 files, 118/118. Five runtime files pass `node --check`; actionlint passes five interacting workflows; `check:repo` passes.
+- Exact-head remote checks: 17 pass, 5 documented path skips, 0 pending/failed; [CI run 33159863395](https://github.com/facebook/astryx/actions/runs/33159863395) is green. The changed `workflow_run` executes default-branch code, so local contract/probe evidence is authoritative for the new workflow path.
+- Direct probes: 0/0 removal capture succeeded; removal-only and mixed states were pending then refused by acceptance; object-plan 24/40 checks produced integer errors and proceeded; object `trusted-defer` failed `invalid size unknown`; global defer covered all 974 baseline keys; #5510 shape produced four shots.
+
+### TIME
+TIME  total 10m
+  setup      3m  exact heads, fresh code/wiki checkouts, rules/rubric, untrusted workflow guard
+  reading    2m  all #5608/#5630 rounds, old→new delta, plan/capture/report/state/promotion paths
+  measuring  4m  270 tests, syntax, actionlint, check:repo, exact CI, live accounting, lifecycle/budget probes
+  writing    1m  presentation, template gate, two critic passes, delivery preparation
+  waste      1m  one quoted-glob test invocation selected only the explicit file and was rerun correctly
+
+### WHAT I COULD NOT VERIFY
+- The protected scheduled Release Gate was not dispatched, as requested.
+- No Storybook server/browser was run; this is a non-rendering CI change and production modules plus the exact-head CI-built index were used as data.
+
+## What changed before posting
+
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050244027); GitHub recorded `COMMENTED` at `640b1d4b57737a2a411c86f13e42835e2e5c0119`.
