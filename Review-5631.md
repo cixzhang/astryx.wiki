@@ -782,9 +782,9 @@ None — the finding is the cross-queue ticket-order model, not one local statem
 - Security preflight found no dependency, lockfile, package-hook, executable-mode, shell-evaluation, user-controlled queue path, credential expansion, or public-repo private residue in the delta.
 
 ### TIME
-TIME total 18m
+TIME total 17m
 - setup/rules: 4m — fresh loop 1.9.1, fresh official audit 1.14.1, all three prior rounds, exact-head setup, ownership, PR intent, and untrusted-code preflight
-- worktree/install: 7m — dedicated detached worktree; APFS dependency clone was unexpectedly slow, then pnpm reconciled the lockfile-matched snapshot
+- worktree/install: 6m — dedicated detached worktree; APFS dependency clone was unexpectedly slow, then pnpm reconciled the lockfile-matched snapshot
 - build/server: 0m — not applicable
 - browser/a11y: 0m — non-rendering change
 - focused tests: 2m — 27/27 Vitest plus actionlint, syntax, Prettier, diff-check, and `check:repo`
