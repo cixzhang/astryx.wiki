@@ -410,3 +410,204 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
+
+## Round 3 — 7c03d407
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`7c03d407e6c6e6c3044a4209f76134d7cea8ec84`](https://github.com/facebook/astryx/commit/7c03d407e6c6e6c3044a4209f76134d7cea8ec84) — every claim below was verified at this exact head, whose sole parent is approved/green [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.1
+
+### LANE
+LANE: full
+WHY: this is a third-round re-review of a privileged two-queue rollout bridge; the prior architecture blocker and cross-workflow ordering require the full concurrency and security radius.
+
+### PROBLEM
+WHY 1: Independent workflow generations can mutate `gh-pages` while consulting different publication authorities.
+WHY 2: A lost writer or wait cycle leaves maintainers without the evidence, report, acceptance, or baseline state the workflow was meant to publish.
+WHY 3: Visual and release decisions are trustworthy only when every current and legacy writer can make progress under one publication order.
+
+USER-FACING PROBLEM: A maintainer running overlapping publication workflows across the rollout boundary can lose a publication or wait until timeout even though each workflow joined a queue.
+PROBLEM SEVERITY: broken task — one or both queued publications can fail to complete.
+NEW FEATURE CASE: not a product feature — this extends the repository-owned publisher approved in [#5629](https://github.com/facebook/astryx/pull/5629) across the visual writer class.
+EARLY STOP: clear — the owner-authored migration and approved parent establish the need; this round judges the prior concurrency acceptance criteria.
+
+VERDICT: clear
+
+### SOLUTION
+Every current publisher now creates a compatibility ticket in the former baseline queue as well as a scoped ticket in the shared queue. It waits for the legacy authority first, then claims the shared authority before publishing. This closes the named old-baseline/current-report split when tickets are already present, but the sequential claims can invert if an older current run arrives between them.
+
+SOLUTION (1 delta decision · 18 added / 22 removed runtime lines)
+1. Remove the baseline-scope guard so every current publisher enqueues, waits on, and releases the legacy compatibility authority.
+
+BURDEN: high overall, low delta — the delta removes scope guards, but every publication still spans two mutable ticket sets, two holders, two wait loops, and two release paths.
+BURDEN MATCH: disproportionate — the temporary projection now covers the intended scopes, but its non-atomic acquisition can prevent progress under a reachable late-arrival ordering.
+
+The Round 1 `actions: read` finding remains fixed. Round 2 asked every current scope to observe the legacy holder and to cover old-baseline/current-report overlap; both named cases are now covered. The remaining block is the same global-owner contract under a different interleaving, not an unrelated new nit.
+
+VERDICT: BLOCKS — the rollout bridge can form a two-queue wait cycle.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher should own current publication order; the former baseline queue is a temporary compatibility gate for old runs.
+TIER 1: the publisher approved in [#5629](https://github.com/facebook/astryx/pull/5629), with GitHub Actions run state as liveness authority.
+TIER 2: none.
+SEAMS: old baseline → current writer, current writer → old baseline, every current scope, late lower-run ticket arrival, stale-run cleanup, partial enqueue/release, and rejected-push retry.
+BEHAVIOR UNIT: pure utility/module — the production current publisher and production old baseline CLI were driven against isolated bare remotes.
+COMPLEXITY BUDGET: one current holder authority plus one one-way temporary legacy compatibility gate, with no acquisition inversion or second independent ordering decision.
+ACTUAL BURDEN: 7 PR files; 1,353 additions / 205 deletions over the approved parent; 2 writable queue roots and holders; 2 wait/claim state machines; 4 migrated visual workflows plus the parent’s site/report writers; 25 focused tests.
+BURDEN TREND: first reviewed `311ba8cd` → `d64f8728` grew a second queue state machine; `d64f8728` → `7c03d407` shrank 4 runtime lines by removing scope guards, but retained both writable authorities and exposed a late-arrival inversion.
+RESET TRIGGER: triggered — the second model-level ordering defect persists after the prior dual-authority remedy; the model still needs one monotonic acquisition order rather than another scope guard.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current publication order | shared queue tickets and holder | run id/scope in logs | legacy tickets and holder are a temporary writable projection; acquisition order can diverge — BLOCKS |
+| rollout compatibility | current publisher projects each run into the legacy queue | same run id in both ticket sets | old runs may still write only the legacy queue |
+| workflow liveness | GitHub Actions run state | immutable run id in both tickets | none; all current callers retain the required Actions permission |
+
+| seam | driven result |
+|---|---|
+| old baseline run 899 → current report run 900 | production old lock holds legacy; current report times out before claiming shared — pass |
+| no legacy blocker → current report run 900 | report owns shared `{runId:900, scope:visual-gate/reports}` and legacy `{runId:900}` holders — pass |
+| every current scope | `whole-tree`, reports, evidence, acceptances, and baseline each acquire matching shared/legacy holders — pass |
+| prior head negative control | `d64f8728` reproduces legacy holder 899 plus shared report holder 900 simultaneously — pass |
+| late older current run | after run 900 owns legacy, run 899 enqueues; 900 waits on shared ticket 899 while 899 waits on legacy holder 900 — BLOCKS |
+| token/argument boundary | bridge paths are constants; repository/run/scope identities are validated; subprocesses use argument vectors; permission growth is read-only Actions access — pass |
+
+VERDICT: BLOCKS — two mutable authorities are acquired in a sequence that can invert; current publication needs a monotonic owner before consulting the legacy compatibility gate.
+
+### IMPACT
+The requested old-blocker and dual-holder cases are fixed. But if an older current workflow reaches publication during the gap between a newer run’s legacy and shared claims, both runs wait on the other authority; neither publishes, and the normal `withPublicationTurn()` release `finally` is never reached because the wait fails first.
+
+VERDICT: BLOCKS — a reachable cross-workflow ordering loses progress instead of serializing it.
+
+### API
+No installed-consumer API changes. The repository-internal queue lifecycle now projects every scope into the legacy ticket/holder protocol.
+
+OSSIFICATION: the compatibility protocol is temporary repository automation, but while active it must have a single acquisition invariant that every current caller shares.
+
+VERDICT: note — internal compatibility reach is broader; the correctness block belongs to ARCHITECTURE.
+
+### THEMING
+No CSS, token, target, rendered element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: the named old/current holder split is fixed, but late lower-run arrival can deadlock two current publishers.
+API: no consumer API change.
+VISUAL: no rendered UI change.
+THEME: no theme change.
+
+VERDICT: BLOCKS — the migration’s serialization contract still has a reachable non-progress state.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package bundle change.
+CI cost: every current publication now mutates and polls both queue roots; loops and retries remain bounded. No application-runtime degradation is claimed.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes only Node queue coordination and its tests; the full PR changes workflow YAML, Node publication code, and tests, with no UI, CSS, markup, story, or rendered component behavior.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — sequential dual-authority acquisition can invert |
+| ARCHITECTURE | BLOCKS — late older ticket creates a wait cycle |
+| IMPACT | BLOCKS — both publications can time out |
+| API | note — temporary internal compatibility reach broadened |
+| THEMING | clear |
+| BREAKING | BLOCKS — serialization can lose progress |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — exact-head production probes prove the requested old-blocker and same-run dual-holder cases for all five scopes, and the prior head reproduces its dual-holder bug. A separate exact-head production probe then proves a late lower-run ticket creates the two-sided wait cycle.
+DISPOSITION: missing `actions: read` → resolved; old-baseline/current-report dual holder → resolved; current/current late-arrival deadlock → blocks now; absent substantive exact-head GitHub Actions CI → post-parent-landing landing gate, not the code finding.
+ADVICE: bounded outcome criteria — current publishers must acquire the two authorities in an order that cannot invert when a lower run id arrives between claims, with this exact interleaving locked by a regression.
+AUTHOR CAN PROCEED: yes — preserve the two passing bridge cases, eliminate the wait cycle, and add the late-arrival test.
+WORST OUTCOME: “Both queued publications wait on the other authority until timeout, so neither artifact is published.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a reproduced concurrency defect against the approved global publication-owner contract.
+
+request changes (self-authored fallback COMMENT)
+
+1. The current publisher waits for the legacy holder before claiming the shared holder.
+   → if an older current run enqueues between those claims, each run waits on the other queue and neither publishes · `.github/scripts/lib/gh-pages-publisher.mjs:801`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — `actions: read` remains, an old baseline ticket blocks a new report writer, and an unblocked report owns both holders.
+
+One ordering hole remains. If newer run 900 acquires the legacy holder after seeing no older shared ticket, then older run 899 enqueues before 900 claims the shared holder, [the two-step acquisition](https://github.com/facebook/astryx/blob/7c03d407e6c6e6c3044a4209f76134d7cea8ec84/.github/scripts/lib/gh-pages-publisher.mjs#L801-L819) deadlocks: 900 waits on 899’s shared ticket while 899 waits on 900’s legacy holder. I reproduced both timeouts with the production CLIs against one bare remote.
+
+Could we make current publishers acquire the two authorities in one monotonic order, and add this late-arrival regression?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the finding is the cross-queue acquisition sequence itself.
+
+### EVIDENCE I DID NOT SPEND
+- The exact `d64f8728` → `7c03d407` delta is 18 additions / 22 removals in the publisher plus 5/5 test-line edits; all scope guards around the legacy bridge were removed.
+- Focused Vitest, actionlint, three syntax checks, Prettier, `git diff --check`, and `pnpm check:repo` are green.
+- No dependency, lockfile, package hook, executable mode, shell-evaluation, user-controlled queue path, or credential boundary changed; all changed CI code was read before execution.
+
+### TIME
+TIME total 11m
+- setup/rules: 4m — fresh loop 1.9.1, audit 1.14.1, public kit/loop/rubric, [#5629](Review-5629) Round 2, both prior [#5631](Review-5631) rounds, exact head, and untrusted-code preflight
+- worktree/install: 1m — dedicated detached checkout; lockfile-matched install completed in 63.5s
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 1m — 25/25 Vitest in 49.7s, actionlint/syntax in 0.7s, `check:repo` in 5.0s, Prettier in 1.3s (run concurrently where independent)
+- code/history: 3m — exact delta, permission/scope census, required cases, prior-head negative control, all-scope bridge probe, late-arrival interleaving, and current-main invalidation check
+- critique/wiki/delivery: 2m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no substantive Actions run exists at this stacked head
+- waste: 1m — one probe invocation used relative paths and was rerun with absolute paths
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because it would mutate shared `gh-pages`; the production CLIs and schemas were driven against isolated bare remotes instead.
+- Full repository CI has not run for this stacked exact head.
+
+## Current CI and landing gate
+At exact head `7c03d407e6c6e6c3044a4209f76134d7cea8ec84`, GitHub reports only Meta CLA and Vercel checks/status green; there are zero Actions workflow runs for this head. That absence is not the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
+
+## Focused evidence
+- Required blocker case: production old run 899 owns the legacy holder; exact-head report run 900 creates its legacy ticket but no shared holder and times out behind 899.
+- Required no-blocker case: report run 900 owns both the scoped shared holder and legacy holder; the same result holds for `whole-tree`, evidence, acceptance, and baseline scopes.
+- Negative control: `d64f8728` reproduces legacy holder 899 plus shared report holder 900 simultaneously.
+- Additional concurrency radius: exact-head run 900 owns legacy, then lower run 899 arrives; 900 times out behind shared ticket 899 and 899 times out behind legacy holder 900. Static confirmation is the legacy-wait-before-shared-claim sequence at lines 801–819; `withPublicationTurn()` does not enter its release `finally` until that wait returns at lines 1512–1523.
+- Permissions/security: `actions: read` remains on every queued publisher job; queue paths are constants; repository/run/scope identities are validated; subprocesses use argument vectors; tests use isolated bare remotes and a fake `gh`.
+- Checks: 2 files / 25 tests passed; actionlint passed all six relevant workflows; three Node syntax checks passed; Prettier, `git diff --check`, and `pnpm check:repo` passed.
+
+## What changed before posting
+Posted as drafted after one critic pass; the public review is under the 150-word request-changes cap.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5049088174
+
+## Successor stack safety
+[#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
