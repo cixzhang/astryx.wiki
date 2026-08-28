@@ -830,3 +830,202 @@ TIME  total 12m
 
 ## What changed before posting
 Posted as drafted in the exact-head self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051762321); GitHub recorded `COMMENTED` at `a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82`.
+
+
+---
+
+## Round 5 — exact green-head final delta re-review
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`e0148bb94091ff082ff77dd8d92bdf0e36a1009c`](https://github.com/facebook/astryx/commit/e0148bb94091ff082ff77dd8d92bdf0e36a1009c) — direct child of approved [#5630](https://github.com/facebook/astryx/pull/5630) head `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`, stacked on approved [#5608](https://github.com/facebook/astryx/pull/5608) head `37d70566fd5203763877d8f93f8e8469255f9005`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this final round must clear four standing scope/architecture findings across every PR visual, a11y, RTL, and readiness consumer, and must verify a rewritten functional delta plus an exact green header-only tip.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 4 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051762321) at `a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82` asked for every actual PR visual/a11y/RTL/readiness consumer to use the executable shared result; every former parser drift mutant to fail; malformed current helper invocations to fail closed; the RTL harness to receive explicit protected-main coverage; and the nested-barrel, shared-parser, Node/workspace, mixed, Lab, exact, and legacy cases to remain.
+
+The replacement functional head `8f37fbb650116265d5b5476ffe00e315cb1268b1` shares the approved parent `d7681c97` and changes 10 files, +406/−69 from Round 4. Exact head `e0148bb9` differs from it by only the required two-line copyright header on the new composite action; failed [CI run 33178767409](https://github.com/facebook/astryx/actions/runs/33178767409) identifies that single missing header, and current exact-head CI is green. Current `main` remains `936256386b74d67f88a41adee235b91699977b2f`; no touched path moved after Round 4.
+
+### PROBLEM
+WHY 1: PR visual, a11y, and RTL jobs previously rebuilt component scope through separate parsers, so one consumer could drift while another stayed green.
+WHY 2: a maintainer could receive skipped, broadened, or misleading review evidence for the same changed path even though the advertised classifier was correct.
+WHY 3: required evidence is trustworthy only when every workflow consumer enters through one executable scope contract and broad inputs fail visibly into protected-main coverage.
+USER-FACING PROBLEM: a maintainer reviewing component or rendering-infrastructure work needs every browser/audit job to use the same exact-or-deferred decision; otherwise a green review can omit the path that changed.
+PROBLEM SEVERITY: broken task — Round 4 proved one real visual consumer and malformed readiness syntax could diverge while the contract tests stayed green.
+NEW FEATURE CASE: not a new feature — this repairs existing CI evidence routing.
+EARLY STOP: clear — prior findings, exact-head source, action-use inventory, path probes, mutation failures, and CI establish the need and result.
+
+VERDICT: clear
+
+### SOLUTION
+One local composite action now runs the shared changed-path classifier in both changed-file and analysis-artifact modes. The check-components, accessibility, stable visual, and RTL jobs consume that action’s outputs instead of rebuilding component identity. Lab readiness validates the action, every current workflow entry, the helper schema, and a representative classification while retaining the explicit legacy pathspec branch.
+
+SOLUTION (3 decisions · 10-file functional delta, +406/−69)
+1. Add one executable workflow entry over the existing shared classifier.
+2. Replace all four PR workflow component parsers with the action’s exact outputs.
+3. Make readiness reject missing action fields, missing consumers, direct/shadow helper commands, malformed current wiring, and helper/schema drift.
+
+BURDEN: medium — one 55-line composite action, one extended classifier result, four workflow invocations, one readiness contract check, and focused source/workflow mutation tests.
+BURDEN MATCH: proportionate — the standing defect was cross-workflow drift; one shared entry plus fail-closed consumer checks is the smallest model that removes it.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` owns component identity and exact/broad dependency classification; `.github/actions/affected-scope/action.yml` is its sole PR workflow entry.
+TIER 1: changed paths, Core/Lab roots, exact component filters, stable visual supplemental story/theme classification, a11y/RTL jobs, and protected-main deferral.
+TIER 2: none.
+SEAMS: direct changed-file input, analysis artifact input, nested barrels, shared theme parser, Node/workspace globals, mixed exact+broad input, Lab components, stable visual Core filtering, RTL harness inputs, malformed/shadow commands, and legacy readiness syntax.
+BEHAVIOR UNIT: pure utility plus a local composite action — deterministic from a path list and testable without a browser.
+COMPLEXITY BUDGET: one classifier, one workflow entry, four current PR job consumers, one stable-visual supplement for story/theme metadata, zero workflow component parsers, and one fail-closed readiness contract.
+ACTUAL BURDEN: 15 top-commit files, +1438/−217 against approved #5630; Round 5 functional delta is 10 files, +406/−69; one new action; four action call sites; 169 focused tests across nine files; four banked mutation classes.
+BURDEN TREND: Round 4 had one shared classifier plus three inline consumer representations and permissive readiness parsing. Round 5 adds one projection action while deleting every workflow component parser; runtime owners contract to one and every current job mutation is rejected.
+RESET TRIGGER: cleared by the requested architecture reset — no additional writable classifier or fallback source remains in a PR visual/a11y/RTL workflow.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| exact component identity | `affected-scope.js` | composite action outputs, `analysis.affectedScope`, visual-scope’s imported result | report-only `newComponents`/`modifiedComponents` remain, but no workflow gate consumes them |
+| PR workflow scope entry | local composite action | four `ci.yml` uses; workflow/readiness contract tests | none |
+| stable story/theme visual scope | `visual-scope.mjs`, layered over the shared classifier | check-components flags and trusted PR-comment scope | none |
+| broad/global and RTL-harness deferral | `affected-scope.js` `inputKind()` | visual/a11y/RTL booleans and reasons | none |
+| readiness compatibility | current composite-action contract; explicit legacy pathspec branch | helper schema/root/sample validation | no catch-all or cross-checkout fallback |
+
+| seam | driven result |
+|---|---|
+| `packages/core/src/Button/Button.tsx` | exact Core/Button; no broad deferral |
+| `packages/lab/src/Drawer/index.ts` | exact Lab/Drawer; a11y/RTL consume the shared output |
+| `packages/core/src/Calendar/hooks/index.ts` | exact Core/Calendar nested-barrel scope |
+| `packages/core/src/utils/parseStyleKey.ts` | no exact component; visual, a11y, and RTL broad-defer as shared theme infrastructure |
+| `.nvmrc` | all three lanes broad-defer as browser-version input |
+| `pnpm-workspace.yaml` | all three lanes broad-defer as lockfile ambiguity |
+| Button + `.nvmrc` | exact Button and all broad-defer flags coexist |
+| RTL script, targets, weekly workflow, summary, and `rtlStyles.ts` | all classify `rtl-harness-input` and broad-defer |
+| `component-roots-broken` / `component-roots --unexpected` | readiness returns no roots; injected shadow command fails the workflow contracts |
+| action input modes | stdin changed-files and `analysis.json` produce byte-equivalent classifier results |
+
+Four action uses are present in `ci.yml`: check-components, pr-a11y, pr-visual, and pr-rtl. Repository-wide workflow inspection found no direct `affected-scope.js` invocation and no `newComponents + modifiedComponents` or `affectedScope.components` component parser in any workflow; `visual-scope.mjs` remains only for stable story/theme metadata and imports the shared classifier.
+
+VERDICT: clear
+
+### IMPACT
+Maintainers now get one component set in every PR visual/a11y/RTL job, while shared or ambiguous inputs retain explicit protected-main deferral. Removing an action consumer, restoring the old visual parser, adding a direct malformed helper command, or dropping a declared contract consumer fails focused tests before the drift can ship.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: clear
+
+### API
+No published package API changes. Internal CI adds the local action inputs/outputs and an `rtl` deferral projection; both action input modes are pinned to the same helper output.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | composite `changed-files` / `analysis-file` inputs | internal workflow contract | existing changed-path classifier | action/test | clear |
+| `+` | exact component/core-component, a11y/RTL deferral, reasons, and JSON outputs | internal workflow contract | existing affected-scope result | action/test | clear |
+| `~` | readiness current action contract + explicit legacy pathspec | internal audit contract | existing compatibility path | source/test | clear |
+
+OSSIFICATION: no consumer package surface. Workflow consumers now share one executable projection, and the two input forms are parity-tested.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme output changes. The existing shared-theme path remains broad: `parseStyleKey.ts` produces `shared-theme-token-infrastructure` deferral in visual, a11y, and RTL.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes inside CI — all four PR scope jobs now consume one action, malformed current wiring fails closed, and RTL harness changes explicitly defer.
+API: no published package API change.
+VISUAL: no product pixels, DOM, styles, stories, assets, or rendered theme output change.
+THEME: no theme contract change; only evidence routing for shared theme inputs remains broad.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. Scope work remains one bounded pass over changed paths; the action invokes the same helper once per consumer.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the functional delta changes CI scripts/tests, one local action, one workflow, and lab-readiness tooling only. It changes no component implementation, story, style, asset, theme package, DOM, or rendered app path. Storybook/browser capture was not required.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product role, accessible state, focus path, string, locale, direction, or rendered behavior changes. The evidence gate itself is repaired: exact a11y and RTL filters consume the action outputs, and the RTL harness script, targets, weekly workflow, summary, and shared RTL utility all broad-defer. Their broad-defer and mixed-exact cases were driven directly.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — all four actual PR jobs enter through the composite action; repository-wide workflow search finds no shadow component parser; four independent mutants fail; malformed command probes fail closed; and every prior exact/broad/mixed/RTL path returns its intended outcome.
+DISPOSITION: every Round 4 finding is satisfied; no new blocking finding. The PR remains a draft, so the self-authored public disposition is a semantic COMMENT approving once undrafted.
+ADVICE: omitted — no corrective action remains.
+AUTHOR CAN PROCEED: yes — undraft when the approved parent stack is ready; this review authorizes no merge or auto-merge.
+WORST OUTCOME: none found → approve once undrafted.
+
+JUDGEMENT NEEDED: none — correctness repair inside the existing CI contract.
+
+approve once undrafted
+
+### REVIEW
+Semantic verdict: approve once undrafted
+
+Thanks — one action now owns four PR scope jobs. Drift mutants fail, the exact/deferred matrix holds, and the tip is header-only.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head focused Vitest passed 9 files / 169 tests. Consumer-removal, `pr-visual` shadow-parser, malformed direct-command, and declared-inventory mutants each failed the intended workflow/readiness contracts; the restored pair passed 40/40.
+- Exact action input parity and 14-case path matrix passed; the nested barrel, `parseStyleKey.ts`, `.nvmrc`, workspace, mixed, Core, Lab, and five RTL-harness cases produced the intended exact/broad outcomes. Twelve changed scripts passed `node --check`; exact PR-plan actionlint, `git diff --check`, and `check:repo` passed.
+- Exact-head [CI run 33180678847](https://github.com/facebook/astryx/actions/runs/33180678847) has 17 passing and 5 intentionally skipped checks, with 0 failed/pending. Its check-components log runs the new action and broad-defers this workflow/script stack; the prior red run and `8f37fbb..e0148bb` diff independently prove the final tip is copyright-only.
+
+### TIME
+TIME  total 12m
+  setup      2m  exact heads, fresh code/wiki worktrees, current rules/rubric, fork trust screening, dependency seed
+  reading    3m  all four prior rounds, PR body, functional/header deltas, every workflow consumer, readiness/action contracts
+  measuring  5m  path matrix, four mutations, 169 tests, syntax, actionlint, repository gate, exact CI logs
+  writing    2m  presentation, literal template gate, two critic passes, GitHub/wiki delivery
+  waste      1m  first actionlint run emitted known repository shell/runner diagnostics before the PR’s exact flags were used
+
+### WHAT I COULD NOT VERIFY
+- Exact-head Actions path-skipped Stable visual, pr-a11y, and pr-rtl because this stack changes shared workflow/scripts; their exact component branches were verified locally through clean tests and mutations rather than a live exact-component PR run.
+- The protected scheduled Release Gate, weekly RTL/a11y sweeps, and disabled Automations were not dispatched or changed. No Storybook/browser run was required for this non-rendering CI delta.
+
+## What changed before posting
+Posted as drafted in the exact-head self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5052343471); GitHub recorded `COMMENTED` at `e0148bb94091ff082ff77dd8d92bdf0e36a1009c`.
