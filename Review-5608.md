@@ -1,75 +1,71 @@
 # Review-5608
 
-**[#5608 — fix(ci): keep accepted stable shots in the release gate](https://github.com/facebook/astryx/pull/5608)** · by [@cixzhang](https://github.com/cixzhang) · bucket: the maintainer  
-Verdict: **approve** · merge held for a human (release governance) · [review comment](https://github.com/facebook/astryx/pull/5608#issuecomment-5443749784)
+**[#5608 — fix(ci): keep accepted stable shots in the release gate](https://github.com/facebook/astryx/pull/5608)** · exact head `8aa506b243b99813ec995536051dd1b534f0a7ba`  
+Verdict: **HOLD — request changes**
 
----
+## Problem and direction
 
-## Head reviewed
+The simplified design fixes the original false-removal path: ordinary and PR comparisons cannot infer removals, PR acceptance and promotion are add/update-only, and only a canonical stable-release capture may report a removal.
 
-`49888dd022297622856f8e654bd4a97be0d192f9` — parent `2458b03b35a45512b996b0c2c764d9530a36a052` ([#5303](https://github.com/facebook/astryx/pull/5303)). The complete diff was reviewed.
+The contraction is substantial and correct in direction:
 
-## Verdict
+- before: **23 files, +3164/−206**
+- now: **10 files, +653/−221**
+- removed: two ownership snapshots, the story-owner registry, copied built-index fixture, standalone metadata test, and caller-controlled removal authority
 
-Approve. The removal-authority and private-metadata blockers are closed under an explicit four-lane model. Merge remains held for the human release process; nothing was merged or dispatched.
+## Architecture budget
 
-## Four authority lanes
+| Domain fact | Intended source | Finding |
+|---|---|---|
+| package release eligibility | workspace `package.json` | one source |
+| stories that exist | built Storybook index | one source |
+| complete release plan | internal stable-release planner | one source; caller scope refused |
+| accepted baseline membership | baseline | **no owner** — membership is re-derived each run and cannot reconcile with the store |
 
-1. **PR comparison:** scoped; changed/added only. Out-of-plan keys cannot become removals.
-2. **PR acceptance and post-merge promotion:** update/add only. Removed PR evidence and legacy removed acceptance records fail before mutation; unrelated keys and PNGs survive.
-3. **Daily release report:** the only removal-reporting lane. It constructs canonical `surface,theme-matrix` internally and accepts no caller tier input.
-4. **Baseline pruning:** a separate reviewed `visual-baseline.yml` dispatch; `prune` defaults off. No PR workflow can invoke it.
+**Complexity budget:** one removal-reporting authority, one source for release membership, one readable verdict, zero new registries.  
+**Actual burden:** 10 files, about 430 runtime lines, one lane, one derived plan record, zero new registries.  
+**Burden trend:** sharply down from the prior 23-file design.  
+**Reset trigger:** not triggered; this is one model-level finding and its correction should continue the contraction rather than add another representation.
 
-## Closed canonical-plan proof
+## Blocking finding
 
-The trusted planner records an authoritative marker plus the count and SHA-256 digest of its sorted unique keys. The caller keyset was deleted; removal comparison proceeds only when:
+The durable baseline records what a maintainer accepted, but the new release lane re-derives whether each accepted key belongs every run. The store cannot record or reconcile that membership.
 
-- the marker says `authoritativeStable: true`;
-- manifest proof matches the expected canonical plan proof;
-- proof recomputed from the captured manifest’s sorted unique keys matches both;
-- duplicate plan keys are rejected and the manifest contains each key exactly once;
-- capture failures are zero;
-- every captured story/theme remains inside the public stable package boundary.
+Driven against the built index and live baseline:
 
-The exact-head proof transcript:
+- deleting a real baseline story makes classification throw instead of producing a removal verdict;
+- 94 accepted keys fall outside the derived lane, including two Core-titled Layer stories whose file imports a Lab component;
+- a capture failure also throws before a verdict/report is written.
 
-```text
-status=skipped (capture intentionally bounded to 0 for proof inspection)
-tiers=[surface, theme-matrix]
-removalAuthority=complete-stable
-authoritativeStable=true
-plan_count=884
-plan_digest=90e7a33d41263a09fb9f4216b569dbd99bf775cae3fe9881b18c54b0816202c3
-```
+The consequence is the inverse of the intended contract: the only lane allowed to report deletions can end without publishing today's verdict, leaving the release cut with yesterday's answer.
 
-Regression coverage refuses component, unknown, missing, duplicate, and extra tiers; an 882-key baseline-only capture that omits the two eligible additions; proof subset or superset; duplicate plan keys; digest/count mismatch; missing/extra captured keys; capture failure; and private/canary metadata. Reordered unique keys canonicalize to the same proof. Removals are computed only as baseline minus the already validated captured-manifest keys. An exact zero-failure canonical plan may report genuine deleted public story/theme keys.
+Acceptance criteria:
 
-## Built Storybook ownership proof
+1. Deleting any currently accepted story produces a readable verdict, not a refusal.
+2. Every release-lane outcome, including capture failure, publishes a verdict the cut can identify as current.
+3. No accepted key is permanently both uncapturable and unprunable.
+4. A change to baseline membership is reported as a decision, never applied silently.
 
-A fresh exact-head Storybook build with Charts, Vega, and Lab dists absent produced **38 bare `componentPath` entries across 16 files**: Charts 32, Vega 6. The one production resolver classifies all 38 from package specifiers. Package manifests—not display titles—exclude Charts, Vega, and Probe while retaining public Core.
+Contraction direction: let the baseline own its membership, and turn disagreement between the stored baseline and derived metadata into a readable verdict rather than another authority map.
 
-## Production result
+## Evidence
 
-Against the live 974-key baseline:
+- Exact-head [CI](https://github.com/facebook/astryx/actions/runs/33138365613), [Lint](https://github.com/facebook/astryx/actions/runs/33138365485), and [CLI Smoke Test](https://github.com/facebook/astryx/actions/runs/33138365507) passed.
+- Visual-gate suite: **239 tests passed** across 18 files.
+- Production resolver handled the built index; the canonical plan remained 884 shots.
+- PR comparison, acceptance, post-merge promotion, and explicit enumerated prune tests passed.
+- No component, visual, theme, accessibility, or internationalization surface changed.
 
-- **884** planned Core shots
-- **882 / 882** eligible stable baseline keys covered
-- **2** current additions
-- **0** missing, private, probe-theme, or canary shots
-- OverflowList: **168**
-- Carousel: **196**
+## Public review
 
-## Verification
-
-- Visual-gate suite: **275 / 275 passed** across 19 files.
-- Fresh Storybook production build and metadata validation passed.
-- `pnpm check:repo` passed.
-- `pnpm lint` passed with 0 errors (87 existing warnings).
-- `actionlint` passed with the repository's existing custom-runner and shellcheck exceptions.
-- Exact-head [CI run 33132059866](https://github.com/facebook/astryx/actions/runs/33132059866), [Lint run 33132059887](https://github.com/facebook/astryx/actions/runs/33132059887), and [CLI Smoke Test run 33132059944](https://github.com/facebook/astryx/actions/runs/33132059944) passed.
-
-## Review posted
-
-> The caller keyset is gone at `49888dd0`; forged subsets and supersets are refused, and removals derive only from a proof-matched captured manifest. Still release-held.
+> Semantic verdict: request changes
+>
+> Thanks — this is the right direction, and the contraction is real: the everyday lanes can no longer conclude a deletion, which was the whole bug.
+>
+> What I'd like to change is where “which shots the release owns” lives. Today it is re-derived from the built Storybook index on every run and the baseline has no way to record or reconcile that answer, so the baseline is a truth nothing can converge. Two things follow: deleting any story makes the run refuse instead of report — the one deletion this authority exists to announce is the one it cannot — and 94 accepted keys now fall outside the lane, neither capturable nor removable.
+>
+> Ideally I'd like the baseline to own its own membership, so a disagreement is a verdict the cut can read rather than a run that ends without one.
+>
+> Where should that record live?
 >
 > [Reviewed by Robohands]
