@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**153 PRs · 109 reviews posted, 47 drafted · 1 invalidated**
+**154 PRs · 109 reviews posted, 47 drafted · 1 invalidated · 2 blocked before review**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#4410](Review-4410) fix(core): return focus to the opener when MobileNav closes | AKnassa | **blocked before review — not a review, not counted** | refresh only · loop 1.6.0 · audit 1.13 · 0 critic passes | open, CONFLICTING; head `1672af6e` unchanged (nothing pushed); merging current `main` `c6041cfd` conflicts in `MobileNav.tsx`; non-mechanical because `main` now delays native `dialog.close()` and owns layer dismissal/gutter behavior in the same region the PR uses for focus restore; author must merge `main` and decide restore ordering relative to the delayed close path; process guard clean; no PR action. |
 | [#4310](Review-4310) fix(core): lazy-load usePopover in SideNavHeading (#264) | jibin7jose | request-changes | full 10m · loop 1.6.0 · audit 1.13 · 1 critic gate | open |
 | [#4404](Review-4404) feat(core): wire the translator adapter into i18n | AKnassa | request-changes (drafted; no public PR action) | full 7m · loop 1.6.0 · audit 1.13 · 1 critic gate | open, MERGEABLE/BLOCKED; exact head `dd8aa877`; no prior reviews; focused i18n Vitest 8 files / 94 tests green. 1 blocker: non-string adapter fallback for interpolated strings returns raw ICU (`Go to page {page, number}`) instead of the bundled formatted fallback (`Go to page 5`), so labels/titles can still expose placeholder text. Author can proceed; full CI still running, Vercel red. |
 | [#4329](Review-4329) feat(Tokenizer): split delimited text into separate tokens on type and paste ([#4175](https://github.com/facebook/astryx/issues/4175)) | AKnassa | request-changes (drafted; no public PR action) | full 10m · loop 1.6.0 · audit 1.13 · 1 critic pass | open, BLOCKED; exact head `54cd11e3`; author can proceed; focused Vitest 190/190 green; exact-head Storybook/Chromium proves list paste creates three tokens and comma-safe/custom/disabled paths behave; CI lint red on the same blocker — batch live-region announcement hardcodes English (`Added N items`); API judgement remains after fix for new public `delimiters` / `transformQuery` surface. |
