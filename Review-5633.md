@@ -424,7 +424,7 @@ TIME total 16m
 - focused tests: 4m — 43/43 checked-in tests, actionlint, syntax, formatting, diff-check, and `check:repo`
 - code/history/probes: 4m — trusted/adversarial cases, writer census, report collision, retention boundaries, rejected pushes, compaction, parent chain, and CI census
 - critique/wiki/delivery: 2m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
-- CI wait: 0m — no Actions run exists at this stacked head
+- CI wait: 0m — no substantive Actions run existed before delivery; the posted review triggered one skipped Review signal run
 - waste: 1m — one quoted scan and one local HTTP preview setup were discarded
 
 ### WHAT I COULD NOT VERIFY
@@ -432,7 +432,7 @@ TIME total 16m
 - Full inherited repository CI has not run for this stacked exact head.
 
 ## Current CI and landing gate
-At exact head `f07522f4127d9630f17f77d458bf075f3eef7019`, GitHub reports zero Actions workflow runs; only Meta CLA and Vercel surfaces are present. Landing remains separately gated in order: open [#5629](https://github.com/facebook/astryx/pull/5629) must land; open draft [#5631](https://github.com/facebook/astryx/pull/5631) must receive substantive exact-head CI and land; then this exact head must receive substantive GitHub Actions CI. No merge or auto-merge was requested or armed.
+At exact head `f07522f4127d9630f17f77d458bf075f3eef7019`, Meta CLA and both Vercel surfaces are green. Delivery triggered [Review signal run 33164938536](https://github.com/facebook/astryx/actions/runs/33164938536), whose two jobs skipped; no substantive GitHub Actions CI ran. Landing remains separately gated in order: open [#5629](https://github.com/facebook/astryx/pull/5629) must land; open draft [#5631](https://github.com/facebook/astryx/pull/5631) must receive substantive exact-head CI and land; then this exact head must receive substantive GitHub Actions CI. No merge or auto-merge was requested or armed.
 
 ## Required invariant evidence
 - **Trusted preview identity:** pass — default-branch checkout precedes a trusted API resolution of exact open PR/head/ref/repository; artifact PR/head/run are cross-checked afterward.
@@ -450,7 +450,7 @@ At exact head `f07522f4127d9630f17f77d458bf075f3eef7019`, GitHub reports zero Ac
 - Retention/compaction radius: 2/2 independent probes passed, including 29/30/58-day boundaries and injected rejected pushes.
 - Repository checks: actionlint passed 11 workflows; both publisher entrypoints and the shell wrapper passed syntax; Prettier, diff-check, and `pnpm check:repo` passed.
 - Writer census: no direct payload writer remains outside `.github/scripts/lib/gh-pages-publisher.mjs`; the parent-approved legacy lock writes rollout queue metadata only.
-- Stack/CI: exact parent chain is `f07522f4` → approved `29dafeba` → approved/green `88195bb8`; current `main` did not touch the reviewed files after the bottom parent; exact current head has zero Actions runs.
+- Stack/CI: exact parent chain is `f07522f4` → approved `29dafeba` → approved/green `88195bb8`; current `main` did not touch the reviewed files after the bottom parent; the exact head has one skipped Review signal run and zero substantive Actions CI.
 
 ## What changed before posting
 Posted as drafted after one critic pass; the public fallback comment is 120 words.
