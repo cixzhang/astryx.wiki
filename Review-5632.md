@@ -620,3 +620,213 @@ TIME  total 12m
 
 ## What changed before posting
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051400672); GitHub recorded `COMMENTED` at `fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9`.
+
+
+---
+
+## Round 4 — one-time manual final delta re-review
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82`](https://github.com/facebook/astryx/commit/a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82) — direct child of approved [#5630](https://github.com/facebook/astryx/pull/5630) head `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`, stacked on approved [#5608](https://github.com/facebook/astryx/pull/5608).
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this fourth exact-head round must settle a standing one-source architecture block across every PR visual/a11y/RTL consumer and fail-closed lab-readiness parsing.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 3 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051400672) at `fbf0e9b1dddfee059fca6a3d5e305901cf0b74f9` asked for the executable classifier’s exact component set to feed a11y/RTL, every former parser’s drift mutation to fail, and current helper syntax to fail closed while legacy syntax stays explicit. The current five-file delta fixes the a11y/RTL filters and rejects missing, malformed-export, throwing, and cross-checkout fallback helpers, but it leaves another PR visual parser and accepts malformed invocation syntax.
+
+The exact head remained `a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82`, clean and mergeable, throughout the review. Its parent is the approved #5630 head; current `main` remains base `936256386b74d67f88a41adee235b91699977b2f`, so no later-main change invalidates this delta.
+
+### PROBLEM
+WHY 1: every PR browser/audit consumer must receive the same exact component and global-deferral decision.
+WHY 2: a handwritten inventory can omit a real workflow while all listed-consumer tests stay green, and a prefix parser can certify a command CI would not execute.
+WHY 3: maintainers need scope/readiness evidence to fail on drift rather than silently widen, skip, or certify a broken gate.
+USER-FACING PROBLEM: a maintainer changing component or story scope can still receive visual evidence derived from the legacy component parser, while a malformed current readiness command is reported as covering Core and Lab.
+PROBLEM SEVERITY: broken task — one executable drift mutation survives the complete consumer-contract test and two malformed current commands false-pass.
+NEW FEATURE CASE: not a new feature — this repairs existing CI evidence routing.
+EARLY STOP: clear — the prior acceptance criteria, exact-head source, consumer inventory, direct path probes, and executable mutations establish the remaining failures.
+
+VERDICT: BLOCKS — the one-source/fail-closed goal remains incomplete
+
+### SOLUTION
+The delta adds versioned scope metadata and a declared consumer list, routes the exact a11y and RTL filters through the shared analysis projection, and makes readiness import and execute the inspected helper. Those changes fix the Round 3 Lab drift and cross-checkout fallback. The consumer list and its readiness copy are still handwritten and omit the in-workflow Stable visual job, while readiness recognizes a command prefix and then executes a different canonical command.
+
+SOLUTION (3 decisions · 3 runtime/workflow files, +63/−13; 5 files, +174/−13 including tests)
+1. Publish schema, roots, and a declared consumer inventory from the classifier.
+2. Read a11y/RTL component filters from `analysis.affectedScope.components`.
+3. Validate, import, and execute the inspected scope helper for readiness.
+
+BURDEN: medium — one classifier, three serialized projections, three handwritten consumer inventories/checks, two workflow component-filter paths, and one readiness syntax/loader boundary.
+BURDEN MATCH: disproportionate at the remaining boundary — metadata names five consumers without enforcing the actual set, so the same one-source defect survives behind another list.
+
+VERDICT: BLOCKS — the repair does not cover every consumer or the actual current command syntax
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` should own component identity, roots, and exact/deferred scope; every visual/a11y/RTL/readiness consumer should execute it or consume a source-identified projection.
+TIER 1: changed paths, Core/Lab roots, exact component filters, stable-story scope, broad deferral, PR visual jobs, and lab-readiness derivation.
+TIER 2: none.
+SEAMS: nested barrels, shared theme parser, Node/workspace inputs, exact+broad mixtures, Lab a11y/RTL filters, stable-story-only visual scope, malformed current helper invocations, explicit legacy pathspec syntax, and the real RTL harness input.
+BEHAVIOR UNIT: one pure classifier plus one executable serialization; consumer membership and invocation syntax need executable validation rather than parallel lists/prefixes.
+COMPLEXITY BUDGET: one classifier/root source, one complete consumer inventory derived from actual workflow use, one exact-or-deferred result per non-exempt path, and zero shadow parsers or fallback commands.
+ACTUAL BURDEN: 14 top-commit files, +1080/−198 against approved #5630; the final delta is 5 files, +174/−13. The helper `CONSUMERS`, readiness `EXPECTED_SCOPE_CONSUMERS`, and workflow test’s hand-selected jobs are three inventories; `ci.pr-visual` is in none. Readiness matches a command prefix but always executes canonical `component-roots` itself.
+BURDEN TREND: Round 3 was 14 files, +916/−195; current grows by +174/−13. A11y/RTL and cross-checkout loading contract correctly, but consumer/invocation representations grow while the same one-source finding remains.
+RESET TRIGGER: triggered — this is the fourth round of the same model-level finding, and the repair adds another consumer representation without covering the actual consumer set.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| exact component identity | `affected-scope.js` | `analysis.affectedScope`, visual-scope result | `ci.pr-visual` still reads `newComponents + modifiedComponents` |
+| scope-consumer membership | none | none | helper `CONSUMERS`, readiness expected list, workflow-test slices; all omit `ci.pr-visual` |
+| current readiness invocation | `ci.yml` command | helper module/CLI result | prefix regex accepts malformed command then runs a different canonical command |
+| broad/global deferral | `affected-scope.js` | visual/a11y reasons | the RTL harness path still has no exact or deferred outcome |
+
+| seam | driven result |
+|---|---|
+| nested `Calendar/hooks/index.ts` | exact Core/Calendar; no deferral |
+| `parseStyleKey.ts` | no exact component; visual+a11y defer with `shared-theme-token-infrastructure` |
+| `.nvmrc` | visual+a11y defer with `browser-version-input` |
+| `pnpm-workspace.yaml` | visual+a11y defer with `lockfile-ambiguity` |
+| Core/Button + `.nvmrc` | exact Button plus both broad-defer flags |
+| Lab/Drawer | exact Lab component; a11y/RTL consume `affectedScope`; Lab-root mutation is rejected by 2 failing tests |
+| a11y+RTL old-parser mutation | rejected by the workflow contract test |
+| cross-checkout readiness fallback mutation | rejected by the missing/malformed/throwing helper test |
+| missing / malformed exports / throwing helper | all return no roots at exact head |
+| Stable visual legacy-parser mutation | all 13 workflow consumer-contract tests still pass |
+| stable-story-only change | `visual-scope.mjs` reports exact story scope, while `ci.pr-visual` sees no legacy component and enters the broad full-surface arm |
+| `component-roots-broken` / `component-roots --unexpected` | both return Core + Lab instead of failing closed |
+| `apps/storybook/rtl-audit/rtl-audit.mjs` | no exact component and no protected-main deferral |
+
+VERDICT: BLOCKS — actual consumers and current-syntax validity are not represented by one executable contract
+
+### IMPACT
+The a11y and RTL component filters now follow the shared source and reject a Lab-parser drift. The remaining Stable visual job can still widen or diverge under a legacy parser while its inventory test stays green, and lab readiness can certify Core/Lab coverage for a command CI would not execute as intended.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: BLOCKS — maintainers can receive green contract tests for a drifted visual consumer or malformed readiness wiring
+
+### API
+No published package API change. Internal CI surfaces add schema/version metadata, a consumer list, component roots, and changed workflow/readiness parsing.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | scope schema/version, roots, consumer inventory | internal CI metadata | existing affected-scope contract | source/tests | BLOCKS — inventory is incomplete and duplicated |
+| `~` | a11y/RTL filters from `affectedScope.components` | internal workflow contract | existing exact component filter | source/tests | clear |
+| `~` | readiness helper validation/execution | internal audit contract | existing current + legacy syntax | source/tests | BLOCKS — malformed current invocation false-passes |
+
+OSSIFICATION: no consumer package surface. These internal fields gate review evidence, so a partial inventory or permissive parser directly recreates the drift this PR is meant to remove.
+
+VERDICT: BLOCKS — the internal contract is not complete or fail-closed
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme output changes. `parseStyleKey.ts` still broad-defers correctly.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes inside CI — a11y/RTL now use the canonical component projection and readiness removes the cross-checkout fallback; another visual parser and malformed syntax remain.
+API: no published package API.
+VISUAL: no product pixel change.
+THEME: no theme contract change; only evidence routing changes.
+
+VERDICT: BLOCKS — intended one-source routing remains incomplete at a visual consumer and readiness parser
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta; classification remains bounded by changed paths.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the final delta changes CI scripts/tests, one workflow, and lab-readiness tooling only. No component implementation, story, style, asset, theme package, or rendered app path changes. Exact-head Stable visual regression, pr-a11y, and pr-rtl are path-skipped and are not claimed as evidence.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product role, accessible state, focus path, string, locale, or direction behavior changes. The affected boundary determines whether exact a11y/RTL evidence runs: both exact filters now consume the canonical analysis projection, and their legacy-parser mutant fails. The actual RTL harness input itself still produces no exact or deferred scope.
+
+VERDICT: BLOCKS — the exact filters are fixed, but the shared RTL audit input remains outside the total path contract
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — one-source/fail-closed goal remains incomplete |
+| SOLUTION | BLOCKS — declared inventory does not enforce the actual consumers |
+| ARCHITECTURE | BLOCKS — one visual parser and malformed invocation remain independent |
+| IMPACT | BLOCKS — green tests can certify drifted scope/readiness |
+| API | BLOCKS — internal contract is incomplete |
+| THEMING | clear |
+| BREAKING | BLOCKS — intended CI behavior is incomplete |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | BLOCKS — RTL harness input still has no outcome |
+
+GOAL: partly met — a11y/RTL consume `affectedScope`, Lab and cross-checkout fallback mutants fail, and missing/malformed-export/throwing helpers return no roots; the actual Stable visual consumer is omitted and its drift mutant survives, malformed current commands return roots, and the RTL harness path remains no-scope.
+DISPOSITION: the standing one-source architecture finding still blocks now. Acceptance criteria: (1) every actual PR visual/a11y/RTL/readiness consumer is inventoried from executable use and consumes the shared result; (2) mutating any former parser makes a contract test fail; (3) current helper syntax is matched/executed exactly and rejects missing, malformed, throwing, mistyped, or extra-argument forms; (4) the RTL harness input resolves to explicit protected-main coverage; (5) the passing nested-barrel, shared-parser, Node/workspace, mixed, Lab, and legacy cases remain.
+ADVICE: bounded contraction criteria — remove the remaining shadow parser and derive the inventory/syntax check from actual executable wiring; do not add another list.
+AUTHOR CAN PROCEED: yes — the failing consumer, commands, path, and regression outcomes are deterministic.
+WORST OUTCOME: “all consumer-contract tests stay green while a real Stable visual job no longer receives the canonical exact scope.” → request changes.
+
+JUDGEMENT NEEDED: none — correctness and architecture defect inside an existing CI contract.
+
+request changes
+
+1. The declared consumer inventory omits a real Stable visual scope parser.
+   → a maintainer can receive broad or divergent visual evidence while the shared classifier and all consumer-contract tests stay green · [`ci.yml:633`](https://github.com/facebook/astryx/blob/a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82/.github/workflows/ci.yml#L624-L650)
+2. Readiness recognizes malformed current commands and the RTL harness path has no scope outcome.
+   → a Lab promotion can be certified against wiring CI would not execute, while a change to the audit implementation receives no explicit coverage route · [`automated.mjs:143`](https://github.com/facebook/astryx/blob/a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82/internal/lab-readiness/automated.mjs#L139-L149)
+
+### REVIEW
+Semantic verdict: request changes
+
+We asked for every scope consumer to use one executable owner. The a11y/RTL filters and helper loading now do, but the consumer inventory still misses `pr-visual`.
+
+[Stable visual regression](https://github.com/facebook/astryx/blob/a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82/.github/workflows/ci.yml#L624-L650) still builds its component plan from `newComponents + modifiedComponents`. Mutating only that parser to return no components left all 13 consumer-contract tests green; a stable-story-only change likewise has exact story scope in `visual-scope.mjs` but falls into this job’s broad full-surface arm.
+
+[Lab readiness](https://github.com/facebook/astryx/blob/a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82/internal/lab-readiness/automated.mjs#L139-L149) also accepts `component-roots-broken` and `component-roots --unexpected`: its prefix match recognizes either, then executes the canonical command instead. Both returned Core + Lab in the fail-closed probe. The real RTL harness path still yields neither exact scope nor protected-main deferral.
+
+Please include every PR visual consumer in the executable contract, make each drift mutant fail, and reject malformed current helper invocations.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — both defects cross inventory, workflow, and readiness boundaries.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head path matrix: nested Calendar barrel exact; `parseStyleKey.ts`, `.nvmrc`, and workspace config defer; mixed Button + Node keeps exact plus broad; Lab/Drawer reaches both exact a11y/RTL consumers.
+- Exact PR test plan: 9 files / 162 tests passed; an additional compare suite brings the focused total to 10 files / 182 tests. Twelve changed runtime/test scripts pass syntax; exact actionlint, `git diff --check`, and `check:repo` pass.
+- Exact-head Actions: 17 checks/statuses pass and 5 are path-skipped, with 0 pending/failed. Stable visual, pr-a11y, and pr-rtl did not exercise an exact component consumer on this head.
+
+### TIME
+TIME  total 12m
+  setup      3m  exact heads, claim, fresh code/wiki worktrees, current rules/rubric, trust screening
+  reading    3m  every parent/current review round, five-file delta, full consumer and workflow dataflow
+  measuring  4m  path/readiness matrix, four mutations, 182 tests, syntax, actionlint, repo checks, exact CI
+  writing    2m  presentation, literal template gate, two critic passes, GitHub/wiki delivery
+  waste      1m  four mutation probes were first launched with a reserved shell variable and repeated serially
+
+### WHAT I COULD NOT VERIFY
+- Modified PR workflow code cannot execute from the PR head; exact-head Actions prove repository checks and broad path-skips, not these exact consumer paths.
+- The protected scheduled Release Gate was not dispatched, and no automation state was changed. No Storybook/browser run was needed for this non-rendering CI delta.
+
+## What changed before posting
+Posted as drafted in the exact-head self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051762321); GitHub recorded `COMMENTED` at `a5676f81cab6fe9ecaa1352ff0b73aa2e8338e82`.
