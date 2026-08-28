@@ -353,14 +353,14 @@ None — no findings remain.
 - A live overlapping publication was not dispatched because it would mutate `gh-pages`; the local active-run path plus the exact workflow permission contract settle the prior blocker without shared-state mutation.
 
 ### TIME
-TIME total 7m
+TIME total 8m
 - setup/rules: 2m — fresh loop 1.9.1 and audit 1.14.1, prior record, untrusted-code preflight
 - worktree/install: 1m — dedicated exact-head checkout and lockfile-matched install
 - build/server: 0m — not applicable
 - browser/a11y: 0m — non-rendering change
 - focused tests: 1m — 2 files, 18/18 green; syntax and actionlint also green
-- code/history: 2m — exact old→new delta, permission/wait radius, caller census, and current-main relation
-- critique/wiki: 2m — presentation, critic pass, delivery, record/index update
+- code/history: 1m — exact old→new delta, permission/wait radius, caller census, and current-main relation
+- critique/wiki: 3m — presentation, critic pass, delivery, record/index update
 - CI wait: 0m — exact-head CI was already complete
 - waste: 1m — a wiki REST lookup and one shell grep were retried via the correct routes
 
@@ -368,7 +368,7 @@ TIME total 7m
 - A live overlapping GitHub Actions publication was not dispatched because that would mutate `gh-pages`; local active-run behavior and the static workflow permission contract were verified instead.
 
 ## Current CI
-At exact head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`: 14 check runs succeeded, 5 path-appropriate jobs skipped, and all 3 commit statuses succeeded. The main CI run is [33148369432](https://github.com/facebook/astryx/actions/runs/33148369432).
+At exact head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`: 14 check runs succeeded, 7 path-appropriate jobs skipped, and all 3 commit statuses succeeded. The main CI run is [33148369432](https://github.com/facebook/astryx/actions/runs/33148369432).
 
 ## Focused evidence
 - Vitest: 2 files, 18/18 tests passed.
