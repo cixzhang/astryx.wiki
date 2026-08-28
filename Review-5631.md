@@ -1233,7 +1233,7 @@ At exact head `14bccbdb581acb893207a8b587b5aafb42037b6d`, Meta CLA, Vercel Previ
 Posted as drafted after one critic pass.
 
 ## Delivery
-GitHub review: pending exact-head post
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5049849762
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
