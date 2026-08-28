@@ -7,7 +7,7 @@ Verdict: **approve** · merge held for a human (release governance) · [review c
 
 ## Head reviewed
 
-`52eee33f7d079e4de0a372ce5314f5333d6132d2` — parent `2458b03b35a45512b996b0c2c764d9530a36a052` ([#5303](https://github.com/facebook/astryx/pull/5303)). The complete diff was reviewed.
+`49888dd022297622856f8e654bd4a97be0d192f9` — parent `2458b03b35a45512b996b0c2c764d9530a36a052` ([#5303](https://github.com/facebook/astryx/pull/5303)). The complete diff was reviewed.
 
 ## Verdict
 
@@ -22,11 +22,12 @@ Approve. The removal-authority and private-metadata blockers are closed under an
 
 ## Closed canonical-plan proof
 
-The trusted planner records an authoritative marker plus deterministic count and SHA-256 digest. Removal comparison proceeds only when:
+The trusted planner records an authoritative marker plus the count and SHA-256 digest of its sorted unique keys. The caller keyset was deleted; removal comparison proceeds only when:
 
 - the marker says `authoritativeStable: true`;
 - manifest proof matches the expected canonical plan proof;
-- all planned keys were captured exactly, with no missing or extra key;
+- proof recomputed from the captured manifest’s sorted unique keys matches both;
+- duplicate plan keys are rejected and the manifest contains each key exactly once;
 - capture failures are zero;
 - every captured story/theme remains inside the public stable package boundary.
 
@@ -38,10 +39,10 @@ tiers=[surface, theme-matrix]
 removalAuthority=complete-stable
 authoritativeStable=true
 plan_count=884
-plan_digest=1de202b39d723cfff98b5586b079fe557124027983e2e26af09e0b9790e067a1
+plan_digest=90e7a33d41263a09fb9f4216b569dbd99bf775cae3fe9881b18c54b0816202c3
 ```
 
-Regression coverage refuses component, unknown, missing, duplicate, and extra tiers; an 882-key baseline-only capture that omits the two eligible additions; digest/count mismatch; missing/extra captured keys; capture failure; and private/canary metadata. An exact zero-failure canonical plan may report genuine deleted public story/theme keys.
+Regression coverage refuses component, unknown, missing, duplicate, and extra tiers; an 882-key baseline-only capture that omits the two eligible additions; proof subset or superset; duplicate plan keys; digest/count mismatch; missing/extra captured keys; capture failure; and private/canary metadata. Reordered unique keys canonicalize to the same proof. Removals are computed only as baseline minus the already validated captured-manifest keys. An exact zero-failure canonical plan may report genuine deleted public story/theme keys.
 
 ## Built Storybook ownership proof
 
@@ -60,15 +61,15 @@ Against the live 974-key baseline:
 
 ## Verification
 
-- Visual-gate suite: **272 / 272 passed** across 19 files.
+- Visual-gate suite: **275 / 275 passed** across 19 files.
 - Fresh Storybook production build and metadata validation passed.
 - `pnpm check:repo` passed.
 - `pnpm lint` passed with 0 errors (87 existing warnings).
 - `actionlint` passed with the repository's existing custom-runner and shellcheck exceptions.
-- Exact-head [CI run 33130125797](https://github.com/facebook/astryx/actions/runs/33130125797), [Lint run 33130125911](https://github.com/facebook/astryx/actions/runs/33130125911), and [CLI Smoke Test run 33130125935](https://github.com/facebook/astryx/actions/runs/33130125935) passed.
+- Exact-head [CI run 33132059866](https://github.com/facebook/astryx/actions/runs/33132059866), [Lint run 33132059887](https://github.com/facebook/astryx/actions/runs/33132059887), and [CLI Smoke Test run 33132059944](https://github.com/facebook/astryx/actions/runs/33132059944) passed.
 
 ## Review posted
 
-> The four-lane model holds at `52eee33f`: PR promotion is add/update-only, canonical release reporting is proof-bound, and pruning remains a separate explicit action. Still human-held.
+> The caller keyset is gone at `49888dd0`; forged subsets and supersets are refused, and removals derive only from a proof-matched captured manifest. Still release-held.
 >
 > [Reviewed by Robohands]
