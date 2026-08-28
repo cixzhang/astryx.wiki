@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**154 PRs · 109 reviews posted, 47 drafted · 1 invalidated · 2 blocked before review**
+**155 PRs · 109 reviews posted, 48 drafted · 1 invalidated · 2 blocked before review**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#4228](Review-4228) feat(TreeList): customizable expand/collapse indicator icon | AKnassa | approve (Round 2 drafted; no public PR action) | full 18m · loop 1.6.0 · audit 1.13 · 1 critic pass | open, MERGEABLE; exact head `7eb427ea`; prior blocker fixed; author can proceed; focused TreeList Vitest 108/108 green; 11 receipted Chromium frames; substantive CI green, Vercel failed, visual-acceptance/review-required pending; no merge or auto action |
 | [#4545](Review-4545) feat(vibe-tests): add MiniMax design judge provider | octo-patch | request-changes (drafted; no public PR action) | full 18m · loop 1.6.0 · audit 1.13 · 2 critic passes | open, MERGEABLE/BLOCKED; current `main` merged in conflict-free and non-force pushed, exact head `5a159f3`; author can proceed; focused mocked MiniMax Vitest 4/4 green; dry-run CLI made no provider call; focused ESLint red on 3 explicit `any` annotations in the new test file; full Actions still `action_required` on the fork head. |
 | [#4410](Review-4410) fix(core): return focus to the opener when MobileNav closes | AKnassa | **blocked before review — not a review, not counted** | refresh only · loop 1.6.0 · audit 1.13 · 0 critic passes | open, CONFLICTING; head `1672af6e` unchanged (nothing pushed); merging current `main` `c6041cfd` conflicts in `MobileNav.tsx`; non-mechanical because `main` now delays native `dialog.close()` and owns layer dismissal/gutter behavior in the same region the PR uses for focus restore; author must merge `main` and decide restore ordering relative to the delayed close path; process guard clean; no PR action. |
 | [#4310](Review-4310) fix(core): lazy-load usePopover in SideNavHeading (#264) | jibin7jose | request-changes | full 10m · loop 1.6.0 · audit 1.13 · 1 critic gate | open |
