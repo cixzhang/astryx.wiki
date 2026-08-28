@@ -803,8 +803,8 @@ None.
 - Current `main` has not touched the PR-owned runner/report/workflow files since Round 3.
 
 ### TIME
-TIME total 11m
-  setup      3m  trust-first diff, exact detached worktree, current kit/rubric/parent/prior records, seeded dependencies; warm main reused: yes
+TIME total 10m
+  setup      2m  trust-first diff, exact detached worktree, current kit/rubric/parent/prior records, seeded dependencies; warm main reused: yes
   reading    3m  exact two-file delta plus producer/summary/workflow/publisher contracts
   measuring  3m  58 focused + 11 forced-colors tests, three production runner paths, downstream projections, resource checks, static/repository gates; 0 re-measures
   writing    2m  presentation, critic pass, exact-head comment and wiki/index record
@@ -830,4 +830,4 @@ Landing remains separate: approved [#5629](https://github.com/facebook/astryx/pu
 One critic pass confirmed the prior-review reconciliation, exact-head scope, clean/non-clean claim wording, approval length, public-safe content, and separate CI landing gate. Posted as drafted.
 
 ## Delivery
-Pending exact-head self-authored semantic COMMENT.
+GitHub review: [self-authored semantic COMMENT](https://github.com/facebook/astryx/pull/5636#pullrequestreview-5051504336)
