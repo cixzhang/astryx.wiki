@@ -1246,3 +1246,211 @@ TIME  total 13m
 
 ## What changed before posting
 Posted as drafted in the exact-head self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5052741990); GitHub recorded `COMMENTED` at `1763ae1bc9ef4b5f8e1c8f802146da31869b0334`. This Round 6 record supersedes the invalidated Round 5 approval. No merge or auto-merge was enabled.
+
+
+---
+
+## Round 7 — one-time manual final review at exact green head
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`341632258626f824ebc978fdf415d88322615fd0`](https://github.com/facebook/astryx/commit/341632258626f824ebc978fdf415d88322615fd0) — direct child of the exact-patch [#5630](https://github.com/facebook/astryx/pull/5630) copy `6413ca02d148085ae130f282d7304437d09e7589` on main `1b706d5d2d35cf141fd8384ce9952d660d0a9221`.
+
+**AUTHORITATIVE ROUND:** Round 7 supersedes Round 6 at `1763ae1bc9ef4b5f8e1c8f802146da31869b0334`. Round 5's invalidated approval remains historical; this is the current exact-head disposition.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4 (the page header and newest history row; its stale `Current` line still says 1.14.3)
+
+### LANE
+LANE: full
+WHY: this is a final re-review of a repeatedly-blocked cross-workflow scope authority, its CLI trust boundary, every prior path/consumer/mutation case, and a current-main restack.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 6 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5052741990) asked for generic shared Core runtime to broad-defer in visual, a11y, and RTL from the executable owner; visual scope to stop independently owning that class; unknown and extra CLI arguments to fail; focused path/CLI regressions to be pinned; and every prior named case and drift mutant to remain.
+
+The Round 6 head `1763ae1b` and fixed pre-restack candidate `73e0a60c` share parent `04246c00`; their functional delta is 7 files, +198/−32. The current parent `6413ca02` has the same stable patch id `8aa2e884` as approved [#5630](https://github.com/facebook/astryx/pull/5630) head `04246c00`. `73e0a60c` → `34163225` range-diff changes only the expected `ci.yml` context from the old theme-layer step to the current guest fixture-contrast job. Current `main` `f0043d8f` adds only the canonical setup-composition step immediately before that job on the overlapping path; a synthetic merge is clean, and its two scope-contract suites plus actionlint pass.
+
+### PROBLEM
+WHY 1: every shared runtime change needs the same exact-or-deferred answer in visual, accessibility, and RTL checks.
+WHY 2: a path one classifier misses can make exact checks skip while another classifier reports broad coverage, producing contradictory green-looking evidence.
+WHY 3: a maintainer needs malformed workflow wiring to fail immediately rather than execute with an unrelated valid result.
+USER-FACING PROBLEM: a maintainer changing shared direction, translation, or naming behavior can still receive visual deferral while accessibility and RTL silently skip; a malformed action command can also be certified as ready.
+PROBLEM SEVERITY: broken task — required review evidence can disappear for real shared runtime files and command drift can remain green.
+NEW FEATURE CASE: not a new feature — this repairs an existing CI evidence contract.
+EARLY STOP: clear — direct production-path and action-command probes establish both reachable failures.
+
+VERDICT: BLOCKS — the exact-or-deferred and fail-closed contracts remain incomplete
+
+### SOLUTION
+A single classifier is intended to decide whether a change has a bounded component scope or needs protected-main coverage. The new delta broadens four named shared-runtime directories and gives the helper explicit commands, while the composite action remains the common workflow entry. The classification still enumerates selected directories rather than owning the whole shared-runtime class, and its argument parser rejects unknown flags but silently ignores bare tokens.
+
+SOLUTION (3 decisions · 7-file Round 6 delta, +198/−32)
+1. Broad-defer shared `hooks/`, `utils/`, `focus/`, and `runtime/` inputs in all three lanes.
+2. Require explicit helper subcommands and changed-file input modes.
+3. Preserve the composite action, four CI consumers, readiness contract, and prior regression matrix.
+
+BURDEN: medium — one classifier, one action, four CI workflow consumers, one visual supplement, one readiness contract, and 178 focused tests.
+BURDEN MATCH: disproportionate at the remaining boundary — selected directory and token checks still encode a class that already has another broader visual owner.
+
+VERDICT: BLOCKS — the repair closes named examples but not the shared-runtime or CLI grammar class
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` should own exact component identity and broad shared-runtime classification; `.github/actions/affected-scope/action.yml` should be its strict executable projection.
+TIER 1: Core/Lab component roots, non-component Core runtime, Storybook/theme/browser/RTL inputs, exact component filters, and protected-main deferral.
+TIER 2: none.
+SEAMS: component source, nested barrels, hooks, utilities, focus/runtime helpers, i18n, root shared modules, Node/workspace inputs, exact+broad unions, RTL harness paths, action inputs, current/legacy readiness, and malformed CLI tokens.
+BEHAVIOR UNIT: pure utility plus one local composite action — deterministic from a changed-path list and directly testable.
+COMPLEXITY BUDGET: one classifier, one workflow entry, four CI consumers, one source-identified story/theme supplement, zero independent shared-runtime parsers, and zero ignored CLI tokens.
+ACTUAL BURDEN: 15 top-commit files, +1604/−217; Round 6 → fixed candidate is 7 files, +198/−32; one new broad-directory regex and three CLI parsing helpers; 178 focused tests. `visual-scope.mjs:isRuntimeCoreFile()` still broadens real Core runtime that `inputKind()` does not classify.
+BURDEN TREND: Round 6 → current grows to cover four named roots and explicit flag forms, but the number of owners for generic non-component Core runtime stays at two and the strict grammar remains partial.
+RESET TRIGGER: remains triggered — this is the next round of the same one-source finding, and the repair remains an enumerated subset rather than contracting the whole class into its owner.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| exact component identity | `affected-scope.js` | action/analysis/visual projections | none found |
+| named shared runtime deferral | `affected-scope.js` directory regex | visual/a11y/RTL outputs | none for the four named roots |
+| all non-component Core runtime deferral | none | visual-only broad flag | `visual-scope.mjs:isRuntimeCoreFile()`; helper omits actual `i18n/` and root `naming.ts` |
+| workflow entry and consumers | composite action + readiness contract | four `ci.yml` action uses | no direct helper or shadow component parser found |
+| CLI grammar | `affected-scope.js` dispatch/parser | action command lines | bare positional tokens are silently ignored; action validation uses substring matching |
+
+| seam | driven result |
+|---|---|
+| Core `Button.tsx` / Lab `Drawer/index.ts` | exact component scope, no deferral |
+| nested `Calendar/hooks/index.ts` | exact Core/Calendar |
+| `parseStyleKey.ts`, `.nvmrc`, workspace config | all three lanes broad-defer with the expected reason |
+| shared `hooks/`, `utils/`, `focus/`, `runtime/` | all three lanes broad-defer as shared runtime |
+| Button + `.nvmrc` + RTL harness | exact Button plus visual/a11y/RTL broad union |
+| `i18n/useDirection.ts` | no component and all helper deferrals false; visual supplement alone marks broad |
+| root `naming.ts` | no component and all helper deferrals false; it is consumed by components, themes, and build tooling |
+| four CI consumers | each uses the composite action; no workflow direct-helper or legacy component parser found |
+| prior consumer-removal, visual-shadow-parser, direct-helper, and inventory mutants | each reds the intended contract tests |
+| `classify unexpected --changed-files-stdin` / trailing `unexpected` | both exit 0; adding the token to both action commands leaves the workflow/readiness contract suite green |
+
+VERDICT: BLOCKS — shared runtime still has two executable owners and malformed action syntax can be certified
+
+### IMPACT
+A change to `useDirection.ts` or `useTranslator.ts` can affect direction, locale, and accessible strings across many components. Current outputs are `has_components=false`, `a11y_deferred=false`, and `rtl_deferred=false`, while only the separate visual supplement says broad; exact a11y/RTL work therefore skips without protected-main attribution. A stray positional token in either action command also exits successfully and survives readiness validation.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: BLOCKS — maintainers can still receive incomplete evidence for real shared runtime or malformed wiring
+
+### API
+No published package API changes. Internal CI changes the affected-scope CLI grammar and broad-dependency classification.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | shared runtime classification | internal CI contract | existing exact/deferred scope | source/tests | BLOCKS — actual i18n/root runtime remains outside the owner |
+| `~` | explicit `component-roots` / `classify` grammar | internal executable contract | existing action/readiness seam | source/tests | BLOCKS — unconsumed positional tokens succeed |
+| `=` | composite action inputs/outputs | internal workflow contract | existing four-consumer entry | action/tests | clear |
+
+OSSIFICATION: no consumer package surface. These internal contracts decide whether required evidence exists, so silent acceptance creates durable false-green behavior.
+
+VERDICT: BLOCKS — the internal classifier and CLI contracts are not total
+
+### THEMING
+No product CSS, tokens, targets, selectors, or rendered theme output changes. The omitted root `naming.ts` owns class, data-attribute, CSS-variable, and layer names and is consumed by component and theme generation, yet receives no helper deferral.
+
+VERDICT: BLOCKS — one real shared theme/runtime source remains outside affected-scope ownership
+
+### BREAKING
+BEHAVIOR: yes inside CI — the named shared roots and strict flag forms now route correctly, but actual i18n/root runtime and bare-token syntax still do not.
+API: no published package API change.
+VISUAL: no product pixel, DOM, story, style, or asset change.
+THEME: no theme output change; only its evidence routing is incomplete.
+
+VERDICT: BLOCKS — intended one-source and fail-closed CI behavior remains incomplete
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none added.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta; classification remains one bounded pass over changed paths.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the functional delta changes CI scripts/tests, one local action, one workflow, and lab-readiness tooling only. It changes no component implementation, story, style, asset, theme package, DOM, or rendered app output. No Storybook/browser capture was required.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product accessibility or localization implementation changes. This PR controls whether those changes receive evidence: `i18n/useDirection.ts` and `i18n/useTranslator.ts` are actual shared runtime consumers across the component set, but currently produce neither exact scope nor a11y/RTL deferral.
+
+VERDICT: BLOCKS — the changed gate can silently omit a11y/RTL evidence for its own shared i18n runtime
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — real shared runtime and malformed wiring retain silent outcomes |
+| SOLUTION | BLOCKS — named cases do not close either class |
+| ARCHITECTURE | BLOCKS — generic runtime still has two owners |
+| IMPACT | BLOCKS — required evidence can disappear |
+| API | BLOCKS — internal classifier/CLI contracts are incomplete |
+| THEMING | BLOCKS — shared naming source is omitted |
+| BREAKING | BLOCKS — intended CI behavior remains partial |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | BLOCKS — shared i18n changes can skip both lanes |
+
+GOAL: partly met — all twelve requested named exact/broad/mixed/RTL cases pass, action input parity holds, four prior drift mutants fail, and four CI jobs use the action; actual i18n/root runtime still splits visual from a11y/RTL, while two bare-token command forms and the matching action mutant remain green.
+DISPOSITION: shared-runtime totality blocks now; unconsumed CLI tokens block now.
+ADVICE: bounded outcome criteria — make the shared classifier own the same non-component Core runtime class visual scope treats as broad, reject every token not consumed by the command grammar, and pin the real-path/action-command controls.
+AUTHOR CAN PROCEED: yes — both failing path/command forms and expected outputs are deterministic.
+WORST OUTCOME: “a maintainer changing shared direction behavior can receive visual deferral while accessibility and RTL silently skip” → request changes.
+
+JUDGEMENT NEEDED: none — correctness and architecture defects inside the existing CI contract.
+
+request changes
+
+1. Actual shared Core runtime remains outside the executable owner.
+   → direction, translation, or naming changes can lose a11y/RTL evidence while visual scope alone says broad · [`affected-scope.js:67`](https://github.com/facebook/astryx/blob/341632258626f824ebc978fdf415d88322615fd0/.github/scripts/lib/affected-scope.js#L67-L115)
+2. The strict parser ignores bare positional tokens.
+   → malformed action wiring can execute successfully and be certified by readiness · [`affected-scope.js:183`](https://github.com/facebook/astryx/blob/341632258626f824ebc978fdf415d88322615fd0/.github/scripts/lib/affected-scope.js#L183-L193)
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — we asked for one total scope owner and strict CLI. The four named shared-runtime roots and all four CI consumers now pass, but two parts remain.
+
+[`inputKind()`](https://github.com/facebook/astryx/blob/341632258626f824ebc978fdf415d88322615fd0/.github/scripts/lib/affected-scope.js#L67-L115) omits real shared Core runtime under `i18n/` and the root `naming.ts`. `useDirection.ts` returns no component and no visual/a11y/RTL deferral, while [`visual-scope.mjs`](https://github.com/facebook/astryx/blob/341632258626f824ebc978fdf415d88322615fd0/.github/scripts/visual-scope.mjs#L59-L100) independently broadens it; a11y and RTL can still skip. Please make the shared classifier own the same non-component Core runtime class that visual scope treats as broad.
+
+[`assertNoUnknownArgs()`](https://github.com/facebook/astryx/blob/341632258626f824ebc978fdf415d88322615fd0/.github/scripts/lib/affected-scope.js#L183-L193) ignores bare tokens, so malformed `classify` action wiring can succeed and pass readiness. Please reject every unconsumed token and pin that action-command mutation.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — both failures cross classifier, action, and consumer boundaries.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head focused Vitest passed 9 files / 178 tests; the 12-case exact/broad/mixed/RTL matrix and action stdin/analysis parity passed. Four prior drift mutants red; a new extra-positional action-command mutant stayed green in both contract suites (40/40).
+- Twelve changed JS/MJS files pass `node --check`; exact actionlint, `git diff --check`, and `check:repo` pass. The worktree returned byte-clean after every mutation.
+- Exact-head CI has 18 successful and 5 intentionally skipped checks/statuses, 0 failed/pending. The shared action executed and deferred this workflow/script stack; fixture contrast passed in both modes. Current-main synthetic integration changes only the added canonical setup step and passes 40 scope-contract tests plus actionlint.
+
+### TIME
+TIME  total 16m
+  setup      3m  exact heads, untrusted CI screening, fresh code/wiki checkouts, current kit/rubric, dependency seed
+  reading    4m  all six prior rounds/invalidation, fixed/restacked delta, classifier/action/workflow/readiness dataflow
+  measuring  6m  178 tests, path/CLI probes, five mutations, syntax, actionlint, repo gate, current-main merge, exact CI logs
+  writing    3m  presentation, literal template gate, two critic passes, exact-head GitHub/wiki delivery
+  waste      1m  initial broad patch and review-page reads were truncated, so direct files and bounded chunks were reread
+
+### WHAT I COULD NOT VERIFY
+- PR-head Actions path-skipped exact Stable visual, pr-a11y, and pr-rtl because this stack itself broad-defers; their exact and mixed branches were driven locally.
+- Protected scheduled Release Gate and weekly RTL/a11y jobs were not dispatched. Scheduled Automations remained disabled and untouched. No Storybook/browser run was required for this non-rendering CI delta.
+
+## What changed before posting
+Posted as drafted in the exact-head self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5053275213); GitHub recorded `COMMENTED` at `341632258626f824ebc978fdf415d88322615fd0`. This Round 7 record supersedes Round 6 at the prior head. No merge or auto-merge was enabled.
