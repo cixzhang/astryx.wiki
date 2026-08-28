@@ -202,3 +202,213 @@ TIME  total 10m
 
 ## What changed before posting
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5050641327); GitHub recorded `COMMENTED` at `a0c034b7c6fccdf6ff5adea3dd7ed949bd6ac7d0`.
+
+
+---
+
+## Round 2 — exact-head delta re-review
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`d8d553774f79b80672035c0fbd8c2cf8a082d732`](https://github.com/facebook/astryx/commit/d8d553774f79b80672035c0fbd8c2cf8a082d732) — direct child of approved [#5630](https://github.com/facebook/astryx/pull/5630) head `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`, stacked on approved [#5608](https://github.com/facebook/astryx/pull/5608).
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this re-review changes cross-cutting visual/a11y scope, trusted workflow routing, and the source of lab-readiness evidence after a prior architecture request-changes round.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 1 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5050641327) at `a0c034b7c6fccdf6ff5adea3dd7ed949bd6ac7d0` asked for nested runtime barrels, `.nvmrc`, `pnpm-workspace.yaml`, and `parseStyleKey.ts` to resolve exact-or-deferred; mixed exact+broad input to retain both lanes; unknown/non-exempt inputs not to become no-scope; one executable component-root source; and legacy/current readiness syntax coverage. The replacement head shares parent `d7681c97` with the reviewed head; the semantic delta is 10 files, +169/−43.
+
+The exact PR head remained `d8d553774f79b80672035c0fbd8c2cf8a082d732`, clean and mergeable, throughout the run. The approved parent contracts from [#5608](Review-5608) and [#5630](Review-5630) were re-read; this delta does not change their baseline ownership, removal authority, Probe policy, or promotion mutation paths.
+
+### PROBLEM
+WHY 1: component-only pull requests need bounded visual, RTL, and accessibility checks, while shared or unknown rendering inputs need explicit protected-main deferral.
+WHY 2: a third outcome — neither exact work nor deferral — makes a green-looking skip indistinguishable from irrelevant files; a split exact+broad result can also route into a workflow path that refuses its own scope.
+WHY 3: the maintainer needs one truthful, executable routing decision for every non-exempt changed path before trusting the review evidence.
+USER-FACING PROBLEM: a maintainer changing a nested barrel, shared parser/hook, or newly introduced workflow input can still receive missing evidence or a trusted-plan failure even though the classifier reports a relevant change.
+PROBLEM SEVERITY: broken task — the named `parseStyleKey.ts` case deterministically enters exact capture and is then refused as broad-only, while other non-exempt paths still emit no visual or a11y scope.
+NEW FEATURE CASE: not a product feature — this repairs existing CI coverage routing.
+EARLY STOP: clear — the prior acceptance criteria, current source, GitHub-output probes, workflow predicates, and production CLI failure establish the intended and actual behavior.
+
+VERDICT: BLOCKS — the exact-or-deferred contract still has rejecting and silent third outcomes
+
+### SOLUTION
+The delta correctly adds the four named inputs to classification, keeps exact component data when a known global input also defers, and exports a component-root command for readiness. It then introduces a second exact-visual predicate over Core files, while the helper retains its own component/root predicates and readiness detects an invocation string before loading the helper through a fallback. These independent interpretations disagree on the named parser, nested barrels, unknown shared inputs, and malformed current syntax.
+
+SOLUTION (3 decisions · 4 runtime/workflow files, +68/−24; 10 files, +169/−43 including tests)
+1. Expand known global/uncertain inputs and nested-barrel component discovery — fixes the named positive cases in the helper.
+2. Separate exact visual presence from broad deferral so mixed inputs can set both — fixes the output booleans but not every downstream route.
+3. Replace the readiness comment marker with a helper command — points at the right owner, but the command is unused by CI classification and the parser fallback can accept a missing/mistyped helper.
+
+BURDEN: medium — one classifier, a second visual runtime predicate, two routing booleans, workflow predicates, a root CLI, a readiness loader/fallback, and six focused test surfaces.
+BURDEN MATCH: disproportionate at the contract boundary — the repair adds another representation of exact scope and roots instead of making one classifier result authoritative.
+
+VERDICT: BLOCKS — multiple predicates still own the same scope facts
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` should own component identity, component roots, global/uncertain classification, and exact-or-deferred outcomes; workflows and readiness should consume that result.
+TIER 1: changed-file list, Core/Lab component roots, Storybook inputs, theme/build infrastructure, browser/setup inputs, package/dependency inputs, and protected-main coverage.
+TIER 2: none.
+SEAMS: nested barrels, component metadata exemptions, shared Core hooks/utilities, known/unknown workflows, named global inputs, exact+broad mixtures, trusted-plan routing, current helper syntax, malformed helper syntax, and legacy pathspec syntax.
+BEHAVIOR UNIT: one pure classifier plus one executable serialization of its result; callers should not re-derive component/root/scope semantics.
+COMPLEXITY BUDGET: one classifier, one component-root source, one exact-or-deferred result per non-exempt path, one mixed union, zero shadow predicates or fallback data sources.
+ACTUAL BURDEN: `COMPONENT_ROOTS`, `componentSource()`'s separate `core|lab` regex, `visual-scope.mjs`'s separate `isRuntimeCoreFile()` and component extraction, an unused workflow `COMPONENT_ROOTS` variable, and a readiness parser that recognizes the command text then can load another checkout through a catch-all fallback; 10-file delta, +169/−43.
+BURDEN TREND: first reviewed head had one incomplete classifier plus a copied marker; current head adds the missing named entries but also adds another root representation and exact-visual routing predicate. The number of owners for component/root/scope facts grew rather than contracted.
+RESET TRIGGER: triggered — the prior one-source finding was repaired by adding another representation/guard for the same facts, and the named `parseStyleKey.ts` path now fails between those representations. Redraw around one classifier result before adding cases.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| component roots | intended `COMPONENT_ROOTS` | helper CLI output | `componentSource()` regex; `isRuntimeCoreFile()` root regex; readiness legacy parser |
+| exact component identity | `componentSource()` | `affected.components` | `visual-scope.mjs` independently derives `stableComponents` from `stableCoreFiles` |
+| global/uncertain deferral | `inputKind()` | reason lists and workflow outputs | `visual-scope.mjs` independently broadens all Core runtime files |
+| mixed exact+broad routing | classifier result | CI outputs / trusted scope | workflow chooses exact capture or broad defer as mutually exclusive paths |
+| readiness roots | helper should be sole current source | current CLI output; legacy pathspec parse | catch-all fallback can source roots outside the inspected fixture/repoRoot |
+
+| seam | driven result |
+|---|---|
+| `.nvmrc` | fixed: visual+a11y explicit `browser-version-input` deferral |
+| `pnpm-workspace.yaml` | fixed: visual+a11y explicit `lockfile-ambiguity` deferral |
+| nested `Calendar/hooks/index.ts` | a11y exact `Calendar`; visual outputs `has_stable_visual=false` and `stable_visual_deferred=false` |
+| `parseStyleKey.ts` | reports exact=true + broad=true, no exact component/story; exact workflow calls `trusted-plan`, which exits 1: `broad stable scope must be deferred instead of captured` |
+| component + `.nvmrc` | exact and broad booleans both true; exact a11y components retained, but visual broad-defer step is suppressed when exact is true and report generation does not carry its deferred reasons |
+| unknown `.github/workflows/new-visual-job.yml` | all exact/deferred visual+a11y outputs false — silent no-scope |
+| shared `packages/core/src/hooks/useLayer.tsx` | exact visual=true + broad visual=true with no component; no a11y component or deferral; trusted-plan rejection shape |
+| helper-root mutation | advertising Core only still classifies Lab/Drawer exact — the list does not own classification |
+| valid current helper CLI | prints Core + Lab roots |
+| malformed `component-roots-broken` CLI | exits 0 with no output; readiness parser still returns Core + Lab when the fixture helper is absent because the regex/fallback false-passes |
+| legacy pathspec | still parses Core + Lab in the focused regression test |
+| exempt test/doc files | remain intentionally no-scope |
+
+The representative split is [`visual-scope.mjs` lines 154–171](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-scope.mjs#L154-L171): exact visual scope is re-derived independently from affected components/deferral, then trusted workflow routing treats exact and broad as exclusive actions. The rejecting guard is [`visual-acceptance.mjs` lines 767–775](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-gate/visual-acceptance.mjs#L767-L775), and the root split begins at [`affected-scope.js` lines 12–38](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/lib/affected-scope.js#L12-L38).
+
+VERDICT: BLOCKS — component identity, roots, and routing still have multiple owners and disagree on real inputs
+
+### IMPACT
+A maintainer changing `parseStyleKey.ts` reaches a trusted publisher failure rather than protected-main deferral. A nested barrel still receives no visual scope, a new workflow path can receive no scope anywhere, and a shared hook can lack a11y/RTL deferral. Mixed known input retains its exact checks, but the visual evidence path does not publish the broad half of the routing decision.
+NEW FEATURE IMPACT: not a product feature.
+
+VERDICT: BLOCKS — required review evidence can still be absent, incomplete, or deterministically red
+
+### API
+No published package API change. Internal CI surfaces add `exactStableVisual`, `componentRoots()`, the `component-roots` CLI mode, new scope booleans, and parser syntax.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | `componentRoots(): string[]` + CLI output | internal CI/parser contract | existing component package map | tests/source | BLOCKS — does not own classifier roots |
+| `+` | `exactStableVisual: boolean` | internal trusted workflow contract | existing stable component/story scope | tests/source | BLOCKS — separate predicate conflicts with deferral |
+| `~` | mixed exact+broad booleans | internal workflow output | existing exact/deferred lanes | tests/source | note — flags are preserved, but visual downstream union is incomplete |
+| `~` | readiness current syntax + legacy fallback | internal audit parser | existing legacy pathspec | test/source | BLOCKS — malformed/missing helper can false-pass |
+
+OSSIFICATION: no consumer package surface. These internal fields gate required evidence, so locking in mutually inconsistent meanings creates silent skips and trusted-job failures.
+
+VERDICT: BLOCKS — the internal scope contract is not single-source or total
+
+### THEMING
+No CSS, theme target, token, variable, or rendered theme output changes. `parseStyleKey.ts` is correctly identified as shared theme infrastructure by the helper, but the visual caller also marks it exact and sends it to a trusted-plan path that rejects it.
+
+VERDICT: BLOCKS — the specifically requested shared theme parser still cannot complete its routing path
+
+### BREAKING
+BEHAVIOR: yes inside CI — the four named classifications and mixed flags change, but some now route to failure or remain silent.
+API: no published package API.
+VISUAL: no product pixels change in this delta.
+THEME: no theme contract change; only theme-change evidence routing changes.
+
+VERDICT: BLOCKS — intended scope correction remains incomplete end to end
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. Classification remains O(changed paths) plus set/sort work; the defect is ownership/routing rather than cost.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the delta changes CI scripts/tests, workflows, and lab-readiness parsing only. No component implementation, story, style, asset, theme package, or rendered app path changes. No Storybook server or browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product role, accessible state, focus path, string, locale, or direction behavior changes. The affected gate is itself an a11y/RTL evidence boundary: nested barrels now reach exact a11y, but unknown shared inputs can still produce neither component scope nor protected-main a11y deferral.
+
+VERDICT: BLOCKS — required a11y/RTL evidence can still silently disappear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | BLOCKS — exact/deferred routing still has silent and rejecting outcomes |
+| SOLUTION | BLOCKS — added predicates do not share one owner |
+| ARCHITECTURE | BLOCKS — root/component/scope facts have multiple writable representations |
+| IMPACT | BLOCKS — required evidence can be absent or red |
+| API | BLOCKS — internal contract meanings disagree |
+| THEMING | BLOCKS — named parser path still fails |
+| BREAKING | BLOCKS — CI behavior remains incomplete |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | BLOCKS — unknown shared inputs still skip deferral |
+
+GOAL: partly met — `.nvmrc`, `pnpm-workspace.yaml`, helper-level nested barrels, `parseStyleKey.ts` classification, and mixed booleans move as requested; the production `parseStyleKey.ts` route still fails, nested visual scope and unknown/global totality remain incomplete, and roots still have shadow parsers.
+DISPOSITION: the prior one-source/exact-or-deferred finding still blocks now. Acceptance criteria: one executable classifier/root source drives exact components and broad deferral; every non-exempt path gets at least one truthful outcome; mixed input preserves and publishes both outcomes; `parseStyleKey.ts` completes by deferral rather than exact-plan refusal; valid current and legacy syntax pass while missing/malformed current syntax fails closed.
+ADVICE: bounded contraction criteria — remove shadow derivation and consume one classifier result; no implementation is prescribed.
+AUTHOR CAN PROCEED: yes — the failing paths, invariants, and positive/negative/mixed regression matrix are deterministic.
+WORST OUTCOME: “A maintainer can receive no required evidence or a trusted-plan failure for a real rendering/audit dependency.” → request changes.
+
+JUDGEMENT NEEDED: none — correctness defect in an existing CI contract.
+
+request changes
+
+1. Scope and root facts still have multiple owners, producing silent or rejecting third outcomes.
+   → a maintainer changing a nested barrel, shared parser/hook, or new workflow input can lose visual/a11y evidence or receive a deterministic trusted-plan failure · [`visual-scope.mjs:154`](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-scope.mjs#L154-L171)
+   → confirmed independently by production CLI output/failure plus root/parser mutations that leave the test suite green while breaking the claimed contract.
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the four named inputs now classify, and mixed changes preserve the exact booleans, but the exact/deferred contract is still split.
+
+At this head, [`parseStyleKey.ts`](https://github.com/facebook/astryx/blob/d8d553774f79b80672035c0fbd8c2cf8a082d732/.github/scripts/visual-scope.mjs#L154-L171) becomes both exact and broad while yielding no exact component/story; the exact workflow path then calls `trusted-plan`, which refuses it as broad-only. A nested barrel still has no visual outcome, and the real RTL audit harness has no outcome anywhere. The root command is also not the owner: changing its roots leaves component classification unchanged, while readiness accepts a missing or mistyped helper through its fallback.
+
+Please contract this to one executable classifier consumed by workflow and readiness, with every non-exempt path producing exact scope or explicit deferral. Pin the positive, negative, ambiguous, mixed, and legacy/current syntax cases.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the defect is one cross-file ownership/routing model.
+
+### EVIDENCE I DID NOT SPEND
+- `.nvmrc` and `pnpm-workspace.yaml` now produce broad visual+a11y deferral with the intended reasons; component + `.nvmrc` retains exact component and broad flags.
+- Exact-head GitHub reports 17 successful and 5 path-skipped checks, 0 pending/failed; the check-components log classifies this stack’s known workflow/scripts as `browser-version-input` and defers them.
+- Security screening found no top-delta dependency, lockfile, lifecycle-script, permission, credential, or network-call addition; parent execution surfaces were already approved at exact heads.
+
+### TIME
+TIME  total 12m
+  setup      4m  exact heads, trust screening, fresh isolated code/wiki worktrees, dependency clone
+  reading    3m  current kit/rubric, all Review-5608/5630/5632 rounds, source and workflow consumers
+  measuring  3m  focused tests/checks, old/new matrix, production CLI failure, root/parser mutations, exact CI
+  writing    2m  presentation, template gate, two critic passes, GitHub/wiki delivery
+  waste      1m  first verification command inherited the parent directory and was rerun from the exact-head worktree
+
+### WHAT I COULD NOT VERIFY
+- The changed trusted `workflow_run` publisher cannot execute PR-head workflow code; exact-head Actions therefore prove repository code checks, not this modified default-branch publisher path.
+- The protected scheduled Release Gate was not dispatched, as requested. No Storybook/browser run was needed for this non-rendering CI change.
+
+## What changed before posting
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5051068824); GitHub recorded `COMMENTED` at `d8d553774f79b80672035c0fbd8c2cf8a082d732`.
