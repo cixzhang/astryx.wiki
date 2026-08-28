@@ -1860,3 +1860,195 @@ TIME  total 18m
 
 ## What changed before posting
 Critic pass 1 added the explicit prior-review reconciliation; critic pass 2 passed. Posted the exact final text in the self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5054208675); GitHub recorded `COMMENTED` at `ffe38f07ba7fd0761d35f70f15185b8aaeb7e263`. This Round 9 record supersedes Round 8 at the prior head. No merge or auto-merge was enabled.
+
+---
+
+## Round 10 — one-time manual final test-only re-review at exact green head
+
+### PR
+[#5632 — fix(ci): trace affected PR check dependencies](https://github.com/facebook/astryx/pull/5632) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`ad79df2334de751fa54586ce17afb5985b4cee0f`](https://github.com/facebook/astryx/commit/ad79df2334de751fa54586ce17afb5985b4cee0f) — direct child of the exact-patch [#5630](https://github.com/facebook/astryx/pull/5630) copy `6413ca02d148085ae130f282d7304437d09e7589`.
+
+**AUTHORITATIVE ROUND:** Round 10 supersedes Round 9 at `ffe38f07ba7fd0761d35f70f15185b8aaeb7e263`. Round 5's invalidated approval remains historical; this is the current exact-head disposition.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4 (the official page header and newest history row; its stale `Current` line still says 1.14.3)
+
+### LANE
+LANE: full
+WHY: this is a repeatedly blocked cross-workflow scope and CLI test boundary; the final round must prove the prior surviving mutant turns red without losing runtime, action, path, deferral, drift, current-main, or exact-CI invariants.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 9 review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5054208675) at `ffe38f07ba7fd0761d35f70f15185b8aaeb7e263` found the shell-free action and every prior runtime/path/consumer mutant sound, but asked for each malformed grammar case to use otherwise-valid input and assert its own stderr so removing positional rejection turns the focused helper test red.
+
+The `ffe38f07` → `ad79df23` tree delta is exactly one test file, +100/−26: [`.github/scripts/lib/affected-scope.test.mjs`](https://github.com/facebook/astryx/compare/ffe38f07ba7fd0761d35f70f15185b8aaeb7e263...ad79df2334de751fa54586ce17afb5985b4cee0f). Every runtime, action, workflow, path classifier, visual/a11y/RTL consumer, parent-stack, and documentation byte is unchanged. Current `main` is `c84106ba267929a9e7c4ad11e1fcda7895b9808e`; only `f0043d8f` overlaps a PR path, the same independent `ci.yml` setup context already exercised by exact-head CI. A fresh synthetic merge is clean and its four scope-contract suites pass 104/104 with actionlint and syntax clean.
+
+### PROBLEM
+WHY 1: each rejected CLI grammar form needs a regression assertion that fails if that exact rejection disappears.
+WHY 2: reusing one malformed changed path across every row lets a parser bug pass because a later path check still exits nonzero.
+WHY 3: the next maintainer must be able to edit the parser and trust the focused suite to distinguish strict grammar from unrelated setup failure.
+USER-FACING PROBLEM: the next maintainer previously could remove positional rejection and receive 31 green helper tests while `classify stray-before --changed-files-stdin` accepted an otherwise-valid Button path.
+PROBLEM SEVERITY: broken task — the regression suite at the prior head did not detect the defect it claimed to pin.
+NEW FEATURE CASE: not a new feature — this is test-only protection for an existing CI contract.
+EARLY STOP: clear — the prior review, exact semantic delta, current test table, direct grammar matrix, and one-variable mutant establish the problem and fix.
+
+VERDICT: clear
+
+### SOLUTION
+Each malformed CLI row now provides only the input needed for that case: otherwise-valid Button stdin or analysis JSON for grammar errors, malformed JSON only for JSON parsing, and unsafe paths only for path validation. Every row names its expected stderr as well as requiring nonzero exit and empty stdout. The production parser and action are untouched.
+
+SOLUTION (1 decision · 0 runtime lines; 1 test file, +100/−26)
+1. Isolate the malformed CLI table so each grammar, JSON, and path case proves its own failure.
+
+BURDEN: low — one existing test rewritten as case records with explicit input and expected stderr; no runtime owner, workflow, schema, dependency, or public surface changes.
+BURDEN MATCH: proportionate — the prior defect was a false-positive regression test, and the repair changes only that test's fixtures and assertions.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/affected-scope.js` remains the sole dependency-classification and helper-grammar owner; `.github/actions/affected-scope/index.mjs` remains the sole PR workflow adapter.
+TIER 1: Core/Lab roots, shared runtime/theme/browser/RTL inputs, four PR job consumers, and protected-main deferral.
+TIER 2: none.
+SEAMS: CLI command, options, positional tokens, JSON and changed paths; action changed-files/analysis-file inputs; exact, broad, mixed, consumer, and current/legacy readiness paths.
+BEHAVIOR UNIT: unchanged pure classifier plus Node action adapter; this round changes only its focused test oracle.
+COMPLEXITY BUDGET: zero runtime decisions, zero new owners/representations/workflows, one isolated test table, and one red regression per grammar defect.
+ACTUAL BURDEN: 1 test file, +100/−26 from Round 9; the full #5632 top commit remains 16 files, +1855/−217; no runtime, action, workflow, dependency, schema, or documentation delta from the reviewed runtime head.
+BURDEN TREND: Round 9 → Round 10 is runtime-flat and test-only; the test oracle contracts each case to one failing variable instead of sharing an unrelated malformed path.
+RESET TRIGGER: not triggered — runtime ownership was already coherent, and this repair adds no owner, representation, or guard.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| dependency classification | `affected-scope.js` | action, analysis, visual/a11y/RTL outputs | none found |
+| helper CLI grammar | `affected-scope.js` | case-specific immutable test expectations | none |
+| action transport | `index.mjs` | GitHub outputs and temporary JSON | no shell path |
+| workflow consumer set | local action plus readiness/workflow contracts | four `ci.yml` uses | no direct helper or shadow parser found |
+
+| seam | driven result |
+|---|---|
+| prior positional mutant | valid Button stdin succeeds under the mutant, then the committed test fails at `expect(result.status).not.toBe(0)` with received `0` — the intended grammar assertion |
+| action shell-`run` metadata mutant | 3/40 workflow/readiness assertions fail, including the explicit no-`run:` contract |
+| action-entry no-op mutant | the real E2E test fails at `has_components=true`, not at static metadata |
+| consumer path / inventory / visual shadow parser / direct helper mutants | each fails its intended workflow/readiness contract |
+| i18n + root naming omission mutant | 4/64 helper/visual assertions fail on the real paths |
+| direct helper grammar | 15/15 command, option, positional, JSON, and path errors exit nonzero with the expected stderr and empty stdout |
+| Node 20 action | changed-files and analysis-file modes produce equivalent exact Button + broad Node-version output; both-input, unsafe-path, and missing-output controls fail closed |
+| path/deferral matrix | 171 assertions pass across 11 i18n runtime files, root naming, exact Core/Lab/nested barrel, shared parser, Node/workspace, mixed, and five RTL controls |
+
+VERDICT: clear
+
+### IMPACT
+The next maintainer now gets a red focused test when positional rejection is removed, and the failure points at the nonzero-status assertion for the otherwise-valid positional case. JSON and path rows still fail only for their own malformed inputs. The action, consumer, scope, and deferral contracts retain their prior mutation coverage.
+NEW FEATURE IMPACT: not a new feature.
+
+VERDICT: clear
+
+### API
+No published or runtime API changes. The internal CLI/action contract is byte-identical to Round 9; only its malformed-invocation test data and stderr assertions change.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | malformed CLI case fixtures and expected stderr | test-only | existing strict helper grammar | test source | clear |
+| `=` | helper CLI, action metadata/entry, seven outputs | internal runtime contract | existing affected-scope owner | source/tests | clear |
+
+OSSIFICATION: no consumer or new internal runtime surface; this round only strengthens the test oracle for an existing contract.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, selector, theme package, or rendered theme output changes. The unchanged shared parser and root naming paths still broad-defer visual, a11y, and RTL in the direct matrix and omission mutant.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no runtime behavior change from Round 9; helper, action, workflow, and scope bytes are identical.
+API: no published or internal runtime API change.
+VISUAL: no product pixels, DOM, stories, styles, assets, or rendered output change.
+THEME: no theme contract change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product render path.
+LISTENERS/OBSERVERS: none added or changed.
+LAYOUT: none.
+BUNDLE: no runtime, package, or lockfile delta; test execution adds only case-specific subprocess assertions.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the entire Round 9 → Round 10 delta is one non-rendering `.test.mjs` file. No component, story, style, asset, theme, DOM, or visible behavior changes; manual frames and Storybook are not applicable.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No product accessibility, localization, locale, direction, or rendered behavior changes. The unchanged evidence-routing contract was re-driven: every current i18n runtime file plus root naming broad-defers visual/a11y/RTL, exact and mixed controls remain, and the omission mutant fails four intended assertions.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — the semantic delta is test-only; the positional mutant now fails at the intended status assertion on valid Button input; malformed action and all prior scope/path/drift mutants remain red; clean focused, direct, current-main, repository, and exact-CI checks pass.
+DISPOSITION: the Round 9 positional-regression finding is satisfied; no new negative finding remains.
+ADVICE: omitted — no corrective action remains.
+AUTHOR CAN PROCEED: yes — undraft when the approved parent stack is ready.
+WORST OUTCOME: none found → approve once undrafted.
+
+JUDGEMENT NEEDED: none — test-only repair of an existing CI contract.
+
+approve once undrafted
+
+### REVIEW
+Semantic verdict: approve once undrafted
+
+Thanks — `ad79df23` isolates every CLI error. Positional, action, and prior scope mutants fail; focused tests and exact-head CI are green.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Exact head passes 9 focused files / 183 tests; the restored post-mutation contract subset passes 4 files / 104 tests; direct Node 20 grammar/action checks pass 15/15 errors, both action input modes, and three malformed-environment controls.
+- Eight inspected one-variable mutants all turn red: positional rejection 1/31 at the intended status assertion; action shell metadata 3/40; action no-op 1/31 at the output assertion; consumer path, inventory, visual shadow parser, direct helper, and i18n/naming omission at their named contracts.
+- Nineteen changed scripts pass syntax; action-entry ESLint, exact actionlint, diff-check, and `check:repo` pass. Current-main synthetic integration passes 104/104. Exact-head [CI run 33202404798](https://github.com/facebook/astryx/actions/runs/33202404798) has 18 successes and 5 intentional skips, with the real local action executing on the merge ref.
+
+### TIME
+TIME  total 20m
+  setup      4m  exact head/parent, untrusted workflow screening, fresh code/wiki worktrees, current kit/rubric, dependency seed
+  reading    5m  all nine prior rounds, full diff, exact test-only delta, source/action/workflow/readiness contracts
+  measuring  8m  183 clean tests, 171 path assertions, direct Node 20 matrix, eight mutants, repository gates, CI logs, current-main integration
+  writing    3m  presentation, literal template gate, two critic passes, GitHub/wiki delivery
+  waste      1m  one mutation-output marker and one integration donor argument were corrected and rerun
+
+### WHAT I COULD NOT VERIFY
+- Exact Stable visual, pr-a11y, and pr-rtl jobs intentionally skipped because this workflow/script stack broad-defers; their exact and mixed scope branches were driven locally.
+- Protected Release Gate and weekly RTL/a11y jobs were not dispatched. No Storybook/browser run was applicable.
+
+## What changed before posting
+Critic pass 1 tightened length and public-safe wording; critic pass 2 passed. Posted the exact final text in the self-authored GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5632#pullrequestreview-5054534859); GitHub recorded `COMMENTED` at `ad79df2334de751fa54586ce17afb5985b4cee0f`. This Round 10 record supersedes Round 9 at the prior head.
