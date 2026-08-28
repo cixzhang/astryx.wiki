@@ -193,7 +193,7 @@ TIME total 10m
 - Full repository CI has not run for this stacked draft head.
 
 ## Current CI
-At exact head `311ba8cdc3c0f3e94207d86bc151559e8902758a`, GitHub reports Meta CLA and Vercel Preview Comments green plus the Vercel status green. No repository Actions workflow run exists for this head because the draft is stacked on the open [#5629](https://github.com/facebook/astryx/pull/5629) branch.
+At exact head `311ba8cdc3c0f3e94207d86bc151559e8902758a`, GitHub reports Meta CLA and Vercel Preview Comments green plus the Vercel status green. Posting the review triggered [Review signal run 33150530911](https://github.com/facebook/astryx/actions/runs/33150530911), whose two jobs were skipped; no substantive repository CI/test workflow has run because the draft is stacked on the open [#5629](https://github.com/facebook/astryx/pull/5629) branch.
 
 ## Focused evidence
 - Vitest: 2 files, 22/22 tests passed in 84.68s.
