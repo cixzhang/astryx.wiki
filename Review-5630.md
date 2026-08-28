@@ -668,3 +668,200 @@ TIME  total 10m
 ## What changed before posting
 
 Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050244027); GitHub recorded `COMMENTED` at `640b1d4b57737a2a411c86f13e42835e2e5c0119`.
+
+---
+
+## Round 4 — exact-head delta re-review
+
+### PR
+[#5630 — fix(ci): simplify PR visual scope](https://github.com/facebook/astryx/pull/5630) by [@cixzhang](https://github.com/cixzhang)  (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`](https://github.com/facebook/astryx/commit/d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc) — direct child of approved [#5608](https://github.com/facebook/astryx/pull/5608) head `37d70566fd5203763877d8f93f8e8469255f9005`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this exact-head re-review changes trusted visual evidence, acceptance state, post-merge promotion, and human-review budgeting after three prior request-changes rounds.
+
+### PRIOR REVIEW AND CURRENT MAIN
+Our [Round 3 review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050244027) at `640b1d4b57737a2a411c86f13e42835e2e5c0119` concluded that valid removal-only and mixed evidence could not finish because `/accept-visual` rejected removals, while removal-bearing object plans bypassed the 24/40 review budget and `trusted-defer` rejected their shape. This replacement commit keeps the approved #5608 parent and fixes each prior ask; the tree delta from the reviewed head is six files, +184/−52.
+
+Current `main` remains the PR base `936256386b74d67f88a41adee235b91699977b2f`, already represented in the approved parent stack. No newer main commit invalidates the reviewed paths.
+
+### PROBLEM
+WHY 1: deleted opt-in stories correctly produced before-only evidence but the required status could only request an acceptance that rejected the bundle.
+WHY 2: mixed bundles stranded valid current changes, and removal-bearing plans escaped the human review budget.
+WHY 3: a trusted evidence lane must finish every valid bundle without gaining authority to remove stable baseline entries.
+USER-FACING PROBLEM: a maintainer deleting an opted-in story could inspect correct evidence yet never complete the PR, while large removal sets could bypass the review boundary.
+PROBLEM SEVERITY: broken task — the prior production paths deterministically remained pending/refused or skipped budget enforcement.
+NEW FEATURE CASE: not a product feature — this repairs an existing internal CI contract.
+EARLY STOP: clear — prior evidence, the exact delta, focused tests, and independent production-CLI fixtures establish the failure and repaired outcome.
+
+VERDICT: clear
+
+### SOLUTION
+Removal evidence is now an acceptable, immutable review decision with a baseline preimage and no after image. Post-merge planning and promotion ignore removed entries, so the PR can finish without pruning; changed/added entries still recapture and upsert normally. Shot-only arrays and removal-bearing objects normalize to current shots plus expected removals, and every budget consumer counts both.
+
+SOLUTION (3 decisions · 3 runtime scripts + 1 workflow)
+1. Accept removal-only and mixed evidence as a terminal reviewed bundle.
+2. Filter removed entries from post-merge recapture/promotion so PR promotion remains add/update-only.
+3. Standardize the removal field as `expectedRemoved` and count current plus removed entries at the 24/40 boundaries, with array compatibility.
+
+BURDEN: medium — the six-file delta adds +46/−28 runtime/workflow lines and +138/−24 test lines; no dependency, module, workflow, persisted schema version, or public package API is added.
+BURDEN MATCH: proportionate — the changes move existing consumers onto the already-introduced removal representation and add negative controls at the mutation boundary.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the trusted PR plan owns current shots plus expected removals; the immutable acceptance record owns the human decision; the protected release gate remains the only baseline-removal authority.
+TIER 1: exact-head Storybook index, trusted baseline, default-branch publisher, acceptance state, post-merge recapture/promotion, and protected release gate.
+TIER 2: none.
+SEAMS: removal-only evidence, mixed evidence, preimage validation, terminal status, array/object budgets, trusted deferral, Probe current-only recapture, #5510-shaped component scope, post-merge promotion, and unrelated baseline entries.
+BEHAVIOR UNIT: pure plan normalization plus existing acceptance/promotion CLI paths; every state is executable without rendering product UI.
+COMPLEXITY BUDGET: one logical plan contract, one human count, one immutable acceptance record, one non-pruning PR promotion path, and one protected removal authority.
+ACTUAL BURDEN: 13 total PR files and +1860/−340 over approved #5608; the re-review delta is 6 files, +184/−52; no new owner/module/workflow; one normalized removal field, one array compatibility path, and 99 focused tests plus an independent six-assertion lifecycle probe.
+BURDEN TREND: prior reviewed head `640b1d4b` → current grows +184/−52 to close the two downstream contract gaps; ownership and durable representations stay flat, and no new guard or authority is introduced.
+RESET TRIGGER: not triggered — the prior reset criterion is satisfied by making every consumer interpret the same current-plus-removed contract rather than adding another plan representation or mutation lane.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current shots + expected removals | trusted exact plan | capture context, report deltas, budget total | none |
+| reviewed bundle | immutable acceptance record | required status and post-merge recapture plan | none |
+| PR baseline mutation | existing promotion path | decision log with `pruned: []` | none; removed entries are filtered |
+| stable baseline removal | protected release verdict | explicit enumerated prune | none in PR acceptance/promotion |
+| Probe policy | trusted plan metadata | current-only recapture and decision log | none |
+
+| seam | driven result |
+|---|---|
+| removal-only acceptance/state | accepts; status becomes `success / accepted` |
+| removed evidence shape | baseline preimage required; after hash, after file, and shot are absent |
+| mixed acceptance | changed + removed accept together; post-merge plan contains only the changed key |
+| promotion | changed key upserts; removed and unrelated keys remain; decision records `pruned: []` |
+| negative controls | removed evidence with an after image or without the reviewed preimage is refused |
+| warning boundary | array 25 and object 24+1 both count 25 and warn |
+| defer boundary | array 41 and object 40+1 both count 41; `trusted-defer` emits skipped evidence with total 41 |
+| Probe lifecycle | remains current-only and absent from stable baseline mutation |
+| #5510-shaped scope | 121 indexed stories contract to four Theme Sheet shots, including two current-only Probe shots |
+
+VERDICT: clear
+
+### IMPACT
+A maintainer can now accept deletion-only or mixed evidence and receive a successful required status. That decision cannot remove a stable baseline key; only the protected release gate can later present and apply the deletion. The same person sees the same warning at 25 total review items and deferral at 41 regardless of plan wire shape.
+NEW FEATURE IMPACT: not a product feature.
+
+VERDICT: clear
+
+### API
+No published package API change.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `~` | exact plan `{shots, expectedRemoved}` with shot-only array compatibility | internal trusted workflow | existing exact-plan contract | source/tests | clear |
+| `~` | acceptance entries may be `removed` with preimage and no after/shot | internal immutable evidence | existing delta kinds | source/tests | clear |
+| `~` | post-merge plan/promotion filter removed entries | internal CI behavior | existing upsert-only promotion | source/tests | clear |
+
+OSSIFICATION: no consumer surface. The internal record keeps the existing delta kind and baseline authority; no schema version or second removal mechanism is added.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, variable, selector, or rendered theme behavior changes. Probe remains private and current-only; its two Theme Sheet shots are recaptured but never promoted into the stable baseline.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes inside CI — valid removal evidence can now finish acceptance, while promotion ignores removed entries and budgets count them.
+API: no published API, prop, export, or default change.
+VISUAL: no component, story, style, or pixel output change.
+THEME: no theme contract change; Probe’s private/current-only policy is preserved.
+
+VERDICT: note — intentional internal completion of the removal-evidence lifecycle
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no product UI render path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile delta. Object and array plans both defer at 41 before Playwright installation/capture; the compact #5510-shaped plan remains four shots.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all changed behavior is CI planning, evidence validation, workflow budgeting, acceptance, promotion, tests, and documentation. No component, story implementation, style, or rendered product output changed. Exact-head Stable visual regression is path-skipped and is not claimed as evidence; no Storybook server/browser was started.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, role, accessible state, focus path, translation, locale formatting, or directional layout changes. Exact-head `pr-a11y` and `pr-rtl` are path-skipped and are not claimed as coverage.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | note — intended internal behavior completion |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — independent production-CLI fixtures move removal-only and mixed bundles to `success / accepted`, enforce removal preimage/no-after, preserve removed and unrelated baseline keys with `pruned: []`, count array/object plans identically at 25/41, and retain four-shot Probe/#5510 behavior.
+DISPOSITION: the Round 3 lifecycle/model finding is fixed; no negative current-head code finding remains.
+ADVICE: omitted — the requested outcomes are met without a new authority or speculative follow-up.
+AUTHOR CAN PROCEED: yes — semantic code review is complete; landing remains separately gated on visual-acceptance infrastructure validation.
+WORST OUTCOME: none found — PR acceptance can acknowledge removals but cannot apply them.
+
+JUDGEMENT NEEDED: none — defect correction inside the existing CI authority.
+
+comment — semantic approve (self-authored draft)
+
+No findings.
+
+### REVIEW
+Semantic verdict: approve
+
+Thanks — removal-only and mixed evidence now finish successfully, both plan shapes share the 25/41 budget, and promotion remains upsert-only with Probe current-only.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Exact-head focused Vitest: 5 files, 99/99 tests; five changed runtime scripts pass `node --check`; actionlint passes the three interacting workflows; `check:repo` passes.
+- Independent production-CLI fixtures cover removal-only, mixed, invalid-after, missing-preimage, 25/41 array/object budgets, `trusted-defer`, Probe, #5510 scope, and unrelated-key preservation.
+- Exact-head required code checks are green in [CI run 33164172672](https://github.com/facebook/astryx/actions/runs/33164172672); the PR is draft and mergeable.
+
+### TIME
+TIME  total 8m
+  setup      2m  exact heads, fresh code/wiki checkouts, current rules/rubric, changed-workflow guard
+  reading    2m  all #5608/#5630 rounds and the 640b1d4b→d7681c97 delta
+  measuring  2m  focused tests, syntax, actionlint, check:repo, CI, and independent lifecycle/budget probes
+  writing    2m  presentation, literal template gate, two critic passes, and delivery
+  waste      1m  one full PR diff render was broader than the requested delta and was replaced with the six-file comparison
+
+### WHAT I COULD NOT VERIFY
+- The changed `workflow_run` path cannot execute from PR-head YAML. GitHub currently reports `visual-acceptance: success — No stable visual scope`, but that default-branch result does not exercise this PR’s changed visual infrastructure; the separate landing gate remains pending as directed.
+- The protected scheduled Release Gate was not dispatched. No Storybook/browser run was needed for this non-rendering CI change.
+
+## What changed before posting
+Posted as drafted in the exact-head GitHub [COMMENT review](https://github.com/facebook/astryx/pull/5630#pullrequestreview-5050467467); GitHub recorded `COMMENTED` at `d7681c97aa7c1c2567c7f36ac91860a9bb7a18dc`.
