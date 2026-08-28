@@ -611,3 +611,207 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
+
+## Round 4 — 89c9f042
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`89c9f042ddc4d481271fb1be9f7ad21cb7743c54`](https://github.com/facebook/astryx/commit/89c9f042ddc4d481271fb1be9f7ad21cb7743c54) — every claim below was verified at this exact head, whose sole parent is approved/green [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.1
+
+### LANE
+LANE: full
+WHY: this is a fourth-round re-review of a privileged two-queue rollout bridge; the prior deadlock, every publisher scope, terminal cleanup, permissions, and test specificity require the full concurrency and security radius.
+
+### PROBLEM
+WHY 1: Independent workflow generations can mutate `gh-pages` while consulting two publication authorities during rollout.
+WHY 2: A wait cycle prevents both queued runs from publishing evidence, reports, acceptance, or baseline state.
+WHY 3: Visual and release decisions are trustworthy only when every legacy/current and current/current overlap makes progress under one publication order.
+
+USER-FACING PROBLEM: A maintainer running overlapping current publication workflows can have both jobs wait until timeout even though each joined both queues.
+PROBLEM SEVERITY: broken task — neither queued publication completes.
+NEW FEATURE CASE: not a product feature — this extends the repository-owned publisher approved in [#5629](https://github.com/facebook/astryx/pull/5629) across the visual writer class.
+EARLY STOP: clear — the owner-authored migration and approved parent establish the need; this round judges whether the prior concurrency acceptance criteria are met.
+
+VERDICT: clear
+
+### SOLUTION
+Current publishers now claim the shared authority before waiting for the legacy bridge, and release the legacy authority before the shared one. This lets a late legacy-only run finish without waiting on the current queue. Current runs still enqueue tickets into both FIFO orderings before either acquisition, so a late lower-id current run can be first in the legacy queue while a newer run already holds the shared authority.
+
+SOLUTION (1 delta decision · 9 added / 9 removed runtime lines; 123 added / 9 removed test lines)
+1. Reverse current publisher acquisition to shared-then-legacy and release to legacy-then-shared; add late legacy, simultaneous bridge, and completed-blocker tests.
+
+BURDEN: high overall, flat in the delta — every publication still spans two mutable ticket sets, two holders, two wait loops, and two release paths.
+BURDEN MATCH: disproportionate — swapping holder order fixes legacy-only overlap but preserves two independently ordered current-run ticket queues and the same wait-cycle class.
+
+The Round 1 permission finding remains fixed. Round 2’s every-scope bridge is preserved. Round 3 asked for a monotonic order covering the late lower-run interleaving; the new test covers a late legacy-only run, not a late current publisher, so that ask remains open.
+
+VERDICT: BLOCKS — current publishers can still form a two-queue wait cycle.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher should own current publication order; the former baseline queue should only exclude legacy-only runs during rollout.
+TIER 1: the publisher approved in [#5629](https://github.com/facebook/astryx/pull/5629), with GitHub Actions run state as liveness authority.
+TIER 2: none.
+SEAMS: legacy-only baseline → current writer, current writer → current writer, every current scope, late lower-run arrival, terminal cleanup, partial enqueue/release, and rejected-push retry.
+BEHAVIOR UNIT: pure utility/module — both production queue CLIs were driven against isolated bare remotes.
+COMPLEXITY BUDGET: one authoritative current FIFO plus one temporary legacy exclusion boundary that cannot independently reorder current publishers.
+ACTUAL BURDEN: 7 changed files; 1,472 additions / 210 deletions over the approved parent; 2 writable FIFO ticket roots and holders; 2 wait/claim state machines; 4 migrated visual workflows plus parent site/report writers; 27 focused tests.
+BURDEN TREND: first reviewed `311ba8cd` → `d64f8728` added the legacy state machine; `d64f8728` → `7c03d407` broadened it; `7c03d407` → `89c9f042` moved holder acquisition/release order but left both writable FIFO orderings intact.
+RESET TRIGGER: triggered — this is the third model-level ordering failure after local remedies; the model still needs one authority to order current publishers rather than another interleaving guard.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current publication order | shared queue tickets and holder | run id/scope in logs | legacy tickets independently order every current run — BLOCKS |
+| rollout exclusion | legacy holder excludes old baseline publishers | same current run id may bridge both holders after shared acquisition | legacy FIFO can prioritize a current run that does not own shared — BLOCKS |
+| workflow liveness | GitHub Actions run state | immutable run id in both tickets | none; every current caller retains Actions read permission |
+
+| seam | driven result |
+|---|---|
+| active legacy-only run 899 → current run 900 | all five scopes hold shared 900 while legacy 899 publishes; current 900 does not return acquired; after old release, both holders become 900 and reverse release clears all four state files — pass |
+| late legacy-only run 899 after current shared 900 | old production lock acquires/releases legacy; current 900 then acquires legacy and proceeds — pass |
+| late current run 899 after current shared 900 | exact-head current 900 times out behind legacy ticket 899 while exact-head current 899 times out behind shared holder 900; all four tickets remain and no legacy holder exists — BLOCKS |
+| terminal legacy blocker | focused exact-head test prunes completed run 899 and then acquires both holders for 900 — pass |
+| permissions | every queued publisher job has `actions: read` and the required `contents` permission; promotion retains `actions: write` — pass |
+| test specificity | the new late-arrival test invokes the legacy-only CLI for 899; no test drives two current publishers through the late-arrival seam — BLOCKS |
+
+VERDICT: BLOCKS — holder acquisition is ordered, but pre-acquisition tickets still let the two FIFO authorities disagree; one current ordering authority must govern the rollout bridge.
+
+### IMPACT
+The requested legacy-only blocker, same-run bridge, terminal cleanup, permissions, and reverse release cases pass. But if a lower-id current workflow enqueues after a newer current workflow owns shared and before it owns legacy, the newer waits on the lower legacy ticket while the lower waits on the newer shared holder; both remain active until the 75-minute timeout.
+NEW FEATURE IMPACT: not a new feature — the migration should serialize repository publication without losing progress.
+
+VERDICT: BLOCKS — a reachable current/current overlap still prevents both publications.
+
+### API
+No installed-consumer API changes. The repository-internal queue lifecycle keeps the shared and legacy ticket protocols.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | shared holder is acquired before the legacy holder | no — repository workflow contract | rollout ordering | focused tests | finding |
+| `~` | legacy holder is released before the shared holder | no — repository workflow contract | reverse release | focused tests | clear |
+
+OSSIFICATION: repository automation depends on both ticket protocols during rollout; the current queue must remain the only authority that orders current publishers.
+
+VERDICT: note — internal ordering changed; the correctness block belongs to ARCHITECTURE.
+
+### THEMING
+No CSS, token, target, rendered element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: legacy/current overlap now progresses, but current/current late lower-run overlap can still deadlock.
+API: no consumer API change.
+VISUAL: no rendered UI change.
+THEME: no theme change.
+
+VERDICT: BLOCKS — the migration’s serialization contract still has a reachable non-progress state.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI cost: every current publication mutates and polls both queue roots; wait and retry loops remain bounded. No application-runtime degradation is claimed.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes only Node queue coordination and tests; the full PR changes workflow YAML, Node publication code, and tests, with no UI, CSS, markup, story, or rendered component behavior.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — two current FIFO orderings can still disagree |
+| ARCHITECTURE | BLOCKS — late current ticket creates a wait cycle |
+| IMPACT | BLOCKS — both publications time out |
+| API | note — internal ordering changed |
+| THEMING | clear |
+| BREAKING | BLOCKS — serialization can lose progress |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — exact-head production probes prove legacy/current serialization, matching dual-holder acquisition, reverse release, terminal cleanup, and permissions; a separate exact-head production probe proves the current/current late-arrival cycle remains.
+DISPOSITION: Round 1 permission finding → resolved; Round 2 every-scope legacy bridge → resolved; Round 3 current/current late-arrival cycle → still blocks; absent substantive exact-head GitHub Actions CI → post-parent-landing landing gate, separate from the code verdict.
+ADVICE: bounded outcome criteria — one authority must determine order for current publishers across both queue representations, and a late lower-id current run after a newer shared claim must complete without either active run waiting on the other.
+AUTHOR CAN PROCEED: yes — preserve legacy-only rollout exclusion and reverse release, eliminate the current/current cycle, and add this exact regression.
+WORST OUTCOME: “Both current publication jobs wait on the other queue until timeout, so neither artifact is published.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a reproduced concurrency defect against the approved global publication-owner contract.
+
+request changes (self-authored fallback COMMENT)
+
+1. Current publishers reserve positions in two independently ordered FIFOs before taking the shared-then-legacy holders.
+   → a late lower-id current run can make both active workflows wait on each other until timeout · `.github/scripts/lib/gh-pages-publisher.mjs:752`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — shared-first/legacy-second lets a late legacy-only run finish, and reverse release is clean. The current/current case still deadlocks: at [`waitForPublicationTurn()`](https://github.com/facebook/astryx/blob/89c9f042ddc4d481271fb1be9f7ad21cb7743c54/.github/scripts/lib/gh-pages-publisher.mjs#L751-L759), after run 900 owns shared, a late lower run 899 adds tickets to both queues; 900 waits on 899’s legacy ticket while 899 waits on 900’s shared holder. I reproduced both exact-head timeouts with the production queue code. The added regression drives the old lock for 899, so it misses this class.
+
+Could we make one authority determine order across both current/current and legacy/current rollout, and cover this current/current interleaving?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the finding is the cross-queue ticket-order model, not one local statement.
+
+### EVIDENCE I DID NOT SPEND
+- Focused exact-head Vitest is 2 files / 27 tests green; the missing current/current interleaving is outside those 27 cases.
+- Exact-head `actionlint`, four Node syntax checks, Prettier, `git diff --check`, and `pnpm check:repo` pass.
+- Security preflight found no dependency, lockfile, package-hook, executable-mode, shell-evaluation, user-controlled queue path, credential expansion, or public-repo private residue in the delta.
+
+### TIME
+TIME total 18m
+- setup/rules: 4m — fresh loop 1.9.1, fresh official audit 1.14.1, all three prior rounds, exact-head setup, ownership, PR intent, and untrusted-code preflight
+- worktree/install: 7m — dedicated detached worktree; APFS dependency clone was unexpectedly slow, then pnpm reconciled the lockfile-matched snapshot
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 2m — 27/27 Vitest plus actionlint, syntax, Prettier, diff-check, and `check:repo`
+- code/history: 3m — exact delta, all-scope legacy/current probe, current/current late-arrival probe, terminal handling, permissions, security, and current-main invalidation check
+- critique/wiki/delivery: 2m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no substantive Actions run exists at this stacked head
+- waste: 6m — the dependency snapshot copy took six minutes before the focused checks could start
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because that would mutate shared `gh-pages`; both production queue CLIs and schemas were driven against isolated bare remotes instead.
+- Full repository CI has not run for this stacked exact head.
+
+## Current CI and landing gate
+At exact head `89c9f042ddc4d481271fb1be9f7ad21cb7743c54`, GitHub reports no Actions workflow runs; Meta CLA and Vercel Preview Comments are green, while the Vercel status is pending. That absence is not the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
+
+## Focused evidence
+- Current/current late arrival: exact-head run 900 owns shared, then exact-head lower run 899 enqueues; 900 times out behind legacy 899 and 899 times out behind shared 900, with all four tickets left and no legacy holder.
+- Legacy/current all-scope matrix: `whole-tree`, reports, evidence, acceptances, and baseline each blocked current 900 behind active old 899 without returning acquired; after old release, both holders matched 900 and reverse release cleared both tickets and holders.
+- Terminal handling: the exact-head completed-blocker regression prunes legacy 899 and acquires both holders for 900.
+- Permissions: `actions: read` remains on every queued publisher job; each retains the required contents permission, and promotion retains Actions write.
+- Checks: 2 files / 27 tests passed in 106.50s; actionlint 1.7.12 passed all six relevant workflows with the documented custom-runner ignore; four Node syntax checks, Prettier, `git diff --check`, and `pnpm check:repo` passed.
+
+## What changed before posting
+Posted as drafted after one critic pass.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5049260806
+
+## Successor stack safety
+[#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
