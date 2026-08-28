@@ -110,6 +110,12 @@ about the rules, not the PR.
 A wrong "looks good" is the expensive failure — approvals stay Cindy's until the
 loop earns them.
 
+**After Cindy settles a held review, the loop must publish the matching disposition.**
+A request-changes ruling becomes a GitHub `CHANGES_REQUESTED` review in that cycle;
+a comment, label, wiki row, or private hold is not delivery. An owner decision to
+close gets a warm closure comment plus closure, without a redundant review. Read
+back the PR state before marking the run complete.
+
 ---
 
 ## 2. Two comments per PR, never merged

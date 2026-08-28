@@ -2312,8 +2312,6 @@ minute and it is not optional.
 not build, do not start Storybook. Say what you saw and why you stopped. A false
 alarm costs her thirty seconds; the other error costs her laptop.
 
-**If Cindy says the executable additions are unnecessary to the focused change, request their removal instead of asking to run them.** Review the separable source change on its own. Escalate again only when the executable is essential and a static read can explain exactly what it does.
-
 **When the diff is clean** — source, tests, stories, docs only, no dependency or
 script change — proceed normally. That is the overwhelming majority.
 
@@ -4560,3 +4558,40 @@ posting anything to the author, fails the pass.
 once the negative-margin defect and LayoutHeader/TabList constraints were proved,
 the loop should have escalated instead of spending another 10–40 minutes designing
 composition remedies.
+
+### R44 — A settled ruling must become the matching public disposition
+
+A wiki ruling, private hold, or sweep entry records a decision; it does not deliver
+it to the author. After a human answers a held review, rerun JUDGEMENT and complete
+the author-facing action in the same cycle.
+
+- If the answer requires code or evidence changes, submit an actual GitHub
+  **Request changes** review. A comment, label, or internal hold does not count.
+- If the answer is to close the PR, leave the warm closure comment and close it.
+  Do not add a redundant request-changes review to a terminal PR.
+- If the answer approves the direction, follow the normal approval gate; the human
+  ruling does not bypass evidence or current-head checks.
+
+**FAIL when the recorded disposition and GitHub review state disagree, or when a
+settled request-changes ruling remains only in private records.** The run is not
+complete until it reads back the public state it intended to create.
+
+### R45 — An issue can describe a feature without making it ready to build
+
+A detailed issue, RFC, template gap, or reserved prop name is evidence of a problem,
+not approval for a new public capability or system. A feature/system PR must be
+flagged for human review before implementation quality is allowed to decide the
+verdict.
+
+- `needs-scoping` means do not build. If a contributor PR already exists, route it
+  to the owner; after an owner confirms it is not ready, close warmly rather than
+  asking the contributor to keep rebasing.
+- A gap found while grading templates must be rechecked against the current product
+  and component direction. Template score alone does not establish that core or Lab
+  should absorb the capability.
+- Old age or mergeability never turns an unresolved system choice into an
+  implementation task. Decide whether the capability is still wanted first.
+
+**FAIL any review that treats issue detail, an old implementation plan, or a template
+workaround as maintainer approval.**
+
