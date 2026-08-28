@@ -230,3 +230,233 @@ GitHub review: https://github.com/facebook/astryx/pull/5633#pullrequestreview-50
 
 ## Cleanup
 No long-lived process was started. The dedicated code/wiki worktrees and scratch probes are removed at run completion.
+
+## Round 2 — f07522f4
+
+### PR
+[#5633 ci: route remaining gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5633) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`f07522f4127d9630f17f77d458bf075f3eef7019`](https://github.com/facebook/astryx/commit/f07522f4127d9630f17f77d458bf075f3eef7019) — every claim below was verified at this exact head. Its sole parent is approved [#5631](https://github.com/facebook/astryx/pull/5631) head `29dafeba0e6cef644c36bd9e99725baa09259dfe`, whose sole parent is approved [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is a privileged migration re-review with an unresolved prior review, trusted `workflow_run` identity, artifact isolation, retention history, dual-queue compaction, report-byte precedence, and a stacked landing gate.
+
+### PROBLEM
+WHY 1: Preview, cleanup, compaction, and vibe report writers must publish overlapping `gh-pages` state without trusting fork metadata or losing another writer’s content.
+WHY 2: A skipped readiness check or wrong conflict winner can turn an expected clean skip into a failed job or silently retain stale report bytes.
+WHY 3: Maintainers rely on previews and report screenshots matching the exact successful run while every independent publication remains available.
+
+USER-FACING PROBLEM: A maintainer inspecting a draft, stale, or artifact-missing CI run can receive a red deploy instead of a clean skip, and a newly generated vibe screenshot can remain old after a successful report publication.
+PROBLEM SEVERITY: broken task — automatic deployment still executes outside its readiness predicate, and one migrated writer can publish stale bytes for a path the current report supplied.
+NEW FEATURE CASE: not a product feature — this completes the repository-owned publication migration approved in [#5629](https://github.com/facebook/astryx/pull/5629) and [#5631](https://github.com/facebook/astryx/pull/5631).
+EARLY STOP: clear — the approved parents and prior round establish the need; this round judges the named repair invariants.
+
+VERDICT: clear
+
+### SOLUTION
+The trusted workflow first resolves one current open, non-draft PR from GitHub’s API, then cross-checks the artifact before downloading preview payloads. The shared publisher now owns retention, report publication, screenshots, and whole-tree compaction, while every queued workflow has liveness access. The final deploy step still ignores the readiness outputs, and report conflict resolution lets old remote screenshots overwrite matching new local bytes.
+
+SOLUTION (5 delta decisions · 8 files / +420 −141 since the blocked head)
+1. Resolve automatic preview identity and eligibility from trusted API state before artifact cross-check.
+2. Clone full history for the 30-day screenshot decision.
+3. Remove terminal legacy migration state during exclusive compaction.
+4. Route the direct vibe report writer through the shared publisher.
+5. Grant the remaining queued jobs `actions: read` and extend the workflow contract tests.
+
+BURDEN: high — the full PR changes 10 files / +1,145 −572 across five workflows, one shared publisher, one report caller, two queue roots, trusted API/artifact boundaries, and 43 focused tests.
+BURDEN MATCH: proportionate in ownership, but incomplete in behavior — the added resolver and report migration do not yet preserve their final readiness and current-source-wins contracts.
+
+VERDICT: BLOCKS — the prior readiness and direct-writer migration acceptance criteria remain only partly satisfied.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns publication order and mutable subtree writes; trusted default-branch workflows own PR identity and readiness.
+TIER 1: the global run-id FIFO, temporary same-commit legacy projection, and Actions run liveness approved in [#5629](https://github.com/facebook/astryx/pull/5629) and [#5631](https://github.com/facebook/astryx/pull/5631).
+TIER 2: none.
+SEAMS: successful current PR, draft PR, stale head, wrong repository, failed CI, missing metadata, forged metadata, missing preview payloads, 29/30/58-day retention, report/screenshot collision, rejected push, subtree preservation, terminal queue cleanup, and whole-tree compaction.
+BEHAVIOR UNIT: pure utility/module plus workflow contract — trusted resolution is driven with mocked API state; publisher operations are driven against isolated bare remotes.
+COMPLEXITY BUDGET: one publication owner, one trusted PR identity source, one final readiness predicate, one current-source-wins rule with remote fill-in only for absent report paths, one retention source, and no payload writer outside the publisher.
+ACTUAL BURDEN: 10 full-PR files; +1,145 −572; 5 changed workflows; 1 shared publisher module; 2 queue roots; 43 checked-in focused tests; old→new repair delta 8 files / +420 −141. The trusted resolver has three intermediate readiness outputs but the final deploy step consumes none; report staging has two byte sources with the old remote copy applied last.
+BURDEN TREND: `33bbe50e` → `f07522f4` grows for the requested resolver, full-history retention, terminal cleanup, report migration, permissions, and tests; writable ownership contracts to one publisher, but final readiness and same-path byte precedence remain split.
+RESET TRIGGER: not triggered — the fix adds no new owner or durable representation; both blockers have derivable contraction criteria inside the existing workflow and publisher.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| preview PR/head/repository | trusted Pull Requests API matched to `workflow_run` | artifact PR/head/run cross-check | none |
+| preview readiness | trusted, artifact, and payload readiness outputs | step logs | final deploy ignores all three — BLOCKS |
+| publication order | shared run-id FIFO with temporary same-commit legacy projection | run id/scope logs | no payload writer outside the publisher |
+| report screenshot bytes | current report source, with old remote bytes filling only absent paths | published report subtree | old remote copy overwrites matching current source — BLOCKS |
+| retention cutoff | full `gh-pages` path history and fixed current time | deletion list replayed on fresh tip | none |
+| compaction terminal state | shared active queue after removing the compactor | one-commit compacted tree | terminal legacy queue removed |
+
+| seam | driven result |
+|---|---|
+| trusted current PR | resolves exact PR/head/repository and proceeds — pass |
+| draft / failed CI | resolver returns `ready=false`, but unguarded final deploy still runs — fail |
+| stale head / wrong repository | trusted resolver fails closed — pass |
+| forged artifact PR/head/run | each adversarial artifact exits before payload download — pass |
+| missing metadata or preview payload | intermediate readiness becomes false, but final deploy still runs — fail |
+| retention | 58-day screenshots deleted; exactly-30-day and 29-day screenshots, report HTML, live preview, baseline, and an injected concurrent write survive — pass |
+| report migration | direct push removed and unrelated report/preview/baseline paths survive; a same-name local screenshot loses to the old remote byte — fail |
+| compaction | terminal legacy directory removed, active shared successor preserved, forced-lease retry keeps a concurrent write, and final history has one commit — pass |
+| workflow permissions | cleanup, compaction, and vibe screenshot jobs each have `actions: read` plus `contents: write` — pass |
+| direct writer census | no payload writer remains outside the shared publisher; the approved legacy module writes only rollout queue metadata — pass |
+
+The prior review asked for trusted checkout/readiness, one caller contract, terminal legacy cleanup, direct-writer migration, trusted preview identity, and working 30-day retention. This round confirms the API/artifact identity, permissions, retention, queue cleanup, and direct-writer ownership fixes; it narrows rather than contradicts the prior verdict because the final readiness consumer and report-byte conflict are still wrong.
+
+VERDICT: BLOCKS — readiness and same-path report content still have two effective authorities. Contraction requires the deploy step to consume every readiness output and the current report source to win while old remote screenshots fill only paths it omitted.
+
+### IMPACT
+Draft, failed-CI, metadata-missing, and payload-missing automatic previews still reach the publisher with an empty PR number or missing directories and turn an intended green skip into a failed job. A report rerun that supplies a corrected screenshot under an existing filename publishes the previous remote byte instead; the exact probe observed `remote-old` where the new source supplied `local-new`.
+NEW FEATURE IMPACT: not a new feature — the migration should make publication reliable without changing output semantics, but these two ordinary paths do not yet receive that result.
+
+VERDICT: BLOCKS — two reachable repair paths remain observably wrong.
+
+### API
+No installed-consumer or package API change. The repository-only publisher adds trusted preview/report commands and keeps validated relative destination paths.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | trusted preview resolution and `vibe-report` publication | no — repository CI/operator surface | existing publisher command family | workflow/test names and CLI usage | note — final consumers are incomplete |
+
+OSSIFICATION: these commands are internal repository infrastructure, but their readiness and conflict rules become the contract for every later writer. Correct those rules before the migration is treated as complete.
+
+VERDICT: note — the blocking defects belong to ARCHITECTURE and BREAKING.
+
+### THEMING
+No component CSS, token, theme target, variable, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes — intended clean skips still execute deployment, and current local screenshot bytes can be replaced by prior remote bytes.
+API: no installed-consumer API change.
+VISUAL: no component/story render path changes used by the verdict; the screenshot finding is byte precedence, not a visual-quality judgement.
+THEME: no theme change.
+
+VERDICT: BLOCKS — existing workflow skip and report refresh behavior regress.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path change used by the verdict.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI/runtime cost: daily cleanup now clones full `gh-pages` history so path age is observable; the current branch has 59 commits / 7.56 MiB and cloned in 1.14s on the review host, while weekly compaction bounds growth. Focused tests completed in 115.66s.
+
+VERDICT: clear — the measured maintenance cost is bounded and serves the retention policy.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the verdict is based on workflow control flow and exact file-byte precedence; no Astryx component, story, CSS, DOM, theme, or application render path changes.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect used by the verdict
+
+### A11Y & I18N
+No component element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — final readiness and report precedence remain wrong |
+| ARCHITECTURE | BLOCKS — two facts still have disconnected authorities |
+| IMPACT | BLOCKS — draft/missing-artifact deploys fail and refreshed screenshots remain stale |
+| API | note — internal commands only |
+| THEMING | clear |
+| BREAKING | BLOCKS — skip and refresh semantics regress |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable to verdict |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — trusted/adversarial identity, permissions, 58-day retention, terminal legacy cleanup, direct-writer removal, subtree preservation, and exclusive compaction pass; the final readiness guard and current-source screenshot precedence fail independently while all 43 checked-in tests stay green.
+DISPOSITION: prior trusted identity/API cross-check → resolved; adversarial stale/repository/artifact rejection → resolved; draft/failed/missing-artifact final readiness → blocks now; 30-day retention → resolved; terminal legacy cleanup → resolved; direct writer removal → resolved; report same-path preservation → blocks now; permissions → resolved; absent exact-head Actions CI → landing gate after both parents land, not the code finding.
+ADVICE: bounded outcome criteria — consume all three readiness outputs at the deploy step; when merging a report subtree, preserve old screenshots only for paths absent from the current source.
+AUTHOR CAN PROCEED: yes — both acceptance criteria are explicit and require no new owner, public concept, or design choice.
+WORST OUTCOME: “a draft or artifact-missing run turns red, while a successful report rerun silently keeps an old screenshot” → request changes.
+
+JUDGEMENT NEEDED: none — both defects are reproduced against the approved publication model.
+
+request changes (self-authored fallback COMMENT; no merge or auto-merge)
+
+1. Automatic preview readiness is computed but not enforced at the final writer
+   → draft, failed, metadata-missing, and payload-missing runs still invoke publication and fail · `.github/workflows/deploy-preview.yml:174-182`
+
+2. The migrated report writer gives old remote bytes precedence over current local bytes
+   → a corrected same-name screenshot remains stale after a successful publication · `.github/scripts/lib/gh-pages-publisher.mjs:1822-1828`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the trusted PR resolver, permissions, retention, compaction cleanup, and direct-writer migration are now present. Two prior boundaries remain:
+
+- The [automatic deploy step](https://github.com/facebook/astryx/blob/f07522f4127d9630f17f77d458bf075f3eef7019/.github/workflows/deploy-preview.yml#L174-L182) still has no readiness condition. Draft, failed, or missing-artifact paths set `ready=false`, but deployment still runs with an empty PR or directories; 43/43 checked-in tests pass because they only search earlier readiness strings.
+- The [report publisher](https://github.com/facebook/astryx/blob/f07522f4127d9630f17f77d458bf075f3eef7019/.github/scripts/lib/gh-pages-publisher.mjs#L1822-L1828) copies new local screenshots first, then overwrites matching names with the old remote subtree. An isolated exact-head publish kept `remote-old` instead of `local-new`, reversing the [previous writer’s documented local-wins behavior](https://github.com/facebook/astryx/blob/33bbe50edd5cd3b665440b43cad3ba63a143b0ab/internal/vibe-tests/src/deploy-report.ts#L187-L210).
+
+Could we gate deployment on trusted, artifact, and file readiness, then preserve remote screenshots only when the new report did not supply that path?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — each finding spans producer and final consumer behavior.
+
+### EVIDENCE I DID NOT SPEND
+- The trusted resolver passed current/open and associated-commit fallback cases; draft and failed CI returned not-ready; stale head and wrong repository failed closed; forged artifact PR, head, and run each exited before payload handling.
+- Full-history retention replay kept the exact 30-day boundary and 29-day screenshots while deleting the 58-day subtree after an injected rejected push.
+
+### TIME
+TIME total 16m
+- setup/rules: 4m — loop 1.9.1, official audit 1.14.4, prior round, parent approval rounds, exact metadata, claim, and executable preflight
+- worktree/install: 1m — dedicated detached exact-head checkout and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — no component or application render path in the verdict
+- focused tests: 4m — 43/43 checked-in tests, actionlint, syntax, formatting, diff-check, and `check:repo`
+- code/history/probes: 4m — trusted/adversarial cases, writer census, report collision, retention boundaries, rejected pushes, compaction, parent chain, and CI census
+- critique/wiki/delivery: 2m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no Actions run exists at this stacked head
+- waste: 1m — one quoted scan and one local HTTP preview setup were discarded
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because it would mutate shared `gh-pages`; exact production functions were driven against isolated bare remotes instead.
+- Full inherited repository CI has not run for this stacked exact head.
+
+## Current CI and landing gate
+At exact head `f07522f4127d9630f17f77d458bf075f3eef7019`, GitHub reports zero Actions workflow runs; only Meta CLA and Vercel surfaces are present. Landing remains separately gated in order: open [#5629](https://github.com/facebook/astryx/pull/5629) must land; open draft [#5631](https://github.com/facebook/astryx/pull/5631) must receive substantive exact-head CI and land; then this exact head must receive substantive GitHub Actions CI. No merge or auto-merge was requested or armed.
+
+## Required invariant evidence
+- **Trusted preview identity:** pass — default-branch checkout precedes a trusted API resolution of exact open PR/head/ref/repository; artifact PR/head/run are cross-checked afterward.
+- **Adversarial/stale/draft rejection:** mixed — stale head, wrong repository, failed CI, draft, and forged artifact identity are rejected by their resolver; draft/failed/missing-artifact paths still execute the unguarded final deploy and fail.
+- **Retention:** pass — 58-day screenshots delete; exactly-30-day and 29-day screenshots, report HTML, live preview, baseline, and concurrent unrelated writes survive.
+- **Compaction migration state:** pass — terminal legacy holder/ticket state is removed while an active shared successor remains.
+- **Direct writer migration:** mixed — `deploy-report.ts` no longer pushes directly and no payload writer remains outside the publisher, but same-name old remote screenshots overwrite current local report bytes.
+- **Permissions:** pass — cleanup, compaction, and vibe screenshot jobs each grant `actions: read` and `contents: write`.
+- **Subtree preservation:** pass — report, preview, baseline, visual evidence, live screenshots, and injected unrelated writes survive their non-owning publishers.
+- **Exclusive compaction:** pass — a forced stale lease retries from the new tip, preserves the concurrent write and all scoped content, and publishes a one-commit history.
+
+## Focused evidence
+- Checked-in Vitest: 2 files / 43 tests passed in 115.66s.
+- Independent control matrix: 15/19 passed; intended failures were the missing final readiness guard, local screenshot losing to the old remote byte, and two adjacent reports-index presentation checks.
+- Retention/compaction radius: 2/2 independent probes passed, including 29/30/58-day boundaries and injected rejected pushes.
+- Repository checks: actionlint passed 11 workflows; both publisher entrypoints and the shell wrapper passed syntax; Prettier, diff-check, and `pnpm check:repo` passed.
+- Writer census: no direct payload writer remains outside `.github/scripts/lib/gh-pages-publisher.mjs`; the parent-approved legacy lock writes rollout queue metadata only.
+- Stack/CI: exact parent chain is `f07522f4` → approved `29dafeba` → approved/green `88195bb8`; current `main` did not touch the reviewed files after the bottom parent; exact current head has zero Actions runs.
+
+## What changed before posting
+Posted as drafted after one critic pass; the public fallback comment is 120 words.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5633#pullrequestreview-5050396765
+
+## Cleanup
+No long-lived process was required. Dedicated code/wiki worktrees and scratch probes are removed at run completion.
