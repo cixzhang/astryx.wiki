@@ -49,7 +49,9 @@ WHY 2: <why that failure hurts the person doing the task>
 WHY 3: <why that harm matters in the job this surface exists to support>
 USER-FACING PROBLEM: <synthesize person + task + worse outcome>
 PROBLEM SEVERITY: <broken task | harmful friction | missing capability | polish> — <evidence>
-<For preventative or maintainer-facing work, name that exception directly.>
+NEW FEATURE CASE: <not a new feature | named person + current failed task + evidence of demand + why existing mechanisms do not reach>
+EARLY STOP: <clear | [Needs human judgement]> — if absent or owner-unverified, stop before lint, types, tests, or implementation mechanics.
+<For preventative or maintainer-facing work, name that exception directly. Contributor-authored test/vibe feature additions without an owner-verified case are Needs human.>
 
 VERDICT: <...>
 
@@ -90,6 +92,7 @@ VERDICT: <...>
 ### IMPACT
 <Who the change reaches and what that person sees, hears, or can no longer do.
 Name any newly visible gap in a sibling or paired surface.>
+NEW FEATURE IMPACT: <not a new feature | person + task + current worse outcome + observable improvement; provider/support/test-count statements do not count>
 
 VERDICT: <...>
 

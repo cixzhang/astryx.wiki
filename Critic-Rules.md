@@ -4601,3 +4601,32 @@ TreeList render surface belongs in the system. The PR stays human-blocked.
 workaround as maintainer approval, or that converts a fixed code finding into
 acceptance while the human-owned system question remains.**
 
+
+### R46 — New feature additions prove impact before implementation quality matters
+
+Every new feature review states a clear impact case before judging code quality:
+
+- **person** — who does the task;
+- **current failure** — what they cannot do or what gets worse today;
+- **demand evidence** — a real consumer, repeated case, or owner-backed roadmap;
+- **experienced change** — what that person will notice if the feature lands; and
+- **existing-mechanism gap** — why the current system cannot reach the outcome.
+
+“Adds provider support”, “extends the test matrix”, a list of files, and green tests
+are solution facts, not impact. If the case is absent, do not manufacture one from
+the diff.
+
+Contributor-authored additions to maintainer-owned test and vibe-test infrastructure
+are human-blocked until an owner verifies the problem and impact and chooses to own
+the added surface. **This is an early gate: stop after PROBLEM/IMPACT. Do not spend
+time on lint, `any` types, tests, provider mechanics, or implementation quality.**
+[#4545](https://github.com/facebook/astryx/pull/4545) is the calibration: adding a
+MiniMax design-judge provider was well implemented, but the PR did not establish a
+maintainer-owned need or a concrete product-quality outcome. The original review
+focused on mechanics before rejecting; the correct path was human block at
+PROBLEM/IMPACT, followed by owner closure.
+
+**FAIL any new-feature review whose PROBLEM or IMPACT is only a description of the
+new mechanism, that continues into lint/types/tests/mechanics after the early gate
+fails, or that accepts a contributor-authored vibe-test feature without an
+owner-verified impact case.**

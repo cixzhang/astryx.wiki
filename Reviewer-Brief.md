@@ -843,6 +843,8 @@ WHY 3: <Why does that harm matter in the job this component or system exists to 
 
 USER-FACING PROBLEM: <Synthesize the chain: a person, doing something, getting a worse outcome.>
 PROBLEM SEVERITY: <broken task | harmful friction | missing capability | polish> — <what the person cannot do, loses, or merely experiences less smoothly>
+NEW FEATURE CASE: <not a new feature | named person + current failed task + evidence of demand + why existing mechanisms do not reach>
+EARLY STOP: <clear | [Needs human judgement]> — if the feature case or impact is absent or owner-unverified, stop here before lint, types, tests, or implementation mechanics.
 
 Use the lowest severity the evidence supports:
 
@@ -1131,6 +1133,13 @@ VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — �
 ### IMPACT
 Who this change reaches once it lands, and what changes for them. The impact of
 the CHANGE, not of your findings — those live in JUDGEMENT.
+
+For every new feature, start with `NEW FEATURE IMPACT:` and name the person, the
+task, the current worse outcome, and the observable change. “Adds a provider”,
+“supports X”, test count, and implementation reach are mechanisms, not impact. A
+contributor-authored feature in maintainer-owned test/vibe infrastructure is
+`[Needs human judgement]` until an owner verifies that impact and wants the system
+to absorb the new capability.
 
 **Always in terms of what a PERSON EXPERIENCES.** Cindy: *"Always frame it in
 terms of what a user would experience."* Not the mechanism, not the property, not

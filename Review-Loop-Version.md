@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 1.7.0** · effective 2026-08-27
+**Current: 1.8.0** · effective 2026-08-27
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 1.7.0
+LOOP VERSION: 1.8.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **1.8.0** | 2026-08-27 | Every new feature review must state a concrete person, task, current failure, demand evidence, and experienced impact. Contributor-authored additions to maintainer-owned vibe-test infrastructure are human-blocked until that case is owner-verified. |
 | **1.7.0** | 2026-08-27 | Human rulings now require a matching public disposition: request-changes must be posted as a GitHub review, while owner closure uses a closure comment. New feature/system PRs are routed to human review, and template-derived gaps must be revalidated before implementation. |
 | **1.6.0** | 2026-08-27 | Added the on-demand visual REMEDY SEARCH checkpoint: five-minute cutoff, existing-pattern/human-review/owner-requested-extension outcomes, mandatory human-handoff fields, explicit requester for extensions, and no speculative author advice. |
 | **1.5.0** | 2026-08-26 | PROBLEM now requires three whys plus an evidence-based severity class; SOLUTION must show burden proportionality, with high-burden machinery for polish becoming a human gate; an inline multi-Effect state machine or one without focused browser tests is an architecture block; every added/changed Effect requires justification and measured cost; VISUAL EVIDENCE must embed durable pixels. |
