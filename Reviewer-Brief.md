@@ -396,6 +396,15 @@ long paragraph.
   write in one clause is usually not a finding. For API and theming, the person
   is the BUILDER: "whoever writes the next chart reaches for `currency('€')` and
   it compiles" counts.
+- **Architecture blocks name the model-level defect, not the latest guard.** The
+  public comment says: (1) which fact has too many owners/sources or which burden
+  exceeds the stated problem; (2) who pays when those copies drift or every new
+  case needs another guard; and (3) the contraction required — one owner/source,
+  or clearly separated lanes/authorities. Use one representative `file:line`;
+  leave the reproductions, maps, hashes and test counts in the full review.
+  “`plannedKeys` now matches the manifest; 275 tests pass” is evidence, not an
+  architecture finding. If the comment cannot be written without private variable
+  names, it has not reached the architectural level yet.
 - **Two or three findings, maximum.** Rank them and drop the rest.
 - **A code block beats a paragraph.** Show the shape, don't describe it.
 - **One `file:line` per finding.** A finding without a pointer makes the author
@@ -1055,7 +1064,7 @@ VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — �
 name the owning system, then route detailed checks to its canonical API and the
 Component Audit rows it cites. Do not reproduce those checklists here.
 
-Fill these four lines:
+Fill these lines and table:
 
 ```
 OWNER: <component / primitive that owns this concept>
@@ -1063,10 +1072,54 @@ TIER 1: <applicable systems + reused APIs, or none>
 TIER 2: <size / semantic icons-indicators / status, or none>
 SEAMS: <wrappers / portals / slots / render props / custom surfaces that must preserve it>
 BEHAVIOR UNIT: <inline | useNamedHook | pure utility> — <why this boundary is testable>
+COMPLEXITY BUDGET: <problem-derived maximum: runtime decisions, owners, durable state representations, modules/workflows>
+ACTUAL BURDEN: <changed files; runtime lines; new owners/modules; durable schemas/maps; workflows; focused test matrix>
+BURDEN TREND: <first reviewed head → current head: grew / shrank / flat, with the problem change that justifies any growth>
+RESET TRIGGER: <not triggered | triggered — why local patching must stop and the model be redrawn>
 ```
 
-Then answer one question: **does the implementation live with its owner and
-survive every documented composition seam?**
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| <ownership / identity / plan / state / policy> | <source> | <derived outputs> | <none, or BLOCKS with drift failure> |
+
+Then answer two questions:
+
+1. **Does the implementation live with its owner and survive every documented
+   composition seam?**
+2. **Is the system carrying the smallest number of owners and truths that can
+   solve the stated problem?**
+
+#### Complexity budget, one-source rule, and reset trigger
+
+The budget is set from PROBLEM before judging the implementation. There is no
+universal line cap, but the budget must be numeric enough to compare with the
+actual diff. A focused bug fix defaults to one runtime decision, one owner, and
+zero new durable registries/maps/schemas unless the proved problem requires more.
+Green tests do not buy a larger budget.
+
+**One domain fact gets one authoritative writable source.** Package ownership,
+plan authority, identity, configuration and state each name exactly one owner.
+Everything else is generated from it or is an immutable, source-identified
+snapshot. Two writable maps carrying the same fact are an architecture block
+unless the diff names a one-way sync/migration boundary and proves its failure
+mode. “Legacy” is not a reason to create a permanent second truth.
+
+**Re-measure burden on every review round.** The ARCHITECTURE slot always compares
+the first reviewed head with the current head. If fixing an architecture finding
+adds another owner, registry, durable shape, workflow, or synchronization guard
+without expanding the stated problem, `VERDICT: BLOCKS — architecture reset
+required`.
+
+The reset trigger fires when either:
+
+- a second model-level architecture finding appears on the same PR; or
+- the remedy for an ownership/source-of-truth finding adds another owner,
+  representation, or guard for the same fact.
+
+Once triggered, stop reviewing the newest local guard. Restate the lanes, owners,
+authorities and data flow from zero; require a contraction before continuing.
+The failing cases become tests of that smaller model, not reasons for parallel
+state.
 
 #### Drive the seams — do not answer this from source
 

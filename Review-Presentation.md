@@ -77,15 +77,32 @@ TIER 1: <applicable shared systems and reused APIs, or none>
 TIER 2: <size / semantic icons-indicators / status, or none>
 SEAMS: <wrappers / portals / slots / render props / custom surfaces to preserve>
 BEHAVIOR UNIT: <inline | useNamedHook | pure utility> — <why it is testable>
+COMPLEXITY BUDGET: <problem-derived maximum: runtime decisions, owners, durable state representations, modules/workflows>
+ACTUAL BURDEN: <changed files; runtime lines; new owners/modules; durable schemas/maps; workflows; focused test matrix>
+BURDEN TREND: <first reviewed head → current head: grew / shrank / flat + justification>
+RESET TRIGGER: <not triggered | triggered — second model finding, burden growth, or duplicated truth>
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| <ownership / identity / plan / state / policy> | <source> | <derived outputs> | <none, or BLOCKS> |
+
 <If 2+ Effects coordinate refs/rAF/timers/events/observers/native DOM state,
-inline or missing focused browser tests is an automatic ARCHITECTURE BLOCK.>
+inline or missing focused browser tests is an automatic ARCHITECTURE BLOCK. A
+focused bug fix defaults to one runtime decision, one owner, and zero new durable
+maps/registries/schemas unless the proved problem requires more. Two writable
+sources for one domain fact BLOCK unless one-way derivation/migration is named
+and driven. Re-measure burden every round. A second model-level architecture
+finding, or a fix that adds another owner/representation/guard for the same fact,
+triggers `BLOCKS — architecture reset required`; stop patching the local case and
+redraw the smaller model.>
 
 | seam | driven result |
 |---|---|
 | <documented composition seam> | <works / fails + evidence> |
 
-<Does the implementation live with its owner and survive every documented seam?
-Name reuse, React/DOM ownership, behavior-unit, or extension-mechanism findings.>
+<Does the implementation live with its owner, survive every documented seam,
+and use the smallest number of owners and truths that solves the stated problem?
+Name reuse, ownership, source-of-truth, burden, behavior-unit, or extension-mechanism findings.>
 
 VERDICT: <...>
 
@@ -223,7 +240,11 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 
 ### REVIEW
 <Public review comment, in Cindy's voice, ready to post. It contains review
-substance only. For unresolved human review, write `[not written — human decision unresolved]`.>
+substance only. For unresolved human review, write `[not written — human decision unresolved]`.
+An architecture BLOCK names the model-level defect, maintainer/user consequence,
+and contraction direction; one representative file:line only. Do not lead with
+the newest guard, variable, JSON map, hash, or test count — those stay in the
+private ARCHITECTURE evidence.>
 
 ### INLINE (0–3, only when genuinely line-anchored)
 - <path:line> — <one sentence>

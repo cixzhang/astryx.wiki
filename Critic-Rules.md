@@ -4523,6 +4523,38 @@ same machinery; trace each decision to that problem rather than letting polish
 borrow its importance. The review may point to a simpler existing mechanism, but
 it need not invent a replacement to expose the mismatch.
 
+### R42a — Architecture has a budget, one source, and a reset trigger
+
+Every ARCHITECTURE slot must include `COMPLEXITY BUDGET`, `ACTUAL BURDEN`,
+`BURDEN TREND`, `RESET TRIGGER`, and the domain-fact source table from the
+presentation template. Missing fields fail the pass. The budget is derived from
+the proved problem, not from how much code the author already wrote; green tests
+do not increase it.
+
+**One domain fact gets one authoritative writable source.** Additional copies
+must be generated or immutable and source-identified. A second writable map,
+registry, schema, or policy representation for the same fact is `BLOCKS` unless
+a one-way sync/migration boundary and its failure behavior are named and driven.
+
+Burden is re-measured at every round. **FAIL when an architecture remedy adds an
+owner, representation, workflow, or synchronization guard without a newly proved
+problem that needs it.** A second model-level architecture finding on the same PR,
+or a remedy that adds another representation for the disputed fact, triggers
+`BLOCKS — architecture reset required`. The reviewer stops grading local guards,
+redraws owners/lanes/data flow from zero, and requires contraction before another
+round.
+
+An author-facing architecture block must state the architectural class:
+
+1. the fact with multiple owners/sources, or the burden over budget;
+2. the person/maintainer consequence when it drifts or needs another guard; and
+3. the required contraction direction.
+
+One representative `file:line` is enough. Detailed edge cases and test counts
+stay in the private review. **FAIL a public block that only reports the latest
+variable-level invariant, guard, hash, or passing-test count.** That is evidence,
+not the architectural finding.
+
 ### R43 — Visual remedy search is on-demand and stops at five minutes
 
 After a visual defect is proved and scoped, the reviewer does not routinely
