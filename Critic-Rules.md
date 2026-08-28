@@ -4553,7 +4553,11 @@ An author-facing architecture block must state the architectural class:
 One representative `file:line` is enough. Detailed edge cases and test counts
 stay in the private review. **FAIL a public block that only reports the latest
 variable-level invariant, guard, hash, or passing-test count.** That is evidence,
-not the architectural finding.
+not the architectural finding. When the contraction direction follows from the
+one-source/owner analysis, the comment states outcome-based acceptance criteria;
+it may not punt with “where should this live?”. If that owner is genuinely a
+human decision, REVIEW is `[not written — human decision unresolved]`, AUTHOR CAN
+PROCEED is no, and nothing is posted.
 
 ### R43 — Visual remedy search is on-demand and stops at five minutes
 

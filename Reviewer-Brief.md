@@ -404,7 +404,11 @@ long paragraph.
   leave the reproductions, maps, hashes and test counts in the full review.
   “`plannedKeys` now matches the manifest; 275 tests pass” is evidence, not an
   architecture finding. If the comment cannot be written without private variable
-  names, it has not reached the architectural level yet.
+  names, it has not reached the architectural level yet. **If the contraction is
+  derivable, state it as acceptance criteria; do not end with “where should this
+  live?” and hand implementation ownership back to Cindy.** If the owner/source is
+  genuinely a human decision, mark `[Needs human judgement]`, set `AUTHOR CAN
+  PROCEED: no`, and write no public REVIEW until she answers.
 - **Two or three findings, maximum.** Rank them and drop the rest.
 - **A code block beats a paragraph.** Show the shape, don't describe it.
 - **One `file:line` per finding.** A finding without a pointer makes the author

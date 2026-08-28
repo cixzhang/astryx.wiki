@@ -110,6 +110,37 @@ about the rules, not the PR.
 A wrong "looks good" is the expensive failure — approvals stay Cindy's until the
 loop earns them.
 
+### Literal template gate — before critic and again before publication
+
+The full review is the filled `review-presentation.md`, not an equivalent summary.
+Custom headings such as “Problem and direction” or “Architecture budget” do not
+replace the required slots. Before the critic sees a draft, save it to a file and
+verify every literal heading/field below exists; repeat against the durable review
+record before posting the public comment:
+
+```bash
+for required in \
+  'LOOP VERSION:' '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \
+  'COMPLEXITY BUDGET:' 'ACTUAL BURDEN:' 'BURDEN TREND:' 'RESET TRIGGER:' \
+  '| domain fact | one authoritative writable source |' \
+  '### IMPACT' '### API' '### THEMING' '### BREAKING' \
+  '### PERFORMANCE & RESOURCES' '### VISUAL EVIDENCE' '### REMEDY SEARCH' \
+  '### A11Y & I18N' '### JUDGEMENT' 'AUTHOR CAN PROCEED:' \
+  'WORST OUTCOME:' '### REVIEW'; do
+  grep -Fq "$required" "$REVIEW_FILE" || {
+    echo "missing required review field: $required" >&2
+    exit 1
+  }
+done
+```
+
+A failure here is not stylistic and cannot be waived by saying the prose contains
+the same idea. The review is unfinished; do not publish its wiki record or GitHub
+comment. For an architecture BLOCK, also read the public REVIEW alone: it must
+name the model-level defect, consequence and contraction direction. A question
+like “where should this live?” is valid only as unresolved human judgement, in
+which case REVIEW must be not written and nothing is posted.
+
 **After Cindy settles a held review, the loop must publish the matching disposition.**
 A request-changes ruling becomes a GitHub `CHANGES_REQUESTED` review in that cycle;
 a comment, label, wiki row, or private hold is not delivery. An owner decision to

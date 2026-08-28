@@ -244,7 +244,10 @@ substance only. For unresolved human review, write `[not written — human decis
 An architecture BLOCK names the model-level defect, maintainer/user consequence,
 and contraction direction; one representative file:line only. Do not lead with
 the newest guard, variable, JSON map, hash, or test count — those stay in the
-private ARCHITECTURE evidence.>
+private ARCHITECTURE evidence. If the contraction follows from the one-source
+analysis, state outcome-based acceptance criteria rather than asking “where
+should this live?”. A genuine unresolved owner/source decision means no public
+review text.>
 
 ### INLINE (0–3, only when genuinely line-anchored)
 - <path:line> — <one sentence>
