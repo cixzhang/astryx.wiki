@@ -209,3 +209,217 @@ Posted as drafted after three critic passes; the first reduced the public findin
 
 ## Delivery
 GitHub review: [self-authored semantic COMMENT](https://github.com/facebook/astryx/pull/5636#pullrequestreview-5050988224)
+
+## Round 2 — 99ef8cd8
+
+### PR
+[#5636 ci: add protected main quality shadow workflow](https://github.com/facebook/astryx/pull/5636) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`99ef8cd892fbd9a12bf5420a61a14165c967e327`](https://github.com/facebook/astryx/commit/99ef8cd892fbd9a12bf5420a61a14165c967e327) — every claim below was verified at this exact head. Its sole parent is approved [#5635](https://github.com/facebook/astryx/pull/5635) head `df65ecdd4b44e9565c3a7108d081e6facdfc09f7`, stacked on approved [#5631](https://github.com/facebook/astryx/pull/5631) head `29dafeba0e6cef644c36bd9e99725baa09259dfe` and [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is an exact-head re-review of a privileged protected-main workflow with prior artifact, permission, ordering, completeness, and formatting blockers; the future required-status contract and missing-artifact radius require the full lane.
+
+### PROBLEM
+WHY 1: visual, accessibility, RTL, and forced-colors evidence needs one result bound to an exact protected-main commit.
+WHY 2: a maintainer cannot trust that result if an unexecuted suite, story, or transferred artifact can look clean.
+WHY 3: the aggregate cannot safely become required until completeness, publication, and current-report identity all fail closed.
+
+USER-FACING PROBLEM: the maintainer deciding whether protected main is ready needs one exact-commit quality result that distinguishes real cleanliness, known debt, incomplete execution, and publication failure.
+PROBLEM SEVERITY: broken task — a clean status after part of the requested sweep was absent can promote an unverified main commit.
+NEW FEATURE CASE: repository owner-authored maintainer infrastructure; the prior review established both the missing aggregate and the execution contracts it must satisfy.
+EARLY STOP: clear — this re-review verifies the prior acceptance criteria at the replacement exact head.
+
+VERDICT: clear
+
+### SOLUTION
+The workflow resolves one protected-main commit, runs four quality suites, stages their outputs into visible artifacts, and composes one report. The shared publisher stores every exact SHA/run report and advances `latest` only when the new report is newer in main history; a single status links to the report while publication failure links to the workflow run. Accessibility adds expected, audited, failed, and scan-status fields so incomplete story execution can fail closed.
+
+SOLUTION (4 delta decisions · 682 additions / 108 deletions across 9 files)
+1. Stage the complete visual capture and diff report through a non-hidden artifact and link both from the aggregate.
+2. Grant the publisher `actions: read` for shared-queue liveness.
+3. Persist exact SHA/run reports while ordering `latest` by main ancestry and same-SHA run id.
+4. Add accessibility coverage counts/status and require them in both weekly and aggregate summaries.
+
+BURDEN: high overall, medium in this delta — one workflow, four suite jobs, one report schema, one shared-publisher route, one mutable alias, and 47 focused workflow/script tests.
+BURDEN MATCH: proportionate for the exact-main signal, but incomplete while a missing Storybook manifest can collapse the full accessibility plan to a clean zero-story scan.
+
+VERDICT: BLOCKS — the a11y completeness source can disappear before expected work is counted.
+
+### ARCHITECTURE
+OWNER: `protected-main-quality.yml` owns exact-main orchestration; `main-quality-report.mjs` owns aggregation; the approved shared publisher owns `gh-pages` mutation; `accessibility-audit.js` owns the story manifest and per-story completion accounting.
+TIER 1: the approved publisher stack [#5629](https://github.com/facebook/astryx/pull/5629), [#5631](https://github.com/facebook/astryx/pull/5631), and [#5635](https://github.com/facebook/astryx/pull/5635); existing visual/a11y/RTL reporters; [#5608](https://github.com/facebook/astryx/pull/5608) remains baseline/pruning owner.
+TIER 2: none.
+SEAMS: exact push/manual SHA, skipped suites, hidden artifact paths, missing or malformed Storybook index, per-story failure, out-of-order publication, same-SHA reruns, shadow/enforced status, and future required-check promotion.
+BEHAVIOR UNIT: pure reporters and shared publisher functions, with workflow text contracts and local bare-remote tests.
+COMPLEXITY BUDGET: one exact-SHA owner, one report schema, one status context, one publisher scope, four suite verdict inputs, one a11y manifest source, and no baseline/pruning authority.
+ACTUAL BURDEN: 10 full-PR files; 1,762 additions / 35 deletions; 1 workflow; 1 report schema; 1 publisher route; 1 mutable `latest`; 47 focused script/workflow tests plus 11 matching forced-colors tests.
+BURDEN TREND: `812558d4` → `99ef8cd8`: runtime/config grew 682 additions / 108 deletions to make artifacts explicit, add one ancestry comparison, and add a11y completeness accounting; no owner, workflow, baseline authority, or status context was added.
+RESET TRIGGER: not triggered — the fixes preserve the original owner model; the remaining defect is the missing-manifest input to the existing completeness owner.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| exact main identity | validated `resolve.outputs.main_sha` | suite checkouts, report SHA, status target | none |
+| visual result | `.visual-run` manifest/shots/verdict/report | visible `visual-result`, aggregate capture/report links | none |
+| a11y expected and completed work | Storybook `index.json` plus per-story counters | report summary and aggregate row | none intended; unreadable manifest currently becomes an empty plan |
+| report recency | GitHub main ancestry and same-SHA run id | mutable `main-quality/latest` | exact SHA/run reports remain immutable by path |
+| baseline membership/pruning | [#5608](https://github.com/facebook/astryx/pull/5608) | read-only baseline snapshot | none added here |
+
+| seam | driven result |
+|---|---|
+| visual artifact round-trip | verdict, manifest, shots, diff report, summary, and both aggregate links survive staging — pass |
+| shared publisher liveness | `actions: read` is present on the publish job — pass |
+| newer then older main completion | older exact SHA/run report persists while `latest` remains on the newer report — pass |
+| missing suite artifacts | all four aggregate rows become `crashed`; enforced status fails and links to the report — pass |
+| partial a11y report | mismatched counts or missing completeness fields become `crashed` — pass |
+| missing/unreadable Storybook `index.json` | `getStories()` returns `{}`, the audit writes `0/0`, `scanStatus: complete`, and the weekly summary emits `status=clean` — BLOCKS |
+| publication failure | status fails independently and links to the workflow run — pass |
+| required/release mutation | no branch-protection API, release dispatch, baseline publication, or pruning authority is added — pass |
+
+VERDICT: BLOCKS — an absent manifest is interpreted as a complete empty plan instead of a failed full-suite plan.
+
+### IMPACT
+The prior visual, permission, ordering, and formatting failures are fixed. A maintainer can still receive a clean accessibility row after the Storybook artifact directory transferred without its `index.json`, meaning zero stories were even discovered.
+NEW FEATURE IMPACT: the exact-main signal becomes useful only when absence of the suite manifest is distinguishable from a legitimately empty explicitly scoped scan.
+
+VERDICT: BLOCKS — a partial build artifact can still produce clean full-sweep evidence.
+
+### API
+No package or installed-consumer API changes.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | a11y summary fields `expectedStories`, `auditedStories`, `failedStories`, `scanStatus` | public repository report | completeness manifests | producer/summary/reporter tests | finding — the source manifest may collapse to zero |
+| `+` | exact `main-quality/<sha>/<runId>/` report plus `latest` | public repository report | existing Pages reports | HTML links and publisher tests | clear |
+| `+` | `protected-main-quality` status context | repository status contract | existing visual/release statuses | report and workflow | clear in shadow mode |
+
+OSSIFICATION: installed consumers cannot depend on these repository contracts, but branch protection and release operators will; zero expected work therefore cannot mean complete on an unscoped full-suite run.
+
+VERDICT: BLOCKS — completeness schema is present, but its manifest source still fails open.
+
+### THEMING
+No CSS, token, theme target, variable, selector, story, or rendered component contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: the prior hidden artifact, liveness, and stale-latest behaviors are fixed; full a11y still treats a missing manifest as a complete empty run.
+API: no package API or existing installed caller changes.
+VISUAL: no UI, component, CSS, DOM, or story output changes.
+THEME: no theme change; baseline remains read only.
+
+VERDICT: BLOCKS — future enforcement can trust a clean a11y row whose discovery phase found no manifest.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero React Effects.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile change.
+CI: one shared build plus bounded visual, accessibility, RTL, and forced-colors jobs; this review measured correctness rather than hosted-runner cost.
+
+VERDICT: note — high bounded CI-only cost is intentional; no application runtime cost or dependency change.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all changed paths are workflow YAML, Node CI scripts, or tests; no rendered product, component story, CSS, DOM, or visual behavior changes. The report and capture links were verified as file artifacts rather than pixels.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+The full audit now records expected, audited, failed, and scan status; a per-story failure and a missing/partial aggregate report become `crashed`. The discovery phase still catches an unreadable Storybook index and substitutes an empty object, so an unscoped full-library run records `0/0 complete` and emits `clean`. The explicit `--components ''` skip is a separate legitimate zero-work contract and remains covered.
+
+VERDICT: BLOCKS — a missing/unreadable full-suite story manifest can report clean.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — completeness source can disappear before counting |
+| ARCHITECTURE | BLOCKS — absent manifest becomes an empty authoritative plan |
+| IMPACT | BLOCKS — zero discovered stories can look clean |
+| API | BLOCKS — completeness schema fails open at discovery |
+| THEMING | clear |
+| BREAKING | BLOCKS — future required status can trust zero-story clean |
+| PERFORMANCE | note — bounded CI-only cost |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | BLOCKS — missing manifest can report clean |
+
+GOAL: partly met — visual artifact round-trip and links, `actions: read`, out-of-order monotonic `latest` with persistent exact reports, partial-report fail-closed logic, status links, and formatting all pass. An executable missing-`index.json` control produces `expectedStories: 0`, `scanStatus: complete`, and `status=clean`.
+DISPOSITION: prior visual artifact blocker → resolved; prior liveness permission blocker → resolved; prior stale-latest blocker → resolved; prior per-story partial-scan blocker → resolved; prior formatting blocker → resolved; missing/unreadable full-suite manifest in the same completeness class → blocks now; substantive exact-head Actions CI → post-parent landing gate, separate from code review.
+ADVICE: bounded outcome criteria — an absent, unreadable, malformed, or unexpectedly empty Storybook manifest on the unscoped full-suite path must produce a crashed report/status; preserve the explicit empty-component skip and add the missing-manifest negative test.
+AUTHOR CAN PROCEED: yes — fail the discovery phase closed and cover that exact path; no publisher, baseline, status, or rollout redesign is needed.
+WORST OUTCOME: “A maintainer can receive a clean accessibility result after the full sweep discovered and audited zero stories.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a reproduced fail-closed correctness defect with bounded acceptance criteria.
+
+request changes (self-authored semantic COMMENT; no merge or auto-merge)
+
+1. Missing or unreadable full-suite Storybook manifests become an empty successful plan.
+   → a maintainer can promote a clean exact-main result even though no accessibility story was discovered or audited · `.github/scripts/accessibility-audit.js:123`
+
+### REVIEW
+Semantic verdict: request changes
+
+The prior review's visual artifact round-trip, `actions: read`, monotonic `latest`, and formatting asks are fixed; 47 focused tests and the out-of-order and missing-suite controls pass. One a11y completeness hole remains.
+
+When the Storybook directory exists but [`index.json` is missing or unreadable](https://github.com/facebook/astryx/blob/99ef8cd892fbd9a12bf5420a61a14165c967e327/.github/scripts/accessibility-audit.js#L115-L126), `getStories()` returns `{}`. The full audit then records `expectedStories: 0`, `scanStatus: complete`; the weekly summary emits `status=clean`. I reproduced that exact path at this head, so a partial build artifact can still look like a clean full scan.
+
+Could we make a missing/unreadable full-suite story manifest crash the scan while preserving the explicit empty-component skip, and add that negative case?
+
+[Full review](https://github.com/cixzhang/astryx/wiki/Review-5636)
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the finding crosses Storybook discovery, audit completeness, and weekly aggregation.
+
+### EVIDENCE I DID NOT SPEND
+- Missing all suite artifacts yields four `crashed` rows; shadow status links to the exact report, enforced status fails, and publication failure links to the workflow run.
+- The visual round-trip retains capture manifest/shots plus report before/after/diff assets and links both directories from aggregate HTML.
+- Parent heads and sole-parent chain remain exact at `88195bb8` → `29dafeba` → `df65ecdd` → `99ef8cd8`.
+
+### TIME
+TIME total 12m
+  setup      4m  exact worktree, full kit/current loop/rubric, parent records, prior round, trust and CI preflight; warm main reused: no build needed
+  reading    3m  exact delta, workflow, reporter, publisher, a11y producer/summary, tests, ownership and mutation boundaries
+  measuring  3m  47 focused + 11 forced-colors tests, static checks, out-of-order/artifact/status/a11y controls; 0 re-measures
+  writing    2m  presentation, critic pass, exact-head recheck, delivery, record and index
+  waste      1m  one unavailable search command was replaced with file-scoped grep
+
+### WHAT I COULD NOT VERIFY
+- No heavyweight visual, accessibility, or RTL sweep was rerun locally; the focused artifact/completeness paths were executed instead.
+- Substantive exact-head GitHub Actions CI cannot run on this stacked draft until its parents land.
+
+## Current CI and landing gate
+At exact head `99ef8cd892fbd9a12bf5420a61a14165c967e327`, Meta CLA, Vercel Preview Comments, and Vercel are green. GitHub reports zero Actions workflow runs, so no substantive exact-head repository CI exists. Code review remains blocked independently. After fixes, landing still waits for [#5629](https://github.com/facebook/astryx/pull/5629) → [#5631](https://github.com/facebook/astryx/pull/5631) → [#5635](https://github.com/facebook/astryx/pull/5635), then substantive exact-head CI. No merge or auto-merge was requested.
+
+## Focused evidence
+- Focused workflow/script Vitest: 5 files / 47 tests passed in 110.88s.
+- Forced-colors slice: 8 files / 11 matching tests passed.
+- Prior blockers: visible visual staging and both report links pass; publish job has `actions: read`; newer-then-older publication preserves the new `latest` and both exact reports; partial report fields become `crashed`; all 10 changed files pass Prettier.
+- Negative control: an existing Storybook directory with no `index.json` writes `0/0`, `scanStatus: complete`; weekly summary emits `status=clean`.
+- Missing artifacts/status links: absent suite inputs aggregate to `crashed`; shadow links to the exact report, enforced mode fails to the exact report, and publication failure links to the Actions run.
+- Repository checks: actionlint passes 4 relevant workflows; 9 Node syntax checks, `git diff --check`, and `pnpm check:repo` pass.
+- Separation/ownership: no required-check API, release dispatch, baseline write/prune, or direct publication path appears; [#5608](https://github.com/facebook/astryx/pull/5608) ownership is unchanged.
+
+## What changed before posting
+Posted as drafted after one critic pass.
+
+## Delivery
+GitHub review: [self-authored semantic COMMENT](https://github.com/facebook/astryx/pull/5636#pullrequestreview-5051148775)
