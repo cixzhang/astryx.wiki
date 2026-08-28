@@ -190,7 +190,7 @@ TIME total 16m
 - Substantive exact-head GitHub Actions CI has not run on this stacked draft.
 
 ## Current CI and landing gate
-At exact head `139291a447361636a066fa5c3e6888d4248b1cbb`, Meta CLA, Vercel Preview Comments, and Vercel are green; GitHub reports zero Actions workflow runs. Code review requests changes independently. After the finding is fixed, [#5629](https://github.com/facebook/astryx/pull/5629) and [#5631](https://github.com/facebook/astryx/pull/5631) must land before substantive exact-head Actions CI can run; that CI must pass before landing. No merge or auto-merge was requested.
+At exact head `139291a447361636a066fa5c3e6888d4248b1cbb`, Meta CLA, Vercel Preview Comments, and Vercel are green. Delivery triggered [Review signal run 33168074223](https://github.com/facebook/astryx/actions/runs/33168074223); both jobs skipped, so no substantive Actions workflow ran. Code review requests changes independently. After the finding is fixed, [#5629](https://github.com/facebook/astryx/pull/5629) and [#5631](https://github.com/facebook/astryx/pull/5631) must land before substantive exact-head Actions CI can run; that CI must pass before landing. No merge or auto-merge was requested.
 
 ## Focused evidence
 - Exact suites: publisher/workflow tests 46/46 pass; direct identity tests 47/48 pass, with the failure at `promotion-identity.test.mjs:90` because `mainSha` is newly returned.
@@ -198,7 +198,7 @@ At exact head `139291a447361636a066fa5c3e6888d4248b1cbb`, Meta CLA, Vercel Previ
 - Formatting: repository-configured Prettier fails on `promotion-identity.mjs` and `visual-promotion-workflow.test.mjs`; its exact rewrite is 47 diff lines.
 - Other checks: actionlint passes both changed workflows; all 3 changed Node files pass `node --check`; `git diff --check` and `pnpm check:repo` pass.
 - Publication/security: automatic and manual paths use trusted main code, validate PR/head/main/acceptance/CI identity, serialize candidates with `max-parallel: 1`, revalidate after enqueue, and publish only through the shared queue. Permissions are scoped to read-only resolution and actions/contents/status writes in the promotion job. No changed path adds a direct `gh-pages` writer or shell-expands untrusted PR data.
-- Exact CI: 0 Actions runs; 2 green check runs and 1 green Vercel commit status only.
+- Exact CI: one skipped Review signal run with both jobs skipped; 2 green check runs and 1 green Vercel commit status only.
 
 ## What changed before posting
 Posted as drafted after one critic pass.
