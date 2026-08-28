@@ -1025,3 +1025,215 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
+
+## Round 6 — 14bccbdb
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`14bccbdb581acb893207a8b587b5aafb42037b6d`](https://github.com/facebook/astryx/commit/14bccbdb581acb893207a8b587b5aafb42037b6d) — every claim below was verified at this exact head, whose sole parent is approved/green [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.3
+
+### LANE
+LANE: full
+WHY: this is a sixth-round re-review of a privileged two-queue rollout bridge with an explicit mutation-kill requirement for claim, release, ordering, retry, cleanup, permissions, and every publisher scope.
+
+### PROBLEM
+WHY 1: During rollout, old and current workflows can mutate `gh-pages` while two queue representations coexist.
+WHY 2: If a queue lifecycle transition becomes non-atomic or stops rechecking current order, a publisher can hold only one representation or wait until timeout.
+WHY 3: Visual and release decisions are trustworthy only when the checked-in suite prevents those exact ownership regressions from returning under green CI.
+
+USER-FACING PROBLEM: A maintainer running overlapping publication workflows can otherwise wait until timeout for evidence, reports, acceptance, or baseline state while the focused suite remains green.
+PROBLEM SEVERITY: broken task — a publication can fail to complete or temporarily expose split ownership.
+NEW FEATURE CASE: not a product feature — this completes the repository-owned publication migration approved in [#5629](https://github.com/facebook/astryx/pull/5629).
+EARLY STOP: clear — the approved parent and five prior rounds establish the need; this round judges the exact mutation-kill acceptance criteria.
+
+VERDICT: clear
+
+### SOLUTION
+The runtime queue model is unchanged: current publishers create both tickets, recheck both orderings, and claim or release both holders in one branch update. This delta adds a claim-push fault-injection seam plus commit-history assertions, a simultaneous-current claim case, and an interrupted-push retry case. Those additions enforce atomic claim but do not yet enforce every required queue transition.
+
+SOLUTION (1 delta decision · 5 production lines plus 118 added / 17 removed test lines)
+1. Expose the dual-claim push boundary to tests and assert that both holder files are always created by the same commit, including simultaneous claim and rejected-push retry.
+
+BURDEN: medium in the delta — one internal test hook, three history helpers, and two new integration cases over the existing high-burden rollout bridge.
+BURDEN MATCH: proportionate in production code; incomplete in verification because three required lifecycle mutations still survive the checked-in suite.
+
+The Round 5 review said the implementation was correct but a sequential claim mutant passed all tests, and required current/current, simultaneous-claim, retry, release, late-order, and terminal-cleanup enforcement. The sequential claim mutant now fails 3 of 14 publisher tests. Sequential release, removal of the claim-time blocker recheck, and terminal legacy-holder leakage still leave all 14 green.
+
+VERDICT: BLOCKS — the delta closes atomic-claim enforcement but not the full required regression boundary.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns every current publication turn; the former baseline queue is a temporary same-commit projection for old-run exclusion.
+TIER 1: the global run-id FIFO and GitHub Actions run status accepted in [#5629](https://github.com/facebook/astryx/pull/5629).
+TIER 2: none.
+SEAMS: active legacy-only holder across all five current scopes, both current-run arrival orders, simultaneous current claims, rejected claim push, terminal legacy holder cleanup, and atomic claim/release history.
+BEHAVIOR UNIT: pure utility/module — exported queue operations were driven against isolated bare remotes with a fake run-status endpoint and forced non-fast-forward injection.
+COMPLEXITY BUDGET: one current ordering authority; one dual-queue transaction per enqueue/claim/release; one temporary generated legacy projection; no partial holder or ticket history; one checked regression per ordering transition.
+ACTUAL BURDEN: 7 PR files; 1,822 additions / 260 deletions over the approved parent; exact delta 2 files and 123 additions / 17 deletions; 2 durable queue roots updated together for current runs; 4 migrated visual workflows plus parent site/report writers; 14 publisher integration tests and 15 workflow-contract tests.
+BURDEN TREND: first reviewed `311ba8cd` → `d8738a1b` contracted runtime ownership to one dual-queue transaction; `d8738a1b` → `14bccbdb` leaves that model unchanged and strengthens claim tests, but not release, claim-time reorder, or terminal-holder cleanup tests.
+RESET TRIGGER: runtime reset remains satisfied — no new model-level code issue. Verification is still incomplete because the checked-in boundary does not enforce three transitions the settled model requires.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current run order | shared run-id ticket order | matching legacy ticket written/removed in the same commit | none in current code |
+| current publication ownership | one dual-queue claim/release mutation | matching holder JSON in both roots from the same commit | none in current code |
+| rollout exclusion | active legacy-only ticket/holder | current run’s legacy projection | old workflow writes only the legacy root by design |
+| workflow liveness | GitHub Actions run status | immutable run id in both tickets | none; every caller has the required Actions permission |
+
+| seam | driven result |
+|---|---|
+| active legacy holder → every current scope | `whole-tree`, reports, evidence, acceptances, and baseline wait without a shared holder; after old release each claims and releases both roots atomically — pass |
+| lower current enqueued before higher claim | lower claims/releases first, then higher completes — pass |
+| lower current arrives after higher claim | lower waits on the existing dual holder, then completes after release — pass |
+| simultaneous current claims | exactly one run owns both holders; the other waits — pass |
+| forced non-fast-forward during claim | competing commit is preserved; retry creates both holders in one later commit — pass |
+| terminal legacy ticket + holder | both old files are removed before the current run acquires both holders — pass |
+| permissions | all six queued publisher jobs retain `actions: read` and required contents access; promotion retains `actions: write` — pass |
+| sequential claim mutant | 3 of 14 publisher tests fail: late legacy, simultaneous current, and interrupted retry — pass |
+| sequential release mutant | 14 of 14 publisher tests pass — BLOCKS |
+| claim-time blocker-recheck removal | 14 of 14 publisher tests pass — BLOCKS |
+| terminal legacy-holder leak | 14 of 14 publisher tests pass — BLOCKS |
+
+VERDICT: BLOCKS — production ownership is correct, but the checked-in behavior unit does not enforce atomic release, the second late-order window, or terminal legacy-holder cleanup.
+
+### IMPACT
+At this exact head, every requested production-code scenario completes with one owner and no partial holder or ticket history. The remaining gap is durable verification: a future refactor can split release, stop rechecking a lower current arrival, or strand a terminal legacy holder while all focused publisher tests remain green.
+NEW FEATURE IMPACT: not a new feature — maintainers gain reliable serialized publication only if the full ownership lifecycle remains enforced.
+
+VERDICT: BLOCKS — three prior failure classes can return without CI detecting them.
+
+### API
+No installed-consumer API changes. The repository-internal test seam adds optional `beforeClaimPush` forwarding from `waitForPublicationTurn()` into the dual-queue mutation.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | `waitForPublicationTurn({beforeClaimPush})` internal fault-injection callback | no — repository test contract | existing publisher retry hooks | integration tests | clear |
+
+OSSIFICATION: installed consumers cannot depend on this surface; repository automation ignores it, and tests use it only to inject a rejected push.
+
+VERDICT: clear
+
+### THEMING
+No CSS, token, target, rendered element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no runtime queue behavior changed; the exact code passes both current arrival orders, simultaneous claims, retry, atomic release, terminal cleanup, and all-scope legacy exclusion.
+API: no installed-consumer API change.
+VISUAL: no rendered UI change; all changed paths are Node publication code and tests.
+THEME: no theme change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI cost: two additional local-bare-remote integration tests increase the focused publisher suite; no application-runtime cost changes.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes only a Node queue test seam and Node tests; the full PR changes workflow YAML, Node publication code, and tests, with no UI, CSS, DOM, story, or rendered component path.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — full mutation-kill contract is incomplete |
+| ARCHITECTURE | BLOCKS — three required lifecycle mutants survive |
+| IMPACT | BLOCKS — prior failures can return under green tests |
+| API | clear — internal test hook only |
+| THEMING | clear |
+| BREAKING | clear — exact runtime code is correct |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — the exact 29-test suite is green and the sequential-claim mutant now fails 3 publisher tests. Independent exact-head probes pass 10/10 across all five scopes, both current arrival orders, simultaneous claims, rejected-push retry, atomic release, and terminal legacy cleanup. Three required mutants still pass 14/14 publisher tests.
+DISPOSITION: Round 5 sequential-claim mutant → resolved; atomic release enforcement → blocks now; claim-time late-current reorder enforcement → blocks now; terminal legacy-holder cleanup enforcement → blocks now; absent substantive exact-head GitHub Actions CI → post-parent-landing landing gate, separate from the code verdict.
+ADVICE: bounded outcome criteria — add checked-in cases that fail when release is split across commits, when a lower current ticket appears between observation and claim without a fresh blocker check, and when terminal legacy cleanup leaves its holder behind.
+AUTHOR CAN PROCEED: yes — production behavior is settled; add the three missing mutation-killing regressions without changing the queue model.
+WORST OUTCOME: “A future queue refactor can restore partial ownership or a publication timeout while every focused test stays green.” → request changes.
+
+JUDGEMENT NEEDED: none — this is required regression enforcement for reproduced correctness failures, not a new owner, API, or design decision.
+
+request changes (self-authored fallback COMMENT)
+
+1. Checked-in tests enforce atomic claim but not the rest of the dual-queue lifecycle.
+   → a future publisher change can strand a maintainer’s publication while focused CI stays green · `.github/scripts/lib/gh-pages-publisher.test.mjs:631`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — simultaneous/retry coverage now kills the sequential-claim mutant (3/14 failures), and exact code passes the full matrix.
+
+[The checked-in boundary](https://github.com/facebook/astryx/blob/14bccbdb581acb893207a8b587b5aafb42037b6d/.github/scripts/lib/gh-pages-publisher.test.mjs#L631-L721) still misses three required regressions: sequential release, a terminal legacy holder left behind, and a lower current run inserted between observation and claim all keep 14/14 publisher tests green. A future refactor could therefore restore partial ownership or a timeout without CI noticing.
+
+Could we make those three mutants fail before this lands?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the finding spans release, claim-time ordering, and terminal cleanup test boundaries.
+
+### EVIDENCE I DID NOT SPEND
+- Exact production code rechecks both blocker sets inside the fresh dual-queue claim mutation, writes both holders before one commit, releases both roots in one commit, and retries from a fresh clone.
+- The new `beforeClaimPush` hook is test-only, optional, and forwards no credentials or user-controlled command text.
+- Current `main` has not changed any PR file since the approved parent.
+
+### TIME
+TIME total 18m
+- setup/rules: 4m — fresh loop 1.9.1, official audit 1.14.3, all five prior rounds, exact metadata, parent relation, and untrusted-code preflight
+- worktree/install: 1m — dedicated detached checkout and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 2m — 29/29 Vitest, actionlint, five syntax checks, Prettier, diff-check, and `check:repo`
+- code/history/probes: 8m — exact delta, four mutants, all-scope matrix, both current orders, simultaneous claim, retry, atomic release, terminal cleanup, permissions, current-main check, and exact CI census
+- critique/wiki/delivery: 3m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no substantive Actions run exists at this stacked head
+- waste: 1m — long rubric output needed smaller follow-up reads after truncation
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because it would mutate shared `gh-pages`; the production queue module and schemas were driven against isolated bare remotes instead.
+- Full repository CI has not run for this stacked exact head.
+
+## Current CI and landing gate
+At exact head `14bccbdb581acb893207a8b587b5aafb42037b6d`, Meta CLA, Vercel Preview Comments, and the Vercel status are green; GitHub reports zero Actions workflow runs for the head. That absence is separate from the code verdict. After [#5629](https://github.com/facebook/astryx/pull/5629) lands and this PR targets `main`, substantive exact-head GitHub CI must run and pass before landing.
+
+## Focused evidence
+- Exact checks: 2 files / 29 tests passed in 58.31s; actionlint 1.7.12 passed all six relevant workflows; five Node syntax checks, Prettier, `git diff --check`, and `pnpm check:repo` passed.
+- Independent runtime matrix: 10/10 uncommitted production-code probes passed across all five scopes, both current arrival orders, simultaneous claim, rejected-push retry, atomic release history, and terminal legacy ticket+holder cleanup.
+- Sequential claim mutation: 3 failed / 11 passed. The late-legacy, simultaneous-current, and interrupted-retry cases each reject separate holder commits or the missing retry hook.
+- Surviving mutations: sequential release 14/14 passed; terminal legacy-holder leak 14/14 passed; claim-time blocker-recheck removal 14/14 passed.
+- Permissions: all six queued publisher jobs retain `actions: read` and required contents access; post-merge promotion retains `actions: write`.
+- Security preflight: all changed workflow/script/test files were read before checkout; no dependency, lockfile, package hook, executable mode, shell-evaluation, user-controlled queue path, credential expansion, or public-repo private residue was introduced.
+
+## What changed before posting
+Posted as drafted after one critic pass.
+
+## Delivery
+GitHub review: pending exact-head post
+
+## Successor stack safety
+[#5633](https://github.com/facebook/astryx/pull/5633) is not code-review-safe to start while this parent remains semantically blocked; it was not inspected or touched in this run.
