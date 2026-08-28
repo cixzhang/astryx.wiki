@@ -460,3 +460,220 @@ GitHub review: https://github.com/facebook/astryx/pull/5633#pullrequestreview-50
 
 ## Cleanup
 No long-lived process was required. Dedicated code/wiki worktrees and scratch probes are removed at run completion.
+
+## Round 3 — 051e991c
+
+### PR
+[#5633 ci: route remaining gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5633) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`051e991c0d8de7f9b17991d81ec27d076141c30b`](https://github.com/facebook/astryx/commit/051e991c0d8de7f9b17991d81ec27d076141c30b) — every claim below was verified at this exact head. Its sole parent is approved [#5631](https://github.com/facebook/astryx/pull/5631) head `29dafeba0e6cef644c36bd9e99725baa09259dfe`, whose sole parent is approved [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is a third-round re-review of two correctness findings in a privileged stacked publication migration. Trusted API readiness, artifact isolation, byte precedence, retention, whole-tree compaction, retries, terminal cleanup, permissions, and writer exclusivity all remain in scope.
+
+### PROBLEM
+WHY 1: The prior head computed preview readiness without enforcing it at the final writer, and copied old remote screenshots over same-name current report bytes.
+WHY 2: Draft, failed, stale, or artifact-missing runs could turn an intended skip into a failed deploy, while a corrected screenshot could remain stale after a successful publication.
+WHY 3: Maintainers rely on each preview and report matching the exact eligible run and the newest generated evidence.
+
+USER-FACING PROBLEM: A maintainer inspecting a preview or report could receive a red deployment for an ineligible run or see an old screenshot where the current run supplied a replacement.
+PROBLEM SEVERITY: broken task — the preview workflow could execute outside its trusted readiness boundary, and successful report publication could expose stale bytes.
+NEW FEATURE CASE: not a product feature — this completes the repository-owned publication migration approved in [#5629](https://github.com/facebook/astryx/pull/5629) and [#5631](https://github.com/facebook/astryx/pull/5631).
+EARLY STOP: clear — the approved parents and two prior rounds establish the need; this round checks the exact repair criteria.
+
+VERDICT: clear
+
+### SOLUTION
+After artifact verification, the automatic preview workflow asks GitHub for the PR again and publishes only if it is still open, non-draft, and on the exact trusted head, branch, and repository. Report staging now copies the old destination first and overlays the current source second, so current bytes win while remote-only files survive.
+
+SOLUTION (2 delta decisions · 4 files / +59 −6 since the blocked head)
+1. Add one final trusted API readiness check directly before automatic publication and make the publisher consume its output.
+2. Make current report source authoritative for same paths while retaining old remote paths absent from the source.
+
+BURDEN: low for the delta — one bounded API recheck, one staging-order rule, one workflow contract test, and one added byte fixture over the existing publisher.
+BURDEN MATCH: proportionate — each decision directly closes one prior reproduced failure without adding an owner, durable schema, queue, or workflow.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: trusted default-branch workflow code owns preview eligibility; the shared publisher owns publication order and report subtree reconciliation.
+TIER 1: the global run-id FIFO, temporary same-commit legacy projection, and Actions run liveness approved in the parent stack.
+TIER 2: none.
+SEAMS: current/draft/closed/stale/wrong-repository preview state, API failure, missing artifacts, same-name and remote-only report files, rejected push, retention boundaries, whole-tree compaction, and terminal queue cleanup.
+BEHAVIOR UNIT: pure utility/module plus workflow contract — exact publisher functions run against isolated bare remotes; the final GitHub script was executed with mocked PR states.
+COMPLEXITY BUDGET: no new owner, workflow, queue, or durable representation; one final readiness authority; one current-source-wins reconciliation rule; one focused regression for each prior defect.
+ACTUAL BURDEN: full PR 10 files / +1,198 −572; exact repair delta 4 files / +59 −6; one final API step; one staging-order change; 44 checked-in focused tests. The readiness regression is asserted; the same-name byte fixture is added but its value is not asserted.
+BURDEN TREND: first reviewed `33bbe50e` → `f07522f4` grew for the requested migration repairs; `f07522f4` → `051e991c` adds only the final readiness consumer and byte-precedence contraction, with no new owner or representation.
+RESET TRIGGER: not triggered — the prior model-level gaps are contracted inside the existing owners. The remaining test note is verification debt, not another runtime model.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| preview PR/head/repository | trusted Pull Requests API matched to the workflow run | artifact identity cross-check | none |
+| final preview readiness | final API response after artifact verification | `final-preview.ready` consumed by the publish step | none |
+| report bytes | current report source | old remote paths fill only source-absent paths | none in runtime; checked-in same-name assertion missing |
+| publication order | shared run-id FIFO with temporary same-commit legacy projection | run id/scope logs | no payload writer outside the publisher |
+| retention cutoff | full `gh-pages` path history and fixed current time | deletion plan replayed on each fresh tip | none |
+| compaction terminal state | compacted tree after removing the current turn and legacy root | one-commit history | active shared successor tickets preserved |
+
+| seam | driven result |
+|---|---|
+| current open PR | final recheck returns ready and publication remains eligible — pass |
+| draft / closed | final recheck returns not ready — pass |
+| stale head / stale branch / wrong repository | final recheck returns not ready — pass |
+| API failure | final check throws and no ready output can authorize publication — pass |
+| missing metadata or preview payload | the final step is skipped unless all three earlier readiness outputs are true; publish requires the final output — pass |
+| same-name report screenshot | isolated publication writes `local-new` over `remote-old` — pass |
+| remote-only report screenshot | isolated publication retains `remote-only` — pass |
+| rejected report push / repeat publish | concurrent unrelated write survives retry; second identical publish is a no-op — pass |
+| retention | 58-day screenshots delete; exactly-30-day and 29-day screenshots, report HTML, live preview, baseline, and concurrent unrelated write survive — pass |
+| compaction | rejected lease retries from the new tip; history becomes one commit; legacy root and current turn disappear; active successor and unrelated content survive — pass |
+| permissions | every queued workflow caller retains Actions read access and required contents access — pass |
+| writer census | production push calls exist only in the shared publisher and the parent-approved legacy queue metadata bridge — pass |
+| checked-in same-name regression | reverting to remote-wins still leaves the named publisher test green because `same.png` is never read — note before landing |
+
+Round 2 asked for a final readiness consumer and current-source screenshot precedence. Both runtime asks are satisfied at this head; the non-blocking extension is to make the newly added same-name fixture assert the byte rule it is intended to protect.
+
+VERDICT: note — runtime ownership and behavior are correct; the same-name byte regression lacks a checked assertion.
+
+### IMPACT
+Eligible previews now publish only after a final trusted state check; ineligible or stale runs stop before the writer. A current report screenshot replaces its same-name remote predecessor, while unrelated old screenshots and all non-owned subtrees remain available.
+NEW FEATURE IMPACT: not a new feature — maintainers regain the skip and refresh behavior the migration intended to preserve.
+
+VERDICT: clear
+
+### API
+No installed-consumer or package API change. The repository-only workflow contract adds `final-preview.ready`; report reconciliation keeps the existing `vibe-report` command and source shape.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | `final-preview.ready` gate after exact PR API recheck | no — repository workflow | existing readiness outputs | workflow/test names | clear |
+| `~` | `vibe-report` current-source-wins precedence | no — repository publisher | legacy report writer behavior | source/test title | note — exact byte assertion missing |
+
+OSSIFICATION: installed consumers cannot depend on either contract. Repository automation can, so the byte rule should be locked before landing, but no new public concept or human-owned decision is introduced.
+
+VERDICT: note — internal behavior is correct; one regression assertion is missing.
+
+### THEMING
+No component CSS, token, theme target, variable, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: fixes the two prior regressions; final readiness fails closed and current local bytes win same-path report conflicts.
+API: no installed-consumer API change.
+VISUAL: no component/story render path changes; screenshot files are publication payload, and the verdict uses exact bytes rather than visual judgement.
+THEME: no theme change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI/runtime cost: an eligible automatic preview adds one Pull Requests API lookup immediately before publication, with three bounded retries. The report overlay and focused test additions add no application-runtime work.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the delta changes workflow control flow, Node file reconciliation, and tests. No Astryx component, CSS, DOM, story, theme, or rendered application path changes; screenshot correctness was verified by exact file bytes.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No component element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | note — checked-in same-name byte assertion missing |
+| IMPACT | clear |
+| API | note — internal regression assertion missing |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: met — final readiness passes the current case and fails closed for draft, closed, stale-head, stale-branch, wrong-repository, and API-error cases; an isolated rejected-push report publication produces `same=local-new`, retains `oldOnly=remote-only`, preserves an unrelated concurrent write, and is idempotent. Retention, compaction, permissions, writer exclusivity, and all 44 checked-in focused tests pass.
+DISPOSITION: Round 2 final readiness blocker → resolved; Round 2 same-name byte-precedence blocker → resolved in current code and independent execution; missing checked-in byte assertion → non-blocking before-landing note under the re-review cadence; absent substantive exact-head Actions CI → landing gate after both parents land, separate from the code verdict.
+ADVICE: bounded outcome criterion — assert that `reports/vibe-report/screenshots/same.png` contains `new bytes`; the current fixture already creates that file, and the remote-wins mutant currently passes the named test.
+AUTHOR CAN PROCEED: yes — code review is clear; add the one assertion before landing, then run inherited exact-head CI after both parents land.
+WORST OUTCOME: “a future report precedence regression can return while focused CI remains green” → note before landing; current exact code is correct.
+
+JUDGEMENT NEEDED: none — the byte assertion is ordinary regression coverage, not a new owner, API, or design decision.
+
+approve (self-authored fallback COMMENT; no merge or auto-merge)
+
+1. The same-name fixture is not asserted.
+   → a future report precedence regression can return while focused CI remains green · `.github/scripts/lib/gh-pages-publisher.test.mjs:1272`
+
+### REVIEW
+Semantic verdict: approve
+
+Both prior defects are fixed. Please assert `screenshots/same.png` is `new bytes` before landing—the current fixture leaves the precedence regression unguarded. Landing still waits for both parents and exact-head CI.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the note is carried in the semantic-approval comment.
+
+### EVIDENCE I DID NOT SPEND
+- The exact previous→current delta is 4 files / +59 −6; current runtime production is the old destination overlayed by the new source, reversing the faulty copy order without changing queue ownership.
+- The legacy direct writer copied local screenshots after the existing `gh-pages` subtree, so current-source-wins is preserved behavior rather than a new report policy.
+- The official rubric page header and history identify 1.14.4; its older “Current” sentence still says 1.14.3, so this round uses the published header/history version consistently with the prior round.
+
+### TIME
+TIME total 12m
+- setup/rules: 3m — fresh loop, rubric, parent approvals, all prior #5633 rounds, exact metadata, untrusted CI, and isolated worktree
+- worktree/install: 1m — dedicated detached exact-head worktree and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 2m — 44/44 Vitest, actionlint, syntax, Prettier, diff-check, and `check:repo`
+- code/history/probes: 3m — final readiness adversarial matrix; byte precedence, retry, idempotency, 29/30/58-day retention, compaction, permissions, writers, parent chain, and exact CI
+- critique/wiki/delivery: 2m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- CI wait: 0m — no substantive exact-head Actions run exists
+- waste: 1m — the first Prettier command included a shell file with no parser; the mutation wrapper’s shell-status capture failed after the test result but restored the source cleanly
+
+### WHAT I COULD NOT VERIFY
+- A live GitHub Actions overlap was not dispatched because it would mutate shared `gh-pages`; exact production functions and schemas were driven against isolated bare remotes instead.
+- Full inherited repository CI has not run at this stacked exact head.
+
+## Current CI and landing gate
+After delivery, exact head `051e991c0d8de7f9b17991d81ec27d076141c30b` has [one Review signal run](https://github.com/facebook/astryx/actions/runs/33166413468), completed with both jobs skipped; two successful service check runs (Meta CLA and Vercel Preview Comments); one successful Vercel commit status; and zero substantive GitHub Actions CI. [#5629](https://github.com/facebook/astryx/pull/5629) remains open on `main`; [#5631](https://github.com/facebook/astryx/pull/5631) remains an open draft on #5629. Landing remains separately gated in order: #5629 lands; #5631 receives substantive exact-head CI and lands; then this exact #5633 head receives substantive inherited GitHub Actions CI. No merge or auto-merge was requested or armed.
+
+## Focused evidence
+- Checked-in Vitest: 2 files / 44 tests passed in 111.13s.
+- Independent readiness execution: current open PR → ready; draft, closed, stale SHA, stale ref, and wrong repository → not ready; API failure → failed closed. Source order is artifact verification → final API recheck → guarded publisher.
+- Independent report probe: first push intentionally rejected; retry preserved the concurrent write; same-name current byte won; remote-only screenshot survived; second identical publication was a no-op.
+- Independent retention probe: 58-day screenshots deleted; exactly-30-day and 29-day screenshots, report HTML, live preview, baseline, and concurrent write survived; second cleanup deleted zero paths.
+- Independent compaction probe: an injected stale lease retried from the fresh tip; final history is one commit; the legacy root and compactor turn are gone; active successor, preview, report, baseline, and concurrent write survive.
+- Regression negative control: reverting only report staging to remote-wins leaves the named publisher test green (1 passed / 23 skipped), because the new `same.png` fixture has no byte assertion.
+- Repository checks: actionlint passed all 11 listed workflows; both Node entrypoints and the shell wrapper passed syntax; Prettier, `git diff --check`, and `pnpm check:repo` passed.
+- Writer/permission census: production push invocations are limited to the shared publisher and parent-approved legacy queue metadata bridge; every queued workflow caller retains required Actions/contents access.
+- Security/public-safety preflight: no dependency, lockfile, package hook, executable-mode change, shell-evaluated untrusted identity, user-controlled queue path, credential expansion, or public-repo private residue was introduced.
+
+## What changed before posting
+Posted as drafted after one critic pass; the public semantic-approval comment is 29 substantive words.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5633#pullrequestreview-5050545236
+
+## Cleanup
+No long-lived process was started. The dedicated code/wiki worktrees and scratch probes are removed at run completion.
