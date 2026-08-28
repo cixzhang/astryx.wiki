@@ -423,3 +423,214 @@ Posted as drafted after one critic pass.
 
 ## Delivery
 GitHub review: [self-authored semantic COMMENT](https://github.com/facebook/astryx/pull/5636#pullrequestreview-5051148775)
+
+## Round 3 — 6a94cfe5
+
+### PR
+[#5636 ci: add protected main quality shadow workflow](https://github.com/facebook/astryx/pull/5636) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`6a94cfe531313e86c873ae3d9f19121b4b7de756`](https://github.com/facebook/astryx/commit/6a94cfe531313e86c873ae3d9f19121b4b7de756) — every claim below was reverified at this exact head. Its sole parent is approved [#5635](https://github.com/facebook/astryx/pull/5635) head `df65ecdd4b44e9565c3a7108d081e6facdfc09f7`, stacked on approved [#5631](https://github.com/facebook/astryx/pull/5631) head `29dafeba0e6cef644c36bd9e99725baa09259dfe` and [#5629](https://github.com/facebook/astryx/pull/5629) head `88195bb8e6765f7fd10fd5abf7521e09d157bc42`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4 (the fresh page header/history are 1.14.4; its lower `Current` line is stale at 1.14.3)
+
+### LANE
+LANE: full
+WHY: this is an exact-head delta re-review of a privileged protected-main workflow with a prior completeness blocker; the clean positive path and all failure classes must be executed, not inferred.
+
+### PROBLEM
+WHY 1: visual, accessibility, RTL, and forced-colors evidence needs one result bound to an exact protected-main commit.
+WHY 2: a maintainer cannot trust that result if an absent or incomplete suite can look clean, or if a valid suite cannot finish.
+WHY 3: the aggregate cannot safely become required until every valid full run can produce a complete report and every incomplete run fails closed.
+USER-FACING PROBLEM: the maintainer deciding whether protected main is ready needs one exact-commit signal that is clean only after every expected story produced one integral result.
+PROBLEM SEVERITY: broken task — a full valid accessibility run currently cannot produce any report.
+NEW FEATURE CASE: repository owner-authored maintainer infrastructure; the prior rounds established the aggregate need and its completeness contract.
+EARLY STOP: clear — this round verifies the bounded prior acceptance criteria and the positive control at the replacement exact head.
+
+VERDICT: clear
+
+### SOLUTION
+The audit reads and validates Storybook's index before execution, records one result per eligible story, and gives downstream summaries enough information to reject missing, partial, duplicate, or mismatched work. The explicit empty-component PR skip remains a separate zero-work contract. In the refactor, however, the valid-index branch stopped creating its static server while later code still uses and closes it.
+
+SOLUTION (3 delta decisions · 586 additions / 170 deletions across 6 files)
+1. Classify missing, malformed, and zero-eligible full-suite indexes as crashed infrastructure.
+2. Record expected, audited, failed, result, and unique-result counts and validate them in weekly and aggregate summaries.
+3. Preserve explicit empty-component skips and add negative/synthetic clean tests, but omit an executed valid-index audit control.
+
+BURDEN: medium delta, high system — six script/test files changed around one existing workflow, one report schema, two report consumers, and one browser audit runner.
+BURDEN MATCH: proportionate in model, incomplete in execution — the validity checks solve the prior hole but the ordinary success path lost required initialization.
+
+VERDICT: BLOCKS — no valid Storybook index can reach terminal success or write a report.
+
+### ARCHITECTURE
+OWNER: `accessibility-audit.js` owns Storybook discovery, execution, and completeness accounting; weekly and aggregate reporters validate its immutable report; the unchanged workflow and shared publisher retain orchestration/publication ownership.
+TIER 1: approved publisher stack [#5629](https://github.com/facebook/astryx/pull/5629), [#5631](https://github.com/facebook/astryx/pull/5631), and [#5635](https://github.com/facebook/astryx/pull/5635); existing visual/a11y/RTL reporters; [#5608](https://github.com/facebook/astryx/pull/5608) retains baseline/pruning ownership.
+TIER 2: none.
+SEAMS: absent index, invalid JSON/schema, docs-only index, explicit empty component set, valid one-story clean run, partial/duplicate/mismatched results, exact SHA, four-suite aggregation, shadow/enforced status, artifact round-trip, monotonic latest, and publication failure.
+BEHAVIOR UNIT: browser audit runner plus pure report validators exercised through their CLIs.
+COMPLEXITY BUDGET: one discovery owner, one report schema, one terminal success definition, two read-only projections, no new workflow/publisher/baseline owner.
+ACTUAL BURDEN: delta 6 files / +586 -170; full PR 10 files / +2215 -72; one existing workflow, one schema, one publisher route, one mutable latest alias; 56 focused script/workflow tests plus 11 forced-colors matches.
+BURDEN TREND: `99ef8cd8` → `6a94cfe5`: grew by six-file completeness accounting and tests; owners, workflow count, publisher scope, status context, and baseline authority stayed flat.
+RESET TRIGGER: not triggered — the completeness model remains one discovery source plus projections; the blocker is a dropped initialization step on that model's success path.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| exact main identity | validated `resolve.outputs.main_sha` | suite checkouts, report SHA, status target | none |
+| expected a11y work | parsed Storybook `index.json` after eligibility filtering | `expectedStories` and scope | none |
+| completed a11y work | per-story audit loop | audited/failed/result/unique counters and story details | none |
+| terminal cleanliness | complete report: parsed index, expected > 0, terminal success, exact integral results, zero violations | weekly status, aggregate row and commit status | none |
+| report recency | GitHub main ancestry plus same-SHA run id | exact SHA/run paths and mutable `latest` | none |
+| visual baseline membership/pruning | [#5608](https://github.com/facebook/astryx/pull/5608) | read-only snapshot | none added here |
+
+| seam | driven result |
+|---|---|
+| explicit `--components ''` | exits 0 with `scope=explicit-empty-components`, `0/0`, and `complete` — pass |
+| missing index | exits 1 and writes `indexStatus=missing`, `scanStatus=crashed` — pass |
+| malformed JSON/schema | each exits 1 and writes `indexStatus=malformed`, `scanStatus=crashed` — pass |
+| zero eligible full-suite stories | exits 1 and writes parsed/crashed with an explicit error — pass |
+| partial, duplicate, mismatched, malformed result | weekly and aggregate accessibility statuses are `crashed`; aggregate verdict is `crashed` — pass |
+| synthetic complete 1/1 zero-violation report | weekly, suite, and aggregate are `clean` — pass |
+| actual valid one-story zero-violation audit | exits 1 with `ReferenceError: server is not defined` and writes no report — BLOCKS |
+| retained artifact/latest/status boundaries | unchanged from prior head; focused publisher/workflow tests pass — pass |
+
+VERDICT: BLOCKS — the success branch uses `port` and `server` after deleting their creation.
+
+### IMPACT
+The requested negative classes now fail closed, and downstream completeness semantics are correct. But every ordinary full run with a valid Storybook index enters the browser path without a server, fails every story on the undeclared `port`, then throws again while closing the undeclared `server`; no report reaches aggregation.
+NEW FEATURE IMPACT: instead of one trustworthy current-main quality result, maintainers receive a missing accessibility artifact and a crashed aggregate on every valid build, so the workflow cannot produce the clean run required to leave shadow mode.
+
+VERDICT: BLOCKS — the intended protected-main signal cannot complete on its normal path.
+
+### API
+No package or installed-consumer API change.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | a11y summary fields `scope`, `indexStatus`, `resultStories`, `uniqueResultStories` | repository report | completeness manifest | producer/summary/reporter tests | BLOCKS — producer cannot finish a valid run |
+| `~` | clean requires parsed index, expected > 0, terminal completion, exact integral results, zero violations | repository status contract | fail-closed quality gates | focused tests | clear downstream; blocked end to end |
+
+OSSIFICATION: installed consumers cannot depend on these repository contracts, but branch protection and release operators will. The schema is bounded and coherent; the missing success-path execution must be fixed before promotion.
+
+VERDICT: BLOCKS — report semantics are right, but the report producer cannot emit a valid complete instance.
+
+### THEMING
+No CSS, token, theme target, variable, selector, story, or rendered component contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: the prior missing-manifest case now crashes correctly, but the same refactor makes every valid-index audit crash before producing a report.
+API: no package API or installed caller changes.
+VISUAL: no UI, component, CSS, DOM, or story output changes.
+THEME: no theme change; baseline remains read only.
+
+VERDICT: BLOCKS — the full accessibility lane regressed from executable to universally non-terminal.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero React Effects.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | none | n/a | n/a | n/a | n/a |
+
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: the audit's local HTTP server is intended to live for one run and close afterward; at this head it is never created.
+LAYOUT: none.
+BUNDLE: no dependency or lockfile change.
+CI: one shared build plus bounded visual, accessibility, RTL, and forced-colors jobs; no hosted suite ran on this stacked exact head.
+
+VERDICT: note — bounded CI-only cost is unchanged; the server lifecycle is a correctness block, not a performance finding.
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all delta paths are Node CI scripts and tests; no product render, component story, CSS, DOM, or theme output changed. The browser probe exercised audit control flow, not product pixels.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+Missing, malformed, zero-eligible, partial, duplicate, mismatched, and malformed-result cases now become crashed; a synthetic complete 1/1 zero-violation report becomes clean. An actual valid one-story fixture cannot be audited because the static server initialization was deleted. The explicit empty-component skip remains correct. No user-facing strings, locale formatting, or direction-sensitive product UI changed.
+
+VERDICT: BLOCKS — the full accessibility suite cannot execute any eligible story.
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — ordinary success-path initialization was deleted |
+| ARCHITECTURE | BLOCKS — producer cannot emit its valid schema |
+| IMPACT | BLOCKS — every valid full audit crashes |
+| API | BLOCKS — repository status contract has no producible clean instance |
+| THEMING | clear |
+| BREAKING | BLOCKS — valid-index audit execution regressed |
+| PERFORMANCE | note — bounded CI-only cost |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | BLOCKS — no eligible story can execute |
+
+GOAL: partly met — all requested negative and downstream-integrity classes fail closed, explicit empty scope is preserved, and the synthetic clean report is clean. The required executable clean positive case exits 1 with an undeclared-server error and no report.
+DISPOSITION: prior missing/unreadable manifest blocker → resolved; malformed and zero-eligible manifest classes → resolved; partial/duplicate/mismatched result classes → resolved; actual clean positive execution → blocks now; retained publisher/status/ownership boundaries → pass; substantive exact-head Actions CI → separate post-parent landing gate.
+ADVICE: bounded outcome criteria — start the static server after index validation and before browser execution, close only the server that was created, and add an executed valid-index test proving exit 0, terminal 1/1 completeness, one integral result, and zero violations/clean semantics.
+AUTHOR CAN PROCEED: yes — the failed path and acceptance criteria are exact; no publisher, report-schema, baseline, status, or rollout redesign is needed.
+WORST OUTCOME: “Every valid protected-main accessibility run crashes before producing the report the aggregate is meant to trust.” → request changes.
+
+JUDGEMENT NEEDED: none — the regression is independently established by the exact delta and an executed one-story fixture.
+
+request changes (self-authored semantic COMMENT; no merge or auto-merge)
+
+1. [BLOCKS] The valid-index branch deleted the static server initialization but still uses `port` and closes `server`.
+   → every protected-main run with eligible stories exits 1 and writes no accessibility report · `.github/scripts/accessibility-audit.js:199`
+
+### REVIEW
+Semantic verdict: request changes
+
+Our prior review asked for fail-closed Storybook discovery. Missing, malformed, zero-story, partial, duplicate, and mismatched inputs now become `crashed`, and the explicit empty-component skip remains correct.
+
+But that completeness ask is only partly resolved: [the valid-index branch now reaches browser execution without starting Storybook](https://github.com/facebook/astryx/blob/6a94cfe531313e86c873ae3d9f19121b4b7de756/.github/scripts/accessibility-audit.js#L199-L265). It still reads `port` and closes `server`; my one-story zero-violation fixture exits 1 with `ReferenceError: server is not defined` and writes no report. The 56 focused tests pass because none executes a valid index.
+
+Could we restore server startup after index validation and add an executed positive test proving terminal 1/1 clean semantics?
+
+[Full review](https://github.com/cixzhang/astryx/wiki/Review-5636)
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the root cause spans index validation, browser execution, and lifecycle cleanup.
+
+### EVIDENCE I DID NOT SPEND
+- Visual artifact round-trip/links, `actions: read`, monotonic `latest` with persistent exact reports, exact SHA, four suites, shadow mode, publication failure, and [#5608](https://github.com/facebook/astryx/pull/5608) ownership remain unchanged from `99ef8cd8`; focused tests pass.
+- Focused workflow/script Vitest: 5 files / 56 tests; forced-colors slice: 8 files / 11 matching tests.
+- Structural actionlint, nine Node syntax checks, Prettier on all 10 PR files, `git diff --check`, and `pnpm check:repo` pass. Default actionlint also reports the repository-specific custom runner label and one SC2086 info diagnostic on the unchanged workflow.
+
+### TIME
+TIME total 9m
+  setup      3m  trust-first diff, exact detached worktree/install, fresh kit/current loop/rubric/parent/prior records; warm main reused: no build needed
+  reading    2m  exact six-file delta, producer/consumer contracts, retained workflow/publisher boundaries
+  measuring  2m  56 focused + 11 forced-colors tests, seven negative/synthetic cases, two actual CLI controls, static/repository checks; 0 re-measures
+  writing    2m  presentation, critic pass, exact-head delivery and record preparation
+  waste      1m  stale rubric remote-tracking ref and unconfigured actionlint runner labels were corrected
+
+### WHAT I COULD NOT VERIFY
+- No heavyweight full visual, accessibility, or RTL sweep was run; the valid one-story browser path and every requested completeness/status class were driven instead.
+- No substantive exact-head GitHub Actions run exists on this stacked draft.
+
+## Current CI and landing gate
+At exact head `6a94cfe531313e86c873ae3d9f19121b4b7de756`, Meta CLA, Vercel Preview Comments, and Vercel are green. GitHub reports zero Actions workflow runs, so substantive exact-head repository CI is absent. Code review is independently blocked by the clean-path crash.
+
+Landing remains separate: after a fixed exact head passes re-review, [#5629](https://github.com/facebook/astryx/pull/5629) → [#5631](https://github.com/facebook/astryx/pull/5631) → [#5635](https://github.com/facebook/astryx/pull/5635) must land in order, this PR must retarget/rebase onto current `main`, and substantive exact-head Actions CI must pass. No merge or auto-merge was requested.
+
+## Focused evidence
+- Actual audit controls: explicit empty components exit 0 as `0/0 complete`; missing index, malformed JSON/schema, and docs-only/zero-eligible index each exit 1 with a crashed report; valid one-story index exits 1 with `server is not defined` and no report.
+- Report semantics: missing/malformed/zero-eligible, partial, duplicate, mismatched, and malformed per-story results yield weekly `crashed`, suite `crashed`, aggregate `crashed`; complete parsed 1/1 zero-violation report is clean. Shadow mode keeps suite debt non-blocking by design; publication failure remains independently red.
+- Retained invariants: artifact round-trip and links, `actions: read`, ancestry/run-id monotonic `latest`, exact SHA, four suites, shadow mode, no branch/release mutation, shared publisher, and [#5608](https://github.com/facebook/astryx/pull/5608) ownership are unchanged from the prior reviewed head.
+- Tests/checks: 56/56 focused workflow/script tests and 11/11 forced-colors matches pass; structural actionlint, nine Node syntax checks, Prettier, diff-check, and `check:repo` pass. Default actionlint emits expected custom-runner diagnostics plus SC2086 info on the unchanged workflow.
+
+## What changed before posting
+One critic pass added the explicit prior-review reconciliation and marked the finding that carries the verdict; no substantive finding changed.
+
+## Delivery
+GitHub review: [self-authored semantic COMMENT](https://github.com/facebook/astryx/pull/5636#pullrequestreview-5051292239)
