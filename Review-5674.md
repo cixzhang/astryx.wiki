@@ -236,3 +236,231 @@ GitHub review: https://github.com/facebook/astryx/pull/5674#pullrequestreview-50
 
 ## Cleanup
 No long-lived process was started. The dedicated exact-head worktree, wiki clone, temporary refs, and isolated probe data were removed after delivery; the parent claim was not released.
+
+
+## Round 2 — 12bf8338
+
+### PR
+[#5674 ci: route remaining gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5674) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`12bf8338270f472c55a29907d3475ff56f2e2347`](https://github.com/facebook/astryx/commit/12bf8338270f472c55a29907d3475ff56f2e2347) — every claim below was verified at this exact head. Its sole parent is current `main` at `20cf2b575d162a2c825b1511922f049023dfb352`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is an exact-head re-review of a privileged publication subsystem after changes to clean-runner behavior, destructive parentless compaction, and the retention source that the prior round blocked.
+
+PRIOR REVIEW RECONCILIATION: [Round 1](https://github.com/cixzhang/astryx/wiki/Review-5674) requested changes at `574ee795` for three exact failures: non-hermetic queue liveness, ambient compaction identity, and screenshot age erased by parentless compaction. The current delta changes only the publisher and its focused test file. It fixes the first two and adds the previously requested same-name byte assertion, but it works around rather than preserves the retention clock.
+
+### PROBLEM
+WHY 1: Weekly history compaction and daily screenshot cleanup must keep `gh-pages` bounded without deleting recent evidence.
+WHY 2: If compaction makes surviving screenshots look newly written, daily cleanup cannot tell when they actually cross the 30-day retention boundary.
+WHY 3: Maintainers need old bulk evidence to retire predictably while recent reports remain available.
+
+USER-FACING PROBLEM: A maintainer relying on the 30-day cleanup policy keeps screenshot bulk indefinitely once weekly compaction repeatedly rewrites its only age signal.
+PROBLEM SEVERITY: broken task — the retention job reports success but cannot eventually delete a screenshot that survives one compaction.
+NEW FEATURE CASE: not a new feature — this repairs the existing repository-owned publication and retention contract.
+EARLY STOP: clear — the need and acceptance criteria were established in Round 1.
+
+VERDICT: clear
+
+### SOLUTION
+Before writing a one-commit history, compaction now checks the old history and drops screenshots that are already expired. It also configures its temporary repository with the shared bot identity, while the tests put the fixture GitHub client first in `PATH`. This repairs the immediate old-screenshot and clean-runner failures, but every recent survivor is still stamped with the new root commit and loses its original age.
+
+SOLUTION (2 runtime decisions · 2 files / +150 −40)
+1. Configure the temporary compaction checkout with the established local bot name and email before creating the parentless commit.
+2. Clone full history and delete already-expired screenshot subtrees immediately before creating the parentless commit.
+
+Test-only evidence adds fixture-scoped run-status stubbing, a scrubbed-identity compaction path, the missing same-name byte assertion, and one old/recent first-compaction case.
+
+BURDEN: medium for this repair — one shared retention helper is called from cleanup and compaction, plus clean-environment fixture coverage; the full migration remains 10 files / +1,308 −572.
+BURDEN MATCH: proportionate in scope but ineffective — localizing age handling in the shared publisher is right, but this implementation does not preserve the source it reads.
+
+VERDICT: BLOCKS — a surviving screenshot still loses the only age that can make it expire.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns publication order and whole-tree compaction; screenshot retention needs one age source that parentless compaction cannot rewrite.
+TIER 1: the shared run-id FIFO, temporary legacy projection, and Actions-run liveness from the approved publisher stack.
+TIER 2: none.
+SEAMS: clean global Git config, fixture-only GitHub run status, first and repeated weekly compaction, 29/30/31-day boundaries, stale push retry, terminal dual-queue cleanup, active successor preservation, report-byte precedence, and trusted preview identity.
+BEHAVIOR UNIT: pure utility/module plus workflow contract — production publishers run against isolated bare remotes and workflow invariants are checked as repository text.
+COMPLEXITY BUDGET: one publication authority, one compaction-independent screenshot-age source, one local bot identity, no new durable owner, and one regression spanning more than one compaction.
+ACTUAL BURDEN: full PR 10 files / +1,308 −572; repair delta 2 files / +150 −40; one shared age helper; two deletion call sites; one parentless root writer; 45 focused tests. Age remains the latest path commit timestamp, and each surviving path is rewritten into every root commit.
+BURDEN TREND: first reviewed `574ee795` → current `12bf8338` grew by 31/16 production lines and 119/24 test lines. Identity and test isolation contract cleanly; retention adds another point-in-time guard without preserving its source.
+RESET TRIGGER: triggered — the repair for the source-of-truth finding adds compaction-time retention handling while the disputed history clock is still destroyed. Stop patching individual compaction dates and restore one age source that survives any number of compactions.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| screenshot retention age | latest path commit timestamp before the first compaction | deletion plan | every parentless compaction rewrites the timestamp — BLOCKS |
+| compaction commit identity | local `github-actions[bot]` name/email in the temporary checkout | root commit author/committer | none — pass |
+| fixture run liveness | fixture `gh` response | queue wait result | developer credentials excluded — pass |
+| report screenshot bytes | current report source | old remote paths fill source-absent paths | none — pass |
+| preview PR/head/repository/readiness | trusted Pull Requests API matched to `workflow_run`, then rechecked | artifact PR/head/run cross-check | none — pass |
+| publication order | shared run-id FIFO with temporary same-commit legacy projection | run id/scope logs | no payload writer outside the publisher — pass |
+
+| seam | driven result |
+|---|---|
+| terminal compaction test on clean CI | fixture GitHub status is used; no real credential is reached — pass |
+| compaction with no global/system identity | local bot identity creates the parentless commit — pass |
+| identity scope | only the temporary checkout receives `user.name` and `user.email`; no global config mutation — pass |
+| already-expired screenshot at first compaction | 58-day screenshot is removed while report HTML survives — pass |
+| recent screenshot at first compaction | 8-day screenshot survives — pass |
+| survivor across later weekly compactions | September 4, 11, and 18 runs each see only the previous 7-day-old root, retain the bytes, and rewrite the path timestamp — fail |
+| following cleanup | at 32 original days it appears 3 days old and remains — fail |
+| same-name report screenshot | checked-in assertion now proves `new bytes` beats `old bytes` — pass |
+| substantive compaction assertions | terminal legacy/current state clears; active successor, scoped content, and one-commit result remain asserted — pass |
+| inherited trust/queue/writer contract | eight non-delta blobs are identical to `574ee795`; 45 focused tests pass — pass |
+
+VERDICT: BLOCKS — retention still has no compaction-independent source; repeated compaction keeps a survivor permanently young.
+
+### IMPACT
+The clean runner and first compaction now work. Under the real weekly schedule, however, a screenshot that is recent during one compaction is re-dated every later Monday and can remain after it is older than the 30-day policy; an isolated replay kept the August 20 bytes after September 21 cleanup.
+NEW FEATURE IMPACT: not a new feature — maintainers regain clean CI and compaction, but not bounded retention.
+
+VERDICT: BLOCKS — old screenshot bulk can survive indefinitely while cleanup stays green.
+
+### API
+No installed-consumer or package API changes. The delta changes only repository-internal compaction behavior and its focused fixtures.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | compaction expiration and local commit identity | no — repository automation | existing publisher contract | workflow/tests | finding — retention source still resets |
+
+OSSIFICATION: no package surface ossifies. Repository automation does depend on the retention source, so its age invariant must be explicit and stable across root rewrites.
+
+VERDICT: note — no consumer API change; the internal retention defect is owned by ARCHITECTURE and BREAKING.
+
+### THEMING
+No component CSS, token, theme target, variable, painting element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes — clean-runner compaction is repaired, but repeated scheduled compaction still prevents surviving screenshots from aging out.
+API: no installed-consumer API change.
+VISUAL: no component/story render path changes; report payload correctness is checked by exact files and history.
+THEME: no theme change.
+
+VERDICT: BLOCKS — the existing 30-day retention behavior remains false under its scheduled interaction.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path change.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI/runtime cost: both cleanup and compaction clone full history; weekly compaction bounds that history. The focused 45-test run completed in 138.83 seconds. The remaining issue is correctness, not an unmeasured performance claim.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the current delta changes Node publication logic and its tests only. It changes no component, CSS, DOM, story, theme, ARIA, locale, or rendered application path.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+The delta changes no rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — recent survivors still lose age |
+| ARCHITECTURE | BLOCKS — compaction rewrites the retention source |
+| IMPACT | BLOCKS — old bulk can survive indefinitely |
+| API | note — internal automation only |
+| THEMING | clear |
+| BREAKING | BLOCKS — 30-day scheduled behavior remains false |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — clean CI fixture isolation, local bot identity, same-name byte precedence, first-compaction expiry, and every inherited trust/queue/writer invariant pass; weekly compactions on September 4, 11, and 18 each reset the survivor again, and day-32 cleanup retains it.
+DISPOSITION: Round 1 fixture-credential failure → resolved; Round 1 ambient identity failure → resolved; #5633 same-name assertion note → resolved; repeated-compaction retention age → blocks now; trusted identity/readiness/adversarial rejection, permissions, direct-writer census, retries/idempotency/subtree preservation/exclusivity/terminal cleanup → unchanged and resolved.
+ADVICE: bounded outcome criteria — preserve one original screenshot-subtree age across any number of parentless compactions; a recent subtree survives before the cutoff, becomes deletable after crossing it, and no weekly compaction can make it young again. Add a repeated-compaction regression that crosses the cutoff after the first compaction.
+AUTHOR CAN PROCEED: yes — the invariant and reproducer are exact; implementation choice remains with the author.
+WORST OUTCOME: “Under the real weekly schedule, a screenshot that is recent during one compaction is re-dated every later Monday and can remain after it is older than the 30-day policy.” → request changes.
+
+JUDGEMENT NEEDED: none — this is reproducible correctness against the existing retention contract.
+
+request changes (self-authored fallback COMMENT; no merge or auto-merge)
+
+1. [BLOCKS] parentless compaction still rewrites the only retention clock
+   → a screenshot that survives one Monday can remain after day 30 and be re-dated every later Monday · `.github/scripts/lib/gh-pages-publisher.mjs:2022-2025`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the clean-runner failures are fixed: the terminal-state tests use the fixture GitHub client, compaction configures the local bot identity, and exact-head focused tests pass.
+
+One retention boundary remains. [Compaction](https://github.com/facebook/astryx/blob/12bf8338270f472c55a29907d3475ff56f2e2347/.github/scripts/lib/gh-pages-publisher.mjs#L2022-L2025) deletes screenshots already older than 30 days, then writes every survivor into a new parentless root commit. A screenshot 8 days old on the first compaction therefore looks newly written. Each later weekly compaction sees it as only 7 days old and resets it again; at 32 original days cleanup still sees the September 18 root date and leaves it in place.
+
+Could we preserve each surviving screenshot subtree’s original age independently of compacted commit history, and add a repeated-compaction regression?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the defect is the interaction between the path-history clock and repeated parentless compaction.
+
+### EVIDENCE I DID NOT SPEND
+- The local identity repair is minimal: two repository-local config writes immediately before `commit-tree`; a scrubbed global/system identity test passes.
+- Eight inherited production/workflow/test blobs are byte-identical to the prior reviewed head, and the full focused suite increased from 44 to 45 assertions without removing the substantive compaction checks.
+- The exact-head static checks and CI state are recorded below rather than repeated in the public comment.
+
+### TIME
+TIME total 20m
+- setup/rules: 5m — fresh loop 1.9.1, official audit 1.14.4, full kit, prior #5674 round, #5633 provenance, exact metadata, and untrusted workflow/script preflight
+- worktree/install: 2m — fresh detached exact-head worktree and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 3m — 45/45 focused tests plus actionlint, syntax, Prettier, focused ESLint, diff-check, and `check:repo`
+- code/history/probes: 5m — exact delta/blob proof, clean identity/fixture inspection, writer/permission census, and repeated weekly-compaction retention replay
+- critique/wiki/delivery: 5m — full presentation, critic pass, exact-head/CI recheck, semantic COMMENT, record/index update, and readback
+- CI wait: 10m overlapped — exact CI ran while local evidence and writing continued
+- waste: 1m — one first probe lacked queue path fixtures, and one wiki-native measurement page was compared as if it were a mirror
+
+### WHAT I COULD NOT VERIFY
+- A live `gh-pages` compaction was not dispatched because that would mutate the shared public branch; exact production functions were driven against isolated bare remotes instead.
+
+## Current CI and landing gate
+At exact head `12bf8338270f472c55a29907d3475ff56f2e2347`, [CI run 33225953588](https://github.com/facebook/astryx/actions/runs/33225953588) completed `success`: test, build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, and theme-layers are green. CLI Smoke Test, Internal Registry, Lint, Vercel, Meta CLA, and `review-required` are also green. `pr-a11y`, `pr-rtl`, and Stable visual regression skipped by non-rendering scope; the synthetic `visual-acceptance` status remains pending after that skip. CI is green, but landing is not ready because repeated compaction still defeats retention. No merge or auto-merge was requested or armed.
+
+## Required invariant evidence
+- **Delta scope:** current versus prior reviewed head changes only the publisher and its test; the other eight inherited blobs are identical.
+- **Clean fixture:** pass — terminal queue/compaction tests prepend the fixture GitHub client; the focused suite no longer reaches developer credentials.
+- **Local bot identity:** pass — the temporary checkout receives only `github-actions[bot]` name/email before `commit-tree`; clean global/system identity is explicitly scrubbed.
+- **Substantive compaction assertions:** pass — the fixture wrapper changes no result assertion; terminal legacy/current state deletion, active successor preservation, scoped-content survival, and one-commit history remain asserted.
+- **Retention:** mixed — 58-day screenshots delete and 8-day screenshots survive the first compaction, but a survivor is re-dated; a two-compaction replay leaves it present at 32 original days.
+- **Trusted preview identity/readiness:** pass by unchanged blob plus focused tests — one open exact PR/head/ref/repository is resolved from the trusted API, artifact PR/head/run is cross-checked, and a final API recheck directly gates publication.
+- **Adversarial rejection:** pass by unchanged blob plus focused tests — failed CI and draft clean-skip; closed, stale SHA/ref, wrong repository, API failure, invalid hash, and forged artifact PR/head/run fail closed.
+- **Staged-byte precedence:** pass — the new checked assertion proves current `same.png` bytes win while remote-only bytes survive.
+- **Permissions:** pass — cleanup, compaction, and vibe screenshot jobs retain `actions: read` plus required contents access.
+- **Zero direct writers:** pass — the six migrated call sites contain no executable direct `gh-pages` clone/ref/push pattern; payload writes remain in the shared publisher.
+- **Retries/idempotency/subtree preservation:** pass — the unchanged focused matrix covers fresh-tip retries, repeat no-ops, and unrelated preview/report/baseline/visual/concurrent paths.
+- **Exclusive authority/terminal cleanup:** pass — dual-holder exclusion, current/legacy terminal cleanup, active successor preservation, and compaction stale-lease retry remain covered and green.
+
+## Focused evidence
+- Checked-in Vitest: 2 files / 45 tests passed in 138.83s.
+- Retention negative control: original screenshot `2026-08-20`; first compaction `2026-08-28` rewrote its path date; weekly compactions on September 4, 11, and 18 retained it and rewrote that date again; September 21 cleanup retained it at 32 original days while Git history reported September 18.
+- Repository checks: actionlint passed 11 workflows; Node and shell syntax passed; Prettier, `git diff --check`, focused ESLint (zero errors; three expected ignored-file warnings), and `check:repo` passed.
+- Security/public-safety preflight: every changed workflow/script/test diff was read before checkout and execution; no dependency, lockfile, package hook, executable-mode, styling, rendered/a11y, or private-residue delta exists.
+
+## What changed before posting
+Posted as drafted after one critic pass with no violations; the public self-authored request-changes COMMENT is 131 words.
+
+## Delivery
+GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-5459529463
+
+## Cleanup
+No long-lived process was started. The dedicated code worktree, temporary wiki clone, and isolated probe data were removed after delivery; the parent claim was retained.
