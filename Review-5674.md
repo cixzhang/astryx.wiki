@@ -688,3 +688,219 @@ GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-545966
 
 ## Cleanup
 No long-lived process was started. The dedicated exact-head code worktree, official-wiki read clone, isolated probe data, temporary commit materialization, and test/CI logs were removed after delivery; the parent claim was not released. The fork-wiki clone is removed after its commit is pushed and read back.
+
+
+## Round 4 — 429de6a0
+
+### PR
+[#5674 ci: route remaining gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5674) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`429de6a080aae6e9c56e69edccf594e0b4cbfe7b`](https://github.com/facebook/astryx/commit/429de6a080aae6e9c56e69edccf594e0b4cbfe7b) — every claim below was verified at this exact head. Its sole parent is current `main` at `20cf2b575d162a2c825b1511922f049023dfb352`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is an exact-head delta re-review of privileged whole-tree publication after a standing correctness block; it must combine terminal migration cleanup, repeated parentless compaction, durable retention metadata, stale-push retry, and the inherited trust boundary.
+
+PRIOR REVIEW RECONCILIATION: [Round 3](https://github.com/cixzhang/astryx/wiki/Review-5674#round-3--c9ca570b) requested changes at `c9ca570b` because the first compaction removed terminal legacy state and a later direct `compactGhPages` call staged that absent leaf. It also required an August 28 / September 4 / 11 / 18 compaction regression followed by September 21 cleanup. The current delta changes only the publisher and its test, and both asks now pass.
+
+### PROBLEM
+WHY 1: Repeated whole-tree compaction must continue after the migration’s first run permanently removes the legacy queue leaf.
+WHY 2: A staging command that requires that deleted leaf makes later maintenance fail before it can preserve retention metadata or publish a new one-commit tree.
+WHY 3: Maintainers need weekly compaction and daily cleanup to remain repeatable so old screenshot bulk retires without losing recent evidence or unrelated Pages content.
+
+USER-FACING PROBLEM: After terminal migration cleanup, a maintainer could receive a failing weekly compaction instead of a bounded, recoverable `gh-pages` branch.
+PROBLEM SEVERITY: broken task — the prior direct production-function sequence stopped on its second compaction.
+NEW FEATURE CASE: not a new feature — this repairs the existing repository-owned publication and retention contract.
+EARLY STOP: clear — the contract and Round 3 acceptance criteria are established.
+
+VERDICT: clear
+
+### SOLUTION
+Whole-tree compaction now stages the tree it actually owns instead of naming an optional legacy leaf that may no longer exist. Missing terminal state therefore remains absent rather than becoming an invalid path requirement. The focused regression repeats the scheduled queue/compaction sequence four times and then runs cleanup across the retention cutoff.
+
+SOLUTION (1 runtime decision · delta 2 files / +68 −23)
+1. Replace compaction’s explicit subtree pathspec list with whole-tree `git add -A`; add the repeated August 28 through September 21 sequence to focused coverage.
+
+BURDEN: low for this repair — one production staging line and one focused sequence; the full migration remains 10 files / +1,476 −572 with one publisher, one durable retention index, and five workflow integrations.
+BURDEN MATCH: proportionate — whole-tree staging matches compaction’s existing whole-tree checkout, tree write, and exclusive authority without adding an owner or representation.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns publication order, whole-tree compaction, terminal migration cleanup, and screenshot-age metadata.
+TIER 1: the shared run-id FIFO, temporary legacy projection, and Actions-run liveness established by the publisher stack.
+TIER 2: none.
+SEAMS: first terminal cleanup, permanently absent legacy leaf, four repeated parentless compactions, stale-lease retry, screenshot publication between compactions, 30-day cleanup, metadata pruning, active successor preservation, and unrelated preview/report/baseline content.
+BEHAVIOR UNIT: pure production utility/module plus isolated bare-remote integration — `compactGhPages`, `publishMutableSubtree`, and `cleanupPreviews` were driven directly at exact dates.
+COMPLEXITY BUDGET: one publication authority, one durable age source, one one-way history migration, zero permanent legacy authority, and one whole-tree staging operation.
+ACTUAL BURDEN: full PR 10 files / +1,476 −572; repair delta 1 production line replacing 9 plus 67/14 test lines; one JSON first-seen index; five workflows; 45 focused tests.
+BURDEN TREND: first reviewed `574ee795` → `c9ca570b` grew to add the required durable age source; `c9ca570b` → `429de6a0` contracts the staging model from four named leaves to the one whole tree it already owns and adds sequence evidence, with no new owner or representation.
+RESET TRIGGER: not triggered — the Round 2 source-of-truth reset remains satisfied, and this delta removes the terminal-path assumption instead of adding another guard.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| screenshot first-seen age | `.astryx-gh-pages/retention/screenshot-created-at.json` | pre-index Git timestamp seeds a missing live path once | none |
+| terminal legacy queue state | absence after terminal compaction | none | none; whole-tree staging accepts absence |
+| compaction tree | the full checkout held under the exclusive publication turn | one parentless tree/commit | no separately staged leaf list |
+| publication order | shared run-id queue and holder | temporary legacy projection until terminal cleanup | none after terminal cleanup |
+
+| seam | driven result |
+|---|---|
+| old-head control | `c9ca570b` completes August 28, then fails September 4 with `pathspec 'visual-gate/publication-queue' did not match any files` |
+| exact-head repeated compaction | August 28, September 4, September 11, and September 18 all publish one-commit histories — pass |
+| terminal legacy state | absent after every compaction and never recreated by staging — pass |
+| durable age | August 20 remains exactly `2026-08-20T00:00:00.000Z`; a screenshot published September 15 seeds exactly `2026-09-15T00:00:00.000Z` — pass |
+| September 21 cleanup | August 20 PNG/key removed; September 15 PNG/key survives — pass |
+| stale metadata | injected orphan PNG and non-PNG keys are absent; final index contains only the live September 15 PNG — pass |
+| stale-push retry | rejected September 11 lease retries from a fresh tip and preserves an unrelated concurrent report write — pass |
+| subtree and successor state | Storybook, sandbox, preview, baseline, report HTML, and active shared successor survive — pass |
+| repeat cleanup | zero deletions and branch head unchanged — pass |
+| inherited trust/readiness/adversarial/byte/permission/writer contract | eight non-delta blobs are identical to Round 3; 45/45 focused tests and the direct census pass |
+
+VERDICT: clear — one whole-tree authority now stages one whole tree, and the terminal legacy absence, durable index, retries, and unrelated subtrees all survive the required sequence.
+
+### IMPACT
+Weekly compaction remains operable after terminal migration cleanup. Maintainers keep recent September 15 evidence, lose the expired August 20 screenshot and its metadata on September 21, and retain unrelated Pages content through retry and repeated maintenance.
+NEW FEATURE IMPACT: not a new feature — this restores the existing bounded-maintenance guarantee.
+
+VERDICT: clear
+
+### API
+No installed-consumer or package API changes. The delta changes one repository-internal staging operation and its focused test sequence.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | compaction stages the full owned tree instead of optional named leaves | no — repository automation | existing whole-tree publisher contract | workflow/tests | ok |
+
+OSSIFICATION: no public surface changes; the durable index path and user-visible preview/report URLs remain unchanged.
+
+VERDICT: clear
+
+### THEMING
+No component CSS, token, theme target, variable, painting element, or style contract changes; the exact diff’s structural scan is empty.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no regression — repeated compaction now tolerates terminal absence while preserving existing retention, cleanup, retry, exclusivity, and subtree behavior.
+API: no installed-consumer API change.
+VISUAL: no rendered component/story path changes; publication payloads were checked by exact bytes and paths.
+THEME: no theme change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path change.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI/runtime cost: compaction already performs a full checkout and `write-tree`; staging now matches that existing whole-tree authority. No new network call, process lifetime, or durable representation is added.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes one Node publication staging call and its test. It changes no component, CSS, DOM, story, theme, ARIA, locale, or visible application endpoint.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, direction-sensitive behavior, or catalog changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: met — the exact old-head control fails on the second compaction, while `429de6a0` completes all four dates, preserves exact first-seen values and terminal absence, deletes only expired bytes/metadata on September 21, prunes orphan keys, and keeps retry, successor, and unrelated subtree state.
+DISPOSITION: Round 3 missing-legacy-leaf blocker → resolved; Round 3 repeated-sequence evidence → resolved; durable index/metadata cleanup → resolved; inherited trust/readiness/adversarial/byte precedence/retention/permissions/zero-writer/subtree/retry/idempotency/exclusive-authority/terminal-cleanup guarantees → resolved.
+ADVICE: omitted — no remaining defect or human-owned decision.
+AUTHOR CAN PROCEED: yes — no changes requested.
+WORST OUTCOME: none found → approve.
+
+JUDGEMENT NEEDED: none — defect repair against the existing repository-maintenance contract.
+
+approve (self-authored semantic COMMENT; no merge or auto-merge)
+
+### REVIEW
+Semantic verdict: approve
+
+Thanks — at `429de6a`, four compactions preserve dates and legacy absence. September 21 removes August 20, keeps September 15, and leaves no orphan metadata. No blocker remains.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the resolved defect spans the removed legacy leaf and the following compaction.
+
+### EVIDENCE I DID NOT SPEND
+- The checked-in queued sequence passes at both heads because each enqueue recreates a temporary legacy ticket; the independent permanent-absence control is the red-before/green-after proof for the staging delta.
+- Eight inherited production/workflow blobs are byte-identical to Round 3; the full 45-test matrix rechecks trusted preview resolution, adversarial rejection, byte precedence, permissions, zero direct writers, exclusivity, retry, idempotency, and subtree preservation.
+- Security/public-safety preflight found no dependency, lockfile, package-hook, executable-mode, credential-read, network-exfiltration, or private-residue delta.
+
+### TIME
+TIME total 24m
+- setup/rules: 4m — fresh loop 1.9.1, official audit 1.14.4, byte-identical kit mirrors, all three prior #5674 rounds, current-main review sources, exact metadata, and workflow/script trust preflight
+- worktree/install: 2m — fresh detached exact-head worktree and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 4m — targeted repeated sequence plus 45/45 full focused tests
+- code/history/probes: 6m — exact delta/blobs, old/new four-date production-function replay, stale-push retry, metadata cleanup, permissions, and writer census
+- critique/wiki/delivery: 8m — presentation, two critic passes, exact-head/CI recheck, semantic COMMENT, record/index update, push, and readback
+- CI wait: 18m overlapped — exact CI ran while local evidence and writing continued
+- waste: 2m — one writer-census shell pipeline mishandled a zero-match exit, and the checked-in sequence needed an old-head control to show it does not isolate the changed staging line
+
+### WHAT I COULD NOT VERIFY
+- A live `gh-pages` compaction was not dispatched because that would mutate the shared public branch; exact production functions were driven against isolated bare remotes instead.
+
+## Current CI and landing gate
+At exact head `429de6a080aae6e9c56e69edccf594e0b4cbfe7b`, [CI run 33228234889](https://github.com/facebook/astryx/actions/runs/33228234889) completed `success`: 626 test files / 13,116 tests passed, with 2 files / 13 tests skipped; build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, and theme-layers are green. CLI Smoke Test, Internal Registry, Lint, Vercel, Meta CLA, and `review-required` are also green. `pr-a11y`, `pr-rtl`, and Stable visual regression skipped by non-rendering scope. The required synthetic `visual-acceptance` status remains pending (`CI run 33228234889/1 is producing fresh visual evidence`), so GitHub reports `mergeStateStatus: BLOCKED` despite no semantic review blocker. The parent owns that landing gate; no merge or auto-merge was requested or armed.
+
+## Required invariant evidence
+- **Delta scope:** `c9ca570b` → `429de6a0` changes only `.github/scripts/lib/gh-pages-publisher.mjs` (+1 −9) and `.github/scripts/lib/gh-pages-publisher.test.mjs` (+67 −14); the other eight reviewed blobs are identical.
+- **Missing legacy leaf:** pass — old head fails on compaction two with the exact legacy pathspec error; exact head completes four direct production-function compactions while legacy state remains absent.
+- **Repeated dated sequence:** pass — August 28, September 4, September 11, and September 18 compactions each publish a one-commit tree; September 21 cleanup succeeds.
+- **Durable first-seen authority:** pass — August 20 and September 15 retain exact ISO dates across parentless compaction.
+- **Retention and metadata:** pass — September 21 removes August 20 PNG/key, preserves September 15 PNG/key, and leaves no injected orphan or non-PNG entry.
+- **Trusted preview identity/readiness:** pass by unchanged workflow blob plus focused tests — exact open PR/head/ref/repository resolution, artifact PR/head/run cross-check, and final API recheck remain.
+- **Adversarial rejection:** pass by unchanged workflow blob plus focused tests — failed CI/draft clean-skip; closed, stale SHA/ref, wrong repository, API failure, invalid hash, and forged artifact identity remain fail-closed.
+- **Staged-byte precedence:** pass — current same-name report bytes win while remote-only bytes survive.
+- **Permissions and writer authority:** pass — cleanup, compaction, and vibe screenshot jobs retain `actions: read` plus required contents access; six migrated call sites have zero executable direct writers and all invoke the shared publisher.
+- **Subtree/retry/idempotency:** pass — unrelated Storybook, sandbox, preview, report HTML, baseline, active successor, and a concurrent retry write survive; repeated cleanup leaves the head unchanged.
+- **Exclusive authority/terminal cleanup:** pass — the focused suite retains dual-holder exclusion and terminal cleanup; direct sequence proves subsequent whole-tree compactions accept terminal absence.
+
+## Focused evidence
+- Targeted exact-head regression: 1 passed / 24 skipped; four queued production compactions plus cleanup completed.
+- Full focused Vitest: 2 files / 45 tests passed in 118.86s.
+- Independent delta control: `c9ca570b` failed at the second direct compaction on the missing legacy path; `429de6a0` passed all four dates, a stale-push retry, September 15 publication, metadata pollution/pruning, September 21 cleanup, and repeat cleanup.
+- Repository checks: actionlint passed 11 workflows; Node and shell syntax, Prettier, `git diff --check`, focused ESLint (0 errors; 3 expected ignored-file warnings), and `check:repo` passed.
+- Exact CI includes the repeated test because `.github/workflows/ci.yml` runs unfiltered `pnpm test`; its exact-head test job passed 626/628 files and 13,116/13,129 tests, with the remainder intentionally skipped.
+
+## What changed before posting
+Critic pass 1 removed the over-broad “Landing-ready” claim while the required synthetic status remains pending and cut one more word to meet the 30-word cap; pass 2 found no violations.
+
+## Delivery
+GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-5459794490
+
+## Cleanup
+No long-lived process was started. The dedicated exact-head code worktree, official-wiki read clone, isolated bare remotes, probe modules/data, and local logs were removed after delivery; the fork-wiki clone was removed after push/readback. The parent’s exact-head worktree/claim was retained.
