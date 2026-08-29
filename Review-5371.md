@@ -467,6 +467,8 @@ TIME  total 22m
   writing     4m  PR history/body, presentation, critic passes, and review publication
   waste       2m  broad first reads were truncated and had to be repeated in bounded chunks; one actionlint run rediscovered origin/main's existing SC2129
 
+Remote CI wait: 16m — 19 checks passed, 6 component/visual/review-chain jobs skipped as expected; merge state is `CLEAN`.
+
 ### WHAT I COULD NOT VERIFY
 - GitHub runs `workflow_run` workflow definitions from the default branch, so the real create/status calls cannot execute from this PR before merge. The exact payload shape was previously live-probed; this head preserves it in focused assertions.
 
