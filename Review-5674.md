@@ -464,3 +464,227 @@ GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-545952
 
 ## Cleanup
 No long-lived process was started. The dedicated code worktree, temporary wiki clone, and isolated probe data were removed after delivery; the parent claim was retained.
+
+
+## Round 3 — c9ca570b
+
+### PR
+[#5674 ci: route remaining gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5674) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`c9ca570b3fd16e788cd61972eb0bd75ce41770f5`](https://github.com/facebook/astryx/commit/c9ca570b3fd16e788cd61972eb0bd75ce41770f5) — every claim below was verified at this exact head. Its sole parent remains `20cf2b575d162a2c825b1511922f049023dfb352`; this amended one-commit replacement is not a descendant of Round 2.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is a third exact-head review of a privileged publication subsystem after a source-of-truth repair; it must combine destructive terminal migration cleanup, repeated weekly compaction, daily retention, stale-push retry, and inherited trust boundaries.
+
+PRIOR REVIEW RECONCILIATION: [Round 2](https://github.com/cixzhang/astryx/wiki/Review-5674#round-2--12bf8338) found the clean fixture, local bot identity, first-compaction expiry, and same-name byte precedence fixed, but requested a compaction-independent age source plus a repeated-compaction regression. The current `12bf8338` → `c9ca570b` delta changes one production file (`+154 −31`); the other nine reviewed blobs, including both focused test files and all workflows, are identical. The durable index fixes the age source in isolation, but the exact repeated production sequence exposes a separate standing assumption the checked-in tests never exercise.
+
+### PROBLEM
+WHY 1: Weekly compaction and daily cleanup must keep screenshot storage bounded without making recent evidence disappear.
+WHY 2: The migration compaction also removes its obsolete queue state, and later weekly compactions must continue after that terminal cleanup.
+WHY 3: Maintainers need a maintenance schedule that remains operable every week, not one successful migration run followed by a permanently failing job.
+
+USER-FACING PROBLEM: After the first successful compaction, a maintainer gets a failing weekly maintenance job before any later age-preserving compaction can publish.
+PROBLEM SEVERITY: broken task — the exact August 28 → September 4 schedule exits at `git add` on the second compaction.
+NEW FEATURE CASE: not a product feature — this repairs the repository-owned publication and retention contract.
+EARLY STOP: clear — the contract and prior acceptance criteria are established.
+
+VERDICT: clear
+
+### SOLUTION
+A durable publication-tree index now owns when each screenshot path was first seen. The first compaction seeds missing entries from full pre-compaction Git history, later compactions carry those values unchanged, and cleanup removes the file and its metadata after the cutoff. This fixes the retention clock, but compaction still treats terminal legacy queue state as present after it has deliberately removed it.
+
+SOLUTION (1 runtime decision · 1 file / +154 −31 in this repair)
+1. Replace compacted path history as the retention authority with one durable first-seen index, using history only to seed missing paths.
+
+BURDEN: medium — one internal JSON map, one migration projection, four writer/maintenance integration points, and a full-history scan at cleanup/compaction.
+BURDEN MATCH: proportionate — persistent age is required by destructive parentless compaction; the remaining failure is an execution precondition, not another age representation.
+
+VERDICT: BLOCKS — the model preserves age, but the scheduled sequence cannot reach its second compaction.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns publication order, terminal migration cleanup, compaction, and screenshot-age metadata.
+TIER 1: the shared run-id FIFO, temporary same-commit legacy projection, and Actions-run liveness from the approved publisher stack.
+TIER 2: none.
+SEAMS: first migration, absent terminal legacy state, repeated parentless compaction, stale-lease retry, 30-day cleanup, screenshot replacement, unrelated publication subtrees, and active successor tickets.
+BEHAVIOR UNIT: pure utility/module plus isolated bare-remote integration — the production publisher was driven through exact dated commits and rejected-push retry.
+COMPLEXITY BUDGET: one publication authority, one durable age source, one one-way history migration, zero permanent legacy authority, and one regression spanning terminal cleanup plus repeated compaction.
+ACTUAL BURDEN: full PR 10 files / +1,431 −572; repair delta 1 production file / +154 −31; one JSON map at `.astryx-gh-pages/retention/screenshot-created-at.json`; 45 checked-in focused tests, none invoking compaction twice.
+BURDEN TREND: first reviewed `574ee795` → Round 2 `12bf8338` added first-compaction deletion; Round 3 `c9ca570b` replaces the resetting history clock with one durable source. The age model contracts correctly, while the required repeated sequence reveals a pre-existing terminal-path assumption.
+RESET TRIGGER: not triggered anew — the Round 2 source-of-truth reset is satisfied by one authoritative index; the remaining defect is a reproducible lifecycle join between terminal cleanup and the next run.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| screenshot first-seen age | `.astryx-gh-pages/retention/screenshot-created-at.json` | pre-index `git log` timestamp seeds a missing live path once | none — pass |
+| terminal legacy queue state | absence after the first compaction | first compaction deletion | every later compaction still requires the absent pathspec — BLOCKS |
+| publication order | shared run-id queue and holder | temporary legacy projection until terminal compaction | none after terminal cleanup |
+| report screenshot bytes | current report/screenshot source | remote-only paths fill source-absent paths | none |
+
+| seam | driven result |
+|---|---|
+| initial migration from pre-compaction history | August 20 path seeds exactly `2026-08-20T00:00:00.000Z` — pass |
+| age-only August 28 / September 4 / September 11 / September 18 compactions | the August 20 value remains byte-stable while Git path history changes each week — pass |
+| screenshot added September 10 | seeds to September 10 at the September 11 compaction and remains recent — pass |
+| September 21 cleanup | deletes the 32-day-old August 20 PNG and its key; preserves the September 10 PNG/key — pass when compaction can run |
+| stale metadata | injected orphan and non-PNG keys are removed; final index contains only the live recent PNG — pass |
+| rejected September 11 compaction push | fresh-tip retry preserves the concurrent unrelated write and both age values — pass |
+| repeat cleanup | zero deletions and identical branch head — pass |
+| first terminal compaction | removes current ticket/holder and legacy queue, preserves active successor and all public subtrees — pass |
+| second terminal-state compaction | `git add -A ... visual-gate/publication-queue` exits because the path no longer exists — fail |
+| inherited trust/readiness/adversarial/byte/permission/writer matrix | nine unchanged blobs plus 45/45 focused tests and direct census — pass |
+
+VERDICT: BLOCKS — repeated compaction assumes the terminal legacy queue it removed still exists. The production sequence must tolerate that absence and be pinned by a multi-compaction regression.
+
+### IMPACT
+The durable index now preserves screenshot age correctly, including across a stale-push retry, and cleanup keeps recent evidence while removing expired bytes and metadata. In the actual migration lifecycle, however, the August 28 compaction removes terminal legacy state and the September 4 compaction fails before writing a new root, so maintainers lose the continuing weekly compaction guarantee.
+NEW FEATURE IMPACT: not a new feature — this restores bounded, recoverable repository maintenance.
+
+VERDICT: BLOCKS — the maintenance schedule succeeds once and then cannot continue.
+
+### API
+No installed-consumer or package API changes. The delta adds one repository-internal metadata representation under the existing publication authority.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `+` | screenshot-path → ISO first-seen timestamp index | no — publication-tree metadata | existing retention policy | encoded by publisher/tests | note — one-source model is sound; lifecycle blocker is elsewhere |
+
+OSSIFICATION: no package surface changes. The metadata stays under `.astryx-gh-pages/retention/`; no preview, report, Storybook, sandbox, baseline, or visual-evidence URL/path literal changes.
+
+VERDICT: note — internal metadata only; no consumer API change.
+
+### THEMING
+Structural-only CI code: no component CSS, token, theme target, variable, painting element, or style contract changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: yes — repeated scheduled compaction fails after the first terminal cleanup.
+API: no installed-consumer API change.
+VISUAL: no rendered component/story path changes; publication payloads were checked by exact bytes and paths.
+THEME: no theme change.
+
+VERDICT: BLOCKS — the weekly maintenance behavior is not repeatable.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path change.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI/runtime cost: cleanup and compaction already use full history; this repair adds one live-PNG scan and JSON read/write. No application-runtime cost or measured degradation was introduced.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta is one Node publication module and changes no CSS, DOM, component, story, theme, ARIA, locale, or visible application endpoint.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, direction-sensitive behavior, or catalog changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — exact repeated schedule stops on run two |
+| ARCHITECTURE | BLOCKS — terminal absence is not accepted by the next compaction |
+| IMPACT | BLOCKS — weekly maintenance succeeds only once |
+| API | note — internal metadata only |
+| THEMING | clear |
+| BREAKING | BLOCKS — repeated compaction fails |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — the durable index preserves August 20 age through four isolated compactions, deletes it on September 21, preserves a September 10 screenshot, prunes stale metadata, survives retry, and leaves unrelated subtrees intact; the exact terminal-cleanup sequence fails on the September 4 compaction.
+DISPOSITION: Round 2 compaction-independent age source → resolved; Round 2 repeated-compaction acceptance → blocks now because production run two fails; checked-in repeated-compaction regression → still absent and blocks because 45/45 tests remain green on the failing sequence; inherited trust/readiness/adversarial/precedence/permissions/writer/retry/idempotency/exclusivity/subtree guarantees → resolved except this terminal-cleanup interaction.
+ADVICE: bounded outcome criteria — a compaction after terminal legacy cleanup must succeed with the legacy path absent; the checked-in regression must drive August 28, September 4/11/18, and September 21 cleanup, including age values and final metadata.
+AUTHOR CAN PROCEED: yes — the failing lifecycle and acceptance test are exact; implementation choice remains with the author.
+WORST OUTCOME: “The maintenance schedule succeeds once and then cannot continue.” → request changes.
+
+JUDGEMENT NEEDED: none — this is reproducible correctness against the existing maintenance contract.
+
+request changes (self-authored fallback COMMENT; no merge or auto-merge)
+
+1. [BLOCKS] the first compaction removes terminal legacy queue state, then every later compaction requires that absent path
+   → maintainers get one successful migration compaction followed by a failing weekly job · `.github/scripts/lib/gh-pages-publisher.mjs:2157-2170`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the durable first-seen index itself fixes the age reset: an August 20 screenshot kept that timestamp through four isolated compactions, and September 21 cleanup removed it while a September 10 screenshot survived.
+
+One production boundary remains: the first scheduled compaction succeeds, but the next weekly run fails before publishing. [The first run removes terminal legacy queue state, while every later run still passes that absent path to `git add -A`](https://github.com/facebook/astryx/blob/c9ca570b3fd16e788cd61972eb0bd75ce41770f5/.github/scripts/lib/gh-pages-publisher.mjs#L2157-L2170), which exits `fatal: pathspec 'visual-gate/publication-queue' did not match any files`. The 45 checked-in tests stay green because each compaction case runs only once.
+
+Could we make compaction tolerate its own terminal cleanup and add the August 28 → September 21 repeated-compaction regression?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the defect spans terminal deletion and the following scheduled invocation.
+
+### EVIDENCE I DID NOT SPEND
+- The age-only negative control at `12bf8338` re-dated the target to every compaction and retained it on September 21; the exact same probe at `c9ca570b` preserved August 20 and deleted it.
+- The index survives a rejected-push fresh-tip retry, keeps the concurrent unrelated write, and leaves only the recent live key after cleanup.
+- Nine of ten full-PR blobs are identical to Round 2; the unchanged test suite still lacks any test that invokes compaction twice.
+
+### TIME
+TIME total 21m
+- setup/rules: 5m — fresh loop 1.9.1, official audit 1.14.4, full kit/mirror check, both prior #5674 rounds, exact metadata, and untrusted delta preflight
+- worktree/install: 2m — fresh detached exact-head worktree and lockfile-matched dependency clone/reconcile
+- build/server: 0m — not applicable
+- browser/a11y: 0m — non-rendering change
+- focused tests: 4m — 45/45 focused tests plus actionlint, syntax, Prettier, focused ESLint, diff-check, and `check:repo`
+- code/history/probes: 6m — exact blob/delta proof, four-date old/new retention replay, stale-push retry, metadata cleanup, terminal-state composition, permissions, and writer census
+- critique/wiki/delivery: 4m — full presentation, one critic pass, exact-head/CI recheck, semantic COMMENT, record/index update, and readback
+- CI wait: 5m overlapped — exact CI completed while local evidence and writing continued
+- waste: 2m — the first test wrapper lost a successful exit code in shell-specific pipeline state, and the first Prettier list included the shell file it cannot parse
+
+### WHAT I COULD NOT VERIFY
+- A live `gh-pages` compaction was not dispatched because that would mutate the shared public branch; exact production functions were driven against isolated bare remotes instead.
+
+## Current CI and landing gate
+At exact head `c9ca570b3fd16e788cd61972eb0bd75ce41770f5`, [CI run 33227123317](https://github.com/facebook/astryx/actions/runs/33227123317) completed `success`: test, build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, and theme-layers are green. CLI Smoke Test, Internal Registry, Lint, Vercel, Meta CLA, and `review-required` are also green. `pr-a11y`, `pr-rtl`, and Stable visual regression skipped by non-rendering scope; the synthetic `visual-acceptance` status remains pending after that skip. CI is green, but landing is not ready because the exact repeated production schedule fails. No merge or auto-merge was requested or armed.
+
+## Required invariant evidence
+- **Delta scope:** `12bf8338` → `c9ca570b` changes only `.github/scripts/lib/gh-pages-publisher.mjs` (`+154 −31`); the other nine reviewed blobs are identical.
+- **Migration/age authority:** pass in isolation — no-index first compaction seeds August 20 from pre-compaction history; later root commits change Git path timestamps but not the index value.
+- **Repeated schedule:** fail in the exact production lifecycle — August 28 terminal compaction succeeds; September 4 exits on the absent legacy queue path, so September 11/18 cannot run.
+- **September 21 cleanup:** pass in the age-isolated arm — 32-day-old PNG/key removed, September 10 PNG/key preserved, injected orphan/non-PNG metadata removed, and repeat cleanup is a no-op.
+- **Subtree/retry/idempotency:** pass outside the blocker — unrelated Storybook, sandbox, preview, report HTML, baseline, active successor, and concurrent retry write survive; second cleanup leaves the head unchanged.
+- **Exclusive authority/terminal cleanup:** mixed — dual-holder and terminal-cleanup tests pass; combining terminal cleanup with the next compaction fails.
+- **Trusted preview identity/readiness:** pass by unchanged workflow blobs plus focused tests — exact open PR/head/ref/repository, artifact cross-check, and final API recheck remain.
+- **Adversarial rejection:** pass by unchanged workflow blobs plus focused tests — failed CI/draft clean-skip; closed, stale SHA/ref, wrong repository, API failure, and forged artifact identity fail closed.
+- **Staged-byte precedence:** pass — unchanged checked assertion proves current same-name bytes win and remote-only bytes survive.
+- **Permissions:** pass — cleanup, compaction, and vibe screenshot jobs retain `actions: read` and required contents access.
+- **Zero direct writers:** pass — six migrated call sites contain zero executable direct `gh-pages` clone/ref/push actions; the lone `peaceiris` text hit is a comment, and all six invoke the shared publisher.
+- **User-visible paths:** pass — the repair introduces only `.astryx-gh-pages/retention/screenshot-created-at.json`; no preview/report/Storybook/sandbox/baseline/visual URL literal changes.
+
+## Focused evidence
+- Checked-in Vitest: 2 files / 45 tests passed locally; all three compaction cases invoke compaction only once.
+- Independent dated probe: old head retained August 20 at day 32; current head preserved the exact August 20 ISO value through four age-isolated compactions and removed it on September 21 while keeping September 10.
+- Exact lifecycle probe: current head’s first compaction removed terminal legacy state; the second failed with `fatal: pathspec 'visual-gate/publication-queue' did not match any files` at the exact `git add` call.
+- Repository checks: actionlint passed 11 workflows; Node and shell syntax, `git diff --check`, Prettier, focused ESLint (0 errors; 3 expected ignored-file warnings), and `check:repo` passed.
+- Security/public-safety preflight: exact delta was read before checkout/execution; same-repo trusted head, no dependency/lockfile/package-hook/mode/private-residue change, and only the documented test-clock environment read was added.
+
+## What changed before posting
+Posted as drafted after one critic pass with no violations; the public self-authored request-changes COMMENT is 121 words.
+
+## Delivery
+GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-5459666278
+
+## Cleanup
+No long-lived process was started. The dedicated exact-head code worktree, official-wiki read clone, isolated probe data, temporary commit materialization, and test/CI logs were removed after delivery; the parent claim was not released. The fork-wiki clone is removed after its commit is pushed and read back.
