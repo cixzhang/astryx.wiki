@@ -1654,3 +1654,206 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Landing readiness
 Not ready: the exact-head full test job is red. No merge or auto-merge was performed.
+
+
+## Round 9 — 13a2aa3f harness revalidation
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`13a2aa3fb68029d835ebc3effea68c4d546e94b8`](https://github.com/facebook/astryx/commit/13a2aa3fb68029d835ebc3effea68c4d546e94b8) — every claim below was verified at this exact head. Its sole parent and PR base are `677d68ea8f64bb0f9539cb499f4537bd98d2d7ca` on `main`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is a ninth-round re-review of a privileged publication migration after exact-head CI exposed a broken executable recovery harness; the correction must preserve every prior concurrency, recovery, fail-closed, and mutation guarantee.
+
+### PROBLEM
+WHY 1: The promotion workflow moved from an inline shell script to a folded shared-publisher command, but its executable harness only understood the removed literal block and did not install the publisher in its sandbox.
+WHY 2: Ten promotion recovery and refusal cases failed before they reached the code they were meant to protect, leaving the exact-head test gate red and behavior unverified.
+WHY 3: Maintainers can rely on visual acceptance and release only when CI executes the same trusted promotion boundary that production executes.
+
+USER-FACING PROBLEM: A maintainer preparing a release could not use exact-head CI to tell whether promotion recovery and identity failures remained safe after the publisher migration.
+PROBLEM SEVERITY: broken task — the required landing gate was red and ten recovery/fail-closed scenarios did not execute.
+NEW FEATURE CASE: not a product feature — this repairs the test projection for the already-reviewed publisher migration.
+EARLY STOP: clear — Round 8 demonstrated the exact harness failure and gave bounded acceptance criteria.
+
+VERDICT: clear
+
+### SOLUTION
+The workflow test now reads either literal or folded shell from the checked-in step, gives its sandbox the same publisher entrypoint and helper tree that the workflow checkout supplies, and records the already-acquired publication turn. It then executes the exact migrated command rather than a copied predecessor. The existing recovery and refusal scenarios therefore exercise the shared publisher without changing production behavior.
+
+SOLUTION (1 delta decision · 0 production lines; 109 added / 18 removed test lines)
+1. Migrate the executable promotion harness to the folded shared-publisher boundary while preserving every existing behavioral scenario and adding a direct execution assertion.
+
+BURDEN: low — one test file, one folded-scalar parser branch, sandbox links to existing scripts, queue fixture state, and one direct publisher-execution test.
+BURDEN MATCH: proportionate — the change repairs the exact integration seam that blocked CI and adds no runtime owner, workflow, state, or dependency.
+
+Round 8 asked for the sandbox to execute the shared publisher and preserve all 12 recovery/fail-closed checks. This head does that and adds a thirteenth direct execution check.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: the checked-in promotion workflow defines the command; the shared publisher owns promotion behavior; the harness executes that boundary.
+TIER 1: the shared `gh-pages` publisher and promotion identity/acceptance modules already reviewed in Rounds 1–8.
+TIER 2: none.
+SEAMS: folded YAML extraction, sandbox checkout shape, pre-held publication turn, cleanup-wins-first-push recovery, duplicate dispatch, seven identity/preimage refusal paths, queue rollout compatibility, and exact-head CI.
+BEHAVIOR UNIT: pure utility/module plus executable workflow integration — production modules run against isolated bare remotes and the workflow step runs from an isolated checkout-shaped sandbox.
+COMPLEXITY BUDGET: zero production decisions, owners, durable representations, or workflows; one harness adaptation that executes the existing source command.
+ACTUAL BURDEN: exact delta 1 test file, +109/−18; direct tests 5→6, assertion calls 31→37, fail-closed matrix unchanged at 7 cases; full PR remains 8 files and +2054/−278.
+BURDEN TREND: first reviewed `311ba8cd` → approved runtime `29dafeba` contracted current ownership to one dual-queue transaction; `ba4287ed` → `13a2aa3f` leaves all runtime/workflow bytes flat and changes only their executable test projection.
+RESET TRIGGER: not triggered — this removes the Round 8 test-model mismatch without adding another runtime owner, representation, guard, or protocol.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| promotion command | `visual-acceptance-promote.yml` step | test extracts and executes that checked-in scalar | none |
+| promotion behavior | `lib/gh-pages-publisher.mjs` | thin entrypoint plus sandbox links to the exact files | none |
+| publication ownership | shared ticket/holder plus same-commit legacy projection | fixture snapshots a turn already acquired by run 900 | none in the harness |
+| acceptance and baseline identity | immutable acceptance record, current pointer, CI run, merge capture, and baseline preimage | seven adversarial fixture mutations | none |
+
+| seam | driven result |
+|---|---|
+| exact delta | only `visual-promotion-workflow.test.mjs` changed; production and workflow files are byte-identical to `ba4287ed` — pass |
+| folded workflow command | exact `run: >` text is folded and executed by `/bin/bash` from the sandbox root — pass |
+| sandbox checkout | wrapper, implementation library, and visual-gate helpers are present; run id, runner temp, token, repository, merge/head, and held dual-queue state are supplied — pass |
+| migrated publisher execution | new direct case exits 0; cleanup-race and idempotent recovery cases mutate/inspect the isolated remote — pass |
+| fail-closed paths | stale pointer, superseded CI, wrong head, path/run mismatch, wrong merge capture, tampered archived pixels, and changed preimage all refuse — pass |
+| prior harness negative control | substituting the `ba4287ed` harness against the migrated workflow passes 2/12 and fails 10/12 at the literal-block extractor — pass |
+| assertion retention | no direct test was removed; the seven-case fail-closed block is byte-identical; one direct test and six assertions were added — pass |
+| queue runtime matrix | five publication scopes, both current arrival orders, simultaneous claim, rejected-push retry, and terminal legacy cleanup pass 10/10 — pass |
+| mutation boundary | sequential claim, sequential release, terminal-holder leak, and missing fresh-tip recheck are each non-green for their intended ownership/liveness failure — pass |
+| exact-head CI | CI, Lint, CLI Smoke Test, Internal Registry, Vercel, Meta CLA, `review-required`, and `visual-acceptance` are green; non-rendering visual/a11y/RTL jobs skip as intended — pass |
+
+VERDICT: clear
+
+### IMPACT
+Exact-head CI now executes the migrated publisher through all recovery and refusal paths, so a maintainer can distinguish a safe promotion from stale, superseded, tampered, or conflicting state before landing. The harness correction does not alter publication behavior.
+NEW FEATURE IMPACT: not a new feature — it restores trustworthy verification for the existing migration.
+
+VERDICT: clear
+
+### API
+No installed-consumer, repository runtime, publisher CLI, workflow input, output, permission, or state-schema API changes. The delta changes only test helpers and assertions.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | test helper accepts both `run: |` and `run: >` | no — test only | workflow-step extraction | test itself | clear |
+| `+` | sandbox publisher/checkpoint fixture and direct execution case | no — test only | executable workflow harness | test names/assertions | clear |
+
+OSSIFICATION: no runtime or consumer surface changes; the test projection follows existing workflow and module sources instead of creating a second implementation.
+
+VERDICT: clear
+
+### THEMING
+No CSS, tokens, theme targets, rendered elements, or style contracts change; the exact delta is one Node test file.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: no production behavior changes; all previously approved queue, recovery, fail-closed, cleanup, and retry paths remain green.
+API: no installed-consumer or repository runtime API change.
+VISUAL: no rendered UI change.
+THEME: no theme change.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or shipped bundle change.
+CI cost: one direct integration case raises the promotion suite from 12 to 13 tests; local exact-13 and focused-45 runs completed in 26.65s and 42.44s respectively.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the exact delta changes only a Node workflow-test harness; the full PR changes workflow YAML, Node publication code, and tests, with no UI, CSS, DOM, story, or rendered component path.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes. Exact-head a11y and RTL jobs skip for the non-rendering path as intended.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear — harness now executes the migrated boundary |
+| ARCHITECTURE | clear — test projection follows the workflow and publisher sources |
+| IMPACT | clear |
+| API | clear — test only |
+| THEMING | clear |
+| BREAKING | clear — no production delta |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: met — exact promotion tests pass 13/13, focused tests pass 45/45, runtime probes pass 10/10, all four ownership/liveness mutants are killed, and exact-head CI passes 626 files / 13,103 tests with the promotion suite executing 13/13.
+DISPOSITION: Round 8 folded-command extraction and missing-sandbox-publisher finding → resolved; recovery/fail-closed execution → restored; prior runtime, terminal cleanup, queue atomicity, and four mutation guarantees → retained; exact-head CI gate → resolved.
+ADVICE: omitted — no code or evidence change remains from this review.
+AUTHOR CAN PROCEED: yes — the exact head is review- and CI-clean.
+WORST OUTCOME: none found at the reviewed head → approve.
+
+JUDGEMENT NEEDED: none — this delta restores the settled executable test contract without changing product or repository runtime behavior.
+
+approve (self-authored semantic COMMENT; no merge or auto-merge)
+
+### REVIEW
+Semantic verdict: approve
+
+Thanks — at `13a2aa3f`, the harness executes the migrated publisher. Promotion 13/13, focused 45/45, runtime 10/10, all four regression mutants fail, and exact-head CI is green.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- The exact 7-case fail-closed test block is byte-identical between `ba4287ed` and `13a2aa3f`; total assertion calls increase from 31 to 37.
+- `origin/main` advanced to `c6a8b21a`, but no commit since the PR parent touches any of the eight PR files; the exact head remains one commit on its recorded base.
+- Five Node syntax checks, Prettier over all eight PR files, `git diff --check`, filtered actionlint 1.7.12 over six workflows, and `pnpm check:repo` pass.
+
+### TIME
+TIME total 25m
+- setup/rules/security: 5m — fresh loop 1.9.1, official audit 1.14.4, all eight prior rounds, exact metadata, untrusted CI preflight, and isolated checkout/install
+- focused tests/runtime: 5m — exact 13, focused 45, clean 17, independent 10-case runtime matrix, repository checks, and exact-head CI
+- code/history/mutations: 8m — exact delta, assertion-retention proof, prior-harness negative control, four production mutants, current-main invalidation check, and CI log
+- CI wait: 0m — exact-head CI completed green while local analysis and mutation checks ran
+- critique/wiki/delivery: 5m — presentation, two critic passes, exact-head recheck, semantic COMMENT, record/index update, and readback
+- waste: 2m — one unfiltered actionlint pass surfaced documented inherited ignores; the terminal-leak mutant needed a bounded direct probe after its focused test hung as intended
+
+### WHAT I COULD NOT VERIFY
+- A live overlapping GitHub Actions publication was not dispatched because it would mutate shared `gh-pages`; the production queue modules and schemas were driven against isolated bare remotes instead.
+
+## Current CI and landing gate
+At exact head `13a2aa3fb68029d835ebc3effea68c4d546e94b8`, [CI run 33222815512](https://github.com/facebook/astryx/actions/runs/33222815512) succeeds. Its full test job passes 626 files / 13,103 tests with 2 files / 13 tests intentionally skipped; `visual-promotion-workflow.test.mjs` runs and passes all 13 cases. Build, sandbox, Storybook, docsite, fixture contrast, scope, theme layers, Lint, CLI Smoke Test, Internal Registry, Meta CLA, Vercel, `review-required`, and `visual-acceptance` are green; non-rendering a11y, RTL, and stable-visual jobs skip as intended.
+
+## Focused evidence
+- Exact promotion suite: 1 file / 13 tests passed in 26.65s. It executes the real folded workflow command through the shared publisher, survives cleanup winning the first push race, remains idempotent, and refuses all seven stale/tampered/conflicting identities.
+- Focused suite: 3 files / 45 tests passed in 42.44s; the restored publisher-only suite passes 17/17 after mutation testing.
+- Harness negative control: the prior `ba4287ed` harness against the migrated workflow passes only 2/12 and fails the ten promotion scenarios at the obsolete `run: |` extractor.
+- Assertion strength: every previous named test remains; the seven fail-closed fixture cases and their execution body are byte-identical; direct tests grow 5→6 and assertion calls 31→37.
+- Independent runtime matrix: 10/10 pass across all five scopes, both current arrival orders, simultaneous claim, rejected-push retry, and terminal legacy-holder cleanup.
+- Mutation guarantees: sequential claim exposes different holder commits; sequential release exposes `{shared:true, legacy:false}`; terminal-holder leakage times out with stale holder 899 and both successor tickets retained; removing the fresh-tip recheck resolves instead of refusing behind competing holder 899.
+- Repository checks: actionlint 1.7.12 passes six workflows with the documented custom-runner and inherited ShellCheck ignores; five Node syntax checks, Prettier over all eight PR files, `git diff --check`, and `pnpm check:repo` pass.
+
+## What changed before posting
+Posted after two critic passes; the public semantic comment is 25 words.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5056051205
+
+## Landing readiness
+Ready at exact head `13a2aa3fb68029d835ebc3effea68c4d546e94b8`. Landing remains maintainer-controlled; no merge or auto-merge was performed.
