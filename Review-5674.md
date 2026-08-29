@@ -874,7 +874,7 @@ TIME total 24m
 - A live `gh-pages` compaction was not dispatched because that would mutate the shared public branch; exact production functions were driven against isolated bare remotes instead.
 
 ## Current CI and landing gate
-At exact head `429de6a080aae6e9c56e69edccf594e0b4cbfe7b`, [CI run 33228234889](https://github.com/facebook/astryx/actions/runs/33228234889) completed `success`: 626 test files / 13,116 tests passed, with 2 files / 13 tests skipped; build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, and theme-layers are green. CLI Smoke Test, Internal Registry, Lint, Vercel, Meta CLA, and `review-required` are also green. `pr-a11y`, `pr-rtl`, and Stable visual regression skipped by non-rendering scope. The required synthetic `visual-acceptance` status remains pending (`CI run 33228234889/1 is producing fresh visual evidence`), so GitHub reports `mergeStateStatus: BLOCKED` despite no semantic review blocker. The parent owns that landing gate; no merge or auto-merge was requested or armed.
+At exact head `429de6a080aae6e9c56e69edccf594e0b4cbfe7b`, [CI run 33228234889](https://github.com/facebook/astryx/actions/runs/33228234889) completed `success`: 626 test files / 13,116 tests passed, with 2 files / 13 tests skipped; build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, and theme-layers are green. CLI Smoke Test, Internal Registry, Lint, Vercel, Meta CLA, and `review-required` are also green. `pr-a11y`, `pr-rtl`, and Stable visual regression skipped by non-rendering scope. The required synthetic `visual-acceptance` status resolved to `success` with `No stable visual scope`; all required checks pass and GitHub reports `mergeStateStatus: CLEAN`. This is landing-ready for the parent; no merge or auto-merge was requested or armed.
 
 ## Required invariant evidence
 - **Delta scope:** `c9ca570b` → `429de6a0` changes only `.github/scripts/lib/gh-pages-publisher.mjs` (+1 −9) and `.github/scripts/lib/gh-pages-publisher.test.mjs` (+67 −14); the other eight reviewed blobs are identical.
@@ -897,7 +897,7 @@ At exact head `429de6a080aae6e9c56e69edccf594e0b4cbfe7b`, [CI run 33228234889](h
 - Exact CI includes the repeated test because `.github/workflows/ci.yml` runs unfiltered `pnpm test`; its exact-head test job passed 626/628 files and 13,116/13,129 tests, with the remainder intentionally skipped.
 
 ## What changed before posting
-Critic pass 1 removed the over-broad “Landing-ready” claim while the required synthetic status remains pending and cut one more word to meet the 30-word cap; pass 2 found no violations.
+Critic pass 1 removed the over-broad “Landing-ready” claim while the required synthetic status was pending and cut one more word to meet the 30-word cap; pass 2 found no violations. The status projected `No stable visual scope` immediately after the comment, without a code change.
 
 ## Delivery
 GitHub comment: https://github.com/facebook/astryx/pull/5674#issuecomment-5459794490
