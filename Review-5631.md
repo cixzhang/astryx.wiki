@@ -1444,3 +1444,213 @@ GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-50
 
 ## Successor stack safety
 [#5633](https://github.com/facebook/astryx/pull/5633) is code-review-safe to start from this parent verdict, but it is not landing-safe until [#5629](https://github.com/facebook/astryx/pull/5629) lands and #5631 receives substantive exact-head CI. It was not inspected, started, or touched in this run.
+
+
+## Round 8 — ba4287ed restack revalidation
+
+### PR
+[#5631 ci: route visual gh-pages writers through publisher](https://github.com/facebook/astryx/pull/5631) by cixzhang (bucket: the maintainer)
+
+### HEAD REVIEWED
+[`ba4287ed93a0b082c699d10943fd7dac59950f85`](https://github.com/facebook/astryx/commit/ba4287ed93a0b082c699d10943fd7dac59950f85) — every claim below was verified at this exact head. Its sole parent and PR base are `677d68ea8f64bb0f9539cb499f4537bd98d2d7ca` on `main`.
+
+### VERSIONS
+LOOP VERSION: 1.9.1
+AUDIT RUBRIC: 1.14.4
+
+### LANE
+LANE: full
+WHY: this is an exact-head restack revalidation of a privileged two-queue rollout bridge after its parent landed; patch identity, every known ordering seam, four mutation guards, permissions, and newly available substantive CI all require direct evidence.
+
+### PROBLEM
+WHY 1: During rollout, old and current workflows can mutate `gh-pages` while two queue representations coexist.
+WHY 2: If a queue transition becomes non-atomic or its integrated recovery test stops executing, publication can expose partial ownership or wait until timeout without CI protecting the path.
+WHY 3: Visual and release decisions are trustworthy only when the restack preserves the approved runtime behavior and exact-head CI executes every recovery/fail-closed contract.
+
+USER-FACING PROBLEM: A maintainer running overlapping publication workflows can otherwise wait for evidence, reports, acceptance, or baseline state that never publishes while the affected recovery tests fail before checking that behavior.
+PROBLEM SEVERITY: broken task — publication can fail to complete, and the current exact-head gate cannot validate ten promotion recovery paths.
+NEW FEATURE CASE: not a product feature — this preserves the repository-owned publication migration approved at the prior head after its parent landed.
+EARLY STOP: clear — seven prior rounds established the need and approved head `29dafeba`; this round independently checks the restack and the exact-head integration that could not run while stacked.
+
+VERDICT: clear
+
+### SOLUTION
+Current publishers still create both queue tickets, recheck both orderings, and claim or release both holders in one branch update. The restack moves that byte-identical patch onto `main`, so the repository’s full pull-request suite now runs. That suite exposes an omitted migration: the promotion workflow invokes the shared publisher through folded YAML, while its executable workflow harness still extracts the former literal shell block and only installs the old visual-gate scripts into its sandbox.
+
+SOLUTION (0 restack semantic decisions · 0 changed PR-owned blobs; 1 newly exposed integration gap)
+1. Preserve the approved publisher patch byte-for-byte while moving only its parent/base — satisfied.
+2. Keep the landed executable promotion contract running after replacing its inline script with the shared publisher — not satisfied.
+
+BURDEN: high overall, zero new in the restack — the full PR retains one current owner, a temporary legacy projection, four migrated visual workflows, and the focused concurrency matrix.
+BURDEN MATCH: disproportionate at the integrated-test seam — production ownership is unchanged and verified, but the migrated promotion step leaves ten recovery/fail-closed cases unable to execute.
+
+Round 7 approved `29dafeba` after all four mutation guards became non-green and held landing for parent completion plus exact-head CI. The restack preserves that runtime evidence, but the now-running CI gate supplies new directly caused evidence that reverses the landing verdict.
+
+VERDICT: BLOCKS — the promotion workflow migration did not carry its executable contract test.
+
+### ARCHITECTURE
+OWNER: the shared `gh-pages` publisher owns every current publication turn; the former baseline queue is a temporary same-commit projection for old-run exclusion.
+TIER 1: the global run-id FIFO and GitHub Actions run status accepted in the landed parent.
+TIER 2: none.
+SEAMS: restack patch identity, all five current scopes, both late lower-current orderings, simultaneous claims, rejected claim push, atomic release, terminal legacy cleanup, fresh-tip ownership, workflow permissions, executable promotion recovery, and exact-head CI.
+BEHAVIOR UNIT: pure utility/module — queue operations are directly tested against isolated bare remotes; the workflow-level promotion harness is intended to execute the checked-in step against its sandbox and currently cannot.
+COMPLEXITY BUDGET: one current ordering authority; one dual-queue transaction per enqueue/claim/release; one temporary generated legacy projection; no partial holder history; one executable regression per known ordering or promotion transition.
+ACTUAL BURDEN: 7 full-PR files and 1,945 additions / 260 deletions; 1 shared publisher; 2 queue roots updated together for current runs; 4 migrated visual workflows plus the landed parent’s site/report writers; 17 publisher integration tests and 15 workflow-contract tests; 12 promotion workflow tests, 10 of which fail before their scenario.
+BURDEN TREND: first reviewed `311ba8cd` → approved `29dafeba` contracted runtime ownership and completed the queue regression boundary; `29dafeba` → `ba4287ed` is flat in PR bytes, while the first substantive exact-head suite exposes the previously unrun workflow-harness gap.
+RESET TRIGGER: not triggered — the queue model adds no owner or representation; the required contraction is to reconnect the existing executable workflow test to the migrated publisher, not add another protocol.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| current run order | shared run-id ticket order | matching legacy ticket written/removed in the same commit | none in current code |
+| current publication ownership | one dual-queue claim/release mutation | matching holder JSON in both roots from the same commit | none in current code |
+| rollout exclusion | active legacy-only ticket/holder | current run’s legacy projection | old workflow writes only the legacy root by design |
+| workflow liveness | GitHub Actions run status | immutable run id in both tickets | none; every queued caller has Actions read permission |
+| promotion behavior | checked-in workflow step | executable test extraction plus isolated sandbox | test projection still models the removed inline script — BLOCKS |
+| restack semantics | exact parent→head patch | stable patch-id plus seven identical PR-owned blobs | none |
+
+| seam | driven result |
+|---|---|
+| restack identity | old and new parent→head patch files are byte-identical; patch-id is `6a9447a1`; all seven PR-owned blobs match — pass |
+| all current scopes | `whole-tree`, reports, evidence, acceptances, and baseline each acquire and release matching holders with no partial history — pass |
+| both late current orderings | lower-before-claim and lower-after-claim each serialize and complete — pass |
+| simultaneous current claims | exactly one run owns both holders; the other completes after release — pass |
+| interrupted claim push | competing commit is preserved; retry creates both holders together from a fresh tip — pass |
+| terminal legacy holder without ticket | stale holder is removed; successor claims and releases both holders — pass |
+| workflow permissions | all six queued publisher jobs retain `actions: read` and required contents access; promotion retains `actions: write` — pass |
+| four targeted mutants | sequential claim, sequential release, terminal-holder leak, and missing fresh-tip recheck are each non-green for the intended ownership/liveness failure — pass |
+| executable promotion workflow | exact head fails 10/12; the helper cannot extract `run: >`, then lacks the publisher in its sandbox and retains assertions for the removed inline script — BLOCKS |
+| parent negative control | substituting only the parent workflow makes the same harness pass 12/12 — confirms the PR workflow migration caused the break |
+
+VERDICT: BLOCKS — queue ownership remains correct, but its promotion workflow no longer has a functioning integrated recovery boundary.
+
+### IMPACT
+The restack itself changes no PR-owned bytes, and all queue runtime scenarios remain correct. However, maintainers cannot land this exact head: the full suite is red, and ten promotion recovery/fail-closed cases no longer execute the migrated command they are meant to protect.
+NEW FEATURE IMPACT: not a new feature — the migration remains reliable only when the executable promotion harness follows the publisher boundary.
+
+VERDICT: BLOCKS — exact-head CI loses the promotion recovery contract and fails.
+
+### API
+No installed-consumer or repository runtime API changes in the restack. The integration mismatch is between the existing workflow-test helper and the migrated repository command.
+
+| | change | public? | class | doc’d? | verdict |
+|---|---|---|---|---|---|
+| `~` | commit parent/base only; PR patch and seven owned blobs unchanged | no API change | restack metadata | patch/tree proof | clear |
+| `~` | promotion step uses shared publisher, executable harness still models inline script | no — repository test contract | workflow integration | test names/assertions | finding |
+
+OSSIFICATION: no new runtime surface or meaning is introduced by the restack; the existing test projection must follow its single workflow source.
+
+VERDICT: note — repository test contract is stale; the block is owned by SOLUTION/ARCHITECTURE.
+
+### THEMING
+No CSS, token, theme target, rendered element, or style contract changes; the restack changes no PR-owned bytes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: queue runtime behavior is unchanged and passes; integrated promotion recovery behavior is unverified because 10/12 workflow tests fail before execution.
+API: no installed-consumer or repository runtime API change.
+VISUAL: no rendered UI change; all seven PR files are workflow YAML, Node publication code, or tests.
+THEME: no theme change.
+
+VERDICT: BLOCKS — the repository’s promotion verification path is broken at this head.
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero.
+RENDER: no application render path changes.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or package change.
+CI cost: unchanged from the approved head; the full test job runs for 17m12s and then fails deterministically in one workflow-test file.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: the restack changes no PR-owned bytes, and the full PR contains only workflow YAML, Node publication code, and tests; no UI, CSS, DOM, story, or rendered component path changes.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered element, interaction, role, accessible string, locale formatting, or direction-sensitive behavior changes.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | BLOCKS — promotion migration omitted its executable workflow harness |
+| ARCHITECTURE | BLOCKS — integrated recovery boundary no longer reaches the publisher |
+| IMPACT | BLOCKS — exact-head CI and ten recovery cases are non-green |
+| API | note — stale repository test contract |
+| THEMING | clear |
+| BREAKING | BLOCKS — promotion verification path is broken |
+| PERFORMANCE | clear |
+| VISUAL | clear — not applicable |
+| A11Y & I18N | clear — not applicable |
+
+GOAL: partly met — patch-id and all PR-owned blobs match the approved head; clean focused tests pass 32/32; the independent runtime matrix passes 10/10; all four targeted mutations are killed. Substantive exact-head CI runs, but its test job fails because 10 promotion workflow cases cannot execute the migrated publisher.
+DISPOSITION: prior queue-runtime approval → retained; parent-landing gate → resolved; executable promotion-harness migration → blocks now; exact-head CI green gate → blocks now.
+ADVICE: bounded outcome criteria — migrate `visual-promotion-workflow.test.mjs` so its sandbox executes the shared publisher command and its recovery/fail-closed assertions cover the new boundary; all 12 tests and full exact-head CI must pass.
+AUTHOR CAN PROCEED: yes — runtime ownership is settled; update the executable workflow harness without changing the queue model.
+WORST OUTCOME: “Ten promotion recovery/fail-closed paths stop executing while the exact-head gate is red.” → request changes.
+
+JUDGEMENT NEEDED: none — this is a deterministic repository integration failure with bounded acceptance criteria.
+
+request changes (self-authored fallback COMMENT; no merge or auto-merge)
+
+1. The promotion workflow moved to the shared publisher without migrating its executable workflow harness.
+   → maintainers lose ten passing recovery/fail-closed checks, and exact-head CI cannot clear · `.github/workflows/visual-acceptance-promote.yml:344`
+
+### REVIEW
+Semantic verdict: request changes
+
+Thanks — the restack preserves patch-id `6a9447a1` and the verified queue behavior. Exact-head CI now exposes one migration gap: [the promotion step](https://github.com/facebook/astryx/blob/ba4287ed93a0b082c699d10943fd7dac59950f85/.github/workflows/visual-acceptance-promote.yml#L344-L350) moved to the shared publisher, but `visual-promotion-workflow.test.mjs` still extracts only `run: |` and its sandbox does not install that publisher. All 10 recovery/fail-closed cases fail before exercising promotion; I reproduced this locally, while the parent workflow passes 12/12.
+
+Could we migrate that executable workflow harness to the publisher, then get its 12 tests and exact-head CI green?
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None — the finding crosses the workflow command, parser, sandbox, and recovery assertions.
+
+### EVIDENCE I DID NOT SPEND
+- The old and new parent→head patch files are byte-identical, not merely patch-id equivalent; the PR still contains exactly one intended commit whose sole parent is its `main` base.
+- Five Node syntax checks, actionlint on six workflows, Prettier on all seven PR files, `git diff --check`, and `pnpm check:repo` pass.
+- Security preflight read every changed workflow/script/test file before checkout or execution; no dependency, lockfile, package hook, executable-mode, shell-evaluation, user-controlled queue path, credential expansion, or public-repo private residue changed.
+
+### TIME
+TIME total 37m
+- setup/rules/security: 6m — fresh loop 1.9.1, official audit 1.14.4, all seven prior rounds, exact metadata, untrusted CI preflight, and dedicated worktree setup
+- focused tests/runtime: 5m — clean 32-test suite, post-mutation clean rerun, and 10-case independent runtime matrix
+- code/history/mutations: 6m — patch-id/tree/blob proof, parent/base ownership, atomic claim/release, both late orders, simultaneous claims, retry, cleanup, permissions, and four targeted mutants
+- CI wait/investigation: 16m — substantive workflows retriggered after the automatic base retarget; failed full-test log, exact local reproduction, parser/sandbox control, and 12/12 parent negative control
+- critique/wiki/delivery: 4m — presentation, critic pass, exact-head recheck, fallback COMMENT, record/index update, and readback
+- waste: 2m — the first sequential-release mutant failed at staging before exposing partial history and was corrected; two timed-out mutant workers required targeted cleanup
+
+### WHAT I COULD NOT VERIFY
+- A live overlapping GitHub Actions publication was not dispatched because that would mutate shared `gh-pages`; production queue code and schemas were driven against isolated bare remotes instead.
+
+## Current CI and landing gate
+At exact head `ba4287ed93a0b082c699d10943fd7dac59950f85`, [CI run 33221226226](https://github.com/facebook/astryx/actions/runs/33221226226) ran after a close/reopen supplied the pull-request event omitted by the automatic base retarget. Build, sandbox, Storybook, docsite, fixture contrast, scope, theme layers, Lint, CLI Smoke Test, Internal Registry, Meta CLA, Vercel, and repository statuses pass or skip appropriately for this non-rendering change. The full `test` job fails: 625 files pass, 1 fails, and 2 skip; 13,076 tests pass, 10 fail, and 13 skip. All ten failures are in `visual-promotion-workflow.test.mjs`, before the migrated promotion scenarios execute. Landing is blocked.
+
+## Focused evidence
+- Restack proof: approved `29dafeba` and current `ba4287ed` have byte-identical parent→head patches and stable patch-id `6a9447a1c9d254ab9874a57504fbc4326cad608b`; all seven PR-owned blobs are identical. The current head is one intended commit on parent/base `677d68ea`.
+- Clean tests: 2 files / 32 tests passed in 49.02s; a second clean rerun after restoring all mutants also passed 32/32.
+- Runtime matrix: 10/10 passed in 24.82s across five scopes, both late-current orderings, simultaneous claims, interrupted claim push, atomic release history, and terminal legacy cleanup.
+- Mutations: sequential claim fails on differing holder commits; sequential release fails with `{shared:true, legacy:false}`; terminal holder leakage does not complete within 20 seconds; missing fresh-tip recheck resolves instead of rejecting behind run 899.
+- Promotion integration: exact head fails 10/12 locally exactly as CI does. Supporting folded `run: >` in the parser reaches a second failure—the sandbox has no `.github/scripts/gh-pages-publisher.mjs`, and the static assertion still expects the removed inline implementation. Replacing only the workflow with its parent version makes the unchanged harness pass 12/12.
+- Workflow/repository checks: all six queued publisher jobs retain Actions read permission; actionlint passed six workflows; five Node syntax checks, Prettier, diff-check, and `check:repo` passed.
+
+## What changed before posting
+Posted as drafted after one critic pass; the public fallback comment is under the 150-word request-changes cap.
+
+## Delivery
+GitHub review: https://github.com/facebook/astryx/pull/5631#pullrequestreview-5055945360
+
+## Landing readiness
+Not ready: the exact-head full test job is red. No merge or auto-merge was performed.
