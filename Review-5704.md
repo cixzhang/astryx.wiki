@@ -189,3 +189,7 @@ GATE 2: CLEAN.
 
 ### WHAT CINDY CHANGED BEFORE POSTING
 Nothing; the current-head review was posted exactly as drafted.
+
+
+### FINAL STATE
+Merged as [`2da7a39`](https://github.com/facebook/astryx/commit/2da7a39afdaed6efb7eb405fb1c10a0674c87aa1) after the exact reviewed head completed CI.
