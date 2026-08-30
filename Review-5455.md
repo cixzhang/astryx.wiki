@@ -98,7 +98,7 @@ OSSIFICATION: high. The busy family, `spinner` registry key, legacy target, and 
 VERDICT: note — valid spike surface, not accepted release surface.
 
 ### THEMING
-Fresh Chromium measurements at current head and current-main pixels:
+Fresh Chromium measurements at current head and the `2da7a39` runtime baseline (the final rebase base `0f462449` differs only by a documentation spec):
 
 | case | main | head |
 |---|---|---|
