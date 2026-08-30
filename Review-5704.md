@@ -1,7 +1,7 @@
 # Review 5704 — docs: define knowledge-contract architecture
 
 **PR:** [#5704](https://github.com/facebook/astryx/pull/5704) · author `cixzhang`
-**Posted review:** [https://github.com/facebook/astryx/pull/5704#pullrequestreview-5061900063](https://github.com/facebook/astryx/pull/5704#pullrequestreview-5061900063)
+**Posted review:** [https://github.com/facebook/astryx/pull/5704#pullrequestreview-5061918052](https://github.com/facebook/astryx/pull/5704#pullrequestreview-5061918052)
 
 
 ## PRESENTATION
@@ -10,7 +10,7 @@
 #5704 docs: define knowledge-contract architecture by cixzhang (bucket: the maintainer)
 
 ### HEAD REVIEWED
-c39368fb3968284a8686500d15edd5882c35ce02
+478c58a7d5c784a1a33cd86e76cab3772988ee2d
 
 ### VERSIONS
 LOOP VERSION: 1.9.1
@@ -51,7 +51,7 @@ SEAMS: current vs draft authority; component/family/design/system records; canon
 BEHAVIOR UNIT: prose contract — no runtime behavior in this PR.
 COMPLEXITY BUDGET: one architecture owner, one current writable record, zero new runtime modules/workflows, and one focused validator path.
 ACTUAL BURDEN: 1 changed file; 174 prose lines; 1 owner; 1 current record; 0 schemas/maps/workflows added by this PR; 50 focused parent-bootstrap tests cover validation and approval wiring.
-BURDEN TREND: e92c2364 → c39368fb: shrank by the stale two-line claim plus its blank line; the architecture and decision content are otherwise unchanged.
+BURDEN TREND: e92c2364 → 478c58a7: shrank by the stale two-line claim plus its blank line; the architecture and decision content are otherwise unchanged. Gate 2 moves the same patch from the merged bootstrap branch onto current `main`.
 RESET TRIGGER: not triggered — no second owner, policy representation, or synchronization guard was added.
 
 | domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
@@ -145,7 +145,7 @@ None.
 ### EVIDENCE I DID NOT SPEND
 - Rebase used rerere disabled. The architecture commit range-diff was identical before the stale sentence was removed.
 - A merge-tree preview against current `origin/main` was clean; the four newer main commits touch unrelated product code.
-- There were no prior human reviews or inline comments to reconcile. The prior owner command was tied to the pre-rebase head and must be renewed after push.
+- Gate 1’s clean self-review at `c39368fb` was rechecked against the identical patch and reposted at `478c58a7`; its findings and wording are unchanged. Exact-head owner approval was renewed after push.
 
 ### VERIFICATION
 - `node scripts/check-knowledge.mjs` — passed.
@@ -157,15 +157,17 @@ None.
 - Local a11y audit: not run, as required.
 
 ### TIME
-TIME total 9m
-- setup 3m — fetched current main/base, read the required kit, cut one dedicated worktree, cloned dependencies
-- reading 3m — PR history, exact diff, parent contract, review rules
-- measuring 2m — range-diff, merge-tree, validator, 50 focused tests, guard
-- writing 1m — correction, presentation, critic pass
-- waste 1m — initially rebased the whole stack onto main, then corrected to the PR's existing bootstrap base before any push
+TIME total 18m
+- setup 6m — fetched both moving bases, read the required kit, and used dedicated worktrees
+- reading 4m — PR history, exact diff, parent contract, review rules
+- measuring 4m — two range-diffs, merge-tree, validator, 50 focused tests, guard
+- writing 2m — correction, two exact-head presentations, critic pass
+- waste 2m — first rebased the whole stack onto main, corrected to the open parent, then repeated the direct-main restack when #5702 landed during the run
 
 ### WHAT I COULD NOT VERIFY
-- Exact-head GitHub Actions are blocked by the stack bootstrap: the `Spec owner gate` workflow runs from the parent branch but intentionally checks out default-branch `main`, where its helper has not landed yet. The `reconcile` job therefore fails with `MODULE_NOT_FOUND`; Vercel and CLA pass. This is a parent-order dependency, not a defect in the one-file PR delta.
+Nothing.
+
+Remote CI: run `33337055495` completed successfully at this exact head — build, build-sandbox, build-storybook, check-components, check-scope, docsite-test, fixture-contrast, test, and theme-layers passed; a11y, RTL, and stable visual jobs correctly skipped for the non-rendering one-file documentation delta. Vercel, CLA, review-required, and exact-head spec-owner approval are green. Earlier canceled/failed attempts on this reused SHA came from the temporary stacked-base state before #5702 landed; the final direct-main run is green.
 
 ---
 
@@ -183,7 +185,7 @@ Checks: required sections and version pair are present; architecture budget/sour
 ## PATTERN
 The only defect was stale status prose inside a `current` record. The smallest fix was deletion; no architecture wording or owner decision was changed.
 
-GATE 1: CLEAN.
+GATE 2: CLEAN.
 
 ### WHAT CINDY CHANGED BEFORE POSTING
-Nothing; the review was posted exactly as drafted.
+Nothing; the current-head review was posted exactly as drafted.
