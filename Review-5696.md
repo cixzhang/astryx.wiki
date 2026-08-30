@@ -368,4 +368,4 @@ TIME total 24m
 - No live gh-pages mutation was performed; all publisher mutation evidence used isolated bare Git remotes.
 
 ## What changed before posting
-The first critic pass narrowed the artifact-reachability and destination-mutation wording and added pinned transport evidence. The second pass made no further changes.
+The first critic pass narrowed the artifact-reachability and destination-mutation wording and added pinned transport evidence. The second pass made no further changes; the REVIEW block was [posted verbatim](https://github.com/facebook/astryx/pull/5696#pullrequestreview-5061394353).
