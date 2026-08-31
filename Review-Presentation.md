@@ -38,7 +38,7 @@ the body and the combined evidence; it may not silently lower it.
 
 ```markdown
 ### PR
-#<number> <title> by <author>  (bucket: team | out-of-scope/skip)
+#<number> <title> by <author>
 
 ### HEAD REVIEWED
 <full SHA>
@@ -48,21 +48,21 @@ LOOP VERSION: <current Review Loop version>
 AUDIT RUBRIC: <current Component Audit Rubric version>
 
 ### OPERATING CONTROLS (PRIVATE)
-TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
-REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
+REQUEST SCOPE: <direct user request | scheduled selection | on-demand request | spec-maintainer task> — <request/task reference>
+REVIEW AUTHORIZATION: review only — request scope never authorizes merge
 RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
 REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
-POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA + roster recheck>
+POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA>
 SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
 SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
-<`out-of-scope/skip` or `queued — no capacity` ends the run before review work.
-The parent-owned durable helper atomically reserves once immediately before each
-substantive review attempt. An initial review, re-review, or substantive retry is
-a new attempt. The public GitHub review action consumes no second slot: it must
-reuse the same attempt identity after the exact head and both rosters are
-rechecked. A transport-only retry reuses the same identity/idempotency key.
-Downtime creates no tokens or burst capacity.>
+<`queued — no capacity` ends the run before review work. The parent-owned durable
+helper atomically reserves once immediately before each substantive review
+attempt. An initial review, re-review, or substantive retry is a new attempt.
+The public GitHub review action consumes no second slot: it reuses the same
+attempt identity after the exact head is rechecked. A transport-only retry
+reuses the same identity/idempotency key. Author identity never gates review or
+changes the verdict. Downtime creates no tokens or burst capacity.>
 
 ### LANE
 LANE: <fast | full>
@@ -303,7 +303,7 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 ### REVIEW
 <Separate public review comment, in Cindy's voice, concise and user-impact-first.
 Use ordinary contributor language. Do not expose `preserves`, `settled`,
-`novel-human`, `out-of-scope`, context routing, team eligibility, rate
+`novel-human`, `out-of-scope`, context routing, request scope, rate
 reservations, spec-owner routing, slot/rule ids, or spec-workflow jargon. Never
 ask a contributor to edit a spec. For unresolved human review,
 write `[not written — human decision unresolved]`.
@@ -345,8 +345,8 @@ TIME  total <N>m
   decision is incorporated and JUDGEMENT is rerun.
 - **approve and merge** — every touched slot is evidenced and is `clear` or
   `note`; every negative fact has a disposition; the author can proceed. This is
-  a review verdict, not merge authorization. Roster eligibility never authorizes
-  merge; any merge needs its own independent authority.
+  a review verdict, not merge authorization. Review scope never authorizes merge;
+  any merge needs its own independent authority.
 - A touched slot marked `not looked at`, a missing verdict, unsupported advice,
   or a mismatch between WORST OUTCOME and the final verdict means the review is
   unfinished.

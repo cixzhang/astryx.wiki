@@ -93,27 +93,24 @@ finding to look rigorous. A reviewer told "see if we can land this" will land it
 
 ## The rules
 
-### R1 — Eligibility before content
+### R1 — Request scope before content
 
-For scheduled and on-demand work, review eligibility is **team-only** and
-fail-closed. Read the committed `.github/ENGOWNERS` and
-`.github/DESIGNOWNERS`; the eligible set is the exact union of their explicit
-`@handle` entries.
+The caller/task selects the PR. Direct user requests, scheduled selections,
+on-demand requests, and spec-maintainer tasks may all authorize review scope.
+The author's identity never gates review.
 
-- Exact roster match → the review may proceed only after an atomic start
-  reservation. Use the existing approve-with-nits default; request changes when
-  something ships broken.
-- Absent, unknown, ambiguous, or unreadable membership → `out-of-scope/skip`.
-  Do not start a review or take a public action.
-- Repository permission, past merges, recurring contribution, topic, activity,
-  and review history never establish membership.
-- Roster membership authorizes review only. It never authorizes merge, and a
-  clean review verdict cannot manufacture merge authority.
+- Record the request/task and reserve the substantive attempt before review work.
+- Apply the same evidence, authority, risk, severity, and verdict rules regardless
+  of roster membership, repository permission, past merges, activity, or review
+  history.
+- Request scope authorizes review only. It never authorizes merge, and a clean
+  verdict cannot manufacture merge authority.
 
-After eligibility, **risk** decides what gates. Low-risk change → a missing
-story/test/doc is a nit. Higher-risk → required. *"I think it's based on merits
-and risk."* **FAIL** a missing roster citation, any inferred membership, a review
-started without its reservation, or any claim that eligibility permits merge.
+After scope is established, **risk and evidence** decide what gates. Low-risk
+change → a missing story/test/doc may be a nit. Higher-risk → required. *"I think
+it's based on merits and risk."* **FAIL** a missing request-scope receipt, any
+review/skip/verdict based on who authored the PR, a review started without its
+reservation, or any claim that review scope permits merge.
 
 ### R1c — A draft PR gets the verdict it will need, labelled as such
 GitHub will not accept an approval on a draft, so the loop returns `comment`.
@@ -1045,11 +1042,11 @@ softens. One idea per comment.
 ### R2c — Attribution, and it tells the truth about who wrote it
 
 **The review page's `REVIEW` block is the source of the GitHub comment.** Do not
-author a shorter or differently worded copy at posting time. For internal
-teammates in `.github/ENGOWNERS` or `.github/DESIGNOWNERS`, append
-`[Full review](https://github.com/cixzhang/astryx/wiki/Review-<number>)` before
-the attribution; omit that link for every other author unless Cindy explicitly
-asks. The wiki record still exists for all reviews.
+author a shorter or differently worded copy at posting time. When a current,
+public-safe `Review-<number>` page exists, the same full-review link may be used
+for any author; author identity is not the gate. Omit the link when the page is
+missing/stale or the disposition is a close/decline. The wiki record still
+exists for all completed reviews.
 
 **Not gradeable before posting.** The attribution line is appended at post time, so a draft
 that lacks it is correct, not defective. Firing on its absence is a false
@@ -1177,69 +1174,24 @@ Cover nesting in both orders (A over B and B over A), not just one, and include
 at least one overlay that is NOT registered with the mechanism under test — that
 is where #4881's Escape regression was found.
 
-### R1g — Contributor verdict guidance never expands operating eligibility
+### R1g — Verdict follows evidence and permanence, never author identity
 
-This rule describes judgement only when a contributor review has separate human
-authorization. It does not add an author to the scheduled/on-demand roster union,
-and it grants no merge authority. In those operating modes, a non-roster author
-is `out-of-scope/skip` under R1.
+The review asks the same question for every author: **is there anything here we
+cannot live with on main?** Author identity, roster membership, repository
+permission, or contribution history never lowers or raises that bar.
 
-For a separately authorized contributor review, the default is **approve and
-merge**, not request-changes.
-Waiting on a follow-up means Cindy has to remember to come back, and
-that is the step that actually fails — PRs rot in the queue waiting for a round
-trip nobody tracks.
+- If no verified blocker and no unresolved `novel-human` decision remains,
+  approve; optional nits stay optional.
+- If a verified correctness, accessibility, security, builder-experience, or
+  maintainability defect remains, request changes with one outcome-based ask.
+- New permanent surface and changed meaning receive stricter scrutiny because
+  they are expensive to withdraw, not because of who authored them.
+- If the mechanism is wrong rather than incomplete, request changes against the
+  interaction/ownership contract.
 
-Cindy: *"I just merge these because waiting for follow-up means I have to wait to
-merge and I'm bad at managing this. So for contrib I prefer merge if there's
-nothing I can't live with, and then either handle my own follow-up or ask them to
-send a new PR, optionally."*
-
-So the test is not "is this perfect" but **"is there anything here I cannot live
-with on main?"** If no: approve, merge, and either fix the nits yourself or
-invite an optional follow-up PR. If yes: name that one thing and request changes
-for it alone.
-
-This supersedes the earlier blanket "external contributors always get
-request-changes". That rule was about the review carrying their loop; it was
-never meant to hold a clean PR hostage to a nit. Request-changes on a contributor
-now needs a reason you could state in one sentence to their face.
-
-**Three exceptions, and only three.**
-
-**1. New permanent surface.** "Unlivable" is a lower bar for a new export, prop
-or theme target than for a bug fix, because unshipping an export is a breaking
-change and unshipping a fix is not. R10 beats R1g: a public API whose primary
-consumer cannot reach it is not done, however harmless it looks. Merge the bug
-fix; hold the half-wired export.
-
-**2. A CHANGED MEANING on existing surface — same bar, and easier to miss.**
-A PR that adds nothing can still widen what an existing public prop means for
-every consumer who already passes it. That is unshippable for the same reason a
-new export is: you cannot withdraw it without breaking someone, and unlike a new
-prop, **nobody opted in** — every existing call site is enrolled by the upgrade.
-
-[#5287](https://github.com/facebook/astryx/pull/5287) is the case. It adds no
-surface at all; it widens `isLoading` from "show a spinner in the field" to "the
-control is inert". Under a literal read of exception 1 that is mergeable with a
-nit, and the loop's own draft landed there — it accepted the mechanism and asked
-only that the guard be scoped. The USAGE slot is where this becomes visible:
-*the consumer writes nothing new, and gets something different.* When USAGE shows
-an unchanged call site with changed behaviour, treat it as new surface.
-
-**3. The mechanism is wrong, not incomplete — R30 supersedes R1g.**
-"Can I live with it" presumes the shape is right and asks about polish. It has no
-answer when the finding is *a different interaction entirely*. Merging cements
-the shape: the redirect gets harder every day it is on main, and a contributor
-who lands the wrong mechanism has to be told twice.
-
-So before applying R1g, run R30's question — what interaction did this PR decide
-on, and was that the right one? If the answer is "a different one", R1g does not
-apply, whatever the author bucket. Say the interaction you would rather have,
-name the seam or the sibling component that already does it, and request changes.
-
-Nits on a merged PR still get said — as nits, in the approving comment, marked
-optional.
+This is review judgement only. Merge authority is always separate. **FAIL** any
+verdict, severity, or required follow-up that changes because the author is
+internal, external, recurring, new, or able to merge.
 
 ### R14c — Point the confidence gate at SHAPE claims, not just code claims
 R14 is usually read as "verify facts about the code". It applies just as hard to
@@ -1524,9 +1476,9 @@ For each draft, output:
 
 ```
 ## #<number>
-ELIGIBILITY CHECK: <eligible with exact roster citation | out-of-scope/skip>
+REQUEST SCOPE CHECK: <valid caller/task reference | missing — FAIL>
 ATTEMPT RESERVATION CHECK: <valid just-in-time attempt identity | missing/late — FAIL>
-POST RESERVATION REUSE CHECK: <not posted | same attempt identity + roster/exact-head recheck | mismatch — FAIL>
+POST RESERVATION REUSE CHECK: <not posted | same attempt identity + exact-head recheck | mismatch — FAIL>
 SPEC OWNER MENTIONS CHECK: <not applicable | exact current/draft-spec owners resolved | unresolved — hold privately>
 RUBY MENTION MAP CHECK: <verified when `rubyycheung` is named | not required | unresolved — FAIL CLOSED>
 AUTHORITY CACHE CHECK: <discarded | FAIL>
@@ -4820,23 +4772,23 @@ These examples show how to apply R47–R51, not reusable implementation rules:
 checking the applicable current in-repo component, family, and architecture
 specifications. Family behavior and prior review history are evidence only.
 
-### R53 — Scheduled and on-demand eligibility is the exact team roster union
+### R53 — Review scope comes from the caller, never the author roster
 
-Before a review starts, the private presentation records `TEAM ELIGIBILITY` and
-`REVIEW AUTHORIZATION`. The only eligible set is the exact union of explicit
-`@handle` entries in the committed `facebook/astryx` `.github/ENGOWNERS` and
-`.github/DESIGNOWNERS`.
+Before a review starts, the private presentation records `REQUEST SCOPE` and
+`REVIEW AUTHORIZATION`. A direct user request, scheduled selection, explicit
+on-demand request, or spec-maintainer task may put a PR in scope regardless of
+the author's identity.
 
-Unknown, absent, ambiguous, or unreadable membership is `out-of-scope/skip`.
-Repository permission, past merges, recurring contribution, topic, activity,
-and review history are never substitutes. A roster match authorizes review only;
-it never authorizes merge. **FAIL** an inferred member, a non-roster review
-start, a missing exact roster citation, or any merge permission derived from
-eligibility.
+Author identity, `.github/ENGOWNERS`/`.github/DESIGNOWNERS` membership,
+repository permission, past merges, recurring contribution, topic, activity,
+and review history never gate review and never change the evidence bar, authority
+model, severity, or verdict. Request scope authorizes review only; it never
+authorizes merge. **FAIL** a skipped review or modified verdict based on who the
+author is, a missing request-scope receipt, or any merge permission derived from
+review scope.
 
-All review Automations remain disabled until the parent verifies the durable
-guards and separately authorizes a resume. Publishing this guidance is not a
-resume or an Automation mutation.
+All review Automations remain disabled until separately authorized. Publishing
+this guidance is not a resume or an Automation mutation.
 
 ### R54 — One counted reservation covers one substantive review attempt
 
@@ -4845,11 +4797,11 @@ once, atomically, immediately before review work starts. An initial review,
 re-review, or substantive retry is a new attempt and needs a new identity.
 Downtime accrues no tokens and creates no burst.
 
-A public GitHub review action is part of that attempt and consumes no second slot. Immediately before posting, re-read the committed `.github/ENGOWNERS` and
-`.github/DESIGNOWNERS` plus the exact PR head. If eligibility is lost or unknown,
-do not post. If the head moved, independently review the new head under a new
-attempt reservation. If both still match, the post must prove and reuse the
-unchanged attempt reservation/idempotency identity.
+A public GitHub review action is part of that attempt and consumes no second slot.
+Immediately before posting, re-read the exact PR head. If the head moved,
+independently review the new head under a new attempt reservation. If it still
+matches, the post must prove and reuse the unchanged attempt
+reservation/idempotency identity.
 
 A transport-only retry means the same head, review content, verdict, and public
 action after an unknown or failed delivery result. It reuses the same identity

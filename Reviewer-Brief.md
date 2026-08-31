@@ -75,19 +75,18 @@ finds it first.
 
 ## DISPATCH GATE — parent-owned, before a review starts
 
-Scheduled and on-demand reviews share one fail-closed eligibility gate and one
-rate budget. The reviewer receives the resulting private receipts; it never
-implements or bypasses the parent-owned durable helper.
+The caller owns **which PRs are in scope**. The review loop does not restrict or
+change scope based on the author's identity, roster membership, repository
+permission, past merges, or contribution history.
 
-1. Read the committed `facebook/astryx` `.github/ENGOWNERS` and
-   `.github/DESIGNOWNERS` from the current base. The eligible team is their exact
-   union of explicit `@handle` entries. The PR author must exactly match one of
-   those handles.
-2. An absent, ambiguous, or unreadable membership result is
-   `out-of-scope/skip`. Do not infer membership from topic, activity, repository
-   permission, past merges, recurring contribution, or review history.
-3. Roster membership authorizes this review only. It never authorizes a merge,
-   and no review verdict may manufacture merge authority.
+1. Record the caller/task that selected the PR. A direct user request, scheduled
+   queue selection, explicit on-demand request, or spec-maintainer task may all
+   authorize review scope.
+2. Author identity never changes eligibility, evidence requirements, verdict,
+   severity, or authority. Apply the same current-spec and correctness gates to
+   every author.
+3. Review scope authorizes review only. It never authorizes merge; merge authority
+   remains independent.
 4. A substantive PR review attempt consumes exactly one slot. Immediately before
    review work starts, the parent atomically reserves that attempt through the
    shared durable helper. The reservation/idempotency identity belongs to the
@@ -96,12 +95,12 @@ implements or bypasses the parent-owned durable helper.
    start in any rolling 3600 seconds. An initial review, re-review, or substantive
    retry is a new attempt and needs a new reservation. A public GitHub review
    action consumes no second slot: immediately before posting, recheck the exact
-   head and both rosters, then prove and reuse the same attempt identity. A
-   transport-only retry reuses that identity and idempotency key; it does not
-   reserve again. Downtime earns no tokens and creates no burst. If capacity is
-   unavailable, leave the item queued; do not start or reserve retroactively.
+   head, then prove and reuse the same attempt identity. A transport-only retry
+   reuses that identity and idempotency key; it does not reserve again. Downtime
+   earns no tokens and creates no burst. If capacity is unavailable, leave the
+   item queued; do not start or reserve retroactively.
 
-The private presentation must carry `TEAM ELIGIBILITY`, `REVIEW AUTHORIZATION`,
+The private presentation must carry `REQUEST SCOPE`, `REVIEW AUTHORIZATION`,
 `RATE POLICY`, `REVIEW ATTEMPT RESERVATION`, `POST RESERVATION REUSE`,
 `SPEC OWNER SOURCE`, and `SPEC OWNER MENTIONS`. Missing or invalid controls stop
 the run. None of these labels may appear in public `REVIEW` text.
@@ -198,24 +197,19 @@ behavior predictable, and its mechanism capable of fulfilling the stated purpose
 
 Answer these next; they change everything downstream.
 
-**Operating author gate** (`.github/ENGOWNERS` ∪ `.github/DESIGNOWNERS`):
-- **Team** — the author's exact `@handle` appears in at least one current roster.
-  The scheduled/on-demand review may proceed after its start reservation. Keep
-  the existing approve-with-nits tone, but request changes when something ships
-  broken.
-- **Out-of-scope/skip** — the author is absent from both files, membership is
-  unknown, or either roster cannot be read. Do not start a review or take a
-  public action. Leave queued work unclaimed or mark the request skipped.
-- **No inferred collaborator bucket.** Write access, past merges, recurring
-  contributions, topic expertise, activity, and review history do not add anyone
-  to the union.
-- **Review only.** Eligibility authorizes review, never merge. The author being a
-  maintainer, design owner, or able to merge does not grant this loop permission
-  to merge; merge authority must be established independently.
+**Author context is not a gate.**
+- Review every PR selected by the caller/task, regardless of whether the author
+  appears in `.github/ENGOWNERS`, `.github/DESIGNOWNERS`, or neither.
+- Apply the same evidence, authority, severity, and verdict rules to every author.
+  Do not lower or raise the bar because someone is a maintainer, collaborator,
+  recurring contributor, or first-time contributor.
+- Author context may inform communication and routing only: write warmly, do not
+  expose private context, and identify the actual spec owners for `novel-human`.
+- Review authorization never grants merge authority.
 
-For an eligible PR by the maintainer herself, still write a **real review to
-another person**: same warmth, same "ideally I'd like", same closing question.
-Never a bullet-dump of notes-to-self.
+For a PR by the maintainer herself, still write a **real review to another
+person**: same warmth, same clear impact, same evidence. Never a bullet-dump of
+notes-to-self.
 
 **Draft PRs.** GitHub will not accept an approval on a draft, so the verdict is
 `comment` — but say in the comment which verdict it really is: "this is an
@@ -491,7 +485,7 @@ LayoutHeader/TabList constraints were established.
 **Write REVIEW as a separate public output, not a compressed private brief.**
 Lead with the user or builder impact and use ordinary contributor language. Do
 not expose `preserves`, `settled`, `novel-human`, `out-of-scope`, context-source
-routing, team eligibility, rate reservations, spec-owner routing, slot/rule ids,
+routing, request scope, rate reservations, spec-owner routing, slot/rule ids,
 or spec-workflow jargon. Never ask a contributor to edit a spec; the maintainer
 or agent records a resolved boundary in the same PR when possible, otherwise in
 a linked lower spec PR.
@@ -735,22 +729,14 @@ close, and whenever an answer routes a decision to a maintainer. **Leave it out*
 of an approve, and out of anything to an internal author. Never use it to dodge a
 question the review owes an answer to (R12e).
 
-## Full review link — teammate reviews only
+## Full review link
 
-**Reviews for internal teammates in `.github/ENGOWNERS` or
-`.github/DESIGNOWNERS` link to the full review presentation in Cindy's public
-fork wiki.** The presentation already contains the `REVIEW` block, and that
-block remains the exact text posted to GitHub—do not author a second version for
-the PR. The link lets teammates inspect the surrounding evidence and help debug
-the reviewer.
+A public-safe `Review-<number>` record may be linked for **any author** when it
+exists and contains the exact final review text. Author identity never decides
+whether the evidence is available. The presentation already contains the
+`REVIEW` block; do not author a second version for the PR.
 
-**Do not include this link** for any author outside the exact roster union,
-closes/declines, or a PR that was skipped. Non-roster scheduled/on-demand work
-never reaches publication. A full-review link records evidence; it does not
-expand review eligibility or grant merge authority.
-
-For an eligible teammate review, put this line after the ask, then leave a blank
-line before the attribution:
+Put this line after the ask, then leave a blank line before attribution:
 
 ```md
 [Full review](https://github.com/cixzhang/astryx/wiki/Review-<number>)
@@ -759,16 +745,17 @@ line before the attribution:
 ```
 
 The link is public and safe for a public GitHub PR. **Never substitute an
-internal artifact, session, diff, task, or local path.**
+internal artifact, session, diff, task, or local path.** A full-review link
+records evidence; it does not grant merge authority.
 
-Publication order for an eligible teammate review:
+Publication order:
 
 1. Cindy judges the draft—ship, edit, or kill.
 2. Write/update `Review-<number>` in `cixzhang/astryx.wiki` with the exact final
    review text and "what Cindy changed before posting".
 3. Apply the local-only private delivery policy before publishing the page.
 4. Push the wiki and verify the public URL resolves.
-5. Add the `[Full review]` line and post the PR review.
+5. Add the `[Full review]` line when the page is current, then post the PR review.
 6. If the posted text differs, update the wiki in the same turn.
 
 A missing or stale page means **omit the link**, not delay a correct review. The
@@ -793,11 +780,9 @@ public `REVIEW` block contains only public-safe review substance.
 
 The public GitHub review action belongs to the substantive attempt already
 reserved. It consumes no second slot. Immediately before posting, re-read the PR
-head and the committed `.github/ENGOWNERS`/`.github/DESIGNOWNERS`; a moved head
-requires a substantive re-review with a new attempt reservation, and lost or
-unknown roster eligibility stops the post. If both still match, prove and reuse
-the unchanged `REVIEW ATTEMPT RESERVATION` identity in
-`POST RESERVATION REUSE`.
+head. A moved head requires a substantive re-review with a new attempt
+reservation. If the head still matches, prove and reuse the unchanged
+`REVIEW ATTEMPT RESERVATION` identity in `POST RESERVATION REUSE`.
 
 A transport-only retry—same head, content, verdict, and action after an unknown
 or failed delivery result—reuses the same reservation/idempotency identity. Any
@@ -1007,7 +992,7 @@ not looked at.**
 
 ```
 ### PR
-#<number> <title> by <author>  (bucket: team | out-of-scope/skip)
+#<number> <title> by <author>
 
 ### HEAD REVIEWED
 <full sha>   <- every claim below was verified at this commit
@@ -1022,20 +1007,20 @@ unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
 
 ### OPERATING CONTROLS (PRIVATE)
-TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
-REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
+REQUEST SCOPE: <direct user request | scheduled selection | on-demand request | spec-maintainer task> — <request/task reference>
+REVIEW AUTHORIZATION: review only — request scope never authorizes merge
 RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
 REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
-POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA + roster recheck>
+POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA>
 SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
 SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
-`out-of-scope/skip` or `queued — no capacity` ends the run before review work.
-The shared durable helper reserves once, atomically, immediately before a
-substantive review attempt begins. An initial review, re-review, or substantive
-retry needs a new attempt identity. Posting consumes no second slot: recheck the
-exact head and both rosters, then reuse that same identity. A transport-only
-retry reuses the same reservation/idempotency identity.
+`queued — no capacity` ends the run before review work. The shared durable helper
+reserves once, atomically, immediately before a substantive review attempt begins.
+An initial review, re-review, or substantive retry needs a new attempt identity.
+Posting consumes no second slot: recheck the exact head, then reuse that same
+identity. A transport-only retry reuses the same reservation/idempotency identity.
+Author identity never gates review or changes the verdict.
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
@@ -2489,7 +2474,7 @@ questions in one class mean a missing convention or ruling that the loop should
 learn.
 
 **4. approve and merge** — *every slot is `clear` or `note`.* The notes become
-the comment's body. This is the review verdict only: team eligibility does not
+the comment's body. This is the review verdict only: review scope does not
 authorize merge, and no merge may happen without separate authority.
 
 **A `not looked at` on a slot the diff touches blocks 4.** You cannot approve

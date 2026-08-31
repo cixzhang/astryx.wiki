@@ -72,32 +72,30 @@ Metrics compare reviews within one loop/audit version pair. Never describe a
 rate change across versions as reviewer improvement or regression without
 separating the populations.
 
-### 0a. Activation, eligibility, and rate gates
+### 0a. Activation, request scope, and rate gates
 
 **The review Automations remain disabled.** This guidance is effective now, but
-publishing it does not resume or mutate them. The parent must first verify the
-durable runtime guards and separately authorize any resume.
+publishing it does not resume or mutate them. The parent must separately
+authorize any resume.
 
-Every review entry point uses the same fail-closed controls:
+Every review entry point uses the same controls:
 
-1. The eligible team is exactly the union of explicit `@handle` entries in the
-   committed `facebook/astryx` `.github/ENGOWNERS` and
-   `.github/DESIGNOWNERS`. An absent, unknown, ambiguous, or unreadable result is
-   `out-of-scope/skip`. Never infer membership from topic, activity, repository
-   permission, past merges, recurring contribution, or review history.
-2. Roster membership authorizes review only. It never authorizes merge; any
-   merge requires independent authority.
-3. One parent-owned durable helper enforces **at most 2 substantive PR review attempts in any rolling 3600 seconds across all entry points**. Reserve once,
-   atomically, immediately before an attempt begins. An initial review,
-   re-review, or substantive retry is a new attempt. A public GitHub review
-   action consumes no second slot; it proves and reuses the same
-   reservation/idempotency identity after rechecking both rosters and the exact
-   head. A transport-only retry reuses that identity and idempotency key.
-   Downtime accrues no tokens and permits no burst.
+1. The caller/task owns which PRs are in scope. The loop reviews caller-selected
+   PRs regardless of author identity, roster membership, permission, activity,
+   past merges, or contribution history.
+2. Author identity never changes the evidence bar, authority model, severity, or
+   verdict. Request scope authorizes review only; it never authorizes merge.
+3. One parent-owned durable helper enforces **at most 2 substantive PR review
+   attempts in any rolling 3600 seconds across all entry points**. Reserve once,
+   atomically, immediately before an attempt begins. An initial review, re-review,
+   or substantive retry is a new attempt. A public GitHub review action consumes
+   no second slot; it proves and reuses the same reservation/idempotency identity
+   after rechecking the exact head. A transport-only retry reuses that identity
+   and idempotency key. Downtime accrues no tokens and permits no burst.
 4. When capacity is exhausted, work stays queued. Never start and then backfill a
    reservation.
 
-The private presentation records the exact roster line, review-only authority,
+The private presentation records request scope, review-only authorization,
 review-attempt reservation, post reuse proof, blocker spec authority/frontmatter,
 and resolved spec-owner mentions. Missing controls stop the run. The kit
 specifies this contract; it does not implement the durable helper.
@@ -180,7 +178,7 @@ record before posting the public comment:
 ```bash
 for required in \
   'LOOP VERSION:' '### OPERATING CONTROLS (PRIVATE)' \
-  'TEAM ELIGIBILITY:' 'REVIEW AUTHORIZATION:' 'RATE POLICY:' \
+  'REQUEST SCOPE:' 'REVIEW AUTHORIZATION:' 'RATE POLICY:' \
   'REVIEW ATTEMPT RESERVATION:' 'POST RESERVATION REUSE:' \
   'SPEC OWNER SOURCE:' 'SPEC OWNER MENTIONS:' \
   '### CONTEXT & ROUTING' 'CHANGED CODE:' 'AUTHORITY CACHE:' \
@@ -250,9 +248,8 @@ A request-changes ruling becomes a GitHub `CHANGES_REQUESTED` review in that cyc
 a comment, label, wiki row, or private hold is not delivery. An owner decision to
 close gets a warm closure comment plus closure, without a redundant review.
 The matching GitHub review action consumes no second slot. Immediately before
-posting, recheck both rosters and the exact PR head. A moved head requires a
-substantive re-review with a new attempt reservation; lost or unknown eligibility
-stops the post. Otherwise prove and reuse the unchanged
+posting, recheck the exact PR head. A moved head requires a substantive re-review
+with a new attempt reservation. Otherwise prove and reuse the unchanged
 `REVIEW ATTEMPT RESERVATION` identity in `POST RESERVATION REUSE`. A
 transport-only retry of the same head, content, verdict, and action reuses that
 identity/idempotency key; changed substance is a new attempt. Read back PR state
@@ -303,15 +300,18 @@ become false—not because implementation or tests changed.
 
 ## 4. Verdict
 
-| Author | Operating result | Review default |
-|---|---|---|
-| Exact `@handle` in `.github/ENGOWNERS` or `.github/DESIGNOWNERS` | **eligible after atomic start reservation** | approve-with-nits; request changes if something ships broken |
-| Absent, unknown, ambiguous, or roster unreadable | **out-of-scope/skip** | no review start and no public action |
+Author identity never supplies the verdict. Current-spec authority, verified
+correctness, user/builder impact, risk, and unresolved `novel-human` decisions
+do.
 
-This is the exact roster union—no collaborator, activity, topic, permission,
-past-merge, or review-history inference. Eligibility authorizes review only and
-never merge. **Risk still decides what gates.** Low-risk → a missing story/test/doc
-is a nit. Higher-risk → required. Judge blast radius before deciding what holds.
+- **approve** — no verified blocker and no unresolved human-owned decision;
+- **request changes** — one or more verified blockers with outcome-based
+  acceptance criteria;
+- **needs human** — no applicable current in-repo spec settles one owner-level
+  choice; `AUTHOR CAN PROCEED: no`, no public REVIEW/post/merge.
+
+**Risk decides what gates.** Low-risk → a missing story/test/doc may be a nit.
+Higher-risk → required. Judge blast radius before deciding what holds.
 
 ---
 
