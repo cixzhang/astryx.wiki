@@ -7,9 +7,15 @@ standards. A critic pass returns a corrected presentation in this same shape.
 The review kit on the M5 is the source of truth:
 `{review-root}/review-loop-kit/review-presentation.md`.
 
+`OPERATING CONTROLS` and every section other than `REVIEW`/`INLINE` are private.
+They are never copied into a public GitHub review. This guidance does not resume
+or mutate any Automation; all review Automations stay disabled until the parent
+verifies the durable guards and separately authorizes a resume.
+
 ## Current slot order
 
-**CONTEXT & ROUTING → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
+**Private preface: OPERATING CONTROLS. Substantive slots: CONTEXT & ROUTING →
+PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
 PERFORMANCE & RESOURCES → VISUAL EVIDENCE → REMEDY SEARCH → A11Y & I18N →
 JUDGEMENT → REVIEW → TIME.**
 
@@ -30,7 +36,7 @@ the body and the combined evidence; it may not silently lower it.
 
 ```markdown
 ### PR
-#<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
+#<number> <title> by <author>  (bucket: team | out-of-scope/skip)
 
 ### HEAD REVIEWED
 <full SHA>
@@ -39,12 +45,28 @@ the body and the combined evidence; it may not silently lower it.
 LOOP VERSION: <current Review Loop version>
 AUDIT RUBRIC: <current Component Audit Rubric version>
 
+### OPERATING CONTROLS (PRIVATE)
+TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
+REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
+RATE POLICY: shared — at most 2 counted review actions in any rolling 60-minute window across scheduled + on-demand
+REVIEW START RESERVATION: <durable reservation id + reserved-at timestamp | queued — no capacity>
+PUBLIC ACTION RESERVATIONS: <none | one durable reservation id + reserved-at timestamp + action for every attempted public GitHub review action>
+SPEC OWNER SOURCE: <owning `authority: current` spec path + `owners` frontmatter | not applicable>
+SPEC OWNER MENTIONS: <resolved real GChat mentions | unresolved — hold privately | not applicable>
+
+<`out-of-scope/skip` or `queued — no capacity` ends the run before review work.
+The parent-owned durable helper atomically reserves immediately before each
+review start and immediately before each public GitHub review action. Starts and
+public actions count separately; retries and re-reviews need new reservations.
+Downtime creates no tokens or burst capacity.>
+
 ### LANE
 LANE: <fast | full>
 WHY: <each fast-lane condition, or the first promotion trigger>
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
+AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
 CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
@@ -60,10 +82,11 @@ OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present
 
 <Only current in-repo specs can settle judgement. A committed
 `facebook/astryx` specification declaring `authority: current` is the only source
-that can make a choice settled. Draft/archived specs, fork-wiki rulings, decision-
-window or auto-ratified outcomes, merged code, component docs, issues, and prior
-reviews are context/evidence only. Prior reviews never promote an unresolved
-choice to settled.>
+that can make a choice settled. Cached or prior non-repo decisions are discarded
+as authority at the start of every review. Draft/archived specs, fork-wiki
+rulings, decision-window or auto-ratified outcomes, merged code, component docs,
+issues, and prior reviews are context/evidence only. Prior reviews never promote
+an unresolved choice to settled.>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -276,8 +299,9 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 ### REVIEW
 <Separate public review comment, in Cindy's voice, concise and user-impact-first.
 Use ordinary contributor language. Do not expose `preserves`, `settled`,
-`novel-human`, `out-of-scope`, context routing, slot/rule ids, or spec-workflow
-jargon. Never ask a contributor to edit a spec. For unresolved human review,
+`novel-human`, `out-of-scope`, context routing, team eligibility, rate
+reservations, spec-owner routing, slot/rule ids, or spec-workflow jargon. Never
+ask a contributor to edit a spec. For unresolved human review,
 write `[not written — human decision unresolved]`.
 An architecture BLOCK names the model-level defect, maintainer/user consequence,
 and contraction direction; one representative file:line only. Do not lead with
@@ -316,10 +340,29 @@ TIME  total <N>m
   CAN PROCEED is `no`, REVIEW is not written, and nothing is posted until the
   decision is incorporated and JUDGEMENT is rerun.
 - **approve and merge** — every touched slot is evidenced and is `clear` or
-  `note`; every negative fact has a disposition; the author can proceed.
+  `note`; every negative fact has a disposition; the author can proceed. This is
+  a review verdict, not merge authorization. Roster eligibility never authorizes
+  merge; any merge needs its own independent authority.
 - A touched slot marked `not looked at`, a missing verdict, unsupported advice,
   or a mismatch between WORST OUTCOME and the final verdict means the review is
   unfinished.
+
+## Human-review GChat
+
+Send at most one blocker per message, and use exactly this shape:
+
+```text
+*<PR link|#NNN> - <PR title>*
+New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
+cc: <real GChat mentions for required spec owners>
+```
+
+Required owners come only from the `owners` frontmatter of the owning committed
+`authority: current` spec. Never infer an owner from topic, activity, review
+history, or familiarity. Resolve every owner to a real GChat mention and record
+both `SPEC OWNER SOURCE` and `SPEC OWNER MENTIONS` privately. If any required
+mention cannot be resolved, do not send; mark the handoff held and keep it
+private. These fields and all rate/eligibility labels stay out of public REVIEW.
 
 ## Fast lane
 
@@ -337,6 +380,18 @@ names or failed mechanisms unless the consequence is important and likely to
 recur. A maintainer or agent records a ruling in the same PR when possible,
 otherwise in a linked lower spec PR; contributors are never asked to maintain
 the spec workflow.
+
+### Reciprocal spec-maintainer loop
+
+Monitor comments and new commits on our own open spec PRs. Apply valid feedback
+to the canonical in-repo record, preserve every unresolved human decision, rerun
+the required checks, and independently review every new exact head. Approval of
+an earlier head never carries forward.
+
+Do not broaden the PR's scope, promote `authority: draft` to `authority: current`,
+or treat a comment as authority. Feedback becomes reusable authority only after
+it is incorporated into a committed `facebook/astryx` spec with
+`authority: current` and that exact head is approved.
 
 After the review is settled, save this filled presentation as `Review-<number>`
 and add it to [All reviews](Reviews). Keep the same slots and append:

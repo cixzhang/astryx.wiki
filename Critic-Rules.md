@@ -93,16 +93,27 @@ finding to look rigorous. A reviewer told "see if we can land this" will land it
 
 ## The rules
 
-### R1 — Frame before content
-The verdict is set by **author bucket** and **risk**, decided before reading code.
-- Internal (`.github/ENGOWNERS` / `DESIGNOWNERS`) → **approve-with-nits**; they
-  merge and follow up. Only request-changes if something ships broken.
-- External contributor → **approve and merge unless something is unlivable**
-  (see R1g). They cannot merge themselves, and holding a clean PR for a nit is
-  how contributor PRs rot. Request-changes needs a one-sentence reason.
-- Cindy's own PR → still a real review written to another person. Same warmth.
-- **Risk decides what gates.** Low-risk change → a missing story/test/doc is a
-  nit. Higher-risk → required. *"I think it's based on merits and risk."*
+### R1 — Eligibility before content
+
+For scheduled and on-demand work, review eligibility is **team-only** and
+fail-closed. Read the committed `.github/ENGOWNERS` and
+`.github/DESIGNOWNERS`; the eligible set is the exact union of their explicit
+`@handle` entries.
+
+- Exact roster match → the review may proceed only after an atomic start
+  reservation. Use the existing approve-with-nits default; request changes when
+  something ships broken.
+- Absent, unknown, ambiguous, or unreadable membership → `out-of-scope/skip`.
+  Do not start a review or take a public action.
+- Repository permission, past merges, recurring contribution, topic, activity,
+  and review history never establish membership.
+- Roster membership authorizes review only. It never authorizes merge, and a
+  clean review verdict cannot manufacture merge authority.
+
+After eligibility, **risk** decides what gates. Low-risk change → a missing
+story/test/doc is a nit. Higher-risk → required. *"I think it's based on merits
+and risk."* **FAIL** a missing roster citation, any inferred membership, a review
+started without its reservation, or any claim that eligibility permits merge.
 
 ### R1c — A draft PR gets the verdict it will need, labelled as such
 GitHub will not accept an approval on a draft, so the loop returns `comment`.
@@ -1166,8 +1177,15 @@ Cover nesting in both orders (A over B and B over A), not just one, and include
 at least one overlay that is NOT registered with the mechanism under test — that
 is where #4881's Escape regression was found.
 
-### R1g — For contributors, merge unless there is something you cannot live with
-The default on a contributor PR is **approve and merge**, not request-changes.
+### R1g — Contributor verdict guidance never expands operating eligibility
+
+This rule describes judgement only when a contributor review has separate human
+authorization. It does not add an author to the scheduled/on-demand roster union,
+and it grants no merge authority. In those operating modes, a non-roster author
+is `out-of-scope/skip` under R1.
+
+For a separately authorized contributor review, the default is **approve and
+merge**, not request-changes.
 Waiting on a follow-up means Cindy has to remember to come back, and
 that is the step that actually fails — PRs rot in the queue waiting for a round
 trip nobody tracks.
@@ -1506,7 +1524,12 @@ For each draft, output:
 
 ```
 ## #<number>
-VERDICT CHECK: <correct | wrong — should be X, because bucket/risk>
+ELIGIBILITY CHECK: <eligible with exact roster citation | out-of-scope/skip>
+START RESERVATION CHECK: <valid just-in-time durable receipt | missing/late — FAIL>
+PUBLIC ACTION RESERVATION CHECK: <none yet | one valid receipt per attempted action | missing/late — FAIL>
+SPEC OWNER MENTIONS CHECK: <not applicable | exact current-spec owners resolved | unresolved — hold privately>
+AUTHORITY CACHE CHECK: <discarded | FAIL>
+VERDICT CHECK: <correct | wrong — should be X, because risk/evidence>
 LENGTH: <words> → <ok | cut to ~N>
 VIOLATIONS: <R-numbers, each with the offending quote from the draft, one line each>
 WOULD SHE HAVE POSTED IT: yes | no — <one line>
@@ -1526,9 +1549,10 @@ the reviewer brief that would prevent the most of them>
 ```
 
 ### R16 — The presentation format is not optional
-Every draft handed to her uses the canonical Review Presentation order:
+Every draft handed to her begins with the private, mechanically checked
+`OPERATING CONTROLS`, then uses the canonical Review Presentation order:
 
-**PROBLEM · SOLUTION · ARCHITECTURE · IMPACT · API · THEMING · BREAKING ·
+**CONTEXT & ROUTING · PROBLEM · SOLUTION · ARCHITECTURE · IMPACT · API · THEMING · BREAKING ·
 PERFORMANCE & RESOURCES · VISUAL EVIDENCE · REMEDY SEARCH · A11Y & I18N ·
 JUDGEMENT · REVIEW.** REMEDY SEARCH is a checkpoint rather than a verdict slot.
 Theme targets get their own slot because they are public surface
@@ -2226,10 +2250,10 @@ the layer/dismissal stack, the theming cascade, the CLI's project model — a fi
 touching one of these gets R3c's root-cause pass and R3d's same-shape probe every
 time, from a first-time contributor as readily as from an owner.
 
-Author bucket still decides TONE and who merges (R1g). It does not decide whether
-the shape question gets asked. Skipping the question because a teammate wrote it
-is how a subsystem accumulates three patches for one bug; asking it gently
-because a contributor wrote it is how they learn the system.
+Eligibility never decides who merges. Once a review is separately authorized,
+authorship may shape tone, but merge authority remains independent. The system
+trigger does not change: skipping the shape question because a teammate wrote it
+is how a subsystem accumulates three patches for one bug.
 
 The care that changes with the bucket is what happens AFTER: closing a
 contributor's PR costs them a weekend and needs the full R13b/R13c treatment,
@@ -2792,14 +2816,21 @@ thing.
 Applies to every close on relevance grounds, not just superseded ones — the
 `Aged-PRs` Step 2 sweep runs on exactly this test.
 
-### R21 — If only CI is left, arm auto-merge; then sweep it at the end
-Cindy: *"5325 can arm automerge if we just need to wait for CI. In the nightly we
-may want to check it over at the end to see if it merged, and if not we make sure
-to revisit it the next session, similar to any request-changes or comment PRs."*
+### R21 — Auto-merge requires separate merge authority; review never supplies it
 
-**A run that ends "approved, waiting on CI" has produced nothing.** The PR sits
-exactly where it started, and the next run has to rediscover it. When the verdict
-is approve and the only thing between it and `main` is a green check:
+Cindy's earlier operational note was: *"5325 can arm automerge if we just need to
+wait for CI. In the nightly we may want to check it over at the end to see if it
+merged, and if not we make sure to revisit it the next session, similar to any
+request-changes or comment PRs."*
+
+**Current hard gate:** a roster match, clean review, approval, or green CI does
+not authorize merge. Never arm auto-merge from review eligibility or verdict.
+The mechanics below apply only when a separate current instruction explicitly
+authorizes merge for that work. Without that independent authority, leave the PR
+open and report its review state. All review Automations remain disabled.
+
+When separate merge authority exists and the only thing between an approved PR
+and `main` is a green check:
 
 ```
 gh pr merge <n> --repo facebook/astryx --squash --auto
@@ -2873,13 +2904,12 @@ review: **work that looks finished and is not.** Anything armed and unmerged goe
 in the report by name with its reason, so two runs never each assume the other is
 handling it.
 
-**An approve that never lands is a run that produced nothing.** When a PR is
-approved with nothing blocking and it is simply sitting there, merge it. Cindy:
-*"If those PRs are open then merge them. They should stay draft if they want to
-keep working."* An author who is not finished marks the PR draft — that is what
-draft is for, and R1c already handles drafts. An open, approved, unblocked PR is
-finished by definition, and leaving it open helps nobody: the author is waiting
-on us, or has forgotten, and either way the next run rediscovers it.
+**An approved PR that never lands still needs an owner, but review is not merge
+authority.** When a PR is approved with nothing blocking and simply sitting
+there, report it to whoever holds merge authority; merge only under an independent
+current instruction. Cindy's earlier operational note was: *"If those PRs are
+open then merge them. They should stay draft if they want to keep working."*
+That note does not let a roster-based review executor infer merge permission.
 
 The general principle: **an outcome you set in motion is still yours until it
 lands.** Arming is not finishing.
@@ -3034,7 +3064,9 @@ When a review decides "we will do this ourselves" — a shape change, a family f
 a follow-up the contributor should not carry — the session that does it needs the
 **argument**, not the instruction. Cindy: *"When we cut changes let's make sure
 those sessions get the context, make the updates, and do their own review pass.
-They can arm auto-merge."*
+They can arm auto-merge."* That earlier instruction was task-specific; under R1
+and R21, a review or roster match never carries it forward. A cut brief must name
+separate current merge authority or leave the PR open.
 
 A brief that says *"change `SourceRange` from a tuple to an object"* gets a
 mechanical diff — and quite likely one that also adds the line numbers, because
@@ -3065,9 +3097,8 @@ unnecessary public surface) both landed because we wrote it and skipped our own
 loop. Full presentation block against the critic, and a blocker it finds in
 itself gets fixed and re-reviewed, not shipped past.
 
-**Then it arms auto-merge and sweeps** (R21). A cut change is a commitment the
-review already made in public; leaving it approved-but-unlanded means the review
-promised something that did not happen (R2g).
+**If separate current merge authority exists, it may then arm auto-merge and
+sweep** under R21. Without it, report the reviewed state and leave the PR open.
 
 **The tell that a brief is too thin: could a competent agent do the task and
 still get the outcome wrong?** If yes, it is missing reasoning, not detail.
@@ -4675,8 +4706,10 @@ relevant current in-repo specifications → history/evidence**. Record each sour
 and where the question resolved. Stop there; loading every record increases
 stale-context errors rather than rigor.
 
-**Only current in-repo specs can settle judgement.** An authoritative source must
-be a committed specification inside `facebook/astryx` with
+**Only current in-repo specs can settle judgement.** At the start of every
+review, discard all cached and prior non-repo decisions as authority and require
+`AUTHORITY CACHE: discarded` in the private presentation. An authoritative
+source must be a committed specification inside `facebook/astryx` with
 `authority: current`. Draft or archived specs, fork-wiki rulings, decision-window
 outcomes, auto-ratified recommendations, merged code, observed behavior, issues,
 component docs, prior reviews, and review acceptance are context or evidence
@@ -4720,7 +4753,8 @@ for a `novel-human` choice.
 
 The public REVIEW is concise, user-impact-first, and written in ordinary
 contributor language. It contains none of the private labels (`preserves`,
-`settled`, `novel-human`, `out-of-scope`), context-ladder narration, slot/rule ids,
+`settled`, `novel-human`, `out-of-scope`), context-ladder narration,
+team-eligibility results, rate reservations, spec-owner routing, slot/rule ids,
 or spec-workflow jargon. Translate the resolved boundary into what the user or
 builder would experience.
 
@@ -4782,3 +4816,75 @@ These examples show how to apply R47–R51, not reusable implementation rules:
 **FAIL** any review that cites one example as a blanket mechanism without first
 checking the applicable current in-repo component, family, and architecture
 specifications. Family behavior and prior review history are evidence only.
+
+### R53 — Scheduled and on-demand eligibility is the exact team roster union
+
+Before a review starts, the private presentation records `TEAM ELIGIBILITY` and
+`REVIEW AUTHORIZATION`. The only eligible set is the exact union of explicit
+`@handle` entries in the committed `facebook/astryx` `.github/ENGOWNERS` and
+`.github/DESIGNOWNERS`.
+
+Unknown, absent, ambiguous, or unreadable membership is `out-of-scope/skip`.
+Repository permission, past merges, recurring contribution, topic, activity,
+and review history are never substitutes. A roster match authorizes review only;
+it never authorizes merge. **FAIL** an inferred member, a non-roster review
+start, a missing exact roster citation, or any merge permission derived from
+eligibility.
+
+All review Automations remain disabled until the parent verifies the durable
+guards and separately authorizes a resume. Publishing this guidance is not a
+resume or an Automation mutation.
+
+### R54 — Starts and public review actions share one rolling rate budget
+
+Scheduled and on-demand work share one parent-owned durable helper. It allows
+**at most 2 counted review actions in any rolling 60-minute window**. A PR review
+start is one action. Each public GitHub review action is another. Retries and
+re-reviews each count again. Downtime accrues no tokens and creates no burst.
+
+The helper atomically reserves immediately before the action—not at queue time
+and never retroactively. The private presentation records `RATE POLICY`,
+`REVIEW START RESERVATION`, and `PUBLIC ACTION RESERVATIONS`; the latter has one
+receipt per attempted public action. `none` is valid only when no public action
+has been attempted. If capacity is unavailable, the work stays queued.
+
+**FAIL** a missing/late/reused receipt, separate scheduled and on-demand budgets,
+more than two reservations in the rolling window, a retry hidden under an old
+receipt, token accrual after downtime, or an action taken before reservation.
+The kit defines this contract; it does not implement or replace the helper.
+
+### R55 — Human-review GChat is one blocker with spec-owned mentions
+
+Every human-review GChat message carries exactly one blocker and exactly this
+shape:
+
+```text
+*<PR link|#NNN> - <PR title>*
+New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
+cc: <real GChat mentions for required spec owners>
+```
+
+Required owners come only from the `owners` frontmatter of the owning committed
+`authority: current` spec. Record that path/frontmatter in `SPEC OWNER SOURCE`
+and the resolved real mentions in `SPEC OWNER MENTIONS`. Never infer an owner
+from topic, activity, familiarity, or review history. If any required mention
+cannot be resolved—or no owning current spec supplies the owners—do not send;
+hold the blocker privately.
+
+**FAIL** multiple blockers in one message, altered shape, plain names instead of
+real mentions, inferred recipients, a send with unresolved recipients, or any
+eligibility/rate/classification/spec-routing label in public REVIEW text.
+
+### R56 — Our open spec PRs get reciprocal exact-head maintenance
+
+Monitor comments and new commits on our own open spec PRs. Apply valid feedback
+to the canonical in-repo record, preserve unresolved human decisions, rerun all
+required checks, and independently review every new exact head. Approval of an
+older head never transfers.
+
+Never broaden scope, promote `authority: draft` to `authority: current`, or
+treat comments as authority. Feedback becomes reusable authority only after it
+is incorporated into a committed `facebook/astryx` spec with
+`authority: current` and that exact head is approved. **FAIL** stale-head
+approval, silent scope growth, premature promotion, a dropped unresolved human
+decision, skipped checks, or comment-derived authority.

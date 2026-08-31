@@ -72,6 +72,33 @@ Metrics compare reviews within one loop/audit version pair. Never describe a
 rate change across versions as reviewer improvement or regression without
 separating the populations.
 
+### 0a. Activation, eligibility, and rate gates
+
+**The review Automations remain disabled.** This guidance is effective now, but
+publishing it does not resume or mutate them. The parent must first verify the
+durable runtime guards and separately authorize any resume.
+
+Scheduled and on-demand reviews use the same fail-closed gate:
+
+1. The eligible team is exactly the union of explicit `@handle` entries in the
+   committed `facebook/astryx` `.github/ENGOWNERS` and
+   `.github/DESIGNOWNERS`. An absent, unknown, ambiguous, or unreadable result is
+   `out-of-scope/skip`. Never infer membership from topic, activity, repository
+   permission, past merges, recurring contribution, or review history.
+2. Roster membership authorizes review only. It never authorizes merge; any
+   merge requires independent authority.
+3. One parent-owned durable helper enforces **at most 2 counted review actions in any rolling 60-minute window across scheduled and on-demand combined**.
+   Every PR review start and every public GitHub review action consumes a
+   separate atomic reservation immediately before that action. Retries and
+   re-reviews count again. Downtime accrues no tokens and permits no burst.
+4. When capacity is exhausted, work stays queued. Never start or post and then
+   backfill a reservation.
+
+The private presentation records the exact roster line, review-only authority,
+start receipt, every public-action receipt, owning current spec, and resolved
+spec-owner mentions. Missing controls stop the run. The kit specifies this
+contract; it does not implement the durable helper.
+
 ## 1. The loop
 
 Reviewer, critic, and evidence are phases of **one agent in one session**. They
@@ -93,12 +120,14 @@ progressive disclosure: **changed code → nearest `authority: current` specific
 inside `facebook/astryx` → relevant current family/system specification**. Stop
 when the question is resolved.
 
-**Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** A decision source is authoritative only when it is a committed
-specification inside the `facebook/astryx` repository and declares
-`authority: current`. Changed code, merged behavior, component docs, issues, prior
-reviews, review acceptance, fork-wiki rulings, decision-window outcomes, and
-auto-ratified recommendations are context or evidence only. Draft and archived
-specs are also context only.
+**Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** At the start of every review, discard all cached and prior
+non-repo decisions as authority and record `AUTHORITY CACHE: discarded`. A
+decision source is authoritative only when it is a committed specification
+inside the `facebook/astryx` repository and declares `authority: current`.
+Changed code, merged behavior, component docs, issues, prior reviews, review
+acceptance, fork-wiki rulings, decision-window outcomes, and auto-ratified
+recommendations are context or evidence only. Draft and archived specs are also
+context only.
 
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
 `novel-human`, or `out-of-scope`. Preserves needs regression evidence and creates
@@ -147,7 +176,11 @@ record before posting the public comment:
 
 ```bash
 for required in \
-  'LOOP VERSION:' '### CONTEXT & ROUTING' 'CHANGED CODE:' \
+  'LOOP VERSION:' '### OPERATING CONTROLS (PRIVATE)' \
+  'TEAM ELIGIBILITY:' 'REVIEW AUTHORIZATION:' 'RATE POLICY:' \
+  'REVIEW START RESERVATION:' 'PUBLIC ACTION RESERVATIONS:' \
+  'SPEC OWNER SOURCE:' 'SPEC OWNER MENTIONS:' \
+  '### CONTEXT & ROUTING' 'CHANGED CODE:' 'AUTHORITY CACHE:' \
   'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
   'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
@@ -169,20 +202,45 @@ done
 ```
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
-the same idea. The classifier table has one row per candidate issue, and the
-public REVIEW is graded separately for ordinary contributor language and absence
-of private labels, rule ids, and spec-workflow jargon. The review is unfinished;
-do not publish its wiki record or GitHub
-comment. For an architecture BLOCK, also read the public REVIEW alone: it must
-name the model-level defect, consequence and contraction direction. A question
-like “where should this live?” is valid only as unresolved human judgement, in
-which case REVIEW must be not written and nothing is posted.
+the same idea. The control fields are semantic gates too: eligibility must cite
+an exact roster line; a start or public-action receipt must come from the shared
+durable helper immediately before that action; and unresolved required owner
+mentions must hold the GChat handoff privately. The classifier table has one row
+per candidate issue, and the public REVIEW is graded separately for ordinary
+contributor language and absence of private classification, eligibility, rate,
+spec-owner-routing, rule, and spec-workflow labels. The review is unfinished;
+do not publish its wiki record or GitHub comment. For an architecture BLOCK,
+also read the public REVIEW alone: it must name the model-level defect,
+consequence and contraction direction. A question like “where should this live?”
+is valid only as unresolved human judgement, in which case REVIEW must be not
+written and nothing is posted.
+
+### Human-review GChat — exact private handoff
+
+Send one blocker per message and use exactly:
+
+```text
+*<PR link|#NNN> - <PR title>*
+New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
+cc: <real GChat mentions for required spec owners>
+```
+
+Required owners come only from the `owners` frontmatter of the owning committed
+`authority: current` spec. Never infer them. Record that path/frontmatter in
+`SPEC OWNER SOURCE` and the resolved real mentions in `SPEC OWNER MENTIONS`. If
+any required mention cannot be resolved, do not send; hold the blocker privately.
+The GChat message contains no eligibility, rate, classification, or other process
+labels.
 
 **After Cindy settles a held review, the loop must publish the matching disposition.**
 A request-changes ruling becomes a GitHub `CHANGES_REQUESTED` review in that cycle;
 a comment, label, wiki row, or private hold is not delivery. An owner decision to
-close gets a warm closure comment plus closure, without a redundant review. Read
-back the PR state before marking the run complete.
+close gets a warm closure comment plus closure, without a redundant review.
+Immediately before each public GitHub review action, atomically reserve a fresh
+counted action from the shared durable helper and record it under
+`PUBLIC ACTION RESERVATIONS`; a retry needs another reservation. No capacity
+means the action remains queued. Read back PR state before marking delivery
+complete. None of this supplies merge authorization.
 
 ---
 
@@ -190,9 +248,10 @@ back the PR state before marking the run complete.
 
 **The review** — her voice, short, human, user-impact-first, with code pointers
 and inline suggestions. It is a separate public translation: no private
-classification labels, slot/rule ids, or spec-workflow jargon. Never ask a
-contributor to edit a spec; maintainers or agents record rulings in the same PR
-when possible, otherwise in a linked lower spec PR.
+classification, eligibility, reservation, spec-owner-routing, slot/rule, or
+spec-workflow labels. Never ask a contributor to edit a spec; maintainers or
+agents record rulings in the same PR when possible, otherwise in a linked lower
+spec PR.
 
 **The evidence** — a separate bot-attributed comment. Tables only, zero prose.
 **Gap-filler only**: the repo's PR Analysis Report already posts bundle size, the
@@ -228,14 +287,15 @@ become false—not because implementation or tests changed.
 
 ## 4. Verdict
 
-| Author | Default | Why |
+| Author | Operating result | Review default |
 |---|---|---|
-| Internal (`ENGOWNERS`/`DESIGNOWNERS`) | **approve-with-nits** | they merge and follow up |
-| External contributor | **request-changes** | they cannot merge; the review carries their loop |
-| Cindy | comment | still a real review written to another person |
+| Exact `@handle` in `.github/ENGOWNERS` or `.github/DESIGNOWNERS` | **eligible after atomic start reservation** | approve-with-nits; request changes if something ships broken |
+| Absent, unknown, ambiguous, or roster unreadable | **out-of-scope/skip** | no review start and no public action |
 
-**Risk decides what gates.** Low-risk → a missing story/test/doc is a nit.
-Higher-risk → required. Judge blast radius before deciding what holds.
+This is the exact roster union—no collaborator, activity, topic, permission,
+past-merge, or review-history inference. Eligibility authorizes review only and
+never merge. **Risk still decides what gates.** Low-risk → a missing story/test/doc
+is a nit. Higher-risk → required. Judge blast radius before deciding what holds.
 
 ---
 
@@ -376,9 +436,24 @@ a rule, and rules live in the critic.
 off main; an inline she reserved for herself ("I need to double check this")
 becomes a read-only investigation task, not a code change.
 
+### Reciprocal spec-maintainer flow
+
+Monitor comments and new commits on our own open spec PRs. Apply valid feedback
+to the canonical in-repo record, preserve unresolved human decisions, rerun the
+required checks, and independently review every new exact head. Approval of an
+older head never transfers.
+
+Never broaden scope, promote `authority: draft` to `authority: current`, or
+make a comment authoritative by repetition. Feedback becomes reusable authority
+only after it is committed in `facebook/astryx` with `authority: current` and
+that exact head is approved.
+
 ---
 
 ## 11. Trust program
+
+**All review phases remain paused until the parent verifies the durable guards;
+this document does not resume them.**
 
 - **Phase 0 — approval queue.** Bot drafts; she says ship / edit / kill.
 - **Phase 1 — style memory** built from the diff between draft and shipped.
@@ -421,7 +496,7 @@ which she caught immediately. Form is cheaper to teach than judgment.
 | File | Role |
 |---|---|
 | `~/astryx/review-brief.md` | reviewer |
-| `~/astryx/review-critic.md` | critic, R1–R52 with her quotes |
+| `~/astryx/review-critic.md` | critic, R1–R56 with her quotes |
 | `~/astryx/review-evidence-templates.md` | layout / API / behavior evidence |
 | `~/astryx/review-loop.md` | the mechanics |
 | `~/astryx/REVIEW-LOOP.md` | this document |

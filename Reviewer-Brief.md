@@ -55,6 +55,10 @@ finds it first.
 
 ## Absolute rules
 
+- **AUTOMATIONS STAY DISABLED.** This guidance is effective now, but it does not
+  resume, fire, or mutate any scheduled or on-demand Automation. The parent must
+  verify the durable eligibility and rate guards before separately authorizing a
+  resume.
 - **ONE AGENT, ONE LOOP.** Reviewer and critic are roles this agent performs in
   this session, not separate agents. Never spawn, delegate, or hand the review
   to another session. If a parent spawned you to run the loop, you run every
@@ -68,6 +72,35 @@ finds it first.
   brief says so. Unverified claims must be labelled unverified.
 
 ---
+
+## DISPATCH GATE — parent-owned, before a review starts
+
+Scheduled and on-demand reviews share one fail-closed eligibility gate and one
+rate budget. The reviewer receives the resulting private receipts; it never
+implements or bypasses the parent-owned durable helper.
+
+1. Read the committed `facebook/astryx` `.github/ENGOWNERS` and
+   `.github/DESIGNOWNERS` from the current base. The eligible team is their exact
+   union of explicit `@handle` entries. The PR author must exactly match one of
+   those handles.
+2. An absent, ambiguous, or unreadable membership result is
+   `out-of-scope/skip`. Do not infer membership from topic, activity, repository
+   permission, past merges, recurring contribution, or review history.
+3. Roster membership authorizes this review only. It never authorizes a merge,
+   and no review verdict may manufacture merge authority.
+4. Immediately before starting review work, the parent must atomically reserve
+   one counted action through the shared durable helper. Immediately before
+   every public GitHub review action, the posting executor must reserve another.
+   Starts and public actions count separately; retries and re-reviews each count.
+5. Across scheduled and on-demand work combined, at most two reservations may
+   fall in any rolling 60-minute window. Downtime earns no tokens and creates no
+   burst. If capacity is unavailable, leave the item queued; do not start, post,
+   or reserve retroactively.
+
+The private presentation must carry `TEAM ELIGIBILITY`, `REVIEW AUTHORIZATION`,
+`RATE POLICY`, `REVIEW START RESERVATION`, `PUBLIC ACTION RESERVATIONS`,
+`SPEC OWNER SOURCE`, and `SPEC OWNER MENTIONS`. Missing or invalid controls stop
+the run. None of these labels may appear in public `REVIEW` text.
 
 ## STEP 0 — Is this code safe to run?
 
@@ -99,8 +132,13 @@ changes what the loop may do.
 
 ### Decision model — current in-repo authority, classification, public voice
 
-Before author bucket or risk, fill `CONTEXT & ROUTING` in the presentation.
-Do not turn an interesting difference into a finding until this model routes it.
+After the dispatch gate, fill `CONTEXT & ROUTING` in the presentation before
+risk. Do not turn an interesting difference into a finding until this model
+routes it.
+
+**Discard cached authority before every review.** Cached decisions and every
+prior non-repo decision may be useful context or evidence, but none may enter
+`AUTHORITY CHECK` or make a choice settled. Record `AUTHORITY CACHE: discarded`.
 
 **Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** A source is authoritative only when it is a committed
 specification inside `facebook/astryx` and declares `authority: current`.
@@ -138,8 +176,9 @@ evidence and checklists only. They cannot convert an unresolved choice into
 
 **The public REVIEW is a separate translation.** It is concise, starts with
 user or builder impact, and uses ordinary contributor language. It contains no
-classification labels, context-ladder language, slot/rule ids, or spec-workflow
-jargon. Never ask a contributor to edit a spec. When an owner settles a missing
+classification labels, context-ladder language, slot/rule ids, spec-workflow
+jargon, team-eligibility result, rate reservation, or spec-owner-routing field.
+Never ask a contributor to edit a spec. When an owner settles a missing
 boundary, a maintainer records it in a committed `authority: current` spec
 inside `facebook/astryx`, preferably in the same stack. Until that exists, the
 choice remains `novel-human` and no public REVIEW is written.
@@ -155,23 +194,24 @@ behavior predictable, and its mechanism capable of fulfilling the stated purpose
 
 Answer these next; they change everything downstream.
 
-**Author bucket** (`.github/ENGOWNERS`, `.github/DESIGNOWNERS`):
-- **Internal** (either file) → **approve-with-nits**. They can merge and are
-  expected to follow up. Only request-changes if something ships broken.
-- **Collaborator** — not in either owners file, but has write access, has merged
-  their own PR before, or is a recurring contributor the maintainer works with
-  directly (`freddymeta`, `athz`). Check with
-  `gh api repos/facebook/astryx/collaborators/<login>/permission`. Treat as
-  **internal**: they can merge and follow up, and **no Discord clause** — that
-  line is for someone who has nowhere else to ask, and it reads as distancing to
-  someone who is already inside.
-- **External contributor** → **approve and merge**, unless there is something
-  you cannot live with. Waiting for a follow-up means waiting to merge. Two
-  things always block: a visible regression, and a footgun in the builder
-  experience. Everything else you either fix yourself or ask for in a new PR.
-- **the maintainer herself** → still a **real review written to another person**. Same
-  warmth, same "ideally I'd like", same closing question. Never a bullet-dump of
-  notes-to-self.
+**Operating author gate** (`.github/ENGOWNERS` ∪ `.github/DESIGNOWNERS`):
+- **Team** — the author's exact `@handle` appears in at least one current roster.
+  The scheduled/on-demand review may proceed after its start reservation. Keep
+  the existing approve-with-nits tone, but request changes when something ships
+  broken.
+- **Out-of-scope/skip** — the author is absent from both files, membership is
+  unknown, or either roster cannot be read. Do not start a review or take a
+  public action. Leave queued work unclaimed or mark the request skipped.
+- **No inferred collaborator bucket.** Write access, past merges, recurring
+  contributions, topic expertise, activity, and review history do not add anyone
+  to the union.
+- **Review only.** Eligibility authorizes review, never merge. The author being a
+  maintainer, design owner, or able to merge does not grant this loop permission
+  to merge; merge authority must be established independently.
+
+For an eligible PR by the maintainer herself, still write a **real review to
+another person**: same warmth, same "ideally I'd like", same closing question.
+Never a bullet-dump of notes-to-self.
 
 **Draft PRs.** GitHub will not accept an approval on a draft, so the verdict is
 `comment` — but say in the comment which verdict it really is: "this is an
@@ -447,9 +487,10 @@ LayoutHeader/TabList constraints were established.
 **Write REVIEW as a separate public output, not a compressed private brief.**
 Lead with the user or builder impact and use ordinary contributor language. Do
 not expose `preserves`, `settled`, `novel-human`, `out-of-scope`, context-source
-routing, slot/rule ids, or spec-workflow jargon. Never ask a contributor to edit
-a spec; the maintainer or agent records a resolved boundary in the same PR when
-possible, otherwise in a linked lower spec PR.
+routing, team eligibility, rate reservations, spec-owner routing, slot/rule ids,
+or spec-workflow jargon. Never ask a contributor to edit a spec; the maintainer
+or agent records a resolved boundary in the same PR when possible, otherwise in
+a linked lower spec PR.
 
 **A request-changes comment carries the proven problems plus either a cited
 existing pattern or outcome-based acceptance criteria.** Never fill an uncertain
@@ -636,6 +677,32 @@ fork — never `facebook/astryx`.**
 
 ## Reaching a human
 
+### Human-review GChat — one blocker per message
+
+For an unresolved human decision, prepare exactly one blocker per GChat message
+in this exact shape:
+
+```text
+*<PR link|#NNN> - <PR title>*
+New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
+cc: <real GChat mentions for required spec owners>
+```
+
+Take the required owners only from the `owners` frontmatter of the owning
+committed `authority: current` spec. Never infer them from topic, activity,
+review history, familiarity, or a prior decision. Resolve every listed owner to
+a real GChat mention; plain names are not mentions. Record the spec path and
+frontmatter in `SPEC OWNER SOURCE`, and the resolved mentions in
+`SPEC OWNER MENTIONS`. If any required mention cannot be resolved, do not send;
+mark the handoff held and keep it private.
+
+The message is a private handoff. Do not add eligibility, reservation,
+classification, slot/rule, or other internal process labels. Comments and chat
+answers remain context until incorporated into a committed `facebook/astryx`
+spec with `authority: current` and approved at that exact head.
+
+### Contributor discussion
+
 Every review the loop posts is signed, so a contributor knows it is automated.
 Then tell them where the people are: **[Discord](https://discord.com/invite/XnsUcFykEP)**,
 the same link the README carries.
@@ -659,10 +726,10 @@ block remains the exact text posted to GitHub—do not author a second version f
 the PR. The link lets teammates inspect the surrounding evidence and help debug
 the reviewer.
 
-**Do not include this link** for external contributors, the collaborator bucket,
-Cindy's own PRs, closes/declines, or any author not in those two owner files
-unless Cindy explicitly asks for that review. Those reviews are still recorded
-in the wiki under R17; the record simply is not linked from the PR.
+**Do not include this link** for any author outside the exact roster union,
+closes/declines, or a PR that was skipped. Non-roster scheduled/on-demand work
+never reaches publication. A full-review link records evidence; it does not
+expand review eligibility or grant merge authority.
 
 For an eligible teammate review, put this line after the ask, then leave a blank
 line before the attribution:
@@ -705,6 +772,13 @@ being automated. One line, at the end, always.
 Before any public post or merge, apply the operator's private safety policy. This
 public guide intentionally does not enumerate private patterns or routing. The
 public `REVIEW` block contains only public-safe review substance.
+
+A review-start reservation cannot be reused for delivery. Immediately before
+each public GitHub review action, the posting executor atomically obtains a new
+reservation from the same scheduled+on-demand budget and appends its receipt to
+`PUBLIC ACTION RESERVATIONS`. A retry is another counted action and needs another
+reservation. If capacity is unavailable, the action stays queued; do not post
+first and record later. This gate does not authorize merge.
 
 ## Before dispatching work: check who is already on it
 
@@ -908,7 +982,7 @@ not looked at.**
 
 ```
 ### PR
-#<number> <title> by <author>  (bucket: internal | contributor | the maintainer)
+#<number> <title> by <author>  (bucket: team | out-of-scope/skip)
 
 ### HEAD REVIEWED
 <full sha>   <- every claim below was verified at this commit
@@ -922,8 +996,23 @@ rerun reads current versions again. A missing or stale field means the review is
 unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
 
+### OPERATING CONTROLS (PRIVATE)
+TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
+REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
+RATE POLICY: shared — at most 2 counted review actions in any rolling 60-minute window across scheduled + on-demand
+REVIEW START RESERVATION: <durable reservation id + reserved-at timestamp | queued — no capacity>
+PUBLIC ACTION RESERVATIONS: <none | one durable reservation id + reserved-at timestamp + action for every attempted public GitHub review action>
+SPEC OWNER SOURCE: <owning `authority: current` spec path + `owners` frontmatter | not applicable>
+SPEC OWNER MENTIONS: <resolved real GChat mentions | unresolved — hold privately | not applicable>
+
+`out-of-scope/skip` or `queued — no capacity` ends the run before review work.
+A start receipt is valid only when the shared durable helper reserved it
+atomically immediately before this review began. Every public GitHub review
+action needs its own just-in-time receipt; retries and re-reviews count again.
+
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
+AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
 CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
@@ -2323,12 +2412,16 @@ approving anyway is how a review contradicts itself.
 
 **3. needs human** — *any slot said `[Needs human judgement]`, and nothing
 blocks.* **Do not post any review to the PR yet—not even a comment asking the
-author the question.** Bring the full presentation to Cindy privately. For a
-visual-remedy hold, the REMEDY SEARCH handoff must contain IMPACT, current-head
-EVIDENCE, CONSTRAINTS, and one exact DECISION NEEDED. Do not design the answer in
-the handoff. After the owner answers, apply it to the slot, rerun JUDGEMENT, and
-only then write/post the public review. A design question already answered by a
-design owner does not need another hold.
+author the question.** Bring the full presentation to Cindy privately. If the
+handoff uses GChat, send one blocker per message in the exact format under
+`Human-review GChat`; required recipients come only from the owning current
+spec's `owners` frontmatter. An unresolved real mention means hold privately and
+do not send. For a visual-remedy hold, the REMEDY SEARCH handoff must contain
+IMPACT, current-head EVIDENCE, CONSTRAINTS, and one exact DECISION NEEDED. Do
+not design the answer in the handoff. After the owner answers, apply it to the
+canonical spec, preserve any unresolved decision, rerun JUDGEMENT and the spec's
+checks, and only then write/post the public review. A design question already
+settled by a committed current spec does not need another hold.
 
 **Language gate.** Before posting, search the draft for phrases such as
 *"maintainer's decision"*, *"Cindy's call"*, *"not yours to own/decide"*,
@@ -2367,7 +2460,8 @@ questions in one class mean a missing convention or ruling that the loop should
 learn.
 
 **4. approve and merge** — *every slot is `clear` or `note`.* The notes become
-the comment's body; the private merge decision becomes auto, and it merges unattended on green CI.
+the comment's body. This is the review verdict only: team eligibility does not
+authorize merge, and no merge may happen without separate authority.
 
 **A `not looked at` on a slot the diff touches blocks 4.** You cannot approve
 something you did not check — either check it, or say plainly in the comment that
@@ -2489,6 +2583,19 @@ a dead-PR prop name or rejected mechanism unless the consequence is important
 and likely to recur. A resolved ruling is recorded by a maintainer or agent,
 preferably in the same PR; otherwise in a linked lower spec PR.
 
+## Reciprocal spec-maintainer flow
+
+Our own open spec PRs stay in the loop. Monitor both new comments and new
+commits; apply valid feedback to the canonical in-repo record; preserve every
+unresolved human decision instead of silently deciding it; rerun the required
+checks; and independently review every new exact head. An approval of an older
+head never carries forward.
+
+This maintenance pass may not broaden scope, promote `authority: draft` to
+`authority: current`, or treat comments as authority. A comment or human answer
+becomes reusable only after it is incorporated into a committed
+`facebook/astryx` spec with `authority: current` and that exact head is approved.
+
 **Every review gets recorded in the wiki — the FORK's wiki,
 `https://github.com/cixzhang/astryx.wiki.git`, never `facebook/astryx.wiki`.** After a draft is judged — shipped,
 edited or killed — write it to a `Review-<number>` page and add the row to the
@@ -2506,7 +2613,7 @@ She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
 her, lead with the required slots in this order and nothing before them:
 
-**CONTEXT & ROUTING → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API (usage, table, gate, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the public review text → TIME.**
+**OPERATING CONTROLS (private) → CONTEXT & ROUTING → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API (usage, table, gate, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → REMEDY SEARCH → A11Y & I18N → JUDGEMENT → the public review text → TIME.**
 
 The ossification answer rides inside API: which class does this serve, and who
 else is in that class. A theming addition is API for this purpose — a target is
