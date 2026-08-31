@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 2.0.0
+LOOP VERSION: 3.0.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -19,7 +19,7 @@ change takes the new version. Historical reviews before this file are
 
 ## Bump policy
 
-- **Major** (`2.0.0`) — trust or authority changes: auto-post/auto-merge policy,
+- **Major** (`3.0.0`) — trust or authority changes: auto-post/auto-merge policy,
   who may decide API/design, or what the loop is allowed to mutate.
 - **Minor** (`1.1.0`) — judgement can change: a new/removed slot, verdict gate,
   blocking rule, evidence requirement, author bucket, architecture/system rule,
