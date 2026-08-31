@@ -149,3 +149,38 @@ posted as drafted
 
 ## Posted review
 https://github.com/facebook/astryx/pull/5791#pullrequestreview-5068847739
+
+
+## Round 2
+
+### HEAD REVIEWED
+ aa8458511112b3b1f5423b1c3c8864f15aee250d
+
+### PRIOR REVIEW
+The prior review requested formatting only. The safety behavior was already verified, but `.github/scripts/lib/visual-format.js` and `.github/scripts/lib/visual-format.test.mjs` failed Prettier.
+
+### RECHECK
+Only the two formatting files changed since `3881003490098fb3a96a906b8559e71e8bd2008a`. The formatting-only diff preserves the security behavior already reviewed.
+
+### EVIDENCE
+- Diff since prior reviewed head: only `.github/scripts/lib/visual-format.js` and `.github/scripts/lib/visual-format.test.mjs` changed.
+- Focused Vitest: 3 files, 66 tests passed.
+- Prettier check passed on all touched files.
+- `actionlint .github/workflows/visual-acceptance.yml` passed; `pr-comment.yml` passed with the existing custom-runner-label warning ignored.
+- `git diff --check origin/main...HEAD` passed.
+- `pnpm check:repo` passed.
+- Adversarial checks passed again for no pre-publication command, invalid evidence identities, stale/missing guidance strings, maintainer capability handling, and trusted workflow structure.
+- Current exact-head CI at review time: Spec owner gate and Internal Registry passed; Lint, CLI Smoke Test, CI, visual-acceptance, and Vercel were still pending/in progress.
+
+### REVIEW
+Semantic verdict: approve once undrafted
+
+The formatting blocker from the last review is fixed. I rechecked the touched visual-acceptance path: the command still only appears after immutable evidence is published, the accept workflow still checks the exact `gh-pages` evidence before maintainer authorization, stale/malformed/missing-evidence commands still give actionable guidance, and the privileged workflow still runs trusted default-branch code rather than PR code.
+
+[Reviewed by Robohands]
+
+### POSTED REVIEW
+https://github.com/facebook/astryx/pull/5791#pullrequestreview-5068888760
+
+### WHAT CHANGED BEFORE POSTING
+posted as drafted
