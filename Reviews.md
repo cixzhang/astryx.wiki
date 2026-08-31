@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**167 PRs · 121 reviews posted, 48 drafted · 2 invalidated · 2 blocked before review**
+**168 PRs · 122 reviews posted, 48 drafted · 2 invalidated · 2 blocked before review**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
@@ -23,6 +23,7 @@ a debt register.
 
 | PR | author | verdict | rounds | state |
 |---|---|---|---|---|
+| [#5794](Review-5794) fix(ci): reconcile fork review events safely | cixzhang | [approve](https://github.com/facebook/astryx/pull/5794#pullrequestreview-5070306843) (self-authored COMMENT) | full 12m · loop 2.0.0 · audit 1.15 · 1 clean gate | open; exact head `9a1d7cb`; raw fork review events are permissionless and a trusted default-branch companion owns status writes; 35 focused tests, changed-workflow actionlint, repository checks, and exact-head CI green; review artifact published; no merge. |
 | [#5791](Review-5791) fix(ci): guide visual acceptance reliably | cixzhang | [approve once undrafted](https://github.com/facebook/astryx/pull/5791#pullrequestreview-5068888760) (Round 2 draft PR comment) | Round 2 full · loop 2.0.0 · audit 1.15.1 | open draft; exact head `aa84585`; prior Prettier blocker fixed; security behavior rechecked; focused/local checks green; exact CI still running. |
 | [#5455](Review-5455) replaceable busy-indicator spike | cixzhang | [maintenance clean; remains a spike](https://github.com/facebook/astryx/pull/5455#pullrequestreview-5062038304) (Gate 13 self-authored COMMENT) | Gate 13 full 25m · loop 1.9.1 · audit 1.15 · 1 critic pass | open draft; exact head `42e3a3be`; rebased with rerere disabled; newer main Button and translated ChatToolCalls behavior retained; new touch DateTimeInput host added to the replacement seam; 595 focused tests, core typecheck, `check:repo`, public guard, a11y/RTL/stable visual CI green; visual-evidence publication status red; not merge-ready. |
 | [#5704](Review-5704) docs: define knowledge-contract architecture | cixzhang | [approve once undrafted](https://github.com/facebook/astryx/pull/5704#pullrequestreview-5061918052) (Gate 2 self-authored COMMENT) | full 18m · loop 1.9.1 · audit 1.15 · 1 critic pass | merged as [`2da7a39`](https://github.com/facebook/astryx/commit/2da7a39afdaed6efb7eb405fb1c10a0674c87aa1); reviewed head `478c58a`; stale draft-example sentence removed; knowledge validation, 50 focused tests, `check:repo`, formatting, diff-check, public-repo guard, and exact-head CI passed. |
