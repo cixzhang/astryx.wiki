@@ -475,3 +475,217 @@ Remote CI wait: 16m — 19 checks passed, 6 component/visual/review-chain jobs s
 ## What changed before posting
 
 Posted as drafted in [review 5058715449](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5058715449). The first critic pass required an explicit quotation of cixzhang's prior findings in the private presentation; the public 27-word review was unchanged. The second critic pass was clean.
+
+---
+
+## Round 3 — current-main rebase review
+
+### PR
+#5371 ci: publish PR previews as real GitHub deployments by cixzhang  (bucket: the maintainer)
+
+### HEAD REVIEWED
+9445b3b98077efc651742c3e2ab65e971d66bbcb
+
+### VERSIONS
+LOOP VERSION: 2.0.0
+AUDIT RUBRIC: 1.15
+
+### LANE
+LANE: full
+WHY: This is a conflicted re-review of privileged repository automation with two prior blockers, four intervening changes to the same publisher/workflows, and no pre-merge live path for `workflow_run` deployment writes.
+
+### CONTEXT & ROUTING
+CHANGED CODE: The shared gh-pages publisher creates and statuses one GitHub Deployment per actually published Storybook/Sandbox target; cleanup retires all matching historical records before deleting a closed PR's preview; three workflows add only `deployments: write`.
+NEAREST CURRENT COMPONENT CONTRACT: `.github/scripts/lib/pr-preview.mjs` on current `main` — the trusted publication result independently marks Storybook and Sandbox available only after the gh-pages bytes and manifest are committed.
+CURRENT FAMILY: `deploy-preview.yml`, `redeploy-preview.yml`, `cleanup-previews.yml`, and `pr-comment.yml` on current `main`; automatic and manual publication already converge on the same `pr-preview` publisher command and the comment reads its result artifact.
+CURRENT API/THEMING/SYSTEM RECORDS: cixzhang's current direction on PR #5371: Storybook and Sandbox remain first-class GitHub Deployments with cleanup.
+DRAFT CONTEXT: Review-5371 rounds 1–2 and b204b467, used only to reconcile the prior blockers and approved behavior; neither governs current-main implementation.
+STOPPED AT: records — the current owner direction settles whether the capability belongs; current code/result tests settle its implementation boundary.
+REGRESSION EVIDENCE: current `main` has zero Storybook and zero Sandbox deployments; focused tests prove the current head records only result-confirmed targets, reports an attempted target's publish failure, retires every historical description match, and keeps the preview directory when retirement fails so the next cleanup retries.
+OWNER QUESTION (PRIVATE): none.
+
+| candidate issue | classification | evidence | disposition |
+|---|---|---|---|
+| first-class Storybook/Sandbox deployments | settled | owner direction comment plus zero current records | apply decision |
+| prior review: cleanup retired only the final head | preserves | description-matched pagination retires all matching deployments | no finding |
+| prior review: expired manual re-deploy wrote false failures | preserves | missing artifacts fail before the shared publisher is called | no finding |
+| retirement API failure after directory deletion could strand active records | preserves | retirement now runs before deletion; focused failure test proves the directory remains for retry | no finding |
+| current publisher supports independent Storybook/Sandbox availability | preserves | deployment targets come from the publisher result, not an assumed pair | no finding |
+
+### PROBLEM
+WHY 1: Storybook and Sandbox preview sites exist, but GitHub has no Deployment records for them.
+WHY 2: Reviewers and tools using GitHub's deployment surfaces cannot discover either preview without parsing a bot comment.
+WHY 3: The previews are the cheapest way to inspect rendered behavior, so hiding them from normal review surfaces makes rendered verification less likely.
+USER-FACING PROBLEM: A reviewer using GitHub's deployment-aware surfaces cannot find the rendered PR previews and may review code without inspecting its output.
+PROBLEM SEVERITY: harmful friction — the preview exists, but the normal deployment discovery path is empty.
+NEW FEATURE CASE: The repository owner explicitly adopted this capability; current API reads return zero `Storybook` and zero `Sandbox` deployments while PR comments carry both URLs.
+EARLY STOP: clear — current authority establishes the need and current code does not provide it.
+
+VERDICT: clear
+
+### SOLUTION
+The existing publisher reports only the preview targets it actually committed, and those confirmed targets become transient GitHub Deployments. Automatic and manual publication use that same owner. Cleanup retires all records for a closed PR before removing its directory, so either both lifecycle steps finish or the still-present directory makes retirement retryable.
+
+SOLUTION (2 decisions · 284 production/workflow additions of 486 total additions)
+1. Project each result-confirmed Storybook/Sandbox publication into GitHub's Deployments API — serves native discovery and truthful per-target state.
+2. Retire every historical record for a closed PR before deleting its preview directory — prevents dead links and preserves retryability on API failure.
+
+The prior review said, “Cleanup retires every matching historical record, and an expired manual re-deploy records nothing.” This round re-verifies both claims against current `main`, preserves them, and adds a regression boundary for retirement failure without changing the approved capability.
+
+BURDEN: medium — one existing publisher gains one API adapter plus record/retire helpers; three workflows add one permission each; focused tests cover payloads, independent targets, publish failure, historical retirement, cleanup identity, and retry ordering.
+BURDEN MATCH: proportionate — the capability needs create/status/inactive operations, while all publication and lifecycle decisions remain in the existing owner.
+
+VERDICT: clear
+
+### ARCHITECTURE
+OWNER: `.github/scripts/lib/gh-pages-publisher.mjs`, the existing owner of gh-pages publication and cleanup mutations.
+TIER 1: GitHub Deployments REST API, projected from the trusted preview result.
+TIER 2: none.
+SEAMS: automatic `workflow_run` publish, manual `workflow_dispatch` re-deploy, independently missing artifacts, failed gh-pages push, retirement API failure, cleanup push retry, and multiple commits on one PR.
+BEHAVIOR UNIT: pure lifecycle helpers around the existing publisher; API calls are injected in focused tests.
+COMPLEXITY BUDGET: two runtime decisions, one lifecycle owner, zero new durable schemas/maps, and three permission-only workflow edits.
+ACTUAL BURDEN: 6 files; publisher +281/−19, tests +202/−1, workflows +3; one API adapter, one record wrapper, one retirement helper, zero new jobs, zero new concurrency groups, zero workflow-local Deployment API copies.
+BURDEN TREND: b204b467 → current head grew only to preserve current-main independent-target truth and retry-safe cleanup; owners, workflows, and durable representations stayed flat.
+RESET TRIGGER: not triggered — the rebase keeps one owner/source and removes the old workflow-local implementation shape.
+
+| domain fact | one authoritative writable source | generated / immutable projections | other writable copies |
+|---|---|---|---|
+| which preview targets exist | `publishPrPreview()` result | Storybook/Sandbox Deployment records | none |
+| deployment lifecycle | shared publisher helpers | GitHub deployment statuses | none |
+| which PR previews cleanup will remove | current gh-pages tree reconciled with open PRs | `deletedPrs` callback argument | none |
+
+| seam | driven result |
+|---|---|
+| automatic publish | existing reusable workflow passes validated identity and target artifacts to one publisher command |
+| manual re-deploy | missing artifacts fail before the publisher; no Deployment record is written |
+| independent targets | focused test proves only result-confirmed targets are recorded |
+| failed publish | focused test proves only attempted targets receive `failure`, then the original error is rethrown |
+| historical cleanup | focused test proves every description match in both environments becomes inactive |
+| retirement failure | focused test proves the stale preview directory remains in gh-pages for retry |
+| workflow structure | diff adds no job, concurrency group, publisher, or inline Deployment endpoint |
+
+VERDICT: clear
+
+### IMPACT
+Reviewers of every eligible PR gain native Storybook and Sandbox links in GitHub's deployment surfaces. Missing artifacts create no record, failed attempted publishes are visibly failed, and closed PR records become inactive without leaving dead links.
+NEW FEATURE IMPACT: reviewers can discover the exact published targets without parsing comments; the owner-approved capability is absent from current `main` and observable in the deployment API.
+
+VERDICT: clear
+
+### API
+No Astryx package or component API changes.
+
+| | change | public? | class | doc'd? | verdict |
+|---|---|---|---|---|---|
+| `+` | GitHub Deployment for confirmed Storybook preview | repository UI/API | same class as Vercel `Preview` | PR body | settled by owner direction |
+| `+` | GitHub Deployment for confirmed Sandbox preview | repository UI/API | same class as Vercel `Preview` | PR body | settled by owner direction |
+
+PUBLIC API GATE: not applicable — no package API row.
+API ROW: none.
+NON-DERIVABLE NEED: not applicable to package API; repository deployment discovery is absent on current `main`.
+MEANING: Storybook and Sandbox records name the published preview target directly.
+PREDICTABILITY: only result-confirmed targets are created; attempted failures are failed; cleanup makes historical records inactive.
+CAPABILITY: focused tests exercise payload and lifecycle behavior; the real `workflow_run` mutation cannot execute before landing.
+DOCS OBLIGATION: not required — no consumer usage or Astryx API promise changes; the PR body documents repository behavior.
+OSSIFICATION: the environment names are the explicitly adopted repository contract. Creation and retirement share one description function, so lifecycle identity cannot drift between writers.
+
+VERDICT: clear
+
+### THEMING
+No theming change. Changed paths are repository automation and tests; no token, target, style, component, or DOM changes.
+
+VERDICT: clear
+
+### BREAKING
+BEHAVIOR: intentional repository-automation addition only; existing preview bytes, URLs, artifact selection, comments, jobs, and concurrency remain unchanged.
+API: no package API or caller behavior changes.
+VISUAL: no Astryx-rendered output changes; only GitHub's native deployment metadata appears.
+THEME: no target, token, variable, or override changes.
+
+VERDICT: clear
+
+### PERFORMANCE & RESOURCES
+EFFECTS: zero — no React code.
+
+| Effect + deps | external system | why render/handler cannot do it | measured render cost | lifetime + cleanup | focused test |
+|---|---|---|---|---|---|
+| none | GitHub Actions only | n/a | zero | n/a | n/a |
+
+RENDER: no application runtime path.
+LISTENERS/OBSERVERS: none.
+LAYOUT: none.
+BUNDLE: no dependency or shipped-byte change.
+Automation cost: two API writes per available target. Cleanup performs two paginated environment reads when it removes a PR preview, then one inactive-status write per matching historical record.
+
+VERDICT: clear
+
+### VISUAL EVIDENCE
+VISUAL CHECK: not applicable
+WHY: all changed files are GitHub workflow, publisher, or test files. No product render, preview artifact bytes, CSS, DOM, or component behavior changes.
+
+VERDICT: clear
+
+### REMEDY SEARCH
+REMEDY SEARCH: not triggered — no proven visual defect
+
+### A11Y & I18N
+No rendered control, focus path, ARIA state, user-facing product string, locale behavior, or direction behavior changes. Component a11y/RTL checks are not applicable to this repository-automation change.
+
+VERDICT: clear
+
+### JUDGEMENT
+
+| slot | verdict |
+|---|---|
+| PROBLEM | clear |
+| SOLUTION | clear |
+| ARCHITECTURE | clear |
+| IMPACT | clear |
+| API | clear |
+| THEMING | clear |
+| BREAKING | clear |
+| PERFORMANCE | clear |
+| VISUAL | clear |
+| A11Y & I18N | clear |
+
+GOAL: met — 61 focused tests pass; actionlint, Prettier, `check:repo`, diff, structure, and public-repo guards pass; exact-head CI has 21 successful checks/statuses and 4 expected component/visual skips; the PR is mergeable and `CLEAN`.
+DISPOSITION: both prior blockers remain fixed; the newly found retirement-error path is fixed and regression-tested; no remaining negative finding.
+ADVICE: omitted — no remaining defect.
+AUTHOR CAN PROCEED: yes — no implementation or design decision remains.
+WORST OUTCOME: none found → approve.
+
+JUDGEMENT NEEDED: none — current owner direction settles the capability; this review verifies implementation and regression boundaries.
+
+approve and merge (engineering verdict; the author account can only post a comment mechanically)
+
+### REVIEW
+Thanks — the prior cleanup and expired-artifact blockers remain fixed. The rebase keeps one publisher and records only confirmed Storybook/Sandbox targets. Ready.
+
+[Reviewed by Robohands]
+
+### INLINE (0–3, only when genuinely line-anchored)
+None.
+
+### EVIDENCE I DID NOT SPEND
+- Current `main` independently tracks Storybook and Sandbox availability in a signed publisher result, but contains no Deployment API calls and the live named-environment queries each return zero records.
+- The rebase used rerere disabled and kept the four newer publisher/preview changes intact; only deployment-record capability remains in the PR delta.
+- No changed workflow adds a job, concurrency group, second publisher, or inline Deployment API call; each adds `deployments: write` exactly once.
+
+### TIME
+TIME  total 51m
+  setup       7m  dedicated worktree, two rerere-disabled rebases, fast pnpm 11 install (warm main reused: yes)
+  reading    11m  manifesto, current brief/critic/harness, prior artifact/reviews, current main/history, publisher/workflows/tests
+  measuring  10m  61 focused tests, actionlint, Prettier, check:repo, API/structure/public guards
+  writing    15m  conflict resolution, retry-order correctness fix, presentation, and critic passes
+  publishing  4m  two safe force-pushes, PR body refresh, pending artifact/review publication
+  waste       4m  bounded re-reads after rule-file truncation; the first final head was superseded when main advanced during validation
+
+Remote CI wait: 29m, overlapping review work — 21 checks/statuses passed and 4 component/visual jobs skipped as expected; merge state is `CLEAN`.
+
+### WHAT I COULD NOT VERIFY
+- GitHub runs `workflow_run` definitions from the default branch, so real Storybook/Sandbox Deployment writes cannot execute from this PR before landing. The current head exercises the exact payload and lifecycle contract through injected API tests.
+
+
+## What changed before posting
+
+Posted as drafted in [review 5070461697](https://github.com/facebook/astryx/pull/5371#pullrequestreview-5070461697). Critic pass 1 held the artifact until exact-head CI and time evidence were complete; critic pass 2 was clean. This round found and fixed the retirement-failure ordering before publication.
