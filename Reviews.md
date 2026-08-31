@@ -11,7 +11,7 @@ The page skeleton is on [Review Presentation](Review-Presentation): problem,
 solution, API, theme targets, ossification, breaking, judgement, the review as
 posted, and what changed before posting.
 
-**166 PRs · 120 reviews posted, 48 drafted · 2 invalidated · 2 blocked before review**
+**167 PRs · 121 reviews posted, 48 drafted · 2 invalidated · 2 blocked before review**
 
 Run retrospectives: **[2026-08-23](Review-Loop-2026-08-23)** — five runs, seven
 new critic rules, and where they came from.
