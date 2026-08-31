@@ -78,7 +78,7 @@ separating the populations.
 publishing it does not resume or mutate them. The parent must first verify the
 durable runtime guards and separately authorize any resume.
 
-Scheduled and on-demand reviews use the same fail-closed gate:
+Every review entry point uses the same fail-closed controls:
 
 1. The eligible team is exactly the union of explicit `@handle` entries in the
    committed `facebook/astryx` `.github/ENGOWNERS` and
@@ -87,17 +87,20 @@ Scheduled and on-demand reviews use the same fail-closed gate:
    permission, past merges, recurring contribution, or review history.
 2. Roster membership authorizes review only. It never authorizes merge; any
    merge requires independent authority.
-3. One parent-owned durable helper enforces **at most 2 counted review actions in any rolling 60-minute window across scheduled and on-demand combined**.
-   Every PR review start and every public GitHub review action consumes a
-   separate atomic reservation immediately before that action. Retries and
-   re-reviews count again. Downtime accrues no tokens and permits no burst.
-4. When capacity is exhausted, work stays queued. Never start or post and then
-   backfill a reservation.
+3. One parent-owned durable helper enforces **at most 2 substantive PR review attempts in any rolling 3600 seconds across all entry points**. Reserve once,
+   atomically, immediately before an attempt begins. An initial review,
+   re-review, or substantive retry is a new attempt. A public GitHub review
+   action consumes no second slot; it proves and reuses the same
+   reservation/idempotency identity after rechecking both rosters and the exact
+   head. A transport-only retry reuses that identity and idempotency key.
+   Downtime accrues no tokens and permits no burst.
+4. When capacity is exhausted, work stays queued. Never start and then backfill a
+   reservation.
 
 The private presentation records the exact roster line, review-only authority,
-start receipt, every public-action receipt, owning current spec, and resolved
-spec-owner mentions. Missing controls stop the run. The kit specifies this
-contract; it does not implement the durable helper.
+review-attempt reservation, post reuse proof, blocker spec authority/frontmatter,
+and resolved spec-owner mentions. Missing controls stop the run. The kit
+specifies this contract; it does not implement the durable helper.
 
 ## 1. The loop
 
@@ -178,7 +181,7 @@ record before posting the public comment:
 for required in \
   'LOOP VERSION:' '### OPERATING CONTROLS (PRIVATE)' \
   'TEAM ELIGIBILITY:' 'REVIEW AUTHORIZATION:' 'RATE POLICY:' \
-  'REVIEW START RESERVATION:' 'PUBLIC ACTION RESERVATIONS:' \
+  'REVIEW ATTEMPT RESERVATION:' 'POST RESERVATION REUSE:' \
   'SPEC OWNER SOURCE:' 'SPEC OWNER MENTIONS:' \
   '### CONTEXT & ROUTING' 'CHANGED CODE:' 'AUTHORITY CACHE:' \
   'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
@@ -203,17 +206,18 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. The control fields are semantic gates too: eligibility must cite
-an exact roster line; a start or public-action receipt must come from the shared
-durable helper immediately before that action; and unresolved required owner
-mentions must hold the GChat handoff privately. The classifier table has one row
-per candidate issue, and the public REVIEW is graded separately for ordinary
-contributor language and absence of private classification, eligibility, rate,
-spec-owner-routing, rule, and spec-workflow labels. The review is unfinished;
-do not publish its wiki record or GitHub comment. For an architecture BLOCK,
-also read the public REVIEW alone: it must name the model-level defect,
-consequence and contraction direction. A question like “where should this live?”
-is valid only as unresolved human judgement, in which case REVIEW must be not
-written and nothing is posted.
+an exact roster line; the attempt identity must be reserved atomically at review
+start; a post must reuse that same identity after roster and exact-head checks;
+and unresolved required owner mappings must hold the GChat handoff privately.
+Draft frontmatter may route a draft-spec blocker but cannot settle judgement.
+The classifier table has one row per candidate issue, and the public REVIEW is
+graded separately for ordinary contributor language and absence of private
+classification, eligibility, rate, spec-owner-routing, rule, and spec-workflow
+labels. The review is unfinished; do not publish its wiki record or GitHub
+comment. For an architecture BLOCK, also read the public REVIEW alone: it must
+name the model-level defect, consequence and contraction direction. A question
+like “where should this live?” is valid only as unresolved human judgement, in
+which case REVIEW must be not written and nothing is posted.
 
 ### Human-review GChat — exact private handoff
 
@@ -225,22 +229,34 @@ New/updated specification for <plain-language subject>. <simply what it does + A
 cc: <real GChat mentions for required spec owners>
 ```
 
-Required owners come only from the `owners` frontmatter of the owning committed
-`authority: current` spec. Never infer them. Record that path/frontmatter in
-`SPEC OWNER SOURCE` and the resolved real mentions in `SPEC OWNER MENTIONS`. If
-any required mention cannot be resolved, do not send; hold the blocker privately.
-The GChat message contains no eligibility, rate, classification, or other process
+Choose the blocker spec first. A committed `authority: current` spec routes from
+its exact `owners` frontmatter. A blocker for a new or updated
+`authority: draft` spec routes from that draft's exact `owners` frontmatter;
+the draft remains evidence only and cannot settle judgement or promote itself.
+Never infer owners. Record the path, authority, and frontmatter in
+`SPEC OWNER SOURCE`, and the complete real-mention map in
+`SPEC OWNER MENTIONS`. A missing spec, owner, or mapping fails closed: do not
+send; hold privately.
+
+**Private execution fact, not public policy:** the private resolver must contain
+a verified real-mention mapping for GitHub owner `rubyycheung` (Ruby) before a
+blocker naming her can send. Never commit or mirror the actual mapping value.
+The mapping grants no ownership beyond the selected spec's frontmatter. The
+GChat message contains no eligibility, rate, classification, or other process
 labels.
 
 **After Cindy settles a held review, the loop must publish the matching disposition.**
 A request-changes ruling becomes a GitHub `CHANGES_REQUESTED` review in that cycle;
 a comment, label, wiki row, or private hold is not delivery. An owner decision to
 close gets a warm closure comment plus closure, without a redundant review.
-Immediately before each public GitHub review action, atomically reserve a fresh
-counted action from the shared durable helper and record it under
-`PUBLIC ACTION RESERVATIONS`; a retry needs another reservation. No capacity
-means the action remains queued. Read back PR state before marking delivery
-complete. None of this supplies merge authorization.
+The matching GitHub review action consumes no second slot. Immediately before
+posting, recheck both rosters and the exact PR head. A moved head requires a
+substantive re-review with a new attempt reservation; lost or unknown eligibility
+stops the post. Otherwise prove and reuse the unchanged
+`REVIEW ATTEMPT RESERVATION` identity in `POST RESERVATION REUSE`. A
+transport-only retry of the same head, content, verdict, and action reuses that
+identity/idempotency key; changed substance is a new attempt. Read back PR state
+before marking delivery complete. None of this supplies merge authorization.
 
 ---
 

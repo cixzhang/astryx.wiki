@@ -8,9 +8,11 @@ The review kit on the M5 is the source of truth:
 `{review-root}/review-loop-kit/review-presentation.md`.
 
 `OPERATING CONTROLS` and every section other than `REVIEW`/`INLINE` are private.
-They are never copied into a public GitHub review. This guidance does not resume
-or mutate any Automation; all review Automations stay disabled until the parent
-verifies the durable guards and separately authorizes a resume.
+They are never copied into a public GitHub review. Public `Review-*` records must
+redact reservation/idempotency identities and real GChat mention mappings; at
+most they say `verified privately`. This guidance does not resume or mutate any
+Automation; all review Automations stay disabled until the parent verifies the
+durable guards and separately authorizes a resume.
 
 ## Current slot order
 
@@ -48,16 +50,18 @@ AUDIT RUBRIC: <current Component Audit Rubric version>
 ### OPERATING CONTROLS (PRIVATE)
 TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
 REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
-RATE POLICY: shared — at most 2 counted review actions in any rolling 60-minute window across scheduled + on-demand
-REVIEW START RESERVATION: <durable reservation id + reserved-at timestamp | queued — no capacity>
-PUBLIC ACTION RESERVATIONS: <none | one durable reservation id + reserved-at timestamp + action for every attempted public GitHub review action>
-SPEC OWNER SOURCE: <owning `authority: current` spec path + `owners` frontmatter | not applicable>
-SPEC OWNER MENTIONS: <resolved real GChat mentions | unresolved — hold privately | not applicable>
+RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
+REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
+POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA + roster recheck>
+SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
+SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
 <`out-of-scope/skip` or `queued — no capacity` ends the run before review work.
-The parent-owned durable helper atomically reserves immediately before each
-review start and immediately before each public GitHub review action. Starts and
-public actions count separately; retries and re-reviews need new reservations.
+The parent-owned durable helper atomically reserves once immediately before each
+substantive review attempt. An initial review, re-review, or substantive retry is
+a new attempt. The public GitHub review action consumes no second slot: it must
+reuse the same attempt identity after the exact head and both rosters are
+rechecked. A transport-only retry reuses the same identity/idempotency key.
 Downtime creates no tokens or burst capacity.>
 
 ### LANE
@@ -357,12 +361,24 @@ New/updated specification for <plain-language subject>. <simply what it does + A
 cc: <real GChat mentions for required spec owners>
 ```
 
-Required owners come only from the `owners` frontmatter of the owning committed
-`authority: current` spec. Never infer an owner from topic, activity, review
-history, or familiarity. Resolve every owner to a real GChat mention and record
-both `SPEC OWNER SOURCE` and `SPEC OWNER MENTIONS` privately. If any required
-mention cannot be resolved, do not send; mark the handoff held and keep it
-private. These fields and all rate/eligibility labels stay out of public REVIEW.
+Choose the blocker spec first. A blocker governed by a committed
+`authority: current` spec uses that spec's exact `owners` frontmatter. A blocker
+about a new or updated `authority: draft` spec uses that draft's exact `owners`
+frontmatter. Draft frontmatter routes the question only; it remains evidence and
+cannot settle judgement or promote the draft.
+
+Never infer an owner from topic, activity, review history, or familiarity.
+Resolve every frontmatter owner to a real GChat mention and record the spec path,
+authority, and owners in `SPEC OWNER SOURCE` plus the complete private mapping in
+`SPEC OWNER MENTIONS`. Any missing spec, owner, or mapping fails closed: do not
+send; hold privately.
+
+**Private execution fact, not public policy:** before a blocker naming GitHub
+owner `rubyycheung` (Ruby) can send, the private resolver must have a verified
+real-mention mapping for her. The mapping value is private runtime state, never
+committed or mirrored, and grants no ownership beyond the selected spec's
+frontmatter. These fields and all rate/eligibility labels stay out of public
+REVIEW and public `Review-*` records.
 
 ## Fast lane
 

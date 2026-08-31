@@ -88,17 +88,21 @@ implements or bypasses the parent-owned durable helper.
    permission, past merges, recurring contribution, or review history.
 3. Roster membership authorizes this review only. It never authorizes a merge,
    and no review verdict may manufacture merge authority.
-4. Immediately before starting review work, the parent must atomically reserve
-   one counted action through the shared durable helper. Immediately before
-   every public GitHub review action, the posting executor must reserve another.
-   Starts and public actions count separately; retries and re-reviews each count.
-5. Across scheduled and on-demand work combined, at most two reservations may
-   fall in any rolling 60-minute window. Downtime earns no tokens and creates no
-   burst. If capacity is unavailable, leave the item queued; do not start, post,
-   or reserve retroactively.
+4. A substantive PR review attempt consumes exactly one slot. Immediately before
+   review work starts, the parent atomically reserves that attempt through the
+   shared durable helper. The reservation/idempotency identity belongs to the
+   whole attempt, including its later public GitHub review action.
+5. Across **all entry points**, at most two substantive PR review attempts may
+   start in any rolling 3600 seconds. An initial review, re-review, or substantive
+   retry is a new attempt and needs a new reservation. A public GitHub review
+   action consumes no second slot: immediately before posting, recheck the exact
+   head and both rosters, then prove and reuse the same attempt identity. A
+   transport-only retry reuses that identity and idempotency key; it does not
+   reserve again. Downtime earns no tokens and creates no burst. If capacity is
+   unavailable, leave the item queued; do not start or reserve retroactively.
 
 The private presentation must carry `TEAM ELIGIBILITY`, `REVIEW AUTHORIZATION`,
-`RATE POLICY`, `REVIEW START RESERVATION`, `PUBLIC ACTION RESERVATIONS`,
+`RATE POLICY`, `REVIEW ATTEMPT RESERVATION`, `POST RESERVATION REUSE`,
 `SPEC OWNER SOURCE`, and `SPEC OWNER MENTIONS`. Missing or invalid controls stop
 the run. None of these labels may appear in public `REVIEW` text.
 
@@ -688,13 +692,27 @@ New/updated specification for <plain-language subject>. <simply what it does + A
 cc: <real GChat mentions for required spec owners>
 ```
 
-Take the required owners only from the `owners` frontmatter of the owning
-committed `authority: current` spec. Never infer them from topic, activity,
-review history, familiarity, or a prior decision. Resolve every listed owner to
-a real GChat mention; plain names are not mentions. Record the spec path and
-frontmatter in `SPEC OWNER SOURCE`, and the resolved mentions in
-`SPEC OWNER MENTIONS`. If any required mention cannot be resolved, do not send;
-mark the handoff held and keep it private.
+Choose the blocker spec first, then take every required recipient from that
+file's exact `owners` frontmatter:
+
+- A blocker governed by a committed `authority: current` spec uses that current
+  spec's owners.
+- A blocker about a new or updated `authority: draft` spec uses that draft's
+  owners. The draft frontmatter is routing evidence only: it cannot settle
+  judgement, promote the draft, or make any decision authoritative.
+
+Never infer owners from topic, activity, review history, familiarity, or a prior
+decision. Resolve every frontmatter owner to a real GChat mention; plain names
+are not mentions. Record the spec path, authority, and exact frontmatter in
+`SPEC OWNER SOURCE`, and the complete resolved map in `SPEC OWNER MENTIONS`. A
+missing spec, owner, or mention mapping fails closed: do not send; mark the
+handoff held and keep it private.
+
+**Private execution fact, not public policy:** the mention resolver must contain
+a verified mapping for GitHub owner `rubyycheung` (Ruby) before any blocker that
+names her can send. The actual GChat mention identifier stays in private runtime
+state and must never be committed or mirrored. This mapping does not make Ruby
+an owner; only the selected spec's frontmatter does.
 
 The message is a private handoff. Do not add eligibility, reservation,
 classification, slot/rule, or other internal process labels. Comments and chat
@@ -773,12 +791,19 @@ Before any public post or merge, apply the operator's private safety policy. Thi
 public guide intentionally does not enumerate private patterns or routing. The
 public `REVIEW` block contains only public-safe review substance.
 
-A review-start reservation cannot be reused for delivery. Immediately before
-each public GitHub review action, the posting executor atomically obtains a new
-reservation from the same scheduled+on-demand budget and appends its receipt to
-`PUBLIC ACTION RESERVATIONS`. A retry is another counted action and needs another
-reservation. If capacity is unavailable, the action stays queued; do not post
-first and record later. This gate does not authorize merge.
+The public GitHub review action belongs to the substantive attempt already
+reserved. It consumes no second slot. Immediately before posting, re-read the PR
+head and the committed `.github/ENGOWNERS`/`.github/DESIGNOWNERS`; a moved head
+requires a substantive re-review with a new attempt reservation, and lost or
+unknown roster eligibility stops the post. If both still match, prove and reuse
+the unchanged `REVIEW ATTEMPT RESERVATION` identity in
+`POST RESERVATION REUSE`.
+
+A transport-only retry—same head, content, verdict, and action after an unknown
+or failed delivery result—reuses the same reservation/idempotency identity. Any
+changed review substance, new head, or fresh review pass is a new attempt. Never
+reserve a second slot merely to post, and never post first and backfill identity.
+This gate does not authorize merge.
 
 ## Before dispatching work: check who is already on it
 
@@ -999,16 +1024,18 @@ than guessed from its date.
 ### OPERATING CONTROLS (PRIVATE)
 TEAM ELIGIBILITY: <eligible | out-of-scope/skip> — <author login + exact `.github/ENGOWNERS` or `.github/DESIGNOWNERS` line, or absent/unknown>
 REVIEW AUTHORIZATION: <review only | none — skip> — roster membership never authorizes merge
-RATE POLICY: shared — at most 2 counted review actions in any rolling 60-minute window across scheduled + on-demand
-REVIEW START RESERVATION: <durable reservation id + reserved-at timestamp | queued — no capacity>
-PUBLIC ACTION RESERVATIONS: <none | one durable reservation id + reserved-at timestamp + action for every attempted public GitHub review action>
-SPEC OWNER SOURCE: <owning `authority: current` spec path + `owners` frontmatter | not applicable>
-SPEC OWNER MENTIONS: <resolved real GChat mentions | unresolved — hold privately | not applicable>
+RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
+REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
+POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA + roster recheck>
+SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
+SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
 `out-of-scope/skip` or `queued — no capacity` ends the run before review work.
-A start receipt is valid only when the shared durable helper reserved it
-atomically immediately before this review began. Every public GitHub review
-action needs its own just-in-time receipt; retries and re-reviews count again.
+The shared durable helper reserves once, atomically, immediately before a
+substantive review attempt begins. An initial review, re-review, or substantive
+retry needs a new attempt identity. Posting consumes no second slot: recheck the
+exact head and both rosters, then reuse that same identity. A transport-only
+retry reuses the same reservation/idempotency identity.
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
@@ -2414,8 +2441,10 @@ approving anyway is how a review contradicts itself.
 blocks.* **Do not post any review to the PR yet—not even a comment asking the
 author the question.** Bring the full presentation to Cindy privately. If the
 handoff uses GChat, send one blocker per message in the exact format under
-`Human-review GChat`; required recipients come only from the owning current
-spec's `owners` frontmatter. An unresolved real mention means hold privately and
+`Human-review GChat`; required recipients come from the blocker spec's exact
+`owners` frontmatter—current when a current spec governs, draft when the blocker
+is for a new or updated draft. Draft owners route the question but do not settle
+it. An unresolved spec, owner, or real mention mapping means hold privately and
 do not send. For a visual-remedy hold, the REMEDY SEARCH handoff must contain
 IMPACT, current-head EVIDENCE, CONSTRAINTS, and one exact DECISION NEEDED. Do
 not design the answer in the handoff. After the owner answers, apply it to the
@@ -2601,8 +2630,10 @@ becomes reusable only after it is incorporated into a committed
 edited or killed — write it to a `Review-<number>` page and add the row to the
 All-reviews index. The page carries the same slots the hand-off does: problem,
 solution, API, theme targets, breaking, judgement, then the review text as
-posted. A review that only exists in a chat log is a review nobody can learn
-from later.
+posted. Public wiki records redact attempt/reservation identities and real GChat
+mention mappings to `verified privately`; those values remain private runtime
+state. A review that only exists in a chat log is a review nobody can learn from
+later.
 
 The REVIEW block is what gets posted. Everything else is a private brief for
 the maintainer and never appears on the PR.

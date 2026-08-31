@@ -1525,9 +1525,10 @@ For each draft, output:
 ```
 ## #<number>
 ELIGIBILITY CHECK: <eligible with exact roster citation | out-of-scope/skip>
-START RESERVATION CHECK: <valid just-in-time durable receipt | missing/late — FAIL>
-PUBLIC ACTION RESERVATION CHECK: <none yet | one valid receipt per attempted action | missing/late — FAIL>
-SPEC OWNER MENTIONS CHECK: <not applicable | exact current-spec owners resolved | unresolved — hold privately>
+ATTEMPT RESERVATION CHECK: <valid just-in-time attempt identity | missing/late — FAIL>
+POST RESERVATION REUSE CHECK: <not posted | same attempt identity + roster/exact-head recheck | mismatch — FAIL>
+SPEC OWNER MENTIONS CHECK: <not applicable | exact current/draft-spec owners resolved | unresolved — hold privately>
+RUBY MENTION MAP CHECK: <verified when `rubyycheung` is named | not required | unresolved — FAIL CLOSED>
 AUTHORITY CACHE CHECK: <discarded | FAIL>
 VERDICT CHECK: <correct | wrong — should be X, because risk/evidence>
 LENGTH: <words> → <ok | cut to ~N>
@@ -1598,7 +1599,9 @@ none. **The page
 skeleton lives on the wiki's Review-Presentation page** — the same slots as the
 hand-off (problem, solution, API, theme targets, ossification, breaking,
 judgement), then the review text as actually posted, then **what Cindy changed
-before posting**.
+before posting**. Public records redact attempt/reservation identities and real
+GChat mention mappings to `verified privately`; exposing either is a public-
+safety failure.
 
 That last slot is the one that earns the page. The gap between the draft and
 what went out is the only honest record of where the loop's taste is still
@@ -4835,23 +4838,32 @@ All review Automations remain disabled until the parent verifies the durable
 guards and separately authorizes a resume. Publishing this guidance is not a
 resume or an Automation mutation.
 
-### R54 — Starts and public review actions share one rolling rate budget
+### R54 — One counted reservation covers one substantive review attempt
 
-Scheduled and on-demand work share one parent-owned durable helper. It allows
-**at most 2 counted review actions in any rolling 60-minute window**. A PR review
-start is one action. Each public GitHub review action is another. Retries and
-re-reviews each count again. Downtime accrues no tokens and creates no burst.
+Across all entry points, one parent-owned durable helper allows **at most 2 substantive PR review attempts in any rolling 3600 seconds**. Reserve exactly
+once, atomically, immediately before review work starts. An initial review,
+re-review, or substantive retry is a new attempt and needs a new identity.
+Downtime accrues no tokens and creates no burst.
 
-The helper atomically reserves immediately before the action—not at queue time
-and never retroactively. The private presentation records `RATE POLICY`,
-`REVIEW START RESERVATION`, and `PUBLIC ACTION RESERVATIONS`; the latter has one
-receipt per attempted public action. `none` is valid only when no public action
-has been attempted. If capacity is unavailable, the work stays queued.
+A public GitHub review action is part of that attempt and consumes no second slot. Immediately before posting, re-read the committed `.github/ENGOWNERS` and
+`.github/DESIGNOWNERS` plus the exact PR head. If eligibility is lost or unknown,
+do not post. If the head moved, independently review the new head under a new
+attempt reservation. If both still match, the post must prove and reuse the
+unchanged attempt reservation/idempotency identity.
 
-**FAIL** a missing/late/reused receipt, separate scheduled and on-demand budgets,
-more than two reservations in the rolling window, a retry hidden under an old
-receipt, token accrual after downtime, or an action taken before reservation.
-The kit defines this contract; it does not implement or replace the helper.
+A transport-only retry means the same head, review content, verdict, and public
+action after an unknown or failed delivery result. It reuses the same identity
+and idempotency key. Any changed substance, fresh review pass, or new head is a
+substantive retry and therefore a new attempt.
+
+The private presentation records `RATE POLICY`,
+`REVIEW ATTEMPT RESERVATION`, and `POST RESERVATION REUSE`. **FAIL** a
+missing/late reservation, separate budgets by entry point, more than two attempt
+starts in the rolling 3600 seconds, a second slot consumed merely to post, a post
+whose identity differs, a transport retry with a new identity, a substantive
+retry hidden under an old identity, token accrual after downtime, or a post
+without fresh roster/exact-head checks. The kit defines this contract; it does
+not implement or replace the helper.
 
 ### R55 — Human-review GChat is one blocker with spec-owned mentions
 
@@ -4864,15 +4876,29 @@ New/updated specification for <plain-language subject>. <simply what it does + A
 cc: <real GChat mentions for required spec owners>
 ```
 
-Required owners come only from the `owners` frontmatter of the owning committed
-`authority: current` spec. Record that path/frontmatter in `SPEC OWNER SOURCE`
-and the resolved real mentions in `SPEC OWNER MENTIONS`. Never infer an owner
-from topic, activity, familiarity, or review history. If any required mention
-cannot be resolved—or no owning current spec supplies the owners—do not send;
-hold the blocker privately.
+Choose the blocker spec before resolving recipients:
+
+- a blocker governed by a committed `authority: current` spec uses that spec's
+  exact `owners` frontmatter;
+- a blocker for a new or updated `authority: draft` spec uses that draft's exact
+  `owners` frontmatter.
+
+Draft frontmatter is routing evidence only. It cannot settle judgement, promote
+the draft, or make comments authoritative. Record the path, authority, and
+owners in `SPEC OWNER SOURCE`, and the complete resolved real-mention map in
+`SPEC OWNER MENTIONS`. Never infer an owner from topic, activity, familiarity,
+or review history. A missing spec, owner, or mapping fails closed: do not send;
+hold privately.
+
+**Private execution fact, not public policy:** when the selected frontmatter
+names GitHub owner `rubyycheung` (Ruby), the private resolver must have a
+verified real-mention mapping for her. The mapping value stays in private runtime
+state and must never be committed or mirrored. It grants no ownership beyond the
+selected spec frontmatter.
 
 **FAIL** multiple blockers in one message, altered shape, plain names instead of
-real mentions, inferred recipients, a send with unresolved recipients, or any
+real mentions, inferred recipients, a send with unresolved recipients, a draft
+used as judgement authority, a missing Ruby mapping when required, or any
 eligibility/rate/classification/spec-routing label in public REVIEW text.
 
 ### R56 — Our open spec PRs get reciprocal exact-head maintenance
