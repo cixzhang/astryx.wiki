@@ -39,8 +39,9 @@ The wiki pages above are byte-identical MIRRORS. That means:
   disagree, the kit wins and the wiki gets overwritten.
 - The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
   `Evidence-Templates`, `Measurement-Harness`, the
-  `Review-<n>` records — are **wiki-native** and edited there directly. They are
-  not mirrors and nothing in the kit owns them.
+  `Review-<n>` records — are **wiki-native historical/process records** and
+  edited there directly. They are never decision authority; only current
+  in-repo specs can settle judgement.
 
 ```bash
 cp ~/astryx/review-critic.md /tmp/forkwiki/Critic-Rules.md
@@ -88,18 +89,28 @@ Fast lane is conditional depth, not weaker review. A promoted run records why an
 continues from the evidence already collected.
 
 Before drafting, every lane fills `CONTEXT & ROUTING`. Context is loaded with
-progressive disclosure: **changed code → nearest current component contract →
-current family → relevant current API/theming/system records**. Stop when the
-question is resolved. Draft PRs, draft specs, closed experiments, and proposed
-mechanisms are context or evidence only—never policy or precedent.
+progressive disclosure: **changed code → nearest `authority: current` specification
+inside `facebook/astryx` → relevant current family/system specification**. Stop
+when the question is resolved.
+
+**Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** A decision source is authoritative only when it is a committed
+specification inside the `facebook/astryx` repository and declares
+`authority: current`. Changed code, merged behavior, component docs, issues, prior
+reviews, review acceptance, fork-wiki rulings, decision-window outcomes, and
+auto-ratified recommendations are context or evidence only. Draft and archived
+specs are also context only.
 
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
 `novel-human`, or `out-of-scope`. Preserves needs regression evidence and creates
-no finding. Settled applies a current durable answer without asking again.
-Novel-human produces one private owner question and no contributor-facing review
-until answered. Out-of-scope is not charged to the author and is routed separately
-only when consequential. The public REVIEW is then written as a separate,
-user-impact-first translation with none of those labels or workflow jargon.
+no finding. `settled` requires an applicable current in-repo spec and current-head
+conformance evidence. When no such spec settles an owner-level system, API, theme,
+compatibility, ownership, or design choice, classify it `novel-human`, ask exactly
+one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-
+facing `REVIEW`, and do not post or merge. Prior reviews remain evidence and
+checklists; they can never promote an unresolved choice to `settled`. Out-of-scope
+is not charged to the author and is routed separately only when consequential.
+The public REVIEW is then written as a separate, user-impact-first translation
+with none of those labels or workflow jargon.
 
 ```
   ┌──────────┐  draft   ┌────────┐  PASS   ┌──────┐
@@ -137,8 +148,8 @@ record before posting the public comment:
 ```bash
 for required in \
   'LOOP VERSION:' '### CONTEXT & ROUTING' 'CHANGED CODE:' \
-  'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
-  'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT CONTEXT:' 'STOPPED AT:' \
+  'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
+  'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
   '| candidate issue | classification | evidence | disposition |' \
   '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \

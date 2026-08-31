@@ -44,22 +44,26 @@ LANE: <fast | full>
 WHY: <each fast-lane condition, or the first promotion trigger>
 
 ### CONTEXT & ROUTING
-CHANGED CODE: <what the diff changes>
-NEAREST CURRENT COMPONENT CONTRACT: <source + boundary, or none>
-CURRENT FAMILY: <landed siblings/consumers checked, or none>
-CURRENT API/THEMING/SYSTEM RECORDS: <only relevant current records, or none>
-DRAFT CONTEXT: <drafts consulted, or none> — context/evidence only; never policy or precedent
-STOPPED AT: <changed code | component contract | family | records> — <why the question resolved here>
-REGRESSION EVIDENCE: <preserves: current-contract baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
-OWNER QUESTION (PRIVATE): <none | one owner-level question; never contributor-facing until resolved>
+CHANGED CODE: <what the diff changes; evidence only, never authority>
+AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
+NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
+CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
+CURRENT API/THEMING/SYSTEM RECORDS: <applicable current in-repo spec paths only, or none>
+DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, prior reviews, fork-wiki records consulted, or none> — context/evidence only; never authority
+STOPPED AT: <current in-repo spec | none — novel-human> — <why authority resolves here or does not exist>
+REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
+OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
 | candidate issue | classification | evidence | disposition |
 |---|---|---|---|
-| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current source + current-head evidence> | <no finding | apply decision | ask owner | route separately> |
+| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | ask owner privately | route separately> |
 
-<Load context progressively: changed code → nearest current component contract →
-current family → relevant current API/theming/system records. Stop when resolved.
-Drafts are context/evidence only, never policy or precedent.>
+<Only current in-repo specs can settle judgement. A committed
+`facebook/astryx` specification declaring `authority: current` is the only source
+that can make a choice settled. Draft/archived specs, fork-wiki rulings, decision-
+window or auto-ratified outcomes, merged code, component docs, issues, and prior
+reviews are context/evidence only. Prior reviews never promote an unresolved
+choice to settled.>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>

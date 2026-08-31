@@ -97,46 +97,52 @@ changes what the loop may do.
 
 ## STEP 1 — Establish the frame before you read code
 
-### Decision model — current context, classification, public voice
+### Decision model — current in-repo authority, classification, public voice
 
 Before author bucket or risk, fill `CONTEXT & ROUTING` in the presentation.
 Do not turn an interesting difference into a finding until this model routes it.
 
-**Load only enough current context to answer the question, in this order:**
+**Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** A source is authoritative only when it is a committed
+specification inside `facebook/astryx` and declares `authority: current`.
 
-1. **Changed code** — what this diff actually changes.
-2. **Nearest CURRENT component contract** — shipped API, documented behavior,
-   and the closest current invariant for this component.
-3. **Current family** — landed siblings and consumers that carry the same
-   concept.
-4. **Relevant current API, theming, or system records** — only the records
-   needed for the unresolved question.
+Load context in this order:
 
-`CURRENT` means landed or explicitly adopted and still in force. Draft PRs,
-draft specs, closed experiments, and proposed mechanisms are context or
-evidence only. **They never set policy or precedent.** Stop as soon as a
-current source resolves the question; loading every possible spec adds noise
-and makes stale ideas look authoritative.
+1. **Changed code** — evidence of what this diff changes; never authority.
+2. **Nearest applicable current in-repo spec** — the closest component, family,
+   architecture, API, theme, compatibility, ownership, or design contract with
+   `authority: current`.
+3. **Relevant current in-repo specs** — only what the unresolved question needs.
+4. **History and implementation context** — landed family behavior, component
+   docs, issues, prior reviews, merged code, fork-wiki pages, and experiments.
+   These may reveal risks and tests; they never settle direction.
+
+Draft and archived specs, fork-wiki rulings, decision-window outcomes,
+auto-ratified recommendations, merged behavior, and prior review acceptance are
+context only. Stop as soon as an applicable current in-repo spec answers the
+question; loading more history adds noise, not authority.
 
 **Classify every candidate issue before it can become a finding:**
 
 | classification | meaning | required action |
 |---|---|---|
-| `preserves` | the change maintains the current contract | prove the regression boundary; no finding |
-| `settled` | a current landed contract or durable decision answers it | cite and apply it; do not ask again |
-| `novel-human` | current sources cannot answer it and it changes owner-level system, API, or design direction | ask one private owner question; no contributor-facing request until answered |
+| `preserves` | the change maintains an applicable current in-repo spec | prove the regression boundary; no finding |
+| `settled` | an applicable `authority: current` in-repo spec answers it | cite the spec and verify current-head conformance; do not ask again |
+| `novel-human` | no applicable current in-repo spec answers an owner-level system, API, theme, compatibility, ownership, or design choice | ask exactly one private owner question; set `AUTHOR CAN PROCEED: no`; write no contributor-facing `REVIEW`; do not post or merge |
 | `out-of-scope` | the diff did not cause it, or another owner/change must carry it | do not charge the author; route it separately only if consequential |
 
-`preserves` requires regression evidence at the contract boundary, not a green
-test that only exercises the new implementation. `settled` still requires
-current-head evidence; the record answers direction, not correctness.
+`preserves` requires regression evidence at the spec boundary, not a green test
+that only exercises the new implementation. `settled` still requires current-
+head evidence; the spec answers direction, not correctness. **Prior reviews are
+evidence and checklists only. They cannot convert an unresolved choice into
+`settled`, even when approved or previously accepted.**
 
 **The public REVIEW is a separate translation.** It is concise, starts with
 user or builder impact, and uses ordinary contributor language. It contains no
 classification labels, context-ladder language, slot/rule ids, or spec-workflow
-jargon. Never ask a contributor to edit a spec. A maintainer or agent records a
-new ruling, preferably in the same PR; otherwise in a linked, lower-in-the-stack
-spec PR.
+jargon. Never ask a contributor to edit a spec. When an owner settles a missing
+boundary, a maintainer records it in a committed `authority: current` spec
+inside `facebook/astryx`, preferably in the same stack. Until that exists, the
+choice remains `novel-human` and no public REVIEW is written.
 
 **Durable records keep boundaries and requirements, not archaeology.** Do not
 preserve a dead-PR prop name or failed mechanism unless its consequence is
@@ -531,10 +537,11 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 
 ## STEP 4 — What she cares about, in order
 
-- **New API surface** is the expensive thing. Authority order: **changed code →
-  nearest current component contract → current landed family → relevant current
-  API, theming, or system record**. Drafts are context or evidence only, never
-  policy or precedent. If current sources do not answer an owner-level direction,
+- **New API surface** is the expensive thing. Authority order: **nearest
+  applicable `authority: current` specification inside `facebook/astryx` → other
+  relevant current in-repo specifications**. Changed code, landed family,
+  component docs, issues, prior reviews, fork-wiki rulings, and merged behavior
+  are evidence only. If no current in-repo spec answers an owner-level direction,
   classify it `novel-human`; do not invent a precedent.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
@@ -916,18 +923,19 @@ unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
 
 ### CONTEXT & ROUTING
-CHANGED CODE: <what the diff changes>
-NEAREST CURRENT COMPONENT CONTRACT: <source + boundary, or none>
-CURRENT FAMILY: <landed siblings/consumers checked, or none>
-CURRENT API/THEMING/SYSTEM RECORDS: <only relevant current records, or none>
-DRAFT CONTEXT: <drafts consulted, or none> — context/evidence only; never policy or precedent
-STOPPED AT: <changed code | component contract | family | records> — <why the question resolved here>
-REGRESSION EVIDENCE: <preserves: current-contract baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
-OWNER QUESTION (PRIVATE): <none | one owner-level question; never contributor-facing until resolved>
+CHANGED CODE: <what the diff changes; evidence only, never authority>
+AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
+NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
+CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
+CURRENT API/THEMING/SYSTEM RECORDS: <applicable current in-repo spec paths only, or none>
+DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, prior reviews, fork-wiki records consulted, or none> — context/evidence only; never authority
+STOPPED AT: <current in-repo spec | none — novel-human> — <why authority resolves here or does not exist>
+REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
+OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
 | candidate issue | classification | evidence | disposition |
 |---|---|---|---|
-| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current source + current-head evidence> | <no finding | apply decision | ask owner | route separately> |
+| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | ask owner privately | route separately> |
 
 ### PROBLEM
 
@@ -1495,11 +1503,14 @@ Three questions, and the first is the one that decides:
    codemod, a silent meaning change, a target frozen on an element that later
    moves.
 
-**A new CONCEPT cannot pass by sibling convention alone** — there may be no
-other member because the idea is new. First check current durable records. An
-explicit current ruling over the same boundary makes it `settled`; cite and
-apply it. Otherwise classify it `novel-human`, mark the line `[Needs human
-judgement]`, and move on:**
+**A new CONCEPT cannot pass by sibling convention, merged behavior, component
+docs, issue comments, prior review acceptance, or a fork-wiki ruling.** First
+check for an applicable committed specification inside `facebook/astryx` that
+declares `authority: current`. If it explicitly settles the same boundary, cite
+and apply it. Otherwise classify the choice `novel-human`, mark the line
+`[Needs human judgement]`, ask one private owner question, set
+`AUTHOR CAN PROCEED: no`, write no contributor-facing `REVIEW`, and do not post
+or merge:
 
 ```
 + Avatar.shape?: 'circle' | 'square' = 'circle'   (public, core barrel)
@@ -2336,8 +2347,10 @@ cost.
 
 Before using it, prove all four:
 
-1. **The code and evidence cannot answer it.** Search landed siblings,
-   conventions, history, the component audit, and prior rulings first.
+1. **No applicable current in-repo spec answers it.** Search the nearest
+   committed `authority: current` component, family, architecture, API, theme,
+   compatibility, ownership, or design specs. Landed siblings, component docs,
+   history, audits, prior reviews, and fork-wiki rulings are evidence only.
 2. **It is a decision, not missing investigation.** `not looked at`, no browser,
    unknown performance, or an unclear problem is unfinished work—not human
    judgement.
@@ -2373,26 +2386,27 @@ because it had design review, which never asked whether Avatar should grow a
 **If the diff adds or changes API** — a prop, an accepted value, an export, a
 type, a default, a theme target:
 
-1. **Read API Conventions and the ossification test**, and quote the line
-   (R3l-cite). If the addition matches a landed pattern and serves a class rather
-   than one case, you may pass it as low risk — say which pattern, with its
-   members.
-2. **A genuinely new concept with no current durable ruling goes to a human.**
-   Not a new instance of an existing idea — a new owner-level direction. A
-   current ruling over the same boundary is `settled` and is applied without
-   asking again; draft plans and observed behavior do not settle it.
-3. **A design owner's approval NEVER stands in for API judgement.** It is not
-   what they were asked and not what they looked at.
+1. **Read the applicable current in-repo API/component/family specs**, and quote
+   the invariant. Sibling patterns and merged implementations are evidence for
+   compatibility and tests, never authority for the shape.
+2. **A genuinely new concept with no applicable `authority: current` in-repo
+   spec goes to a human.** Classify it `novel-human`, ask one private owner
+   question, set `AUTHOR CAN PROCEED: no`, write no REVIEW, and do not post or
+   merge.
+3. **Design-owner authorship or approval does not settle API judgement.** It may
+   identify the right owner and provide evidence, but the decision must be
+   recorded in a current in-repo spec before the loop applies it.
 
 **If the diff changes design** — colour, spacing, motion, state treatment, what
 something looks like at rest:
 
-1. **Read Design Conventions and quote the line.** Most of these are already
-   answered: the [#5420](https://github.com/facebook/astryx/pull/5420) grey
-   stopped being a ruling the moment someone read the page.
-2. **A design owner's approval DOES stand in for design judgement.** That is
-   exactly what they were asked. Record whose and when.
-3. **Not covered by the page and no design owner has looked → ask.**
+1. **Read the applicable current in-repo design/component/family spec and quote
+   the invariant.**
+2. **Design-owner authorship or approval is evidence, not durable authority.**
+   If no current in-repo spec records the design boundary, ask one private owner
+   question and do not post or merge.
+3. **Never infer approval from merged code, silence, elapsed time, or an earlier
+   review.**
 
 **Write the answer as one line before the findings**, so the reader knows what
 kind of decision they are holding:

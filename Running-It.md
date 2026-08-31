@@ -160,9 +160,12 @@ work three times and changed what merged.
 
 ## What still needs Cindy
 
-- **Rulings** — tier, naming, whether surface earns its permanence
-  ([Rulings](Rulings)). Unanswered after 3 days, the loop applies its own
-  recommendation and records that it did.
+- **Owner questions remain owner questions until an applicable current in-repo
+  spec settles them.** The fork-wiki Rulings page tracks history and queue state
+  only. Age never authorizes the loop to take its own recommendation.
+- **Only `authority: current` specs inside `facebook/astryx` settle review
+  judgement.** Prior reviews, merged behavior, fork-wiki rulings, and decision
+  windows are context only.
 - **Aged PRs never merge unattended.** An approve there means "I would merge
   this" — she merges from the table.
 - **Subsystems** are never approved-and-merged by the loop (R26).

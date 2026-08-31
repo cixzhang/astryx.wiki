@@ -1,6 +1,16 @@
 # Rulings
 
-Taste questions the loop cannot settle, and what was decided.
+> **Authority correction — 2026-08-31:** This page preserves historical owner
+> questions and answers; it is not decision authority. **Only current in-repo
+> specs can settle judgement.** An authoritative source is a committed
+> specification inside `facebook/astryx` declaring `authority: current`.
+> Decision-window expiries, auto-ratified recommendations, fork-wiki rulings,
+> merged code, issues, component docs, and prior reviews are context/evidence
+> only. Unanswered questions never auto-resolve.
+
+Taste questions the loop cannot settle, and what was historically proposed or
+answered. A reusable answer must be recorded in a current in-repo spec before a
+reviewer applies it.
 
 A **ruling** is a question only Cindy can answer — tier (prop vs hook vs provider
 vs primitive), naming, whether surface earns its permanence, whether we want a
@@ -9,32 +19,20 @@ question that reaches this page must already have the browser work done.
 
 ## How it runs
 
-**Both runs ask, both runs apply.** Cindy, 2026-08-23: *"You can ask me twice a
-day but keep rulings running in case I can't get to them."*
+**Runs may ask and track; they never self-decide.**
 
-1. Every run puts open rulings in the **last block of its report** — chat scrolls
-   up, so the final block is the one that gets read.
-2. Cindy replies in that thread: `1c 2a`, partial fine, any order. **Replying is
-   never expected.** A run that asks and gets no answer is normal, not a stall.
-3. **Every run's first job**: read this page, match any replies since the last
-   run, **apply and ratify** — the answer becomes a rule in
-   [Critic Rules](Critic-Rules) or a line on the relevant page, so the question is
-   asked once, ever. Then unblock what was waiting and say so.
+1. Put open owner questions in the final report block so they remain visible.
+2. Cindy may reply in that thread. Preserve her words as decision evidence and
+   route them to the repo-spec owner.
+3. The answer becomes reusable only after a maintainer records the boundary in a
+   committed `authority: current` spec inside `facebook/astryx`. Until then the
+   PR remains `novel-human`, `AUTHOR CAN PROCEED: no`, with no public REVIEW,
+   post, or merge.
 
-**The queue never blocks the work.** An unanswered ruling holds *that* PR, not
-the run — everything else proceeds. Twelve unanswered questions means twelve
-parked PRs and a normal night otherwise.
-
-**Ask at most 3 new per run and carry the rest.** Two runs a day is two chances
-to be seen, not double the questions. The cap is per run because it is a limit on
-what a person can absorb in one sitting, and the escalation clock below is in
-*days*, not runs, for the same reason.
-
-**Escalation is by age in DAYS, not by how many times it was shown.** 2 days →
-mark stale · **3 days → the loop takes its own recommendation, applies it, and
-records that it did.** Being shown six times in three days is not six chances
-ignored; it is one question that aged out, and the loop resolves it rather than
-asking a seventh time.
+**The queue never blocks unrelated work.** An unanswered question holds *that*
+PR, not the run. Age changes visibility, never authority: mark an old question
+stale, but never take the loop's recommendation or close the question on its
+behalf.
 
 **One entry per QUESTION, not per PR.** "Which tier does this belong in" arriving
 from a review, the gap loop and the nightly audit is one entry with three blocked
@@ -81,7 +79,7 @@ owe a round-trip path at all?** Much smaller than the original question.
 
 
 
-## Decided
+## Historical decisions and proposals — not review authority
 
 **11. PR #4022 should drop the unreviewable scripts and keep the base-theme contrast fix — DECIDED 2026-08-27 by Cindy.**
 
@@ -89,7 +87,7 @@ For [#4022](https://github.com/facebook/astryx/pull/4022), do not approve runnin
 
 Cindy: *"hmm scripts added are not in english, I think we can suggest skipping the scripts and just taking the contrast update for the emphasized border in the base theme"*
 
-**Now decided without asking:** when a fork PR’s executable additions cannot be confidently reviewed and are not required for its focused source change, request their removal and review the source change separately; do not seek permission to run them.
+**Historical recorded outcome (not review authority):** when a fork PR’s executable additions cannot be confidently reviewed and are not required for its focused source change, request their removal and review the source change separately; do not seek permission to run them.
 
 **Still needs asking:** an executable addition that is essential to the stated change and cannot be separated, after a static safety read explains exactly what it does.
 
@@ -97,57 +95,62 @@ Cindy: *"hmm scripts added are not in english, I think we can suggest skipping t
 
 ---
 
-**10. ChatComposerDrawer keeps the collapsed count chip — DECIDED 2026-08-27 by decision-window expiry.**
+**10. ChatComposerDrawer keeps the collapsed count chip — HISTORICAL AUTO-RATIFICATION — NON-AUTHORITATIVE.**
 
 [#5399](https://github.com/facebook/astryx/pull/5399) does not replace the collapsed `Badge` with `{count} {label}`. The decision window expired without an owner answer, so the loop applied option a. The plain-text spelling cannot pluralize a free-form consumer label, drops CJK measure words and number formatting, and removes the count's only theme handle. If the chip feels too heavy, its paint is a theme decision on the existing Badge rather than a second count grammar.
 
-**Now decided without asking:** free-form labels and counts are not composed in JSX as a sentence. This collapsed count stays a chip; a visual-weight adjustment uses the existing theme surface.
+**Historical recorded outcome (not review authority):** free-form labels and counts are not composed in JSX as a sentence. This collapsed count stays a chip; a visual-weight adjustment uses the existing theme surface.
 
 **Still needs asking:** replacing the free-form label with a catalog or ICU-shaped API, or changing count-indicator treatment system-wide.
 
-*Ratified by the recorded recommendation after the three-day decision window. The existing request-changes remains; no close was performed.*
+*Historical auto-ratification; non-authoritative as of 2026-08-31. The existing request-changes remains; no close was performed.*
 
 ---
 
-**9. The remaining dismissal-layer migrations ship as six tracked PRs — DECIDED 2026-08-27 by decision-window expiry.**
+**9. The remaining dismissal-layer migrations ship as six tracked PRs — HISTORICAL AUTO-RATIFICATION — NON-AUTHORITATIVE.**
 
 The shared dismissal stack already shipped, so there is no integration branch left to integrate. The six remaining owners migrate independently, ordered by measured risk: BottomSheet, BottomSheetSwitcher, CommandPalette, ContextMenu, DropdownMenuSubMenu, and PowerSearchEditPopover. [#3343](https://github.com/facebook/astryx/issues/3343) remains the umbrella and [#5168](https://github.com/facebook/astryx/issues/5168) the live cross-layer bug.
 
-**Now decided without asking:** one reviewable PR per layer, each proving its nested-layer and IME behavior against the shared stack. This page tracks all six as unstarted until a PR exists.
+**Historical recorded outcome (not review authority):** one reviewable PR per layer, each proving its nested-layer and IME behavior against the shared stack. This page tracks all six as unstarted until a PR exists.
 
 **Still needs asking:** a migration that changes public behavior beyond adopting the landed stack, or evidence that two layers cannot be separated safely.
 
-*Ratified by the recorded recommendation after the three-day decision window. No implementation PR was created by this ledger-only transition.*
+*Historical auto-ratification; non-authoritative as of 2026-08-31. No implementation PR was created by this ledger-only transition.*
 
 ---
 
-**8. Menu-divider paint is themable; layout belongs to the menu — DECIDED 2026-08-27 by decision-window expiry.**
+**8. Menu-divider paint is themable; layout belongs to the menu — HISTORICAL AUTO-RATIFICATION — NON-AUTHORITATIVE.**
 
 A divider's color and thickness may be theme values because they describe its paint. Its margin and surrounding rhythm stay with the menu because they encode structure. This preserves the direction already recorded on [#4743](Review-4743) without reopening the two withdrawn implementations.
 
-**Now decided without asking:** component theme seams may expose divider paint, not structural spacing. A menu owns the gap around its divider.
+**Historical recorded outcome (not review authority):** component theme seams may expose divider paint, not structural spacing. A menu owns the gap around its divider.
 
 **Still needs asking:** a divider whose thickness changes layout rather than paint, or a shared layout primitive that owns spacing independently of the menu.
 
-*Ratified by the recorded recommendation after the three-day decision window. [#4667](https://github.com/facebook/astryx/pull/4667) is closed and [#4743](https://github.com/facebook/astryx/pull/4743) is merged; no PR action was needed.*
+*Historical auto-ratification; non-authoritative as of 2026-08-31. [#4667](https://github.com/facebook/astryx/pull/4667) is closed and [#4743](https://github.com/facebook/astryx/pull/4743) is merged; no PR action was needed.*
 
 ---
 
-**5. Treegrid v1 uses row focus and documents that scope — DECIDED 2026-08-27 by decision-window expiry.**
+**5. Treegrid v1 uses row focus and documents that scope — HISTORICAL AUTO-RATIFICATION — NON-AUTHORITATIVE.**
 
 [#4690](https://github.com/facebook/astryx/pull/4690) may proceed with row focus for v1, composing the existing tree and grid focus primitives and documenting that full cell navigation is outside the first version. Existing interactive descendants must remain reachable; combinations that require cell navigation are not silently claimed as supported by the v1 contract.
 
-**Now decided without asking:** a first treegrid may use row focus when its documented supported rows remain operable, and its docs must name the v1 limitation.
+**Historical recorded outcome (not review authority):** a first treegrid may use row focus when its documented supported rows remain operable, and its docs must name the v1 limitation.
 
 **Still needs asking:** full cell navigation, an entry mode for interactive descendants, or support claims that make either necessary.
 
-*Ratified by the recorded recommendation after the three-day decision window. The author can proceed against this scope.*
+*Historical auto-ratification; non-authoritative as of 2026-08-31. The author can proceed against this scope.*
 
 ---
 
-**15. Drawer owns pane scope; modality is explicit — DECIDED 2026-08-26 by decision-window expiry.**
+**15. Drawer pane scope / modality proposal — HISTORICAL, NOT AUTHORITATIVE.**
 
-[#5550](https://github.com/facebook/astryx/pull/5550) keeps pane binding as a Drawer capability. The decision window expired without an owner answer, so the loop applied its recommendation rather than leaving a contributor blocked after the behavior review was complete.
+This entry was previously marked decided by decision-window expiry. Cindy
+withdrew that authority on 2026-08-31. No applicable `authority: current` spec in
+`facebook/astryx` settles whether Drawer should add independent `modality` and
+`hasScrim` axes. Current architecture records leave component modality to the
+dialog family, and current main has no `Drawer.spec.md`. The choice is
+`novel-human`; the proposal below is preserved only as history/evidence.
 
 **The contract.** `containerRef` selects scope only: viewport when absent, the referenced element when present. Modality is a separate explicit public axis, `modality?: 'modal' | 'nonModal'`, defaulting to `'modal'`. `hasScrim` controls whether scrim paint is present; dismissal and underlying operability follow modality. Neither `containerRef` nor `hasScrim` may silently change focus containment, inertness, pointer blocking, or `aria-modal`.
 
@@ -157,18 +160,26 @@ A modal Drawer makes content behind it in the chosen scope unavailable to both p
 
 **Why this owner.** Drawer already owns the side-panel concept, inline edge, width/reveal, entry/exit, close affordances, focus restoration, and sibling LIFO contract. The demonstrated class is still a Drawer—split-view, dashboard, canvas, and chart inspectors—not the card/media scrim owned by Overlay and not a new component. Scope belongs on Drawer; modality does not belong to scope.
 
-**Now decided without asking:** pane/element scope is a Drawer capability; every new Drawer scope must preserve the same explicit modality axis. A scope prop never decides whether content behind the Drawer is interactive.
+**Current unresolved boundary:** the entire proposed Drawer split—pane scope,
+modality, and scrim semantics—still needs a human decision because no applicable
+current in-repo spec settles it. Lab reversibility changes urgency, not authority.
 
-**Still needs asking:** whether another layer family should adopt the same `modality` spelling, or whether a future stable-core promotion should revise the default. Neither blocks this lab PR.
+**Current state:** `AUTHOR CAN PROCEED: no`; ask one private owner question; no
+contributor-facing REVIEW, post, or merge until a current in-repo spec records
+the decision.
 
-*Ratified from [Review 5550 round 2](Review-5550#round-2--api-ruling-ratified-by-decision-window-expiry-2026-08-26). The author can proceed against its measured acceptance criteria. No public PR action was taken.*
+*Historically auto-ratified from Review 5550 round 2; explicitly withdrawn as
+decision authority on 2026-08-31. No public PR action was taken in that round.*
 
-**14. Spinner keeps explicit arc and track paint variables — DECIDED 2026-08-26 by decision-window expiry.**
+**14. Spinner paint-variable proposal — HISTORICAL, NOT AUTHORITATIVE.**
 
-[#5214](https://github.com/facebook/astryx/pull/5214) keeps
-`--spinner-color` and `--spinner-track-color` alongside its geometry pair. The
-decision window expired without an answer, so the loop applied its recorded
-recommendation rather than parking a technically clean contributor PR.
+This entry was previously marked decided by decision-window expiry. That
+auto-ratification is withdrawn as authority. The proposal below remains useful
+history, but the loop may apply it only if an applicable current in-repo spec
+with `authority: current` settles the same boundary.
+
+[#5214](https://github.com/facebook/astryx/pull/5214) proposed keeping
+`--spinner-color` and `--spinner-track-color` alongside its geometry pair.
 
 **Impact.** A theme author can control the moving arc and stationary track
 independently on the `spinner` target. They do not have to know whether each host
@@ -185,18 +196,16 @@ existing target, both locales, doc-driven theme-build coverage, exact-head
 reachability, and browser evidence across default, themed, hairline, sizing, and
 labelled states.
 
-**Now decided without asking:** a component may expose an explicit paint var
-when a theme must control paint independently of host `currentColor`, the visual
-part has its own semantic role, and the variable is documented and driven
-through the component's existing target. This is not permission to expose every
-token as a component variable; a guaranteed inherited color or ordinary theme
-target property remains cheaper.
+**Historical proposal (not authority):** a component may expose an explicit
+paint var when a theme must control paint independently of host `currentColor`,
+the visual part has its own semantic role, and the variable is documented and
+driven through the component's existing target.
 
-**Still needs asking:** a new paint variable that only aliases a token, has no
-independent role, or adds a second spelling for a property the existing target
-already exposes.
+**Current state:** apply this proposal only if an applicable current in-repo
+spec records it; otherwise the public theme-contract choice is `novel-human`.
 
-*Ratified from [Review 5214 round 8](Review-5214#round-8--decision-window-resolution-2026-08-26). No public PR action was taken.*
+*Historically auto-ratified from Review 5214 round 8; explicitly withdrawn as
+decision authority on 2026-08-31. No public PR action was taken.*
 
 **13. PR 5204 disposition — INSTRUCTED 2026-08-27.**
 

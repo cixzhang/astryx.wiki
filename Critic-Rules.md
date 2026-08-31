@@ -2944,37 +2944,39 @@ now."* Almost always, not always — so the loop still has to say which kind it 
 that is hers.** The second is the expensive error: a loop that rules on tier or
 naming teaches contributors a precedent nobody set.
 
-**A class is made of current LANDED members. Unlanded work is context or
-evidence only, never policy or precedent.**
+**Current family members are evidence, never decision authority. Only an
+applicable `authority: current` spec inside `facebook/astryx` can settle the
+shape.**
 
 The first live R22 run found a class for
 [#5290](https://github.com/facebook/astryx/pull/5290) — a second PR adding source
-positions to the same parser — and by the letter of the rule that is the loop's
-job done: class found, member named, approve. **That would have shipped exactly
-what R1g-surface exists to prevent**: `BlockNode` carrying `range` and `position`
-forever, two names for one concept, neither removable.
+positions to the same parser — and by the old rule that looked like the loop's
+job was done: class found, member named, approve. **That would have shipped
+exactly what R1g-surface exists to prevent**: `BlockNode` carrying `range` and
+`position` forever, two names for one concept, neither removable.
 
-Finding a concurrent PR is not evidence the shape is right. It is evidence
-**nobody has decided the shape yet** — and the more you find, the less settled it
-is, not the more.
+Finding concurrent or merged code is not evidence the shape is right. It is
+evidence about implementation history, callsites, compatibility, and tests.
+It cannot settle policy.
 
-So grade each member by what it actually is. These are five different facts, and
-only a merged, still-current member can contribute to current authority:
+So grade each member as evidence only:
 
 | the other member is | what it means |
 |---|---|
-| **merged and still current** | evidence from the current family; apply it only with the current component contract and durable records |
-| **open, approved** | context/evidence only; not policy or precedent until landed and still current |
+| **merged and still current** | current behavior and compatibility evidence; never authority for system/API/design direction |
+| **open, approved** | context/evidence only; approval does not settle direction |
 | **open, unreviewed** | context/evidence only; it proves competing work exists, not which direction wins |
-| **draft** | context/evidence only; explicitly unfinished and never policy or precedent |
-| **closed** | context/evidence about a rejected or abandoned attempt; read why, but do not turn the failed shape into policy |
+| **draft** | context/evidence only; explicitly unfinished |
+| **closed** | history about a rejected or abandoned attempt; read why, but do not turn it into policy |
 
 Do not flatten these into "there is another one".
 
-**The cheap mechanical test:** *do the current component contract, current
-landed family, or current durable records answer this?* Yes → `settled`; apply
-the answer without asking again. No, and the choice changes owner-level system,
-API, or design direction → `novel-human`; ask one private owner question.
+**The cheap authority test:** *is there an applicable committed spec inside
+`facebook/astryx` with `authority: current`?* Yes → `settled`; apply that spec
+and verify the head. No, and the choice changes owner-level system, API, theme,
+compatibility, ownership, or design direction → `novel-human`; ask one private
+owner question, set `AUTHOR CAN PROCEED: no`, write no REVIEW, and do not post or
+merge.
 
 **And WHO wrote the other member changes what the overlap means.** Cindy:
 *"There's maybe something here around who the author is and whether they are a
@@ -2992,13 +2994,12 @@ take" — it is "does the system-level design land, and does this contributor's
 case change it". Framing peers where R6b applies quietly demotes the team's
 design to one option among four.
 
-**R47 supersedes the old draft-as-precedence shortcut.** A team draft can change
-coordination—who is already working on the ground and whether two PRs would
-collide—but it cannot decide the public shape. Do not approve or reject a
-contributor's surface on the draft's authority. Apply a current contract or
-durable decision when one exists; otherwise ask the owner one private question
-and wait before making a contributor-facing request. Stale or abandoned drafts
-remain useful history, never policy.
+**R47 supersedes every draft/family/review-as-precedence shortcut.** Team work
+can change coordination—who is already working on the ground and whether two PRs
+would collide—but it cannot decide the public shape. Do not approve or reject a
+surface on code or review authority. Apply an applicable current in-repo spec
+when one exists; otherwise ask the owner one private question and wait. Stale or
+abandoned work remains useful history, never policy.
 
 **What a feature draft must contain, beyond the slots:**
 
@@ -3093,7 +3094,7 @@ had a slot for it. Approved-and-stuck is not a terminal state.
 | **approved, blocked on the author** — CLA, a conflict needing their judgement | the author | **the nudge ladder** |
 | **changes requested** | the author | the nudge ladder |
 | **question asked** | the author | the nudge ladder |
-| **held for a ruling** | Cindy | the Rulings page |
+| **held `novel-human`** | owner, then in-repo spec | private owner queue; no public REVIEW/post/merge |
 | **not reviewed** | a future run | the queue itself |
 
 **Anything blocked on the author joins the ladder**, whatever the verdict was.
@@ -3257,17 +3258,19 @@ answerable once it is settled.
 1. **Detect it early — before reading 1500 lines.** The tells above are visible
    from the title, the file list and the PR body. This is a STEP 1 judgement, not
    a conclusion you reach at the end.
-2. **Stop and ask the design question first.** One entry on the Rulings page,
+2. **Stop and ask the design question first.** Ask one private owner question,
    about the design, not the diff. Do not review the implementation of a decision
-   nobody has made — that is where the six questions come from.
+   nobody has made — that is where the six questions come from. Do not create a
+   fork-wiki ruling as authority; the eventual answer must be recorded in a
+   current in-repo spec before the loop applies it.
 3. **Tell the author immediately, and warmly.** A contributor who wrote 1500
    lines and is then told the architecture was never agreed has been failed by
    us, not by themselves. Say what they got right, say the design question is
    open and is ours, and say plainly you are not asking them to keep building
    while it is open.
-4. **If the design is settled** — a wiki page, a prior ruling, an issue with a
-   decision in it — then it is not a subsystem question any more. Review it
-   normally against that design, and the merge gate still stands.
+4. **If an applicable current in-repo spec settles the design**, review normally
+   against that spec. A wiki page, prior ruling, issue, review acceptance, or
+   merged implementation cannot substitute for it.
 
 **The prevention is worth more than the triage.** A subsystem should have a
 design before it has a PR. When one arrives without, that is a gap in
@@ -3812,24 +3815,27 @@ The presentation already separates these — the problem belongs in PROBLEM and
 IMPACT, the fix in JUDGEMENT. **If JUDGEMENT is the longest thing you wrote, you
 were designing, not reviewing.**
 
-### R3l — A judgement call has a wiki page. Read it before you call it judgement.
+### R3l — A judgement call starts with a current in-repo spec
 
-Cindy, after the [#5420](https://github.com/facebook/astryx/pull/5420) redirect
-stalled on "which grey": *"if it needs to make design judgement calls, the
-design conventions is a good place to look. Similarly API conventions wiki for
-API judgement calls."*
+Cindy's correction on 2026-08-31 is absolute: **only a committed specification
+inside `facebook/astryx` declaring `authority: current` can settle review
+judgement.** The fork wiki is process/history; its rulings and prior review
+records are never product authority.
 
-R3k says grep the siblings before deriving a convention. **This is the same
-instinct one level up: the conventions are written down, so a question that
-feels like taste is usually a question that has an answer.**
+Before escalating or applying a design/API/theme rule, locate the nearest
+applicable current in-repo spec and quote its exact invariant. Likely homes:
 
-| the call | the page |
+| the call | current in-repo spec area |
 |---|---|
-| colour, state visuals, motion, emphasis, spacing, what a state looks like at rest | **Design Conventions** |
-| prop naming, shape, boolean-or-config, what earns public surface | **API Conventions** · **API Guidelines** |
-| targets, tiers, derived vars, where a target belongs | **Theming Infrastructure** |
-| what counts as a defect, and how deep to go | **Component Audit Rubric** |
-| i18n, RTL, locale | rubric §9 |
+| colour, state visuals, motion, emphasis, spacing | `docs/design/` current specs |
+| prop meaning, shape, ownership, permanence | component/family specs and `docs/architecture/public-component-api.md` |
+| targets, tiers, derived vars, theme precedence | current theme architecture/specs under `docs/` |
+| component/family behavior | `{Component}.spec.md` or `docs/families/` current specs |
+
+A component doc, issue, merged sibling, prior review, design approval, or wiki
+page may help find the question and evidence. It cannot settle the answer. If no
+applicable current in-repo spec exists, classify `novel-human`; ask one private
+owner question and stop public delivery.
 
 **The failure this rule exists for.** A draft escalated *"does the sort glyph's
 rest state stay a 0.35-opacity dark glyph, or become a solid mid-grey — and if
@@ -3842,21 +3848,19 @@ role"*, so the value is a role token and the component already named it
 answer that was already written down costs her a round trip and teaches the loop
 nothing** (R22).
 
-So, before any finding whose justification is *"this is how it should look /
-be named"*:
+**Before any finding whose justification is "this is how it should look / be
+named", find and quote the applicable current in-repo spec:**
 
-1. **Find the page and quote the sentence.** A citation converts an opinion into
-   a rule the author can check — and it usually shortens the review, because one
-   quoted line replaces a paragraph of argument.
-2. **A convention violated is a finding, not a preference.** The rest-state
-   opacity was not a change we were choosing; it was already out of line, and
-   saying so is what let the ask land as a fix rather than a redesign.
-3. **Only escalate what the pages do not cover** — a new category, or two
-   conventions that genuinely conflict. Say which page you read and what it did
-   not answer, so she is ruling on the gap and not on your homework.
+1. **Cite the spec path, invariant identifier, and sentence.** A page title,
+   review, or merged sibling is not authority.
+2. **A current-spec violation is a finding, not a preference.** Verify the exact
+   current head against the invariant.
+3. **If current in-repo specs do not cover the choice, stop.** Classify it
+   `novel-human`, ask one private owner question, and do not publish a review.
 
-The pages are also where a *good* answer goes afterwards: a ruling she makes
-that is not written down anywhere will be asked again in a fortnight.
+A human answer becomes reusable only after it is recorded in a committed
+`authority: current` spec inside `facebook/astryx`; otherwise it remains session
+context and will be asked again.
 
 ### R3l-cite — Cite the rule, not the page
 
@@ -3895,7 +3899,7 @@ Two consequences worth stating:
   argument, and it converts "I think" into "this is how the system works",
   which is the difference between a preference and a finding.
 
-### R33 — A novel “do we want this at all?” is human; current rulings are applied
+### R33 — A novel “do we want this at all?” is human; only current in-repo specs settle it
 
 [#4327](https://github.com/facebook/astryx/pull/4327) added a `shape` prop to
 Avatar. It was well built, and it had **design review**. It merged unattended,
@@ -3911,24 +3915,21 @@ system-shape question about surface, precedent and what the next request will
 cite. **A design approval is not a proxy for it, and reading it as one is how
 this merged.**
 
-The loop cannot invent that answer. It first reads the nearest current component
-contract, current landed family, and relevant current durable records. An explicit
-current ruling over the same boundary makes the question `settled`; apply it
-without asking again. If those sources do not answer and the choice changes
-owner-level direction, it is `novel-human`. Sibling convention can filter bad
-surface, but cannot create policy.
+**Only an applicable current in-repo spec can settle that answer.** The loop first
+reads the nearest committed `facebook/astryx` specification with
+`authority: current`, then other relevant current in-repo specs. Landed family,
+component docs, issues, prior reviews, review acceptance, and fork-wiki rulings
+are evidence only. If no current in-repo spec answers and the choice changes
+owner-level direction, it is `novel-human`. Sibling convention can filter a
+mechanical mismatch, but cannot create policy.
 
-**So: a PR that adds capability not already settled by a current durable decision
-never merges unattended.** It gets a full review
-that settles everything verifiable, then one narrow API or design decision.
-**No PR review is posted while that decision is unresolved.** Phrases such as
-"maintainer's decision", "Cindy's call", "not yours to own/decide", "we'll
-decide", or "ours to call" are mechanical evidence the reviewer tried to post
-past a human hold. **FAIL the draft, mark the owning slot `[Needs human
-judgement]`, and bring the presentation to Cindy privately.** After she answers,
-rerun JUDGEMENT and post only the resolved direction; never ask a contributor to
-wait on or arbitrate a decision the review says is not theirs. The unresolved
-decision also creates a private merge hold (R31). Concretely, any of:
+**So: a PR that adds capability not already settled by a current in-repo spec
+never merges unattended.** It gets a full objective review, then one narrow
+private API or design question. **No contributor-facing REVIEW is written and
+nothing is posted or merged while that decision is unresolved.** Set
+`AUTHOR CAN PROCEED: no`. After the owner answers, record the boundary in an
+`authority: current` in-repo spec, rerun JUDGEMENT, and only then write public
+review text.
 
 - a new prop, or a new accepted value on an existing one
 - a new exported component, hook, or type
@@ -3944,9 +3945,10 @@ it holds here for the same reason.
 
 **Name the decision precisely, then hold.** For a visual-remedy handoff, give
 IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED rather than designing an answer.
-For an API judgement already settled by a current durable decision, apply and
-cite that decision; draft plans and unsupported solution design are not authority.
-The point is that the word is hers.
+For an API judgement already settled by an applicable current in-repo spec,
+apply and cite that spec; draft plans, prior reviews, fork-wiki rulings, and
+unsupported solution design are not authority. The point is that the word is
+hers until the spec records it.
 
 The failure this prevents is quiet and expensive: surface is frozen the moment it
 ships, so an unwanted prop is not a revert but a deprecation cycle. **Merging it
@@ -4665,23 +4667,32 @@ new mechanism, that continues into lint/types/tests/mechanics after the early ga
 fails, or that accepts a contributor-authored vibe-test feature without an
 owner-verified impact case.**
 
-### R47 — Current authority is loaded progressively; drafts never govern
+### R47 — Only `authority: current` in-repo specs govern judgement
 
 For every candidate issue, read only as far as needed: **changed code → nearest
-CURRENT component contract → current landed family → relevant current API,
-theming, or system records**. Record each source and where the question resolved.
-Stop there; loading every spec increases stale-context errors rather than rigor.
+applicable `authority: current` specification inside `facebook/astryx` → other
+relevant current in-repo specifications → history/evidence**. Record each source
+and where the question resolved. Stop there; loading every record increases
+stale-context errors rather than rigor.
 
-`CURRENT` means landed or explicitly adopted and still in force. Draft PRs, draft
-specs, open proposals, closed experiments, and observed behavior are context or
-evidence only. **They never set policy or precedent.** This supersedes R22/R6b
-wording that treated approved or team-authored in-flight work as near-precedent or
-decision authority. In-flight work may affect coordination; it cannot settle the
-system shape.
+**Only current in-repo specs can settle judgement.** An authoritative source must
+be a committed specification inside `facebook/astryx` with
+`authority: current`. Draft or archived specs, fork-wiki rulings, decision-window
+outcomes, auto-ratified recommendations, merged code, observed behavior, issues,
+component docs, prior reviews, and review acceptance are context or evidence
+only. They never set policy, ownership, API, theme, compatibility, or design
+direction.
 
-**FAIL** when a draft or observed implementation is cited as policy, when a current
-component contract is skipped for a broader spec, or when the review keeps loading
-records after a current source has already resolved the issue.
+Prior reviews may preserve reproductions, risks, and checklists. They cannot
+convert an unresolved choice into `settled`. If no applicable current in-repo
+spec answers an owner-level choice, classify it `novel-human`, ask exactly one
+private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-facing
+`REVIEW`, and do not post or merge.
+
+**FAIL** when anything other than an applicable current in-repo spec is cited as
+decision authority; when a prior review or merged implementation is used to make
+a choice `settled`; when a draft/archived spec governs; or when a `novel-human`
+choice produces public review text or author work before the owner answers.
 
 ### R48 — Every candidate issue has exactly one routing classification
 
@@ -4689,11 +4700,13 @@ The private presentation classifies every candidate before JUDGEMENT:
 
 - **`preserves`** — the change maintains the current contract. Require regression
   evidence at that boundary and produce no finding.
-- **`settled`** — a current landed contract or durable decision answers the
-  question. Apply it without asking again; still verify the head conforms.
-- **`novel-human`** — current sources cannot answer it and the answer changes
-  owner-level system, API, or design direction. Ask exactly one private owner
-  question. No contributor-facing request is written until the answer is applied.
+- **`settled`** — an applicable committed specification inside
+  `facebook/astryx` declares `authority: current` and answers the question. Apply
+  the spec without asking again; still verify the head conforms.
+- **`novel-human`** — no applicable current in-repo spec answers the owner-level
+  system, API, theme, compatibility, ownership, or design choice. Ask exactly
+  one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-
+  facing `REVIEW`, and do not post or merge.
 - **`out-of-scope`** — the diff did not cause it or another owner/change must carry
   it. Do not charge the author; route it separately only when consequential.
 
@@ -4711,12 +4724,15 @@ contributor language. It contains none of the private labels (`preserves`,
 or spec-workflow jargon. Translate the resolved boundary into what the user or
 builder would experience.
 
-Never ask a contributor to edit a spec. A maintainer or agent records the ruling,
-preferably in the same PR; otherwise in a linked, lower-in-the-stack spec PR.
-Durable records preserve boundaries and requirements only. Do not immortalize a
-dead-PR prop name or failed mechanism unless its consequence is important and
-likely to recur. **FAIL** public reasoning labels, a contributor spec-maintenance
-ask, or a durable record that preserves rejected implementation detail as policy.
+Never ask a contributor to edit a spec. When an owner settles a missing
+boundary, a maintainer records it in a committed `authority: current` spec
+inside `facebook/astryx`, preferably in the same stack. Until that spec exists,
+the choice remains `novel-human` and no public REVIEW is written. Durable
+records preserve boundaries and requirements only. Do not immortalize a dead-PR
+prop name or failed mechanism unless its consequence is important and likely to
+recur. **FAIL** public reasoning labels, a contributor spec-maintenance ask, a
+human answer treated as reusable before a current in-repo spec records it, or a
+durable record that preserves rejected implementation detail as policy.
 
 ### R50 — Regression claims need regression evidence; docs follow promises
 
@@ -4751,8 +4767,9 @@ field, an API approved on need alone, or an unenforceable promise.
 
 These examples show how to apply R47–R51, not reusable implementation rules:
 
-- [#5675](https://github.com/facebook/astryx/pull/5675) reused a prior current
-  ruling: `settled`, not another owner question.
+- [#5675](https://github.com/facebook/astryx/pull/5675) exposed an
+  owner-level boundary with no applicable current in-repo spec. Prior review
+  direction is evidence only; classify the unresolved choice `novel-human`.
 - [#5619](https://github.com/facebook/astryx/pull/5619) kept observed behavior as
   evidence; it did not promote that observation into policy.
 - [#5645](https://github.com/facebook/astryx/pull/5645) exposed an API/design gap
@@ -4762,6 +4779,6 @@ These examples show how to apply R47–R51, not reusable implementation rules:
 - [#5666](https://github.com/facebook/astryx/pull/5666) exposed docs coupled too
   broadly to implementation and tests.
 
-**FAIL** any review that cites one example as a blanket mechanism without walking
-the current component contract, family, and relevant durable records for the PR
-under review.
+**FAIL** any review that cites one example as a blanket mechanism without first
+checking the applicable current in-repo component, family, and architecture
+specifications. Family behavior and prior review history are evidence only.

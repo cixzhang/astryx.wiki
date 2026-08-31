@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 2.0.0** · effective 2026-08-30
+**Current: 3.0.0** · effective 2026-08-31
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **3.0.0** | 2026-08-31 | Replaced review decision authority: only committed `facebook/astryx` specifications declaring `authority: current` can settle judgement. Fork-wiki rulings, decision-window/auto-ratified outcomes, merged code, component docs, issues, and prior reviews are evidence only. Missing current specs force `novel-human`, one private owner question, `AUTHOR CAN PROCEED: no`, no contributor-facing REVIEW, and no post/merge. |
 | **2.0.0** | 2026-08-30 | Changed source authority and decision routing: progressive current-context loading; four candidate classifications; drafts as context only; separate private reasoning and public voice; boundary-only durable records; required regression evidence and explicit docs obligation; and public-API meaning, predictability, and capability gates. |
 | **1.9.1** | 2026-08-27 | Added a literal pre-critic/pre-post template gate after the #5608 test review replaced required slots with a custom summary. Architecture comments must state derivable contraction criteria; “where should this live?” is an unresolved human decision and therefore cannot be posted as request-changes. |
 | **1.9.0** | 2026-08-27 | ARCHITECTURE now requires a problem-derived complexity budget, one authoritative source per domain fact, per-round burden deltas, and an architecture-reset trigger after repeated model-level findings or growing representations. Public architecture blocks must name the model defect, consequence, and contraction direction rather than the latest guard or test count. |

@@ -1,5 +1,11 @@
 # Review 5214 — feat(Spinner): make the ring geometry and colors themeable
 
+> **AUTHORITY CORRECTION — 2026-08-31:** Any decision-window/auto-ratified API
+> conclusion in this record is historical and non-authoritative. Only an
+> applicable committed `authority: current` spec inside `facebook/astryx` can
+> settle the Spinner theme contract. Prior reviews and merged behavior remain
+> evidence/checklists only.
+
 `freddymeta` · collaborator (write, head on `facebook/astryx`) · [#5214](https://github.com/facebook/astryx/pull/5214)
 
 **Four rounds. Rounds 1–3 were never recorded here — reconstructed from the GitHub API on 2026-08-25.**
@@ -572,15 +578,20 @@ Not posted — public actions were explicitly disabled. This round is held for o
 
 ---
 
-## Round 8 — decision-window resolution 2026-08-26
+## Round 8 — historical decision-window resolution, withdrawn as authority
+
+> **Authority correction — 2026-08-31:** Decision-window expiry cannot settle
+> review judgement. This round and Ruling 14 are history only unless an
+> applicable `authority: current` specification inside `facebook/astryx` records
+> the same decision. The loop must not reuse the auto-ratified outcome as policy.
 
 **Versions:** Review Loop 1.5.0 · Component Audit Rubric 1.13
-**Head:** `d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e` · **Verdict: approve**
+**Head:** `d673c7dcbcf7d73b665ba3b9fba5012ded5c2b9e` · **Historical verdict: approve; current authority state: needs human**
 
 The head is unchanged from Round 7. Every technical conclusion and all 11 sensor
 captures remain current; this round resolves only the API hold.
 
-### Ruling 14 ratified
+### Historical Ruling 14 auto-ratification — not authority
 
 The decision window expired without an answer, so the loop takes its recorded
 recommendation: **keep `--spinner-color` and `--spinner-track-color`.**
@@ -604,40 +615,29 @@ Impact and rationale:
 
 This decides the tier, not a new implementation. No author change is needed.
 
-### JUDGEMENT
+### HISTORICAL ROUND 8 JUDGEMENT — SUPERSEDED
 
-GOAL: met — the feature works, our module-scope ask remains fixed, and both of
-Ruby's public-contract asks are resolved at this exact head.
+The round historically recorded `GOAL: met`, `AUTHOR CAN PROCEED: yes`, and an
+approve draft after the decision window expired. Those disposition lines are
+non-authoritative and must not be applied or posted.
 
-DISPOSITION: the only Round 7 hold is accepted as explicit component paint
-surface; all technical findings remain resolved.
+**Current authority state:** no applicable `authority: current` in-repo spec is
+cited for the Spinner paint-variable contract. The API choice is `novel-human`,
+`AUTHOR CAN PROCEED: no`, and no contributor-facing REVIEW, post, or merge may
+follow from this record. The exact-head behavior and browser evidence remain
+useful evidence/checklists.
 
-ADVICE: keep the four variables exactly as reviewed; no follow-up is required.
-
-AUTHOR CAN PROCEED: yes — the code and API direction are settled. The PR remains
-blocked only because no public review action was authorized in this run.
-
-WORST OUTCOME: none found at the current head — defaults are pixel-identical to
-main, and opt-in themes gain independent paint control.
-
-JUDGEMENT NEEDED: none.
-
-**Verdict: approve.**
-
-### REVIEW
+### HISTORICAL REVIEW DRAFT — DO NOT POST
 
 > Thanks — our module-scope ask was fixed. Ruby's two are now in too: the name matches both circles, box sizing keeps its old precedence, and defaults are pixel-identical to main.
 >
 > [Reviewed by Robohands]
 
-### INLINE
-None.
+### Exit correction
 
-### Exit
-
-Approval drafted; no public GitHub action taken. [Ruling 14](Rulings#decided) is
-ratified, and this PR remains on the Reviews list as open with an approval ready
-to post.
+The historical approval was never posted. Ruling 14 is non-authoritative; any
+future disposition must start from current in-repo specs and current-head
+evidence.
 
 ### What changed before posting
 

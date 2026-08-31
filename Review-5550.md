@@ -4,7 +4,19 @@
 
 **Original pinned review.** Round 1 judges exactly [`0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`](https://github.com/facebook/astryx/commit/0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7), four files and +641/−50 relative to its GitHub merge-base. No PR review or comment was posted.
 
-**CURRENT DISPOSITION — Round 4:** request changes at `934a85c`; the previous stacked-modal case is fixed, but changing a peer bounded drawer's modality reorders inert enforcement without changing paint order, leaving the front panel painted on top but unreachable by keyboard and pointer. **AUTHOR CAN PROCEED: yes.** [Review posted](https://github.com/facebook/astryx/pull/5550#pullrequestreview-5070342604).
+**AUTHORITY CORRECTION — 2026-08-31:** The earlier auto-ratified Drawer API
+direction is withdrawn as decision authority. Only an applicable committed
+`authority: current` specification inside `facebook/astryx` can settle review
+judgement. Current in-repo architecture/family specs do not decide whether
+Drawer should add independent scope, `modality`, and `hasScrim` axes, and current
+main has no `Drawer.spec.md`. That choice is `novel-human`: **AUTHOR CAN PROCEED:
+no**; no contributor-facing REVIEW may be written; nothing may be posted or
+merged until a human answers and a current in-repo spec records the boundary.
+The runtime evidence and objective defects in this record remain useful.
+
+**HISTORICAL DISPOSITION — Round 4:** request changes at `934a85c`; the objective
+bounded-stacking defect was confirmed, but the posted review also relied on the
+non-authoritative Drawer ruling and therefore must not be reused as policy.
 
 ### PR
 [#5550](https://github.com/facebook/astryx/pull/5550) feat(Drawer): containerRef — bind the drawer to an element, not the viewport by freddymeta  (bucket: contributor)
@@ -219,7 +231,7 @@ request changes
 
 Independent confirmations: each runtime defect is reproduced in real Chromium and follows directly from the causal source path. The performance delta is a matched Profiler/getComputedStyle count at N=1/3/10. Visual receipts match on every sensor except Build.
 
-### REVIEW
+### HISTORICAL POSTED REVIEW — OBJECTIVE DEFECT EVIDENCE RETAINED; API FRAMING REQUIRES CORRECTION
 
 > Thanks—this makes the pane-scoped case concrete, but four bounded-mode paths still break.
 >
@@ -284,9 +296,19 @@ This is a strict stack. Commits `6ab800c` and `da75e7b` are exactly [#5549](http
 
 Nothing was posted to the PR. The proposed public request-changes text is archived exactly as drafted. No GitHub review, comment, approval, request-changes action, merge, label change, or contributor-branch push was made.
 
-## Round 2 — API ruling ratified by decision-window expiry, 2026-08-26
+## Round 2 — historical auto-ratification, withdrawn as authority
 
-The decision window elapsed without an owner answer, so the loop applied its recorded recommendation under the [Rulings policy](Rulings#15-drawer-owns-pane-scope-modality-is-explicit--decided-2026-08-26-by-decision-window-expiry). The reviewed head remains exactly `0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`; no code, evidence, or blocking runtime finding changed.
+> **AUTHORITY CORRECTION — 2026-08-31:** Decision-window expiry cannot settle
+> review judgement. Only an applicable `authority: current` specification inside
+> `facebook/astryx` can. No current in-repo Drawer spec decides independent
+> scope/modality/scrim axes, so the API choice in this round is `novel-human`,
+> `AUTHOR CAN PROCEED: no`, and no contributor-facing REVIEW may be posted. The
+> measurements and runtime defects remain useful evidence.
+
+The decision window elapsed without an owner answer, and the loop historically
+applied its recorded recommendation. That action is preserved here as history,
+not authority. The reviewed head remains exactly
+`0019e5c9b3a20dcec8c5e4ec891026bf7e154cb7`; no code or evidence changed.
 
 ### API RULING
 
@@ -319,12 +341,12 @@ This is canary-only lab surface, so the PR may migrate existing Drawer stories/d
 | A11Y & I18N | BLOCKS — keyboard activates obscured pane control |
 
 GOAL: partly met — the initial bounded render, dismissal, restoration, RTL, and sibling stack work; scroll, node replacement, input-modality parity, and mount cost remain broken.
-DISPOSITION: scrollport ownership → blocks now; target replacement + extra mount pass/style read → blocks now; pointer/keyboard mismatch → blocks now; public owner/API choice → **resolved by Ruling 15**.
-ADVICE: preserve one host against pane scroll and target replacement; remove the ref→state extra mount pass and render-time style read; implement the explicit modality axis so the chosen scope has one pointer/keyboard contract. Preserve the verified close/Escape/scrim restoration, RTL edge, outside-scope reachability, and sibling LIFO behavior.
-AUTHOR CAN PROCEED: yes — acceptance is complete: the Drawer remains attached and fully visible through scroll/replacement; the selected modality behaves consistently for pointer and keyboard; `containerRef` never alters `hasScrim` or focus semantics; and N=1/3/10 returns to one mount commit with no target style read in render.
+HISTORICAL DISPOSITION (SUPERSEDED): the objective runtime defects block; the public owner/API choice was incorrectly treated as resolved by a non-authoritative auto-ratification.
+ADVICE: preserve one host against pane scroll and target replacement and remove the ref→state extra mount pass/render-time style read. Do not prescribe the unresolved Drawer API shape.
+AUTHOR CAN PROCEED: no — objective acceptance criteria exist, but no applicable current in-repo spec settles scope/modality/scrim ownership.
 WORST OUTCOME: “A keyboard user can activate pane controls beneath a scrim that blocks pointer users, while scrolling or replacing that same pane can clip or remove the open inspector.” → request changes
 
-JUDGEMENT NEEDED: none — [Ruling 15](Rulings#15-drawer-owns-pane-scope-modality-is-explicit--decided-2026-08-26-by-decision-window-expiry) assigns pane scope to Drawer and modality to an explicit independent axis.
+JUDGEMENT NEEDED: API — `novel-human`; the historical Ruling 15 is non-authoritative.
 
 request changes
 
@@ -355,7 +377,10 @@ Public review length: **133 words before attribution** (request-changes cap: 150
 
 ### ROUND 2 CRITIC
 
-The ruling resolves the only withheld owner/API choice and leaves every measured defect intact. The revision passes the standing impact rule: each finding names the affected user/builder, state, and failure; the API sentence gives the accepted owner and orthogonal axis rather than handing a decision back to the contributor. It passes R2 at 133/150 words, R3/R4 problem-first wording, R12 gratitude/voice, R14 exact anchors/head, R16g independent evidence already banked in Round 1, R31 public/private separation, and R37 with `AUTHOR CAN PROCEED: yes` plus measurable acceptance criteria.
+The historical critic treated the auto-ratified ruling as resolving the withheld
+owner/API choice. That conclusion is superseded. The measured runtime defects
+remain evidence, but no contributor-facing review can include the proposed API
+direction until a current in-repo spec settles it.
 
 ### ROUND 2 TIME
 
@@ -398,7 +423,7 @@ WHY 1: Drawer cannot currently express an inspector scoped to one split-view pan
 WHY 2: Builders must either let a local inspector take over the viewport or hand-roll a panel, losing shared dismissal, focus, and motion behavior.
 WHY 3: Multi-pane work should keep the rest of the workspace usable while the inspected pane gets one consistent side-panel interaction.
 USER-FACING PROBLEM: A person inspecting one item in a multi-pane workspace either loses the rest of the workspace to a viewport Drawer or receives a product-specific substitute with inconsistent interaction.
-PROBLEM SEVERITY: missing capability — four use-case classes and a downstream clone establish demand; Ruling 15 assigns the capability to Drawer.
+PROBLEM SEVERITY: missing capability — four use-case classes and a downstream clone establish demand; historical Ruling 15 (non-authoritative) assigns the capability to Drawer.
 
 VERDICT: clear
 
@@ -407,7 +432,7 @@ The Drawer accepts a pane ref, portals the panel into that element, and synchron
 
 SOLUTION (5 decisions · ~215 changed runtime lines in this response)
 1. Keep `containerRef` as the portal/scope axis — serves pane-scoped inspectors.
-2. Replace both paint and enforcement axes with `isModal` — contradicts Ruling 15.
+2. Replace both paint and enforcement axes with `isModal` — contradicts historical Ruling 15 (non-authoritative).
 3. Pin and size the clip box from scroll/client geometry — fixes scrollport drift.
 4. Follow target replacement through a document-wide mutation observer — fixes stable-ref node replacement.
 5. Snapshot current host children and make them inert while open — fixes existing children but misses later direct children.
@@ -460,11 +485,11 @@ Current story call site:
 
 | | change | public? | class | doc’d? | verdict |
 |---|---|---|---|---|---|
-| `+` | `containerRef?: React.RefObject<HTMLElement | null>` | exported canary `DrawerProps` | split-view, dashboard, canvas, chart inspectors | en + zh + dense + stories | accepted by Ruling 15 |
+| `+` | `containerRef?: React.RefObject<HTMLElement | null>` | exported canary `DrawerProps` | split-view, dashboard, canvas, chart inspectors | en + zh + dense + stories | accepted by historical Ruling 15 (non-authoritative) |
 | `-` | `hasScrim?: boolean` | exported canary surface | paint axis | migrated in repo | finding — ruling retains it |
 | `+` | `isModal?: boolean = true` | exported canary surface | combines paint + enforcement | en + zh + dense + stories | finding — ruling requires `modality?: 'modal' | 'nonModal'` |
 
-OSSIFICATION: Ruling 15 already settles the class, owner, and spelling: `containerRef` selects scope, `modality` selects enforcement, and `hasScrim` selects paint. This head does not need a new API ruling; it must apply the existing one. Canary-only lab status makes the migration cheap but does not authorize replacing the ratified contract with one combined boolean.
+OSSIFICATION: historical Ruling 15 (non-authoritative) already settles the class, owner, and spelling: `containerRef` selects scope, `modality` selects enforcement, and `hasScrim` selects paint. This head does not need a new API ruling; it must apply the existing one. Canary-only lab status makes the migration cheap but does not authorize replacing the ratified contract with one combined boolean.
 
 VERDICT: BLOCKS — `isModal` recombines the two axes the ratified ruling keeps independent.
 
@@ -544,13 +569,13 @@ VERDICT: BLOCKS — a keyboard user can activate late-added pane controls that t
 | VISUAL | not looked at — frames captured but pixels unavailable to reviewer |
 | A11Y & I18N | BLOCKS — late-added control remains keyboard-active |
 
-GOAL: partly met — exact-head Chromium shows scrollTop 180 with 0px panel movement and existing pane content blocked consistently, and the focused suite passes 54/54; a late pane control remains focusable, the API contradicts Ruling 15, and current main does not merge cleanly.
-DISPOSITION: ratified `containerRef`/`modality`/`hasScrim` contract → blocks now; late-child modality failure → blocks now; two-file conflict with landed [#5549](https://github.com/facebook/astryx/pull/5549) presence hook → blocks now; open-state observer/render cost → recorded, not a separate ask because it buys repaired behavior and the rebase changes its architecture.
-ADVICE: proven direction — apply Ruling 15 exactly, rebase onto current main’s `useDrawerDialogPresence`, and preserve the modal invariant for every pane child present or added while open. Acceptance is behavior-based: scope never changes modality/paint, late children cannot be focused or activated, and the rebased branch compiles/tests at its new head.
-AUTHOR CAN PROCEED: yes — no ruling remains; the existing contract and browser reproduction specify the required outcome.
+GOAL: partly met — exact-head Chromium shows scrollTop 180 with 0px panel movement and existing pane content blocked consistently, and the focused suite passes 54/54; a late pane control remains focusable, and current main does not merge cleanly. The independent scope/modality/scrim API direction is unresolved.
+HISTORICAL DISPOSITION (SUPERSEDED): late-child modality failure and the two-file conflict are objective blockers; the prior API block incorrectly relied on historical Ruling 15 (non-authoritative).
+ADVICE: rebase onto current main’s `useDrawerDialogPresence` and preserve the modal invariant for every pane child present or added while open. Do not prescribe the unresolved public API shape.
+AUTHOR CAN PROCEED: no — objective defects are measurable, but no applicable current in-repo Drawer spec settles scope/modality/scrim ownership.
 WORST OUTCOME: “A late pane control has no inert, accepts focus, and remains keyboard-active while the scrim blocks its pointer path.” → request changes
 
-JUDGEMENT NEEDED: none — Ruling 15 already owns scope and fixes the public modality/paint axes.
+JUDGEMENT NEEDED: API — `novel-human`; ask one private owner question. No contributor-facing REVIEW, post, or merge.
 
 request changes
 
@@ -563,7 +588,7 @@ request changes
 3. [BLOCKS] the branch predates the landed Drawer presence extraction
    → current head has content conflicts in `Drawer.tsx` and `Drawer.test.tsx`, so its integrated lifecycle cannot build or run · current-main merge tree
 
-### REVIEW
+### HISTORICAL POSTED REVIEW — API DIRECTION REQUIRES CORRECTION
 Thanks—the scroll and closed-cost fixes now pass, but our prior API ask is still open. The ratified Drawer ruling keeps `containerRef` as scope, `modality` as enforcement, and `hasScrim` as paint; `isModal` recombines the last two, so please restore those independent axes (`Drawer.tsx:478-519`).
 
 The inert pass also snapshots only current children. In Chromium, a control inserted into the pane after open had no `inert`, accepted focus, and stayed keyboard-active while the scrim blocked its pointer path (`Drawer.tsx:719-746`). Please keep later pane content unavailable for the full modal lifetime.
@@ -578,7 +603,7 @@ None. The API, dynamic-pane, and current-main findings are cross-cutting contrac
 ### EVIDENCE I DID NOT SPEND
 - The target-replacement regression passes in jsdom, but was not browser-driven at this head.
 - Current-head open cost scales from 2N→3N Profiler commits and adds N document observers plus N ResizeObservers at N=1/3/10; closed cost improves from 2N→N with zero style reads.
-- `isModal` matches Popover’s spelling, but Ruling 15 explicitly chose Drawer’s independent `modality` and `hasScrim` axes; this run does not reopen that decision.
+- `isModal` matches Popover’s spelling, but historical Ruling 15 (non-authoritative) explicitly chose Drawer’s independent `modality` and `hasScrim` axes; this run does not reopen that decision.
 
 ### TIME
 TIME  total 20m
@@ -904,13 +929,13 @@ DISPOSITION:
 - Global-LIFO Escape across bounded drawers in different hosts → **not blocking**, pre-existing on `main` (`Drawer.tsx:112`); named in IMPACT because this PR makes it ordinary. Not the author's (R13)
 - `label="Close"` untranslated → **not blocking**, pre-existing on `main:558` (R13)
 
-ADVICE: bounded outcome criteria — derived from the one-source analysis, not invented. After the fix: (1) exactly one ordering decides both which bounded drawer paints in front of its peers and which one enforces, so the two cannot disagree; (2) a change to any peer's `modality`, `containerRef` or clip element leaves that ordering unchanged; (3) a focused test drives a peer `modality` change with two bounded modals in one host and asserts the front panel is still hittable and focusable — the existing suite passes 64/64 at this head without catching it.
+ADVICE: bounded outcome criteria — derived from the one-source analysis, not invented. After the fix: (1) exactly one ordering decides both which bounded drawer paints in front of its peers and which one enforces, so the two cannot disagree; (2) a change to any peer's current runtime inputs leaves that ordering unchanged; (3) a focused test drives a peer state change with two bounded modals in one host and asserts the front panel is still hittable and focusable. Do not prescribe unresolved public API axes.
 
-AUTHOR CAN PROCEED: yes — the defect, the constraint and the acceptance criteria are all proven; the implementation is the author's.
+AUTHOR CAN PROCEED: no — the objective defect and test criteria are proven, but the Drawer scope/modality/scrim API boundary lacks an applicable current in-repo spec.
 
 WORST OUTCOME: "A person working in that panel cannot reach anything in it by keyboard or by pointer, and nothing on screen says why." → request changes.
 
-JUDGEMENT NEEDED: none — the axes question is settled by our own 2026-08-30 ruling; this is a defect against the contract that ruling assumed.
+JUDGEMENT NEEDED: API — `novel-human`; our prior 2026-08-30 review/ruling is evidence only and cannot settle the axes.
 
 request changes
 
@@ -921,7 +946,7 @@ request changes
 2. [not blocking] `hasScrim={false}` on a modal drawer keeps invisible backdrop dismissal in the viewport and has none bounded
    → a builder reading one prop pair gets two different outside-click contracts depending on `containerRef` · `Drawer.tsx:963`
 
-### REVIEW
+### HISTORICAL POSTED REVIEW — OBJECTIVE DEFECT EVIDENCE RETAINED; API FRAMING REQUIRES CORRECTION
 
 Thanks — the pane-scoped inspector is the right capability, and the scroll, late-content and closed-cost fixes hold at this head.
 
