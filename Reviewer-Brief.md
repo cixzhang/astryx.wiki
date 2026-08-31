@@ -5,13 +5,15 @@ PR. Voice and judgment matter more than coverage.
 
 ## Where this file lives, and what to do when you change it
 
-**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These four files are it:
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These five files are it:
 
 ```
 ~/astryx/review-loop-version.md  one version for the whole kit → wiki Review-Loop-Version
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
+~/astryx/review-loop-kit/review-presentation.md
+                                  required output contract       → wiki Review-Presentation
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -29,7 +31,7 @@ The wiki pages above are byte-identical MIRRORS. That means:
 - **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
   disagree, the kit wins and the wiki gets overwritten.
 - The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
-  `Review-Presentation`, `Evidence-Templates`, `Measurement-Harness`, the
+  `Evidence-Templates`, `Measurement-Harness`, the
   `Review-<n>` records — are **wiki-native** and edited there directly. They are
   not mirrors and nothing in the kit owns them.
 
@@ -95,7 +97,57 @@ changes what the loop may do.
 
 ## STEP 1 — Establish the frame before you read code
 
-Answer these first; they change everything downstream.
+### Decision model — current context, classification, public voice
+
+Before author bucket or risk, fill `CONTEXT & ROUTING` in the presentation.
+Do not turn an interesting difference into a finding until this model routes it.
+
+**Load only enough current context to answer the question, in this order:**
+
+1. **Changed code** — what this diff actually changes.
+2. **Nearest CURRENT component contract** — shipped API, documented behavior,
+   and the closest current invariant for this component.
+3. **Current family** — landed siblings and consumers that carry the same
+   concept.
+4. **Relevant current API, theming, or system records** — only the records
+   needed for the unresolved question.
+
+`CURRENT` means landed or explicitly adopted and still in force. Draft PRs,
+draft specs, closed experiments, and proposed mechanisms are context or
+evidence only. **They never set policy or precedent.** Stop as soon as a
+current source resolves the question; loading every possible spec adds noise
+and makes stale ideas look authoritative.
+
+**Classify every candidate issue before it can become a finding:**
+
+| classification | meaning | required action |
+|---|---|---|
+| `preserves` | the change maintains the current contract | prove the regression boundary; no finding |
+| `settled` | a current landed contract or durable decision answers it | cite and apply it; do not ask again |
+| `novel-human` | current sources cannot answer it and it changes owner-level system, API, or design direction | ask one private owner question; no contributor-facing request until answered |
+| `out-of-scope` | the diff did not cause it, or another owner/change must carry it | do not charge the author; route it separately only if consequential |
+
+`preserves` requires regression evidence at the contract boundary, not a green
+test that only exercises the new implementation. `settled` still requires
+current-head evidence; the record answers direction, not correctness.
+
+**The public REVIEW is a separate translation.** It is concise, starts with
+user or builder impact, and uses ordinary contributor language. It contains no
+classification labels, context-ladder language, slot/rule ids, or spec-workflow
+jargon. Never ask a contributor to edit a spec. A maintainer or agent records a
+new ruling, preferably in the same PR; otherwise in a linked, lower-in-the-stack
+spec PR.
+
+**Durable records keep boundaries and requirements, not archaeology.** Do not
+preserve a dead-PR prop name or failed mechanism unless its consequence is
+important and likely to recur. Consumer docs change only when usage or a
+documented promise changes, or current docs become false—not automatically when
+implementation or tests change. A bug fix or claimed regression requires
+regression evidence. New public API requires a need the current contract cannot
+fulfil, but that alone is insufficient: its meaning must be understandable, its
+behavior predictable, and its mechanism capable of fulfilling the stated purpose.
+
+Answer these next; they change everything downstream.
 
 **Author bucket** (`.github/ENGOWNERS`, `.github/DESIGNOWNERS`):
 - **Internal** (either file) → **approve-with-nits**. They can merge and are
@@ -322,6 +374,12 @@ Before any nit, one question: **is this THE fix, or A fix?** Answering it means
 working out what a fix that cannot be evaded would look like — not just noticing
 the offered one has a gap.
 
+**Regression evidence is required.** Reproduce the old failure at the nearest
+current contract boundary, then show that same case passing at the reviewed head.
+A new test that passes only on the new implementation is coverage, not regression
+evidence. Record both sides in `REGRESSION EVIDENCE`; without them, a bug-fix or
+regression claim is unfinished.
+
 1. **Root cause** — the mechanism, not the symptom.
 2. **Where would an unevadable fix live?** Usually further down than the PR
    touches: the place that already knows both facts the bug needs.
@@ -379,6 +437,13 @@ should have escalated once the negative-margin defect and the
 LayoutHeader/TabList constraints were established.
 
 ## STEP 3 — What a review says
+
+**Write REVIEW as a separate public output, not a compressed private brief.**
+Lead with the user or builder impact and use ordinary contributor language. Do
+not expose `preserves`, `settled`, `novel-human`, `out-of-scope`, context-source
+routing, slot/rule ids, or spec-workflow jargon. Never ask a contributor to edit
+a spec; the maintainer or agent records a resolved boundary in the same PR when
+possible, otherwise in a linked lower spec PR.
 
 **A request-changes comment carries the proven problems plus either a cited
 existing pattern or outcome-based acceptance criteria.** Never fill an uncertain
@@ -466,9 +531,11 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 
 ## STEP 4 — What she cares about, in order
 
-- **New API surface** is the expensive thing. Precedent order: **nearest sibling →
-  spec protocol (incl. any internal twin of the system, if your org keeps one)
-  → a full API rethink** if the existing code is bad.
+- **New API surface** is the expensive thing. Authority order: **changed code →
+  nearest current component contract → current landed family → relevant current
+  API, theming, or system record**. Drafts are context or evidence only, never
+  policy or precedent. If current sources do not answer an owner-level direction,
+  classify it `novel-human`; do not invent a precedent.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
   functionality-first defaults to a **hook/behavior**, but a component is fine when
@@ -847,6 +914,20 @@ AUDIT RUBRIC: <read Current from the official Component Audit Rubric>
 rerun reads current versions again. A missing or stale field means the review is
 unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
+
+### CONTEXT & ROUTING
+CHANGED CODE: <what the diff changes>
+NEAREST CURRENT COMPONENT CONTRACT: <source + boundary, or none>
+CURRENT FAMILY: <landed siblings/consumers checked, or none>
+CURRENT API/THEMING/SYSTEM RECORDS: <only relevant current records, or none>
+DRAFT CONTEXT: <drafts consulted, or none> — context/evidence only; never policy or precedent
+STOPPED AT: <changed code | component contract | family | records> — <why the question resolved here>
+REGRESSION EVIDENCE: <preserves: current-contract baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
+OWNER QUESTION (PRIVATE): <none | one owner-level question; never contributor-facing until resolved>
+
+| candidate issue | classification | evidence | disposition |
+|---|---|---|---|
+| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current source + current-head evidence> | <no finding | apply decision | ask owner | route separately> |
 
 ### PROBLEM
 
@@ -1322,6 +1403,22 @@ needs a human.
 | `~` | `usePopover(): + keepOpenProps: KeepLayerOpenProps` | **return is public, type is NOT in the barrel** | — | en only | finding |
 | `+` | `Avatar.shape?: 'circle' \| 'square' = 'circle'` | yes — core barrel | **none** | **missing** | `[Needs human judgement]` |
 
+For every added or changed public row, fill this gate separately:
+
+```text
+API ROW: <exact added/changed public signature this gate judges>
+NON-DERIVABLE NEED: <yes/no — why the current contract cannot already fulfil the need>
+MEANING: <understandable — what the API means in ordinary builder language>
+PREDICTABILITY: <predictable — behavior for valid, invalid, default, and composed use>
+CAPABILITY: <capable — evidence the mechanism can fulfil its stated purpose end to end>
+DOCS OBLIGATION: <required — usage/promise changes or current docs become false | not required — implementation/tests only>
+```
+
+A non-derivable need is required before adding public surface, but it is not an
+approval. `MEANING`, `PREDICTABILITY`, and `CAPABILITY` must each be evidenced.
+A vague meaning, surprising behavior, or mechanism that cannot deliver its own
+promise is an API finding even when the need is real.
+
 `+` added · `-` removed · `~` changed.
 
 Each column earns its place:
@@ -1333,12 +1430,11 @@ Each column earns its place:
   only see it by filling this cell in.
 - **class** — the other members, named. Empty means a new concept (see
   ossification below), and empty is a verdict, not a blank.
-- **doc'd?** — is it in `{Name}.doc.mjs`, in **both** the `docs` and `docsZh`
-  blocks? Public surface that no doc names is unfindable, and the two locales
-  drift one at a time: the usual failure is a new entry added in English with
-  the Chinese table left a row short, or the zh entry present with an English
-  sentence in it. Say `en+zh`, `en only`, or `missing` — and `en only` on a
-  public addition is a finding, cheap to fix in the same push.
+- **doc'd? / docs obligation** — require a consumer-doc change only when usage
+  or a documented promise changes, or when current docs become false. A new or
+  changed public entry normally meets that condition; implementation and test
+  changes alone do not. When docs are required, check `{Name}.doc.mjs` in both
+  `docs` and `docsZh`: say `en+zh`, `en only`, or `missing`.
 - **verdict** — `ok`, a finding, or `[Needs human judgement]`. Per row, because a
   PR adding four props can be three fine and one escalation.
 
@@ -1399,9 +1495,11 @@ Three questions, and the first is the one that decides:
    codemod, a silent meaning change, a target frozen on an element that later
    moves.
 
-**A new CONCEPT fails this test by construction** — there is no other member,
-because the idea is new. That is not a reason to reject it, and it is not a
-finding. **Mark the line `[Needs human judgement]` and move on:**
+**A new CONCEPT cannot pass by sibling convention alone** — there may be no
+other member because the idea is new. First check current durable records. An
+explicit current ruling over the same boundary makes it `settled`; cite and
+apply it. Otherwise classify it `novel-human`, mark the line `[Needs human
+judgement]`, and move on:**
 
 ```
 + Avatar.shape?: 'circle' | 'square' = 'circle'   (public, core barrel)
@@ -2279,10 +2377,10 @@ type, a default, a theme target:
    (R3l-cite). If the addition matches a landed pattern and serves a class rather
    than one case, you may pass it as low risk — say which pattern, with its
    members.
-2. **A new CONCEPT always goes to a human.** Not a new instance of an existing
-   idea — a new idea. A second spelling of an axis, a new vocabulary, a
-   capability the system did not have. No amount of convention-matching settles
-   that, because the conventions describe what exists.
+2. **A genuinely new concept with no current durable ruling goes to a human.**
+   Not a new instance of an existing idea — a new owner-level direction. A
+   current ruling over the same boundary is `settled` and is applied without
+   asking again; draft plans and observed behavior do not settle it.
 3. **A design owner's approval NEVER stands in for API judgement.** It is not
    what they were asked and not what they looked at.
 
@@ -2371,6 +2469,12 @@ Rules for the numbers:
 <one or two bullets, or "nothing">
 ```
 
+**Durable records contain reusable boundaries and requirements only.** Record
+what future changes must preserve and who owns the decision. Do not immortalize
+a dead-PR prop name or rejected mechanism unless the consequence is important
+and likely to recur. A resolved ruling is recorded by a maintainer or agent,
+preferably in the same PR; otherwise in a linked lower spec PR.
+
 **Every review gets recorded in the wiki — the FORK's wiki,
 `https://github.com/cixzhang/astryx.wiki.git`, never `facebook/astryx.wiki`.** After a draft is judged — shipped,
 edited or killed — write it to a `Review-<number>` page and add the row to the
@@ -2386,9 +2490,9 @@ the maintainer and never appears on the PR.
 
 She reads dozens of these, so the shape has to be the same every time — she
 should never have to hunt for where the verdict went. When you hand a draft to
-her, lead with the five slots above in this order and nothing before them:
+her, lead with the required slots in this order and nothing before them:
 
-**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API (usage, table, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the review text → TIME.**
+**CONTEXT & ROUTING → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API (usage, table, gate, ossification) → THEMING → BREAKING → PERFORMANCE → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → the public review text → TIME.**
 
 The ossification answer rides inside API: which class does this serve, and who
 else is in that class. A theming addition is API for this purpose — a target is

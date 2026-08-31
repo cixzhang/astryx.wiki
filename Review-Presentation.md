@@ -9,7 +9,7 @@ The review kit on the M5 is the source of truth:
 
 ## Current slot order
 
-**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
+**CONTEXT & ROUTING → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
 PERFORMANCE & RESOURCES → VISUAL EVIDENCE → REMEDY SEARCH → A11Y & I18N →
 JUDGEMENT → REVIEW → TIME.**
 
@@ -42,6 +42,24 @@ AUDIT RUBRIC: <current Component Audit Rubric version>
 ### LANE
 LANE: <fast | full>
 WHY: <each fast-lane condition, or the first promotion trigger>
+
+### CONTEXT & ROUTING
+CHANGED CODE: <what the diff changes>
+NEAREST CURRENT COMPONENT CONTRACT: <source + boundary, or none>
+CURRENT FAMILY: <landed siblings/consumers checked, or none>
+CURRENT API/THEMING/SYSTEM RECORDS: <only relevant current records, or none>
+DRAFT CONTEXT: <drafts consulted, or none> — context/evidence only; never policy or precedent
+STOPPED AT: <changed code | component contract | family | records> — <why the question resolved here>
+REGRESSION EVIDENCE: <preserves: current-contract baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
+OWNER QUESTION (PRIVATE): <none | one owner-level question; never contributor-facing until resolved>
+
+| candidate issue | classification | evidence | disposition |
+|---|---|---|---|
+| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current source + current-head evidence> | <no finding | apply decision | ask owner | route separately> |
+
+<Load context progressively: changed code → nearest current component contract →
+current family → relevant current API/theming/system records. Stop when resolved.
+Drafts are context/evidence only, never policy or precedent.>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -121,8 +139,21 @@ Otherwise: no API change.>
 |---|---|---|---|---|---|
 | `+/-/~` | `<exact signature, optionality, default>` | <barrel/internal> | <landed siblings or none> | <en+zh/en only/missing> | <ok/finding/Needs human> |
 
-OSSIFICATION: <For every changed line: class or single case; nearest existing
-mechanism; cost of being wrong. A genuinely new concept needs human judgement.>
+PUBLIC API GATE: <repeat for every added/changed public row; otherwise not applicable>
+API ROW: <exact added/changed public signature this gate judges>
+NON-DERIVABLE NEED: <yes/no — why the current contract cannot already fulfil the need>
+MEANING: <understandable — what this API means in ordinary builder language>
+PREDICTABILITY: <predictable — valid, invalid, default, and composed behavior>
+CAPABILITY: <capable — evidence the mechanism fulfils its stated purpose end to end>
+DOCS OBLIGATION: <required — usage/promise changes or current docs become false | not required — implementation/tests only>
+
+<A non-derivable need is necessary for new public surface but insufficient.
+Meaning, predictability, and capability must each pass. Consumer docs do not
+change automatically for implementation or test changes.>
+
+OSSIFICATION: <For every changed line: class or single case; nearest current
+mechanism; cost of being wrong. A genuinely new concept needs human judgement
+unless a current durable ruling settles the same boundary.>
 
 VERDICT: <...>
 
@@ -239,8 +270,11 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
    → <who hits it, in what state, and what they experience> · <file:line>
 
 ### REVIEW
-<Public review comment, in Cindy's voice, ready to post. It contains review
-substance only. For unresolved human review, write `[not written — human decision unresolved]`.
+<Separate public review comment, in Cindy's voice, concise and user-impact-first.
+Use ordinary contributor language. Do not expose `preserves`, `settled`,
+`novel-human`, `out-of-scope`, context routing, slot/rule ids, or spec-workflow
+jargon. Never ask a contributor to edit a spec. For unresolved human review,
+write `[not written — human decision unresolved]`.
 An architecture BLOCK names the model-level defect, maintainer/user consequence,
 and contraction direction; one representative file:line only. Do not lead with
 the newest guard, variable, JSON map, hash, or test count — those stay in the
@@ -271,8 +305,9 @@ TIME  total <N>m
 
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
 - **request changes** — any slot says `BLOCKS`, or GOAL is not met.
-- **needs human** — one genuine human-owned API/design/cost decision remains and
-  nothing already blocks. For visual remedy selection, REMEDY SEARCH must be
+- **needs human** — one candidate is `novel-human`: current sources cannot answer
+  one genuine owner-level API/design/cost decision, and nothing already blocks.
+  For visual remedy selection, REMEDY SEARCH must be
   `human-review` with IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED; AUTHOR
   CAN PROCEED is `no`, REVIEW is not written, and nothing is posted until the
   decision is incorporated and JUDGEMENT is rerun.
@@ -292,6 +327,12 @@ uncovered visual endpoint, unresolved review, conflict, subsystem, or trust
 issue. One decisive check must settle the goal. Any uncertainty promotes to full.
 
 ## Recording the review
+
+Durable records preserve reusable boundaries and requirements, not dead-PR prop
+names or failed mechanisms unless the consequence is important and likely to
+recur. A maintainer or agent records a ruling in the same PR when possible,
+otherwise in a linked lower spec PR; contributors are never asked to maintain
+the spec workflow.
 
 After the review is settled, save this filled presentation as `Review-<number>`
 and add it to [All reviews](Reviews). Keep the same slots and append:

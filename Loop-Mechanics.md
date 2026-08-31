@@ -12,13 +12,15 @@ what it said.
 
 ## Where this file lives, and what to do when you change it
 
-**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These four files are it:
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These five files are it:
 
 ```
 ~/astryx/review-loop-version.md  one version for the whole kit → wiki Review-Loop-Version
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
+~/astryx/review-loop-kit/review-presentation.md
+                                  required output contract       → wiki Review-Presentation
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -36,7 +38,7 @@ The wiki pages above are byte-identical MIRRORS. That means:
 - **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
   disagree, the kit wins and the wiki gets overwritten.
 - The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
-  `Review-Presentation`, `Evidence-Templates`, `Measurement-Harness`, the
+  `Evidence-Templates`, `Measurement-Harness`, the
   `Review-<n>` records — are **wiki-native** and edited there directly. They are
   not mirrors and nothing in the kit owns them.
 
@@ -85,6 +87,20 @@ Every run chooses a lane at STEP 1:
 Fast lane is conditional depth, not weaker review. A promoted run records why and
 continues from the evidence already collected.
 
+Before drafting, every lane fills `CONTEXT & ROUTING`. Context is loaded with
+progressive disclosure: **changed code → nearest current component contract →
+current family → relevant current API/theming/system records**. Stop when the
+question is resolved. Draft PRs, draft specs, closed experiments, and proposed
+mechanisms are context or evidence only—never policy or precedent.
+
+Every candidate issue is classified as exactly one of `preserves`, `settled`,
+`novel-human`, or `out-of-scope`. Preserves needs regression evidence and creates
+no finding. Settled applies a current durable answer without asking again.
+Novel-human produces one private owner question and no contributor-facing review
+until answered. Out-of-scope is not charged to the author and is routed separately
+only when consequential. The public REVIEW is then written as a separate,
+user-impact-first translation with none of those labels or workflow jargon.
+
 ```
   ┌──────────┐  draft   ┌────────┐  PASS   ┌──────┐
   │ REVIEWER │────────▶ │ CRITIC │────────▶│ POST │
@@ -120,10 +136,17 @@ record before posting the public comment:
 
 ```bash
 for required in \
-  'LOOP VERSION:' '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \
+  'LOOP VERSION:' '### CONTEXT & ROUTING' 'CHANGED CODE:' \
+  'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
+  'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT CONTEXT:' 'STOPPED AT:' \
+  'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
+  '| candidate issue | classification | evidence | disposition |' \
+  '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \
   'COMPLEXITY BUDGET:' 'ACTUAL BURDEN:' 'BURDEN TREND:' 'RESET TRIGGER:' \
   '| domain fact | one authoritative writable source |' \
-  '### IMPACT' '### API' '### THEMING' '### BREAKING' \
+  '### IMPACT' '### API' 'API ROW:' 'NON-DERIVABLE NEED:' 'MEANING:' \
+  'PREDICTABILITY:' 'CAPABILITY:' 'DOCS OBLIGATION:' \
+  '### THEMING' '### BREAKING' \
   '### PERFORMANCE & RESOURCES' '### VISUAL EVIDENCE' '### REMEDY SEARCH' \
   '### A11Y & I18N' '### JUDGEMENT' 'AUTHOR CAN PROCEED:' \
   'WORST OUTCOME:' '### REVIEW'; do
@@ -135,7 +158,10 @@ done
 ```
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
-the same idea. The review is unfinished; do not publish its wiki record or GitHub
+the same idea. The classifier table has one row per candidate issue, and the
+public REVIEW is graded separately for ordinary contributor language and absence
+of private labels, rule ids, and spec-workflow jargon. The review is unfinished;
+do not publish its wiki record or GitHub
 comment. For an architecture BLOCK, also read the public REVIEW alone: it must
 name the model-level defect, consequence and contraction direction. A question
 like “where should this live?” is valid only as unresolved human judgement, in
@@ -151,9 +177,11 @@ back the PR state before marking the run complete.
 
 ## 2. Two comments per PR, never merged
 
-**The review** — her voice, short, human, code pointers, inline suggestions.
-Discussion is fine. Never a checklist dump; checklists are a process, not an
-output.
+**The review** — her voice, short, human, user-impact-first, with code pointers
+and inline suggestions. It is a separate public translation: no private
+classification labels, slot/rule ids, or spec-workflow jargon. Never ask a
+contributor to edit a spec; maintainers or agents record rulings in the same PR
+when possible, otherwise in a linked lower spec PR.
 
 **The evidence** — a separate bot-attributed comment. Tables only, zero prose.
 **Gap-filler only**: the repo's PR Analysis Report already posts bundle size, the
@@ -180,7 +208,10 @@ survive. Level 3 is the exception — a correctness bug outlives the reshape.
 
 Finding level-3 defects usually means **running the thing**, not reading it. The
 InputMask engine was caught turning `555` into `11555` by executing it against
-the PR's own documented pattern.
+the PR's own documented pattern. Bug-fix and regression work must show the same
+contract-boundary case failing before and passing at the reviewed head. Consumer
+docs change only when usage or a documented promise changes, or current docs
+become false—not because implementation or tests changed.
 
 ---
 
@@ -269,9 +300,11 @@ rejected twice.
 
 ## 8. What she cares about, in order
 
-- **New API surface** is the expensive thing. Precedent order: **nearest sibling
-  → published spec protocol or approved internal twin → full API rethink** if the
-  existing code is bad.
+- **New API surface** is the expensive thing. Read progressively: changed code,
+  nearest current component contract, current landed family, then only the
+  relevant current API/theming/system record. Drafts are context only. A new
+  public API needs a need the current contract cannot fulfil, plus understandable
+  meaning, predictable behavior, and a mechanism capable of its stated purpose.
 - **Component vs hook**, three probes: (a) the last noun is what the thing IS —
   if you must rename it to a functionality word, smell; (b) functionality-first
   defaults to a hook, but a component is fine when it is the ergonomic answer —
@@ -319,6 +352,10 @@ fork — never `facebook/astryx`.**
 
 Safe prep-for-merge only: merge main in, run the formatter, add a changeset. No
 code fixes. **Always says it did**, one line on the PR.
+
+Durable records preserve reusable boundaries and requirements. They omit dead-PR
+prop names and failed mechanisms unless the consequence is important and likely
+to recur.
 
 A posted review can be edited (`gh api -X PATCH .../issues/comments/<id>`) and
 should be, rather than left wrong. A reversal is a one-off — but log it. Twice is
@@ -373,7 +410,7 @@ which she caught immediately. Form is cheaper to teach than judgment.
 | File | Role |
 |---|---|
 | `~/astryx/review-brief.md` | reviewer |
-| `~/astryx/review-critic.md` | critic, R1–R29 with her quotes |
+| `~/astryx/review-critic.md` | critic, R1–R52 with her quotes |
 | `~/astryx/review-evidence-templates.md` | layout / API / behavior evidence |
 | `~/astryx/review-loop.md` | the mechanics |
 | `~/astryx/REVIEW-LOOP.md` | this document |

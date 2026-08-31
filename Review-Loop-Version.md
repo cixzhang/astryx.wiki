@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 1.9.1** · effective 2026-08-27
+**Current: 2.0.0** · effective 2026-08-30
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 1.9.1
+LOOP VERSION: 2.0.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **2.0.0** | 2026-08-30 | Changed source authority and decision routing: progressive current-context loading; four candidate classifications; drafts as context only; separate private reasoning and public voice; boundary-only durable records; required regression evidence and explicit docs obligation; and public-API meaning, predictability, and capability gates. |
 | **1.9.1** | 2026-08-27 | Added a literal pre-critic/pre-post template gate after the #5608 test review replaced required slots with a custom summary. Architecture comments must state derivable contraction criteria; “where should this live?” is an unresolved human decision and therefore cannot be posted as request-changes. |
 | **1.9.0** | 2026-08-27 | ARCHITECTURE now requires a problem-derived complexity budget, one authoritative source per domain fact, per-round burden deltas, and an architecture-reset trigger after repeated model-level findings or growing representations. Public architecture blocks must name the model defect, consequence, and contraction direction rather than the latest guard or test count. |
 | **1.8.0** | 2026-08-27 | Every new feature review must state a concrete person, task, current failure, demand evidence, and experienced impact. Contributor-authored additions to maintainer-owned vibe-test infrastructure are human-blocked until that case is owner-verified. |

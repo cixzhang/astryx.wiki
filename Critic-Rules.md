@@ -10,13 +10,15 @@ Each rule cites what she actually said.
 
 ## Where this file lives, and what to do when you change it
 
-**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These four files are it:
+**The kit on Cindy's Mac is the SOURCE OF TRUTH.** These five files are it:
 
 ```
 ~/astryx/review-loop-version.md  one version for the whole kit → wiki Review-Loop-Version
 ~/astryx/review-critic.md        the rules                     → wiki Critic-Rules
 ~/astryx/review-brief.md         the reviewer's job            → wiki Reviewer-Brief
 ~/astryx/review-loop.md          how the loop runs             → wiki Loop-Mechanics
+~/astryx/review-loop-kit/review-presentation.md
+                                  required output contract       → wiki Review-Presentation
 ```
 
 **Read `review-loop-version.md` first.** Every gate and every `Review-*` record
@@ -34,7 +36,7 @@ The wiki pages above are byte-identical MIRRORS. That means:
 - **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
   disagree, the kit wins and the wiki gets overwritten.
 - The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
-  `Review-Presentation`, `Evidence-Templates`, `Measurement-Harness`, the
+  `Evidence-Templates`, `Measurement-Harness`, the
   `Review-<n>` records — are **wiki-native** and edited there directly. They are
   not mirrors and nothing in the kit owns them.
 
@@ -347,8 +349,10 @@ because it adds no runtime behavior.
 1. **Name the class**, with at least one other real member — an existing
    component or shipped case that would use the same prop or target. "Others
    might want this" is speculation, not a class.
-2. **Say what already exists and why it does not reach.** Nearest sibling,
-   then the spec protocol. A prop whose job an existing mechanism does is a
+2. **Say what the current contract already provides and why it does not reach.**
+   Read the nearest current component contract, then the current landed family,
+   then only relevant current API/theming/system records. Drafts are context or
+   evidence only. A prop whose job an existing current mechanism does is a
    duplicate spelling (R1i).
 3. **Say what it costs to be wrong.** Removing it later is breaking; changing
    its meaning later is worse, because nothing fails loudly.
@@ -2927,20 +2931,21 @@ now."* Almost always, not always — so the loop still has to say which kind it 
 
 **Split the review at the line between verifiable and taste.**
 
-| the loop OWNS — decide these, do not ask | she OWNS — do not decide these |
+| the loop OWNS — decide these, do not ask | owner question only when current sources do not settle it |
 |---|---|
 | Does it work, in a real browser, on the far side of every branch | Do we want this capability at all |
-| Is the implementation sound — effects, ownership, perf, a11y | Is this the right tier: prop vs hook vs provider vs primitive |
-| Does the API compile, compose, and read well in a builder's hands (R1g-api) | Does the surface earn its permanence when the class is arguable |
-| Is there a class, and who are its other members (R1g-surface) | Naming, and where the behavior belongs |
-| **Whether those members are LANDED** — a fact, look it up | **Which of two unlanded spellings the system takes** |
+| Is the implementation sound — effects, ownership, perf, a11y | Which tier when the current contract and records do not answer |
+| Does the API compile, compose, and read well in a builder's hands (R1g-api) | Whether unsettled surface earns its permanence |
+| Is there a class, and who are its other members (R1g-surface) | Naming or ownership not answered by current records |
+| **Whether those members are LANDED** — a fact, look it up | **Which unlanded spelling to adopt when no current decision applies** |
 | Everything already in the slots | Roadmap: do we want it *now* |
 
 **Never hand her a taste question you could have answered, and never answer one
 that is hers.** The second is the expensive error: a loop that rules on tier or
 naming teaches contributors a precedent nobody set.
 
-**A class is made of LANDED members. Anything else is an open question.**
+**A class is made of current LANDED members. Unlanded work is context or
+evidence only, never policy or precedent.**
 
 The first live R22 run found a class for
 [#5290](https://github.com/facebook/astryx/pull/5290) — a second PR adding source
@@ -2954,21 +2959,22 @@ Finding a concurrent PR is not evidence the shape is right. It is evidence
 is, not the more.
 
 So grade each member by what it actually is. These are five different facts, and
-only one is precedent:
+only a merged, still-current member can contribute to current authority:
 
 | the other member is | what it means |
 |---|---|
-| **merged** | precedent. The shape is settled; a third instance is the loop's call |
-| **open, approved** | near-precedent — treat as landed only once it merges; until then it is a set (R6d) |
-| **open, unreviewed** | **not a member.** Two candidates and no decision — escalate |
-| **draft** | **not a member, and weaker than open.** A draft is explicitly unfinished: its author has not asserted the shape is right, only that they are working on it. It cannot settle anything |
-| **closed** | evidence the shape was *rejected*. Read why before citing it as support |
+| **merged and still current** | evidence from the current family; apply it only with the current component contract and durable records |
+| **open, approved** | context/evidence only; not policy or precedent until landed and still current |
+| **open, unreviewed** | context/evidence only; it proves competing work exists, not which direction wins |
+| **draft** | context/evidence only; explicitly unfinished and never policy or precedent |
+| **closed** | context/evidence about a rejected or abandoned attempt; read why, but do not turn the failed shape into policy |
 
 Do not flatten these into "there is another one".
 
-**The cheap mechanical test, needing no taste:** *are the other members merged?*
-Yes → the class is established, decide it yourself. No → the question is which
-shape the system takes, and that is hers.
+**The cheap mechanical test:** *do the current component contract, current
+landed family, or current durable records answer this?* Yes → `settled`; apply
+the answer without asking again. No, and the choice changes owner-level system,
+API, or design direction → `novel-human`; ask one private owner question.
 
 **And WHO wrote the other member changes what the overlap means.** Cindy:
 *"There's maybe something here around who the author is and whether they are a
@@ -2976,7 +2982,7 @@ member of the team."* State and authorship are two axes, not one:
 
 | the other member | what it means |
 |---|---|
-| **a team member's, in flight** | **R6b: the team's system-level solution takes precedence.** Not arbitration between peers — the contributor's PR is redirected into it. Settle the system-level design first, then close the exploration; never reconcile two half-designs |
+| **a team member's, in flight** | coordination context: avoid racing overlapping work, but the draft does not settle system/API/design direction. Apply a current record or ask one private owner question |
 | **another contributor's** | genuine competition → R6d. Measure both on one axis, winner on merit |
 | **the same author's** | not competition at all — ask which they want, or whether they are one PR |
 
@@ -2986,26 +2992,13 @@ take" — it is "does the system-level design land, and does this contributor's
 case change it". Framing peers where R6b applies quietly demotes the team's
 design to one option among four.
 
-**Where this collides with the draft rule above, and how to resolve it.** A draft
-settles nothing (it cannot be precedent) *and* a team member's in-flight work
-takes precedence (it cannot be ignored). Both are true, and they are answers to
-different questions:
-
-- *"Can I approve this contributor's surface on the strength of the other PR?"* —
-  **No.** A draft is not precedent. That is the R22 clause.
-- *"Should this contributor's PR land ahead of the team's design?"* — **No.**
-  That is R6b, and drafting does not weaken it; the team's design being unfinished
-  is exactly why landing a competing spelling first is expensive.
-
-Both say **hold**. What changes is the question you hand over: not "pick a
-spelling" but **"your design is in flight and a contributor needs this now — does
-their case change it, and when does yours land?"** That is a smaller, more
-answerable question, and it is the one she is actually positioned to answer.
-
-R6b's exception still applies: if the in-flight team change is not going to land,
-or does not cover the case, **say so with evidence** rather than assuming either
-way. A team draft nobody has touched in two months is not precedence, it is a
-stale branch.
+**R47 supersedes the old draft-as-precedence shortcut.** A team draft can change
+coordination—who is already working on the ground and whether two PRs would
+collide—but it cannot decide the public shape. Do not approve or reject a
+contributor's surface on the draft's authority. Apply a current contract or
+durable decision when one exists; otherwise ask the owner one private question
+and wait before making a contributor-facing request. Stale or abandoned drafts
+remain useful history, never policy.
 
 **What a feature draft must contain, beyond the slots:**
 
@@ -3027,9 +3020,9 @@ stale branch.
 - **approve** — it works, the class holds, the shape is house-standard. Rare,
   and legitimate: a feature is not automatically hers.
 - **request changes** — something is wrong on an axis the loop owns. Ship it.
-- **hold for her** — the only open question is taste (R3e's shape). Post nothing
-  on the PR. **Say so on the PR only if the author is waiting** — one line: this
-  needs a maintainer's call on X, here is when. Silence is the failure.
+- **hold for her** — the only open question is a `novel-human` owner decision.
+  Keep the question private and post nothing to the PR until the answer is
+  incorporated into a contributor-facing direction.
 
 **Never let "needs judgement" become "not reviewed."** A feature draft that
 reaches her with the browser work undone has spent her time on what the loop was
@@ -3459,7 +3452,12 @@ settled.** That is R22 — never hand her a question you could have answered —
 it is why "when in doubt, ask" is the wrong default. When in doubt, **go and find
 out**, then decide or escalate on what you found.
 
-**Four tests. Any one of them true and it is hers.**
+**R48 narrows this older shortcut.** These are escalation signals, not four
+independent reasons to ask. First run the current-context ladder. Only a question
+that current sources cannot answer *and* that changes owner-level system, API, or
+design direction is `novel-human`.
+
+**Four signals to check after the ladder:**
 
 1. **Would the answer bind the NEXT PR?** A precedent is a decision, whoever
    makes it. "Which tier does this belong in", "what do we call this", "does the
@@ -3897,7 +3895,7 @@ Two consequences worth stating:
   argument, and it converts "I think" into "this is how the system works",
   which is the difference between a preference and a finding.
 
-### R33 — "Do we want this at all?" is a human step. The loop never answers it.
+### R33 — A novel “do we want this at all?” is human; current rulings are applied
 
 [#4327](https://github.com/facebook/astryx/pull/4327) added a `shape` prop to
 Avatar. It was well built, and it had **design review**. It merged unattended,
@@ -3913,14 +3911,15 @@ system-shape question about surface, precedent and what the next request will
 cite. **A design approval is not a proxy for it, and reading it as one is how
 this merged.**
 
-The loop cannot answer it either. Every input the loop has — the diff, the
-siblings, the conventions, the measurements — describes the thing that exists.
-Whether the system *wants* a new capability is a judgement about a future nobody
-has measured. R1g-surface tells you a new prop must serve a class rather than one
-case, which filters the obviously-wrong ones; it does not tell you that a
-well-formed, class-serving prop is one we want.
+The loop cannot invent that answer. It first reads the nearest current component
+contract, current landed family, and relevant current durable records. An explicit
+current ruling over the same boundary makes the question `settled`; apply it
+without asking again. If those sources do not answer and the choice changes
+owner-level direction, it is `novel-human`. Sibling convention can filter bad
+surface, but cannot create policy.
 
-**So: a PR that adds capability never merges unattended.** It gets a full review
+**So: a PR that adds capability not already settled by a current durable decision
+never merges unattended.** It gets a full review
 that settles everything verifiable, then one narrow API or design decision.
 **No PR review is posted while that decision is unresolved.** Phrases such as
 "maintainer's decision", "Cindy's call", "not yours to own/decide", "we'll
@@ -3928,9 +3927,8 @@ decide", or "ours to call" are mechanical evidence the reviewer tried to post
 past a human hold. **FAIL the draft, mark the owning slot `[Needs human
 judgement]`, and bring the presentation to Cindy privately.** After she answers,
 rerun JUDGEMENT and post only the resolved direction; never ask a contributor to
-wait on or arbitrate a decision the review says is not theirs.
-and a private merge hold (R31). Concretely,
-any of:
+wait on or arbitrate a decision the review says is not theirs. The unresolved
+decision also creates a private merge hold (R31). Concretely, any of:
 
 - a new prop, or a new accepted value on an existing one
 - a new exported component, hook, or type
@@ -3946,8 +3944,8 @@ it holds here for the same reason.
 
 **Name the decision precisely, then hold.** For a visual-remedy handoff, give
 IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED rather than designing an answer.
-For an API judgement already supported by a public precedent, a recommendation
-may cite that precedent; unsupported solution design is not a recommendation.
+For an API judgement already settled by a current durable decision, apply and
+cite that decision; draft plans and unsupported solution design are not authority.
 The point is that the word is hers.
 
 The failure this prevents is quiet and expensive: surface is frozen the moment it
@@ -4666,3 +4664,104 @@ PROBLEM/IMPACT, followed by owner closure.
 new mechanism, that continues into lint/types/tests/mechanics after the early gate
 fails, or that accepts a contributor-authored vibe-test feature without an
 owner-verified impact case.**
+
+### R47 — Current authority is loaded progressively; drafts never govern
+
+For every candidate issue, read only as far as needed: **changed code → nearest
+CURRENT component contract → current landed family → relevant current API,
+theming, or system records**. Record each source and where the question resolved.
+Stop there; loading every spec increases stale-context errors rather than rigor.
+
+`CURRENT` means landed or explicitly adopted and still in force. Draft PRs, draft
+specs, open proposals, closed experiments, and observed behavior are context or
+evidence only. **They never set policy or precedent.** This supersedes R22/R6b
+wording that treated approved or team-authored in-flight work as near-precedent or
+decision authority. In-flight work may affect coordination; it cannot settle the
+system shape.
+
+**FAIL** when a draft or observed implementation is cited as policy, when a current
+component contract is skipped for a broader spec, or when the review keeps loading
+records after a current source has already resolved the issue.
+
+### R48 — Every candidate issue has exactly one routing classification
+
+The private presentation classifies every candidate before JUDGEMENT:
+
+- **`preserves`** — the change maintains the current contract. Require regression
+  evidence at that boundary and produce no finding.
+- **`settled`** — a current landed contract or durable decision answers the
+  question. Apply it without asking again; still verify the head conforms.
+- **`novel-human`** — current sources cannot answer it and the answer changes
+  owner-level system, API, or design direction. Ask exactly one private owner
+  question. No contributor-facing request is written until the answer is applied.
+- **`out-of-scope`** — the diff did not cause it or another owner/change must carry
+  it. Do not charge the author; route it separately only when consequential.
+
+This narrows R27 and R33: novelty, permanence, or a question that could bind a
+future PR is not enough by itself. The question must also be non-derivable from
+current authority and owner-level. **FAIL** a missing candidate row, a second label,
+a repeated owner question for a settled decision, or a contributor-facing request
+for a `novel-human` choice.
+
+### R49 — Private reasoning and public reviewer voice are separate outputs
+
+The public REVIEW is concise, user-impact-first, and written in ordinary
+contributor language. It contains none of the private labels (`preserves`,
+`settled`, `novel-human`, `out-of-scope`), context-ladder narration, slot/rule ids,
+or spec-workflow jargon. Translate the resolved boundary into what the user or
+builder would experience.
+
+Never ask a contributor to edit a spec. A maintainer or agent records the ruling,
+preferably in the same PR; otherwise in a linked, lower-in-the-stack spec PR.
+Durable records preserve boundaries and requirements only. Do not immortalize a
+dead-PR prop name or failed mechanism unless its consequence is important and
+likely to recur. **FAIL** public reasoning labels, a contributor spec-maintenance
+ask, or a durable record that preserves rejected implementation detail as policy.
+
+### R50 — Regression claims need regression evidence; docs follow promises
+
+A bug fix or claimed regression records the same contract-boundary case failing
+before the change and passing at the reviewed head. A new test that only passes on
+the new implementation is coverage, not regression evidence. `preserves` without
+that before/after evidence is unfinished, not clear.
+
+Consumer docs change only when usage or a documented promise changes, or current
+docs become false. Implementation, refactoring, and test changes do not create an
+automatic docs obligation. **FAIL** a bug-fix/regression verdict without the paired
+evidence, or a docs finding justified only by implementation/test churn.
+
+### R51 — Public API needs meaning, predictability, and capability
+
+For every added or changed public row, the API slot names `API ROW` with its exact
+signature, then records four independent gates:
+
+1. **NON-DERIVABLE NEED** — the current contract cannot already fulfil the need.
+2. **MEANING** — a builder can understand what the API means.
+3. **PREDICTABILITY** — valid, invalid, default, and composed behavior are
+   predictable.
+4. **CAPABILITY** — current-head evidence shows the mechanism can fulfil its stated
+   purpose end to end.
+
+A non-derivable need is necessary for new public surface but insufficient. Each of
+the other three gates must pass independently, and `DOCS OBLIGATION` must state
+whether usage/promises changed or current docs became false. **FAIL** a missing
+field, an API approved on need alone, or an unenforceable promise.
+
+### R52 — Calibration examples diagnose; they do not become blanket mechanisms
+
+These examples show how to apply R47–R51, not reusable implementation rules:
+
+- [#5675](https://github.com/facebook/astryx/pull/5675) reused a prior current
+  ruling: `settled`, not another owner question.
+- [#5619](https://github.com/facebook/astryx/pull/5619) kept observed behavior as
+  evidence; it did not promote that observation into policy.
+- [#5645](https://github.com/facebook/astryx/pull/5645) exposed an API/design gap
+  whose stated promise could not be enforced.
+- [#5466](https://github.com/facebook/astryx/pull/5466) exposed missing
+  `componentIcons` architecture; it did not establish a per-PR prop mechanism.
+- [#5666](https://github.com/facebook/astryx/pull/5666) exposed docs coupled too
+  broadly to implementation and tests.
+
+**FAIL** any review that cites one example as a blanket mechanism without walking
+the current component contract, family, and relevant durable records for the PR
+under review.
