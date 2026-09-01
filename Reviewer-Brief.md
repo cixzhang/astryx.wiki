@@ -16,24 +16,28 @@ PR. Voice and judgment matter more than coverage.
                                   required output contract       → wiki Review-Presentation
 ```
 
-**Read `review-loop-version.md` first.** Every gate and every `Review-*` record
-names the version active when gate 1 starts; never infer it from the date.
+**Read `review-loop-version.md` first.** Every presentation names the version
+active when gate 1 starts; never infer it from the date.
 
-**Every change to one of them propagates to the fork wiki —
+**Every change to one of the five process files propagates to the fork wiki —
 `https://github.com/cixzhang/astryx.wiki.git` — in the same turn it is made.**
-Not the public `facebook/astryx` wiki: nothing about the loop goes there (R17).
+Not the public `facebook/astryx` wiki.
 
-The wiki pages above are byte-identical MIRRORS. That means:
+The five wiki pages above are byte-identical **process mirrors**. They govern how
+the loop operates and are never product or design authority. Only a committed
+record inside `facebook/astryx` declaring `authority: current` is reusable policy
+for product judgement. Therefore:
 
-- **Edit the kit, then copy the file over and push.** Never hand-edit a mirror
-  page — an edit made on the wiki is invisible to every run, because runs read
-  the kit, and the next propagation silently overwrites it.
-- **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
-  disagree, the kit wins and the wiki gets overwritten.
-- The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
-  `Evidence-Templates`, `Measurement-Harness`, the
-  `Review-<n>` records — are **wiki-native** and edited there directly. They are
-  not mirrors and nothing in the kit owns them.
+- **Edit the kit, then copy the five process files over and push.** Never hand-edit
+  a process mirror; runs read the local kit, and the next propagation overwrites
+  mirror-only edits.
+- **A drifted process mirror is a bug, not a difference.** `diff` each pair; the
+  local kit wins.
+- **Never create, read, cite, or link a fork-wiki `Review-*` page or an all-reviews
+  index.** Existing historical pages stay in place but are not authority, evidence,
+  precedent, or reusable input. Do not bulk-delete them.
+- Other wiki-native process pages are outside this five-file propagation and are
+  never product authority.
 
 ```bash
 cp ~/astryx/review-critic.md /tmp/forkwiki/Critic-Rules.md
@@ -149,13 +153,15 @@ Load context in this order:
    `authority: current`.
 3. **Relevant current in-repo specs** — only what the unresolved question needs.
 4. **History and implementation context** — landed family behavior, component
-   docs, issues, prior reviews, merged code, fork-wiki pages, and experiments.
+   docs, issues, prior GitHub reviews, merged code, repo history, and experiments.
    These may reveal risks and tests; they never settle direction.
 
-Draft and archived specs, fork-wiki rulings, decision-window outcomes,
-auto-ratified recommendations, merged behavior, and prior review acceptance are
-context only. Stop as soon as an applicable current in-repo spec answers the
-question; loading more history adds noise, not authority.
+Draft and archived specs, decision-window outcomes, auto-ratified
+recommendations, merged behavior, and prior review acceptance are context only.
+Fork-wiki process mirrors govern review process only; they are neither product
+evidence nor product authority. Never consult a per-PR `Review-*` page. Stop as
+soon as an applicable current in-repo spec answers the question; loading more
+history adds noise, not authority.
 
 **Classify every candidate issue before it can become a finding:**
 
@@ -318,7 +324,7 @@ Not always visible in what it touches.
 | **Behavior changes** | §1 — AT dispatch, focus order, keyboard path · §7 · §4 state coverage |
 | **API surface changes** | §3 · §8 docs and changeset · §2 if the prop is style-driving |
 | **A theme target is added** | §2 · §5b · §3 — a target is public surface |
-| **Public docs change** | **R25 — is this for a CALLER or for us?** Process, rubrics, readiness gates and review evidence belong in the wiki, not in shipped docs. Agents get this wrong very often |
+| **Public docs change** | **R25 — is this for a CALLER or for us?** Shipped docs are for consumers. Review process belongs in the five process mirrors; full review evidence stays in private artifacts. Agents get this wrong very often |
 | **Anything rendered moves** | §5b · §9 RTL · §10 responsive · §1 contrast |
 | **O(N) work on a hot flow** | §6 · §7 · a perf test |
 
@@ -578,9 +584,10 @@ Never: checklist output, severity headers, emoji signal lines, rubric check ids
 - **New API surface** is the expensive thing. Authority order: **nearest
   applicable `authority: current` specification inside `facebook/astryx` → other
   relevant current in-repo specifications**. Changed code, landed family,
-  component docs, issues, prior reviews, fork-wiki rulings, and merged behavior
-  are evidence only. If no current in-repo spec answers an owner-level direction,
-  classify it `novel-human`; do not invent a precedent.
+  component docs, issues, prior GitHub reviews, and merged behavior are evidence
+  only. Fork-wiki process guidance is not product evidence or authority. If no
+  current in-repo spec answers an owner-level direction, classify it
+  `novel-human`; do not invent a precedent.
 - **Component vs hook**, three probes: (a) the last noun in the name is what the
   thing IS — if you must rename it to a functionality word, smell; (b)
   functionality-first defaults to a **hook/behavior**, but a component is fine when
@@ -653,12 +660,16 @@ spinner turning forever, and "Loading" in the a11y tree. **Both templates' first
 runs missed it, and both missed it by driving the synchronous story.**
 
 
-Complementary evidence is a **separate bot-attributed comment**, tables only, no
-prose. Templates: `the [Evidence Templates](Evidence-Templates) page`.
+The full presentation and all supporting evidence stay in a **private artifact**.
+They are not posted as a separate evidence comment and are never copied into a
+fork-wiki per-PR page. The public GitHub review carries only the exact-head,
+public-safe findings the author needs: concise impact, anchors, and bounded
+acceptance criteria.
 
-**Gap-filler only.** The repo's PR Analysis Report already posts bundle size, the
-a11y audit, and Storybook + sandbox links. Skip anything CI reports and anything
-the description already says. Screenshots are usually the real gap.
+**Gap-filler evidence still matters privately.** The repo's PR Analysis Report
+already supplies bundle size, the a11y audit, and preview links. Do not duplicate
+those in the private artifact; retain the evidence the judgement actually needs,
+especially screenshots and API/behavior probes.
 
 **Layout/CSS changes need a matrix, not a pair.** Parents and grandparents change
 how an element renders. Name the containment assumptions (parent display, which
@@ -667,8 +678,10 @@ hug/fill, narrow/wide, container-defined vs auto-sized, mixed long+short
 siblings, RTL, 200% zoom, forced colors, icon-only. **Look at every image with
 the read tool.** Never infer appearance from CSS.
 
-Images publish to an `assets/pr-<NNNN>` orphan branch on **`cixzhang/astryx`, the
-fork — never `facebook/astryx`.**
+Keep images in the private evidence artifact. Do not publish an assets branch for
+review evidence merely to serialize the review. A selected public-safe frame may
+ride the GitHub review comment only when the exact-head finding needs it; the full
+matrix remains private.
 
 ---
 
@@ -745,37 +758,25 @@ close, and whenever an answer routes a decision to a maintainer. **Leave it out*
 of an approve, and out of anything to an internal author. Never use it to dodge a
 question the review owes an answer to (R12e).
 
-## Full review link
+## Private presentation and GitHub delivery
 
-A public-safe `Review-<number>` record may be linked for **any author** when it
-exists and contains the exact final review text. Author identity never decides
-whether the evidence is available. The presentation already contains the
-`REVIEW` block; do not author a second version for the PR.
+The canonical review output is the filled **private presentation artifact**. Its
+`REVIEW` block is the exact public-safe text delivered to GitHub when a review is
+posted; do not author a parallel public version.
 
-Put this line after the ask, then leave a blank line before attribution:
+- Exact-head findings may be delivered in GitHub review comments and inlines.
+- The full presentation, evidence matrices, receipts, and omitted facts remain
+  private artifacts. A session may show the private artifact to Cindy.
+- Delivery requires no parallel fork-wiki record, index row, serialization step,
+  or same-head wiki guard.
+- Never create, read, cite, or link a fork-wiki `Review-*` page. Do not add a
+  teammate/full-review wiki link to GitHub.
+- Existing historical per-PR pages remain untouched, but they are not authority,
+  evidence, precedent, or reusable input. Do not bulk-delete them.
 
-```md
-[Full review](https://github.com/cixzhang/astryx/wiki/Review-<number>)
-
-[Reviewed by Robohands]
-```
-
-The link is public and safe for a public GitHub PR. **Never substitute an
-internal artifact, session, diff, task, or local path.** A full-review link
-records evidence; it does not grant merge authority.
-
-Publication order:
-
-1. Cindy judges the draft—ship, edit, or kill.
-2. Write/update `Review-<number>` in `cixzhang/astryx.wiki` with the exact final
-   review text and "what Cindy changed before posting".
-3. Apply the local-only private delivery policy before publishing the page.
-4. Push the wiki and verify the public URL resolves.
-5. Add the `[Full review]` line when the page is current, then post the PR review.
-6. If the posted text differs, update the wiki in the same turn.
-
-A missing or stale page means **omit the link**, not delay a correct review. The
-wiki record is still repaired in the same turn under R17.
+Only a committed `facebook/astryx` record declaring `authority: current` can
+become reusable product policy. The five generic fork-wiki process mirrors govern
+review process only.
 
 ## Attribution
 
@@ -1042,7 +1043,7 @@ AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/ast
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
 CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
 CURRENT API/THEMING/SYSTEM RECORDS: <applicable current in-repo spec paths only, or none>
-DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, prior reviews, fork-wiki records consulted, or none> — context/evidence only; never authority
+DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, and prior GitHub reviews consulted, or none> — context/evidence only; never authority; never consult fork-wiki `Review-*` pages
 STOPPED AT: <current in-repo spec | none — novel-human> — <why authority resolves here or does not exist>
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
@@ -1618,7 +1619,7 @@ Three questions, and the first is the one that decides:
    moves.
 
 **A new CONCEPT cannot pass by sibling convention, merged behavior, component
-docs, issue comments, prior review acceptance, or a fork-wiki ruling.** First
+docs, issue comments, prior review acceptance, or any fork-wiki material.** First
 check for an applicable committed specification inside `facebook/astryx` that
 declares `authority: current`. If it explicitly settles the same boundary, cite
 and apply it. Otherwise classify the choice `novel-human`, mark the line
@@ -1988,8 +1989,8 @@ VISUAL EVIDENCE
 ```
 
 Every frame is captured in real Chromium, **opened with the read tool**, and
-listed by path so whoever posts can publish it. A frame you did not look at is
-not evidence.
+embedded in the private evidence artifact. A frame you did not look at is not
+evidence. Do not publish the full frame set to a fork branch or per-PR wiki page.
 
 **Every frame also carries the canonical [Screenshot sensor receipt](Evidence-Templates#screenshot-sensor-receipt).** Embed the receipt table immediately before the screenshot matrix; do not duplicate or paraphrase its columns here. `captureWithSensors()` writes the JSON receipt beside each PNG and fails before capture when build, story, rendered theme/mode, direction, viewport/media, semantic state, geometry, readiness, or error sensors disagree.
 
@@ -2115,14 +2116,14 @@ invokers — so say so and drive real Chromium when it matters.
 the a11y audit and the preview links; the description says what the author
 already said. Evidence is gap-filling, and frames are almost always the gap.
 
-**The filled presentation embeds the actual evidence, not filenames or a
+**The filled private presentation embeds the actual evidence, not filenames or a
 description of them.** Put the before and after images inline side by side; add
 the diff image when it helps locate a subtle change. Put the sensor receipt and
 exact-head link directly below the images. A path such as `before.png`, a table
 saying what the frame showed, or “the frames were opened” is metadata, not visual
-evidence. If the images cannot be embedded in the durable Review page, this slot
-is unfinished: `VERDICT: not looked at`, and the review may not approve, post, or
-merge until the images are visible there.
+evidence. If the images cannot be embedded in the private evidence artifact,
+this slot is unfinished: `VERDICT: not looked at`, and the review may not approve
+or post until the reviewer can inspect them there.
 
 VERDICT: <clear | note — … | BLOCKS — … | [Needs human judgement] — … | not looked at — …>
 
@@ -2470,7 +2471,8 @@ Before using it, prove all four:
 1. **No applicable current in-repo spec answers it.** Search the nearest
    committed `authority: current` component, family, architecture, API, theme,
    compatibility, ownership, or design specs. Landed siblings, component docs,
-   history, audits, prior reviews, and fork-wiki rulings are evidence only.
+   history, audits, and prior GitHub reviews are evidence only. Fork-wiki process
+   pages and historical per-PR pages are not product input.
 2. **It is a decision, not missing investigation.** `not looked at`, no browser,
    unknown performance, or an unclear problem is unfinished work—not human
    judgement.
@@ -2604,11 +2606,12 @@ Rules for the numbers:
 <one or two bullets, or "nothing">
 ```
 
-**Durable records contain reusable boundaries and requirements only.** Record
-what future changes must preserve and who owns the decision. Do not immortalize
-a dead-PR prop name or rejected mechanism unless the consequence is important
-and likely to recur. A resolved ruling is recorded by a maintainer or agent,
-preferably in the same PR; otherwise in a linked lower spec PR.
+**Only committed `facebook/astryx` records with `authority: current` contain
+reusable boundaries and requirements.** Record what future changes must preserve
+and who owns the decision there. Do not immortalize a dead-PR prop name or
+rejected mechanism unless its consequence is important and likely to recur. A
+resolved ruling is recorded by a maintainer or agent, preferably in the same PR;
+otherwise in a linked lower spec PR.
 
 ## Reciprocal spec-maintainer flow
 
@@ -2623,18 +2626,17 @@ This maintenance pass may not broaden scope, promote `authority: draft` to
 becomes reusable only after it is incorporated into a committed
 `facebook/astryx` spec with `authority: current` and that exact head is approved.
 
-**Every review gets recorded in the wiki — the FORK's wiki,
-`https://github.com/cixzhang/astryx.wiki.git`, never `facebook/astryx.wiki`.** After a draft is judged — shipped,
-edited or killed — write it to a `Review-<number>` page and add the row to the
-All-reviews index. The page carries the same slots the hand-off does: problem,
-solution, API, theme targets, breaking, judgement, then the review text as
-posted. Public wiki records redact GChat message reservation/idempotency
-identities and real GChat mention mappings to `verified privately`; those values
-remain private runtime state. A review that only exists in a chat log is a review nobody can learn from
-later.
+**Do not serialize reviews into the fork wiki.** Never create, update, read, cite,
+or link a per-PR `Review-*` page or an all-reviews index. Existing historical
+pages remain untouched but are not authority, evidence, precedent, or reusable
+input; do not bulk-delete them.
 
-The REVIEW block is what gets posted. Everything else is a private brief for
-the maintainer and never appears on the PR.
+Keep the filled presentation and supporting evidence as private artifacts. The
+`REVIEW` block is the exact text that may be delivered as an exact-head GitHub
+review comment; everything else remains private. No parallel wiki record is
+required for delivery. Reusable boundaries and requirements belong only in a
+committed `facebook/astryx` record with `authority: current`, preferably in the
+same PR or a linked lower spec PR.
 
 ## How a draft is PRESENTED to her
 

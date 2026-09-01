@@ -8,11 +8,12 @@ The review kit on the M5 is the source of truth:
 `{review-root}/review-loop-kit/review-presentation.md`.
 
 `OPERATING CONTROLS` and every section other than `REVIEW`/`INLINE` are private.
-They are never copied into a public GitHub review. Public `Review-*` records must
-redact GChat reservation/idempotency identities and real GChat mention mappings;
-at most they say `verified privately`. This guidance does not resume or mutate
-any Automation; all review Automations stay disabled until the parent separately
-authorizes a resume.
+They remain in a private presentation artifact and are never copied into a public
+GitHub review or a fork-wiki per-PR page. The five generic wiki mirrors publish
+process guidance only and are never product authority. Only committed
+`facebook/astryx` records with `authority: current` are reusable product policy.
+This guidance does not resume or mutate any Automation; all review Automations
+stay disabled until the parent separately authorizes a resume.
 
 ## Current slot order
 
@@ -78,7 +79,7 @@ AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/ast
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
 CURRENT FAMILY: <current in-repo family spec path, or none; landed behavior is evidence only>
 CURRENT API/THEMING/SYSTEM RECORDS: <applicable current in-repo spec paths only, or none>
-DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, prior reviews, fork-wiki records consulted, or none> — context/evidence only; never authority
+DRAFT/HISTORY CONTEXT: <draft or archived specs, code, docs, issues, and prior GitHub reviews consulted, or none> — context/evidence only; never authority; never consult fork-wiki `Review-*` pages
 STOPPED AT: <current in-repo spec | none — novel-human> — <why authority resolves here or does not exist>
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
@@ -90,10 +91,11 @@ OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present
 <Only current in-repo specs can settle judgement. A committed
 `facebook/astryx` specification declaring `authority: current` is the only source
 that can make a choice settled. Cached or prior non-repo decisions are discarded
-as authority at the start of every review. Draft/archived specs, fork-wiki
-rulings, decision-window or auto-ratified outcomes, merged code, component docs,
-issues, and prior reviews are context/evidence only. Prior reviews never promote
-an unresolved choice to settled.>
+as authority at the start of every review. Draft/archived specs,
+decision-window or auto-ratified outcomes, merged code, component docs, issues,
+and prior GitHub reviews are context/evidence only. Fork-wiki process mirrors
+control process only and are never product evidence or authority. Never consult a
+per-PR `Review-*` page.>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -234,7 +236,7 @@ WHY: <evidence-based obligation decision>
 
 | Before | After | Diff when useful |
 |---|---|---|
-| ![Before](<durable image URL>) | ![After](<durable image URL>) | ![Diff](<durable image URL>) |
+| ![Before](<private artifact image reference>) | ![After](<private artifact image reference>) | ![Diff](<private artifact image reference>) |
 
 SENSOR RECEIPT: <build SHA, story/route, theme, color mode, direction,
 viewport/DPR/media, semantic state, target geometry, settled fonts/animation,
@@ -242,8 +244,9 @@ zero page/Storybook errors, and exact-head link. Mutated arms also bank an exact
 arm diff.>
 
 <Repeat only for decisive/control pairs. Filenames and prose descriptions alone
-are not evidence. If durable images are not embedded here, `VERDICT: not looked
-at` and the review may not approve, post, or merge.>
+are not evidence. If the images are not embedded in this private artifact,
+`VERDICT: not looked at` and the review may not approve or post. Never publish a
+per-PR wiki page to satisfy this field.>
 
 VERDICT: <...>
 
@@ -391,8 +394,8 @@ budget. They neither reserve nor wait.
 owner `rubyycheung` (Ruby) can send, the private resolver must have a verified
 real-mention mapping for her. The mapping value is private runtime state, never
 committed or mirrored, and grants no ownership beyond the selected spec's
-frontmatter. These fields and all rate/eligibility labels stay out of public
-REVIEW and public `Review-*` records.
+frontmatter. These fields and all rate/eligibility labels stay out of the public
+REVIEW. They remain private and are never serialized to a per-PR wiki page.
 
 ## Fast lane
 
@@ -403,13 +406,20 @@ surface, state/default, Effect/listener/observer, dependency, architecture owner
 uncovered visual endpoint, unresolved review, conflict, subsystem, or trust
 issue. One decisive check must settle the goal. Any uncertainty promotes to full.
 
-## Recording the review
+## Private artifact and delivery
 
-Durable records preserve reusable boundaries and requirements, not dead-PR prop
-names or failed mechanisms unless the consequence is important and likely to
-recur. A maintainer or agent records a ruling in the same PR when possible,
-otherwise in a linked lower spec PR; contributors are never asked to maintain
-the spec workflow.
+Keep the filled presentation and all supporting evidence as private artifacts.
+The `REVIEW` block and public-safe `INLINE` entries may be delivered as an
+exact-head GitHub review; that GitHub state is sufficient delivery.
+
+Never create, update, read, cite, or link a fork-wiki `Review-*` page or an
+all-reviews index. No parallel wiki record, serialization step, or same-head wiki
+guard is required. Existing historical pages remain untouched but are not
+authority, evidence, precedent, or reusable input; do not bulk-delete them.
+
+Reusable boundaries and requirements belong only in a committed
+`facebook/astryx` record with `authority: current`. The five generic fork-wiki
+mirrors continue to publish this process guidance only.
 
 ### Reciprocal spec-maintainer loop
 
@@ -422,13 +432,3 @@ Do not broaden the PR's scope, promote `authority: draft` to `authority: current
 or treat a comment as authority. Feedback becomes reusable authority only after
 it is incorporated into a committed `facebook/astryx` spec with
 `authority: current` and that exact head is approved.
-
-After the review is settled, save this filled presentation as `Review-<number>`
-and add it to [All reviews](Reviews). Keep the same slots and append:
-
-```markdown
-## What changed before posting
-<the maintainer's edits, verbatim — or "posted as drafted">
-```
-
-A later round appends `## Round N`; it does not replace earlier evidence.

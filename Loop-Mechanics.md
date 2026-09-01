@@ -23,25 +23,28 @@ what it said.
                                   required output contract       → wiki Review-Presentation
 ```
 
-**Read `review-loop-version.md` first.** Every gate and every `Review-*` record
-names the version active when gate 1 starts; never infer it from the date.
+**Read `review-loop-version.md` first.** Every presentation names the version
+active when gate 1 starts; never infer it from the date.
 
-**Every change to one of them propagates to the fork wiki —
+**Every change to one of the five process files propagates to the fork wiki —
 `https://github.com/cixzhang/astryx.wiki.git` — in the same turn it is made.**
-Not the public `facebook/astryx` wiki: nothing about the loop goes there (R17).
+Not the public `facebook/astryx` wiki.
 
-The wiki pages above are byte-identical MIRRORS. That means:
+The five wiki pages above are byte-identical **process mirrors**. They govern how
+the loop operates and are never product or design authority. Only a committed
+record inside `facebook/astryx` declaring `authority: current` is reusable policy
+for product judgement. Therefore:
 
-- **Edit the kit, then copy the file over and push.** Never hand-edit a mirror
-  page — an edit made on the wiki is invisible to every run, because runs read
-  the kit, and the next propagation silently overwrites it.
-- **A drifted mirror is a bug, not a difference.** `diff` the pair; if they
-  disagree, the kit wins and the wiki gets overwritten.
-- The wiki's other pages — `Rulings`, `Aged-PRs`, `Calibration`,
-  `Evidence-Templates`, `Measurement-Harness`, the
-  `Review-<n>` records — are **wiki-native historical/process records** and
-  edited there directly. They are never decision authority; only current
-  in-repo specs can settle judgement.
+- **Edit the kit, then copy the five process files over and push.** Never hand-edit
+  a process mirror; runs read the local kit, and the next propagation overwrites
+  mirror-only edits.
+- **A drifted process mirror is a bug, not a difference.** `diff` each pair; the
+  local kit wins.
+- **Never create, read, cite, or link a fork-wiki `Review-*` page or an all-reviews
+  index.** Existing historical pages stay in place but are not authority, evidence,
+  precedent, or reusable input. Do not bulk-delete them.
+- Other wiki-native process pages are outside this five-file propagation and are
+  never product authority.
 
 ```bash
 cp ~/astryx/review-critic.md /tmp/forkwiki/Critic-Rules.md
@@ -64,9 +67,9 @@ finds it first.
 ## 0. Version the run before reviewing
 
 Read `~/astryx/review-loop-version.md` and the `Current` line in the official
-Component Audit Rubric at gate 1. Every presentation and `Review-*` record names
-both. The versions stay fixed through critic passes; a fresh rerun reads them
-again. Historical reviews before loop 1.0.0 stay unversioned.
+Component Audit Rubric at gate 1. Every private presentation names both. The
+versions stay fixed through critic passes; a fresh rerun reads them again.
+Historical reviews before loop 1.0.0 remain unversioned.
 
 Metrics compare reviews within one loop/audit version pair. Never describe a
 rate change across versions as reviewer improvement or regression without
@@ -124,10 +127,11 @@ when the question is resolved.
 non-repo decisions as authority and record `AUTHORITY CACHE: discarded`. A
 decision source is authoritative only when it is a committed specification
 inside the `facebook/astryx` repository and declares `authority: current`.
-Changed code, merged behavior, component docs, issues, prior reviews, review
-acceptance, fork-wiki rulings, decision-window outcomes, and auto-ratified
-recommendations are context or evidence only. Draft and archived specs are also
-context only.
+Changed code, merged behavior, component docs, issues, prior GitHub reviews,
+review acceptance, decision-window outcomes, and auto-ratified recommendations
+are context or evidence only. Draft and archived specs are also context only.
+Fork-wiki process mirrors govern this review process only; they are never product
+evidence or authority, and per-PR `Review-*` pages are never consulted.
 
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
 `novel-human`, or `out-of-scope`. Preserves needs regression evidence and creates
@@ -170,9 +174,9 @@ loop earns them.
 
 The full review is the filled `review-presentation.md`, not an equivalent summary.
 Custom headings such as “Problem and direction” or “Architecture budget” do not
-replace the required slots. Before the critic sees a draft, save it to a file and
-verify every literal heading/field below exists; repeat against the durable review
-record before posting the public comment:
+replace the required slots. Before the critic sees a draft, save it as a private
+artifact and verify every literal heading/field below exists; repeat against that
+private artifact immediately before posting the public GitHub review comment:
 
 ```bash
 for required in \
@@ -211,9 +215,10 @@ judgement. The classifier table has one row per candidate issue, and the public
 REVIEW is graded separately for ordinary contributor language and absence of
 private classification, scope, Automation eligibility, GChat delivery,
 spec-owner-routing, rule, and spec-workflow labels. The review is unfinished;
-do not publish its wiki record or GitHub comment. For an architecture BLOCK,
-also read the public REVIEW alone: it must name the model-level defect,
-consequence and contraction direction. A question like “where should this live?”
+keep the full presentation private and do not post its GitHub comment. No
+fork-wiki per-PR record is created. For an architecture BLOCK, also read the
+public REVIEW alone: it must name the model-level defect, consequence and
+contraction direction. A question like “where should this live?”
 is valid only as unresolved human judgement, in which case REVIEW must be not
 written and nothing is posted.
 
@@ -264,20 +269,23 @@ state before marking delivery complete. None of this supplies merge authorizatio
 
 ---
 
-## 2. Two comments per PR, never merged
+## 2. One public review, private presentation and evidence
 
-**The review** — her voice, short, human, user-impact-first, with code pointers
-and inline suggestions. It is a separate public translation: no private
-classification, scope, Automation eligibility, GChat delivery controls,
-spec-owner-routing, slot/rule, or spec-workflow labels. Never ask a contributor to edit a spec; maintainers or
-agents record rulings in the same PR when possible, otherwise in a linked lower
-spec PR.
+**The GitHub review** — her voice, short, human, user-impact-first, with exact-head
+code pointers and inline suggestions. It is a separate public translation: no
+private classification, scope, Automation eligibility, GChat delivery controls,
+spec-owner-routing, slot/rule, or spec-workflow labels. Exact-head findings may
+be delivered here. Never ask a contributor to edit a spec.
 
-**The evidence** — a separate bot-attributed comment. Tables only, zero prose.
-**Gap-filler only**: the repo's PR Analysis Report already posts bundle size, the
-a11y audit and preview links, so skip anything CI reports and anything the
-description already says. What survives: **screenshots** (the real gap), API/prop
-deltas, bundle-size delta. Often there is no evidence comment at all.
+**The full presentation and evidence** — private artifacts only. They carry the
+slot analysis, matrices, receipts, screenshots, omitted facts, and critic trail.
+Do not publish them as a bot evidence comment, a fork-wiki `Review-*` page, or an
+all-reviews index. A selected public-safe fact or frame may support the GitHub
+finding when needed; the complete evidence stays private.
+
+GitHub delivery requires no parallel wiki record, serialization step, or
+same-head wiki guard. Only committed `facebook/astryx` records with
+`authority: current` become reusable product policy.
 
 ---
 
@@ -440,8 +448,10 @@ span, but the parent flex child had `min-width: auto` and could not shrink, so
 the ellipsis never fired once in 11 cases — and an auto-width grandparent hid the
 bug entirely. **Look at every image.** Never infer appearance from CSS.
 
-Images publish to an `assets/pr-<NNNN>` orphan branch on **`cixzhang/astryx`, the
-fork — never `facebook/astryx`.**
+Keep every image in the private evidence artifact. Do not publish a fork assets
+branch merely to serialize review evidence. A selected public-safe frame may be
+attached directly to an exact-head GitHub finding when necessary; the full matrix
+remains private.
 
 ---
 
@@ -450,9 +460,10 @@ fork — never `facebook/astryx`.**
 Safe prep-for-merge only: merge main in, run the formatter, add a changeset. No
 code fixes. **Always says it did**, one line on the PR.
 
-Durable records preserve reusable boundaries and requirements. They omit dead-PR
-prop names and failed mechanisms unless the consequence is important and likely
-to recur.
+Only committed `facebook/astryx` records with `authority: current` preserve
+reusable boundaries and requirements. Private presentations may retain exact-head
+reasoning for Cindy, but they do not become policy and are never serialized to a
+per-PR wiki page.
 
 A posted review can be edited (`gh api -X PATCH .../issues/comments/<id>`) and
 should be, rather than left wrong. A reversal is a one-off — but log it. Twice is
