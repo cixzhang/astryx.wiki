@@ -93,24 +93,27 @@ finding to look rigorous. A reviewer told "see if we can land this" will land it
 
 ## The rules
 
-### R1 — Request scope before content
+### R1 — Scope mode before content
 
-The caller/task selects the PR. Direct user requests, scheduled selections,
-on-demand requests, and spec-maintainer tasks may all authorize review scope.
-The author's identity never gates review.
+First identify the scope mode:
 
-- Record the request/task and reserve the substantive attempt before review work.
-- Apply the same evidence, authority, risk, severity, and verdict rules regardless
-  of roster membership, repository permission, past merges, activity, or review
-  history.
-- Request scope authorizes review only. It never authorizes merge, and a clean
-  verdict cannot manufacture merge authority.
+- **Explicit human manual scope is author-neutral.** A human may directly select
+  any PR, including for a manual spec-maintainer task. Apply the same evidence,
+  authority, risk, severity, and verdict rules regardless of author.
+- **Scheduled/on-demand Automation queue selection is team-only.** Read the
+  committed `.github/ENGOWNERS` and `.github/DESIGNOWNERS`; the author must be an
+  exact `@handle` in their union. Unknown, absent, ambiguous, or unreadable is
+  `out-of-scope/skip`. Never infer from branch, topic, activity, reviewers,
+  permission, past merges, or review history.
+- Scope authorizes review only. It never authorizes merge, and a clean verdict
+  cannot manufacture merge authority.
 
 After scope is established, **risk and evidence** decide what gates. Low-risk
 change → a missing story/test/doc may be a nit. Higher-risk → required. *"I think
-it's based on merits and risk."* **FAIL** a missing request-scope receipt, any
-review/skip/verdict based on who authored the PR, a review started without its
-reservation, or any claim that review scope permits merge.
+it's based on merits and risk."* **FAIL** a missing scope mode, an inferred
+Automation team member, an Automation review of an outside/unknown author, a
+manual review skipped because of author identity, or any claim that review scope
+permits merge.
 
 ### R1c — A draft PR gets the verdict it will need, labelled as such
 GitHub will not accept an approval on a draft, so the loop returns `comment`.
@@ -1176,9 +1179,11 @@ is where #4881's Escape regression was found.
 
 ### R1g — Verdict follows evidence and permanence, never author identity
 
-The review asks the same question for every author: **is there anything here we
-cannot live with on main?** Author identity, roster membership, repository
-permission, or contribution history never lowers or raises that bar.
+For every review that passes its applicable scope gate, ask the same question:
+**is there anything here we cannot live with on main?** In explicit human manual
+scope, author identity never gates review. In Automation queue scope, roster
+membership decides selection only; after selection, it never lowers or raises
+the judgement bar.
 
 - If no verified blocker and no unresolved `novel-human` decision remains,
   approve; optional nits stay optional.
@@ -1476,9 +1481,11 @@ For each draft, output:
 
 ```
 ## #<number>
-REQUEST SCOPE CHECK: <valid caller/task reference | missing — FAIL>
-ATTEMPT RESERVATION CHECK: <valid just-in-time attempt identity | missing/late — FAIL>
-POST RESERVATION REUSE CHECK: <not posted | same attempt identity + exact-head recheck | mismatch — FAIL>
+REQUEST SCOPE CHECK: <explicit human manual | Automation scheduled/on-demand>
+AUTOMATION TEAM ELIGIBILITY CHECK: <not applicable | eligible with exact roster citation | out-of-scope/skip>
+GCHAT MESSAGE RATE CHECK: <Astryx group only; max 2 in rolling 3600s | FAIL>
+GCHAT MESSAGE RESERVATION CHECK: <not applicable — no blocker send | valid immediately before send | pending — queued>
+GCHAT QUEUED DELIVERY CHECK: <not queued | queued without batching | delivered/transport retry on same idempotency identity>
 SPEC OWNER MENTIONS CHECK: <not applicable | exact current/draft-spec owners resolved | unresolved — hold privately>
 RUBY MENTION MAP CHECK: <verified when `rubyycheung` is named | not required | unresolved — FAIL CLOSED>
 AUTHORITY CACHE CHECK: <discarded | FAIL>
@@ -1551,9 +1558,9 @@ none. **The page
 skeleton lives on the wiki's Review-Presentation page** — the same slots as the
 hand-off (problem, solution, API, theme targets, ossification, breaking,
 judgement), then the review text as actually posted, then **what Cindy changed
-before posting**. Public records redact attempt/reservation identities and real
-GChat mention mappings to `verified privately`; exposing either is a public-
-safety failure.
+before posting**. Public records redact GChat message reservation/idempotency
+identities and real GChat mention mappings to `verified privately`; exposing
+either is a public-safety failure.
 
 That last slot is the one that earns the page. The gap between the draft and
 what went out is the only honest record of where the loop's taste is still
@@ -4709,8 +4716,8 @@ for a `novel-human` choice.
 The public REVIEW is concise, user-impact-first, and written in ordinary
 contributor language. It contains none of the private labels (`preserves`,
 `settled`, `novel-human`, `out-of-scope`), context-ladder narration,
-team-eligibility results, rate reservations, spec-owner routing, slot/rule ids,
-or spec-workflow jargon. Translate the resolved boundary into what the user or
+Automation team-eligibility results, GChat message reservation/queue state,
+spec-owner routing, slot/rule ids, or spec-workflow jargon. Translate the resolved boundary into what the user or
 builder would experience.
 
 Never ask a contributor to edit a spec. When an owner settles a missing
@@ -4772,50 +4779,53 @@ These examples show how to apply R47–R51, not reusable implementation rules:
 checking the applicable current in-repo component, family, and architecture
 specifications. Family behavior and prior review history are evidence only.
 
-### R53 — Review scope comes from the caller, never the author roster
+### R53 — Manual scope is author-neutral; Automation queues are team-only
 
-Before a review starts, the private presentation records `REQUEST SCOPE` and
-`REVIEW AUTHORIZATION`. A direct user request, scheduled selection, explicit
-on-demand request, or spec-maintainer task may put a PR in scope regardless of
-the author's identity.
+Before review, record `REQUEST SCOPE`, `AUTOMATION TEAM ELIGIBILITY`, and
+`REVIEW AUTHORIZATION`.
 
-Author identity, `.github/ENGOWNERS`/`.github/DESIGNOWNERS` membership,
-repository permission, past merges, recurring contribution, topic, activity,
-and review history never gate review and never change the evidence bar, authority
-model, severity, or verdict. Request scope authorizes review only; it never
-authorizes merge. **FAIL** a skipped review or modified verdict based on who the
-author is, a missing request-scope receipt, or any merge permission derived from
+- An explicit human manual request may scope any author. The evidence bar,
+  authority model, severity, and verdict are author-neutral.
+- A scheduled or on-demand Automation queue may select only an author whose exact
+  `@handle` appears in the union of committed `.github/ENGOWNERS` and
+  `.github/DESIGNOWNERS`. Unknown, absent, ambiguous, or unreadable is
+  `out-of-scope/skip`.
+- Never infer Automation eligibility from branch, topic, activity, reviewers,
+  repository permission, past merges, recurring contribution, or review history.
+- Review scope never authorizes merge.
+
+**FAIL** a manual review skipped or softened because of author identity, an
+Automation-selected outside/unknown author, an inferred roster member, a missing
+exact roster citation for Automation scope, or any merge permission derived from
 review scope.
 
 All review Automations remain disabled until separately authorized. Publishing
 this guidance is not a resume or an Automation mutation.
 
-### R54 — One counted reservation covers one substantive review attempt
+### R54 — Only Astryx GChat blocker messages use the rolling budget
 
-Across all entry points, one parent-owned durable helper allows **at most 2 substantive PR review attempts in any rolling 3600 seconds**. Reserve exactly
-once, atomically, immediately before review work starts. An initial review,
-re-review, or substantive retry is a new attempt and needs a new identity.
-Downtime accrues no tokens and creates no burst.
+The max-two budget applies **only** to human-review blocker messages sent to the
+Astryx GChat group. Immediately before each send, atomically reserve one message
+slot. At most two message reservations may fall in any rolling 3600 seconds.
+Each message still carries exactly one blocker.
 
-A public GitHub review action is part of that attempt and consumes no second slot.
-Immediately before posting, re-read the exact PR head. If the head moved,
-independently review the new head under a new attempt reservation. If it still
-matches, the post must prove and reuse the unchanged attempt
-reservation/idempotency identity.
+A transport-only retry of the same GChat message reuses the same idempotency
+identity and consumes no second slot. If capacity is unavailable, record the
+message in `GCHAT QUEUED DELIVERY`; reserve only when delivery becomes eligible.
+Do not combine queued blockers. Downtime accrues no credit and permits no burst.
 
-A transport-only retry means the same head, review content, verdict, and public
-action after an unknown or failed delivery result. It reuses the same identity
-and idempotency key. Any changed substance, fresh review pass, or new head is a
-substantive retry and therefore a new attempt.
+Review starts, private/read-only reviews, GitHub reviews/comments,
+spec-maintainer checks, and showing review links in session are outside this
+budget. They require no `GCHAT MESSAGE RESERVATION` and never wait for GChat
+capacity.
 
-The private presentation records `RATE POLICY`,
-`REVIEW ATTEMPT RESERVATION`, and `POST RESERVATION REUSE`. **FAIL** a
-missing/late reservation, separate budgets by entry point, more than two attempt
-starts in the rolling 3600 seconds, a second slot consumed merely to post, a post
-whose identity differs, a transport retry with a new identity, a substantive
-retry hidden under an old identity, token accrual after downtime, or a post
-without fresh roster/exact-head checks. The kit defines this contract; it does
-not implement or replace the helper.
+The private presentation records `GCHAT MESSAGE RATE`,
+`GCHAT MESSAGE RESERVATION`, and `GCHAT QUEUED DELIVERY`. **FAIL** a GChat blocker
+sent without a just-in-time slot, more than two blocker-message reservations in
+the rolling 3600 seconds, a transport retry with a new identity, combined
+blockers, a queued message sent before capacity exists, downtime burst, or this
+limiter applied to any exempt review action. The kit defines this contract; it
+does not implement or replace the helper.
 
 ### R55 — Human-review GChat is one blocker with spec-owned mentions
 

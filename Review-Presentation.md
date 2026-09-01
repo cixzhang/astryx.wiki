@@ -9,10 +9,10 @@ The review kit on the M5 is the source of truth:
 
 `OPERATING CONTROLS` and every section other than `REVIEW`/`INLINE` are private.
 They are never copied into a public GitHub review. Public `Review-*` records must
-redact reservation/idempotency identities and real GChat mention mappings; at
-most they say `verified privately`. This guidance does not resume or mutate any
-Automation; all review Automations stay disabled until the parent verifies the
-durable guards and separately authorizes a resume.
+redact GChat reservation/idempotency identities and real GChat mention mappings;
+at most they say `verified privately`. This guidance does not resume or mutate
+any Automation; all review Automations stay disabled until the parent separately
+authorizes a resume.
 
 ## Current slot order
 
@@ -48,21 +48,24 @@ LOOP VERSION: <current Review Loop version>
 AUDIT RUBRIC: <current Component Audit Rubric version>
 
 ### OPERATING CONTROLS (PRIVATE)
-REQUEST SCOPE: <direct user request | scheduled selection | on-demand request | spec-maintainer task> — <request/task reference>
-REVIEW AUTHORIZATION: review only — request scope never authorizes merge
-RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
-REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
-POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA>
+REQUEST SCOPE: <explicit human manual | Automation scheduled queue | Automation on-demand queue> — <request/task reference>
+AUTOMATION TEAM ELIGIBILITY: <not applicable — explicit human manual | eligible — author + exact `.github/ENGOWNERS`/`.github/DESIGNOWNERS` source | out-of-scope/skip — absent/unknown>
+REVIEW AUTHORIZATION: <review only | none — Automation queue skip> — review scope never authorizes merge
+GCHAT MESSAGE RATE: Astryx GChat group only — at most 2 human-review blocker messages in any rolling 3600s
+GCHAT MESSAGE RESERVATION: <not applicable — no blocker send | reservation/idempotency identity + reserved-at epoch | pending — no capacity>
+GCHAT QUEUED DELIVERY: <not queued | queued — blocker identity + earliest eligible time | delivered/transport retry — same idempotency identity>
 SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
 SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
-<`queued — no capacity` ends the run before review work. The parent-owned durable
-helper atomically reserves once immediately before each substantive review
-attempt. An initial review, re-review, or substantive retry is a new attempt.
-The public GitHub review action consumes no second slot: it reuses the same
-attempt identity after the exact head is rechecked. A transport-only retry
-reuses the same identity/idempotency key. Author identity never gates review or
-changes the verdict. Downtime creates no tokens or burst capacity.>
+<`out-of-scope/skip` ends only an Automation-selected review; explicit human
+manual scope is author-neutral. Automation membership comes only from the exact
+committed roster union; never infer it from branch, topic, activity, reviewers,
+permission, past merges, or review history. GChat capacity never blocks review
+work. Before each human-review blocker message to the Astryx GChat group, reserve
+one message slot; at most two may be reserved in any rolling 3600 seconds. A transport-only
+retry reuses the same identity. Excess messages queue without downtime credit or
+burst. Review starts, private/read-only reviews, GitHub reviews/comments,
+spec-maintainer checks, and session review links consume no GChat slot.>
 
 ### LANE
 LANE: <fast | full>
@@ -303,9 +306,9 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 ### REVIEW
 <Separate public review comment, in Cindy's voice, concise and user-impact-first.
 Use ordinary contributor language. Do not expose `preserves`, `settled`,
-`novel-human`, `out-of-scope`, context routing, request scope, rate
-reservations, spec-owner routing, slot/rule ids, or spec-workflow jargon. Never
-ask a contributor to edit a spec. For unresolved human review,
+`novel-human`, `out-of-scope`, context routing, request scope, Automation team
+eligibility, GChat rate/reservation/queue state, spec-owner routing, slot/rule
+ids, or spec-workflow jargon. Never ask a contributor to edit a spec. For unresolved human review,
 write `[not written — human decision unresolved]`.
 An architecture BLOCK names the model-level defect, maintainer/user consequence,
 and contraction direction; one representative file:line only. Do not lead with
@@ -372,6 +375,17 @@ Resolve every frontmatter owner to a real GChat mention and record the spec path
 authority, and owners in `SPEC OWNER SOURCE` plus the complete private mapping in
 `SPEC OWNER MENTIONS`. Any missing spec, owner, or mapping fails closed: do not
 send; hold privately.
+
+**Limiter scope.** Only human-review blocker messages sent to the Astryx GChat
+group count. Immediately before each send, atomically reserve one message slot in
+`GCHAT MESSAGE RESERVATION`; at most two may be reserved in any rolling 3600
+seconds. A transport-only retry reuses the same idempotency identity and no new
+slot. Excess messages stay in `GCHAT QUEUED DELIVERY` until capacity exists; do
+not combine blockers. Downtime creates no credit or burst.
+
+Review starts, private/read-only reviews, GitHub reviews/comments,
+spec-maintainer checks, and showing review links in session are outside this
+budget. They neither reserve nor wait.
 
 **Private execution fact, not public policy:** before a blocker naming GitHub
 owner `rubyycheung` (Ruby) can send, the private resolver must have a verified

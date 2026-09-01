@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 3.2.1** · effective 2026-08-31
+**Current: 3.3.0** · effective 2026-08-31
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new review presentation records:
 
 ```text
-LOOP VERSION: 3.2.1
+LOOP VERSION: 3.3.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,7 +37,8 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
-| **3.2.1** | 2026-08-31 | Corrected duplicate 3.2.0 history produced by concurrent publication; no judgment change. |
+| **3.3.0** | 2026-08-31 | Corrected limiter scope: only human-review blocker messages sent to the Astryx GChat group are capped, at 2 messages in any rolling 3600 seconds. Reserve one message slot immediately before send; a transport-only retry reuses the same idempotency identity; excess messages queue; downtime creates no burst. Review starts, private/read-only reviews, GitHub reviews/comments, spec-maintainer checks, and showing review links in session are not limited. This supersedes the 3.1.0/3.1.1 review-attempt accounting while retaining the 3.2.0/3.2.1 author-neutral rule for explicit human manual scope. Scheduled/on-demand Automation queue selection remains team-only by the exact committed `.github/ENGOWNERS` + `.github/DESIGNOWNERS` union. Current-spec-only judgement, current/draft owner-mention routing, and separate merge authority are unchanged. |
+| **3.2.1** | 2026-08-31 | Corrected duplicate 3.2.0 history produced by concurrent publication and retained the 3.2.0 author-neutral change; no additional judgement change. |
 | **3.2.0** | 2026-08-31 | Removed author identity and owner-roster membership from review eligibility, verdict, severity, and publication. The caller/task now owns PR scope for every entry point; all authors receive the same current-spec, evidence, risk, and impact gates. Review scope still never authorizes merge. The shared two-attempt rolling-hour budget and exact-head post reuse remain. |
 | **3.1.1** | 2026-08-31 | Corrected 3.1.0 attempt accounting to the intended contract: at most 2 substantive PR review attempts per rolling 3600 seconds across all entry points; reserve once atomically at attempt start; the public GitHub review action proves and reuses the same reservation/idempotency identity without consuming another slot. Re-reviews and substantive retries are new attempts; transport-only retries reuse identity. Post still rechecks roster eligibility and exact head. Draft-spec blockers route mentions from that draft's `owners` frontmatter, but drafts remain evidence only and cannot settle judgement; unresolved mention mappings fail closed. Added the private Ruby mention-mapping execution requirement without making it ownership or decision policy. |
 | **3.1.0** | 2026-08-31 | Restricted scheduled and on-demand review eligibility to the exact union of `.github/ENGOWNERS` and `.github/DESIGNOWNERS`; introduced a shared review-attempt budget and atomic reservation controls, but incorrectly described review starts and public actions as separately counted reservations (corrected in 3.1.1); fixed the one-blocker GChat handoff; and added exact-head maintenance for our open spec PRs. Roster membership authorizes review only, never merge. The 3.0 current-spec authority rule is unchanged, and this guidance does not resume any Automation. |

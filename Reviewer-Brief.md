@@ -75,35 +75,30 @@ finds it first.
 
 ## DISPATCH GATE — parent-owned, before a review starts
 
-The caller owns **which PRs are in scope**. The review loop does not restrict or
-change scope based on the author's identity, roster membership, repository
-permission, past merges, or contribution history.
+First classify how the PR entered scope:
 
-1. Record the caller/task that selected the PR. A direct user request, scheduled
-   queue selection, explicit on-demand request, or spec-maintainer task may all
-   authorize review scope.
-2. Author identity never changes eligibility, evidence requirements, verdict,
-   severity, or authority. Apply the same current-spec and correctness gates to
-   every author.
+1. **Explicit human manual scope is author-neutral.** A direct human request that
+   names or selects a PR, including a human-scoped manual spec-maintainer task,
+   may review any author. Author identity does not change evidence requirements,
+   verdict, severity, or judgement authority.
+2. **Scheduled and on-demand Automation queue selection is team-only.** The PR
+   author must be an exact `@handle` in the union of the committed
+   `facebook/astryx` `.github/ENGOWNERS` and `.github/DESIGNOWNERS`. Unknown,
+   absent, ambiguous, or unreadable membership is `out-of-scope/skip`. Never
+   infer membership from branch, topic, activity, reviewers, permission, past
+   merges, or review history.
 3. Review scope authorizes review only. It never authorizes merge; merge authority
    remains independent.
-4. A substantive PR review attempt consumes exactly one slot. Immediately before
-   review work starts, the parent atomically reserves that attempt through the
-   shared durable helper. The reservation/idempotency identity belongs to the
-   whole attempt, including its later public GitHub review action.
-5. Across **all entry points**, at most two substantive PR review attempts may
-   start in any rolling 3600 seconds. An initial review, re-review, or substantive
-   retry is a new attempt and needs a new reservation. A public GitHub review
-   action consumes no second slot: immediately before posting, recheck the exact
-   head, then prove and reuse the same attempt identity. A transport-only retry
-   reuses that identity and idempotency key; it does not reserve again. Downtime
-   earns no tokens and creates no burst. If capacity is unavailable, leave the
-   item queued; do not start or reserve retroactively.
 
-The private presentation must carry `REQUEST SCOPE`, `REVIEW AUTHORIZATION`,
-`RATE POLICY`, `REVIEW ATTEMPT RESERVATION`, `POST RESERVATION REUSE`,
+There is **no review-attempt rate limit**. Review starts, private/read-only
+reviews, GitHub reviews or comments, spec-maintainer checks, and showing review
+links in a session do not consume the Astryx GChat blocker-message budget.
+
+The private presentation must carry `REQUEST SCOPE`,
+`AUTOMATION TEAM ELIGIBILITY`, `REVIEW AUTHORIZATION`,
+`GCHAT MESSAGE RATE`, `GCHAT MESSAGE RESERVATION`, `GCHAT QUEUED DELIVERY`,
 `SPEC OWNER SOURCE`, and `SPEC OWNER MENTIONS`. Missing or invalid controls stop
-the run. None of these labels may appear in public `REVIEW` text.
+the applicable action. None of these labels may appear in public `REVIEW` text.
 
 ## STEP 0 — Is this code safe to run?
 
@@ -180,7 +175,8 @@ evidence and checklists only. They cannot convert an unresolved choice into
 **The public REVIEW is a separate translation.** It is concise, starts with
 user or builder impact, and uses ordinary contributor language. It contains no
 classification labels, context-ladder language, slot/rule ids, spec-workflow
-jargon, team-eligibility result, rate reservation, or spec-owner-routing field.
+jargon, Automation team-eligibility result, GChat message reservation/queue
+state, or spec-owner-routing field.
 Never ask a contributor to edit a spec. When an owner settles a missing
 boundary, a maintainer records it in a committed `authority: current` spec
 inside `facebook/astryx`, preferably in the same stack. Until that exists, the
@@ -197,19 +193,21 @@ behavior predictable, and its mechanism capable of fulfilling the stated purpose
 
 Answer these next; they change everything downstream.
 
-**Author context is not a gate.**
-- Review every PR selected by the caller/task, regardless of whether the author
-  appears in `.github/ENGOWNERS`, `.github/DESIGNOWNERS`, or neither.
-- Apply the same evidence, authority, severity, and verdict rules to every author.
-  Do not lower or raise the bar because someone is a maintainer, collaborator,
-  recurring contributor, or first-time contributor.
-- Author context may inform communication and routing only: write warmly, do not
-  expose private context, and identify the actual spec owners for `novel-human`.
+**Scope mode controls author eligibility.**
+- **Explicit human manual scope:** author-neutral. Review the PR the human named,
+  whether the author appears in `.github/ENGOWNERS`, `.github/DESIGNOWNERS`, or
+  neither. Apply the same evidence, authority, severity, and verdict rules.
+- **Scheduled/on-demand Automation queue:** team-only. Read both committed roster
+  files and require the author's exact handle in their union. Unknown or outside
+  is `out-of-scope/skip`; do not start or post. Never infer from branch, topic,
+  activity, reviewers, permission, past merges, or review history.
+- Author context may inform communication and routing only after the applicable
+  scope gate passes.
 - Review authorization never grants merge authority.
 
-For a PR by the maintainer herself, still write a **real review to another
-person**: same warmth, same clear impact, same evidence. Never a bullet-dump of
-notes-to-self.
+For a manually scoped PR by the maintainer herself, still write a **real review
+to another person**: same warmth, same clear impact, same evidence. Never a
+bullet-dump of notes-to-self.
 
 **Draft PRs.** GitHub will not accept an approval on a draft, so the verdict is
 `comment` — but say in the comment which verdict it really is: "this is an
@@ -485,8 +483,9 @@ LayoutHeader/TabList constraints were established.
 **Write REVIEW as a separate public output, not a compressed private brief.**
 Lead with the user or builder impact and use ordinary contributor language. Do
 not expose `preserves`, `settled`, `novel-human`, `out-of-scope`, context-source
-routing, request scope, rate reservations, spec-owner routing, slot/rule ids,
-or spec-workflow jargon. Never ask a contributor to edit a spec; the maintainer
+routing, request scope, Automation team eligibility, GChat message
+reservation/queue state, spec-owner routing, slot/rule ids, or spec-workflow
+jargon. Never ask a contributor to edit a spec; the maintainer
 or agent records a resolved boundary in the same PR when possible, otherwise in
 a linked lower spec PR.
 
@@ -708,6 +707,23 @@ names her can send. The actual GChat mention identifier stays in private runtime
 state and must never be committed or mirrored. This mapping does not make Ruby
 an owner; only the selected spec's frontmatter does.
 
+**GChat limiter — Astryx group blocker messages only.** This is the only
+rate-limited action in the review loop. Immediately before sending one
+human-review blocker message to the Astryx GChat group, atomically reserve one
+message slot and record it in `GCHAT MESSAGE RESERVATION`. At most two such
+messages may be reserved in any rolling 3600 seconds.
+
+A transport-only retry of the same message reuses the same idempotency identity
+and consumes no second slot. If capacity is unavailable, keep the one-blocker
+message queued in `GCHAT QUEUED DELIVERY` and reserve only when it becomes
+eligible to send. Do not combine blockers to evade the limit. Downtime accrues no
+credit and permits no burst.
+
+This budget does **not** apply to review starts, private/read-only reviews,
+GitHub reviews or comments, spec-maintainer checks, or showing review links in a
+session. Those actions require no GChat reservation and never wait for GChat
+capacity.
+
 The message is a private handoff. Do not add eligibility, reservation,
 classification, slot/rule, or other internal process labels. Comments and chat
 answers remain context until incorporated into a committed `facebook/astryx`
@@ -778,17 +794,12 @@ Before any public post or merge, apply the operator's private safety policy. Thi
 public guide intentionally does not enumerate private patterns or routing. The
 public `REVIEW` block contains only public-safe review substance.
 
-The public GitHub review action belongs to the substantive attempt already
-reserved. It consumes no second slot. Immediately before posting, re-read the PR
-head. A moved head requires a substantive re-review with a new attempt
-reservation. If the head still matches, prove and reuse the unchanged
-`REVIEW ATTEMPT RESERVATION` identity in `POST RESERVATION REUSE`.
-
-A transport-only retry—same head, content, verdict, and action after an unknown
-or failed delivery result—reuses the same reservation/idempotency identity. Any
-changed review substance, new head, or fresh review pass is a new attempt. Never
-reserve a second slot merely to post, and never post first and backfill identity.
-This gate does not authorize merge.
+GitHub review and comment delivery is not subject to the Astryx GChat
+blocker-message budget and requires no `GCHAT MESSAGE RESERVATION`. Immediately
+before a public GitHub review action, re-read the PR head. A moved head requires
+a substantive re-review; an unchanged head may post immediately. Private review
+work, spec-maintainer checks, and showing the review link in a session likewise
+use no GChat slot. This gate does not authorize merge.
 
 ## Before dispatching work: check who is already on it
 
@@ -1007,20 +1018,22 @@ unfinished, and a historical pre-1.0 review is labelled `unversioned` rather
 than guessed from its date.
 
 ### OPERATING CONTROLS (PRIVATE)
-REQUEST SCOPE: <direct user request | scheduled selection | on-demand request | spec-maintainer task> — <request/task reference>
-REVIEW AUTHORIZATION: review only — request scope never authorizes merge
-RATE POLICY: shared — at most 2 substantive PR review attempts in any rolling 3600s across all entry points
-REVIEW ATTEMPT RESERVATION: <attempt reservation/idempotency identity + reserved-at epoch | queued — no capacity>
-POST RESERVATION REUSE: <not attempted | same attempt identity reused unchanged + exact-head SHA>
+REQUEST SCOPE: <explicit human manual | Automation scheduled queue | Automation on-demand queue> — <request/task reference>
+AUTOMATION TEAM ELIGIBILITY: <not applicable — explicit human manual | eligible — author + exact `.github/ENGOWNERS`/`.github/DESIGNOWNERS` source | out-of-scope/skip — absent/unknown>
+REVIEW AUTHORIZATION: <review only | none — Automation queue skip> — review scope never authorizes merge
+GCHAT MESSAGE RATE: Astryx GChat group only — at most 2 human-review blocker messages in any rolling 3600s
+GCHAT MESSAGE RESERVATION: <not applicable — no blocker send | reservation/idempotency identity + reserved-at epoch | pending — no capacity>
+GCHAT QUEUED DELIVERY: <not queued | queued — blocker identity + earliest eligible time | delivered/transport retry — same idempotency identity>
 SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
 SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unresolved — hold privately | not applicable>
 
-`queued — no capacity` ends the run before review work. The shared durable helper
-reserves once, atomically, immediately before a substantive review attempt begins.
-An initial review, re-review, or substantive retry needs a new attempt identity.
-Posting consumes no second slot: recheck the exact head, then reuse that same
-identity. A transport-only retry reuses the same reservation/idempotency identity.
-Author identity never gates review or changes the verdict.
+`out-of-scope/skip` ends only an Automation-selected review. Explicit human
+manual scope is author-neutral. GChat capacity never blocks review work: it only
+queues the blocker message. Immediately before each blocker send to the Astryx
+GChat group, reserve one message slot. A transport-only retry reuses the same
+reservation/idempotency identity. Review starts, private/read-only reviews,
+GitHub reviews/comments, spec-maintainer checks, and session review links consume
+no GChat message slot.
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
@@ -2615,9 +2628,9 @@ becomes reusable only after it is incorporated into a committed
 edited or killed — write it to a `Review-<number>` page and add the row to the
 All-reviews index. The page carries the same slots the hand-off does: problem,
 solution, API, theme targets, breaking, judgement, then the review text as
-posted. Public wiki records redact attempt/reservation identities and real GChat
-mention mappings to `verified privately`; those values remain private runtime
-state. A review that only exists in a chat log is a review nobody can learn from
+posted. Public wiki records redact GChat message reservation/idempotency
+identities and real GChat mention mappings to `verified privately`; those values
+remain private runtime state. A review that only exists in a chat log is a review nobody can learn from
 later.
 
 The REVIEW block is what gets posted. Everything else is a private brief for
