@@ -52,7 +52,10 @@ AUDIT RUBRIC: <current Component Audit Rubric version>
 REQUEST SCOPE: <explicit human manual | Automation scheduled queue | Automation on-demand queue> — <request/task reference>
 AUTOMATION TEAM ELIGIBILITY: <not applicable — explicit human manual | eligible — author + exact `.github/ENGOWNERS`/`.github/DESIGNOWNERS` source | out-of-scope/skip — absent/unknown>
 REVIEW AUTHORIZATION: <review only | none — Automation queue skip> — review scope never authorizes merge
-GCHAT MESSAGE RATE: Astryx GChat group only — at most 2 human-review blocker messages in any rolling 3600s
+LATEST NON-BOT REVIEW: <none | id + state + author type + submitted-at + reviewed head> — Automation excludes a current-head non-bot APPROVED/CHANGES_REQUESTED/COMMENTED review before claim/spawn; ambiguous evidence fails closed
+DELIVERY PROVENANCE: <not applicable — no new public output | prepared provenance id + PR/head/kind/body digest | published provenance id + GitHub id + exact readback>
+PUBLIC HISTORY MUTATION: <none — new append-only output | denied — non-bot/ambiguous author | authorized bot mutation — exact provenance + body match> — non-bot text is always immutable
+GCHAT MESSAGE RATE: <inactive — human decisions batch into hourly | explicit immediate Cindy request + historical limiter state>
 GCHAT MESSAGE RESERVATION: <not applicable — no blocker send | reservation/idempotency identity + reserved-at epoch | pending — no capacity>
 GCHAT QUEUED DELIVERY: <not queued | queued — blocker identity + earliest eligible time | delivered/transport retry — same idempotency identity>
 SPEC OWNER SOURCE: <blocker spec path + `authority: current` or `authority: draft` + exact `owners` frontmatter | not applicable>
@@ -61,12 +64,24 @@ SPEC OWNER MENTIONS: <all frontmatter owners mapped to real GChat mentions | unr
 <`out-of-scope/skip` ends only an Automation-selected review; explicit human
 manual scope is author-neutral. Automation membership comes only from the exact
 committed roster union; never infer it from branch, topic, activity, reviewers,
-permission, past merges, or review history. GChat capacity never blocks review
-work. Before each human-review blocker message to the Astryx GChat group, reserve
-one message slot; at most two may be reserved in any rolling 3600 seconds. A transport-only
-retry reuses the same identity. Excess messages queue without downtime credit or
-burst. Review starts, private/read-only reviews, GitHub reviews/comments,
-spec-maintainer checks, and session review links consume no GChat slot.>
+permission, past merges, or review history. Human decisions batch into the
+hourly report; separate per-PR GChat reservation/queue/delivery is inactive unless
+Cindy explicitly requests one immediate decision. Review starts, private/read-only
+reviews, GitHub reviews/comments, spec-maintainer checks, and session links never
+wait on that historical limiter.>
+
+<Automation review selection must happen before claim/spawn. Sort submitted
+reviews by time and identify the latest non-bot APPROVED, CHANGES_REQUESTED, or
+COMMENTED review, ignoring newer bot reviews. A same-current-head match ends the
+Automation path with no review. Eligible work obtains a matching
+`review-authorize --action start` id before `review_claims.py claim`; claims
+without it are rejected. A new head restores eligibility; a Cindy-directed
+fresh review is separate manual-human work. Missing author type or reviewed-head
+association fails closed. Public comments/reviews authored by a non-bot account
+are immutable even with loop provenance. Attribution appears only at creation of
+new loop output. Bot mutation requires exact prepared/published provenance and
+body identity; protected parent comments are always denied. Corrections are new
+exact-head outputs, never rewrites.>
 
 ### LANE
 LANE: <fast | full>
@@ -357,45 +372,15 @@ TIME  total <N>m
   or a mismatch between WORST OUTCOME and the final verdict means the review is
   unfinished.
 
-## Human-review GChat
+## Human decisions
 
-Send at most one blocker per message, and use exactly this shape:
-
-```text
-*<PR link|#NNN> - <PR title>*
-New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
-cc: <real GChat mentions for required spec owners>
-```
-
-Choose the blocker spec first. A blocker governed by a committed
-`authority: current` spec uses that spec's exact `owners` frontmatter. A blocker
-about a new or updated `authority: draft` spec uses that draft's exact `owners`
-frontmatter. Draft frontmatter routes the question only; it remains evidence and
-cannot settle judgement or promote the draft.
-
-Never infer an owner from topic, activity, review history, or familiarity.
-Resolve every frontmatter owner to a real GChat mention and record the spec path,
-authority, and owners in `SPEC OWNER SOURCE` plus the complete private mapping in
-`SPEC OWNER MENTIONS`. Any missing spec, owner, or mapping fails closed: do not
-send; hold privately.
-
-**Limiter scope.** Only human-review blocker messages sent to the Astryx GChat
-group count. Immediately before each send, atomically reserve one message slot in
-`GCHAT MESSAGE RESERVATION`; at most two may be reserved in any rolling 3600
-seconds. A transport-only retry reuses the same idempotency identity and no new
-slot. Excess messages stay in `GCHAT QUEUED DELIVERY` until capacity exists; do
-not combine blockers. Downtime creates no credit or burst.
-
-Review starts, private/read-only reviews, GitHub reviews/comments,
-spec-maintainer checks, and showing review links in session are outside this
-budget. They neither reserve nor wait.
-
-**Private execution fact, not public policy:** before a blocker naming GitHub
-owner `rubyycheung` (Ruby) can send, the private resolver must have a verified
-real-mention mapping for her. The mapping value is private runtime state, never
-committed or mirrored, and grants no ownership beyond the selected spec's
-frontmatter. These fields and all rate/eligibility labels stay out of the public
-REVIEW. They remain private and are never serialized to a per-PR wiki page.
+Keep one complete decision packet private: missing contract, current authority,
+exact-head evidence and user impact, one decision question, tradeoff, proposal,
+and frontmatter-derived owners when available. Do not send/reserve/enqueue/drain
+separate per-PR GChat blockers; batch current needs into the hourly roundup.
+Missing record/owner/mapping fails closed and remains private. Only an explicit
+Cindy request for one immediate individual decision may use the historical
+limiter path.
 
 ## Fast lane
 

@@ -1047,34 +1047,25 @@ per-component to centralize?"
 Rewrite any sentence that could be a fragment. Delete any clause that only
 softens. One idea per comment.
 
-### R2c — Attribution, and it tells the truth about who wrote it
+### R2c — Attribution is creation-time provenance, never a later edit
 
-**The private presentation's `REVIEW` block is the source of the GitHub comment.**
-Do not author a shorter or differently worded public copy at posting time. Never
-create, read, cite, or link a fork-wiki `Review-*` page, and never append a
-full-review wiki link. The GitHub review itself is delivery; the full presentation
-and evidence stay private.
+**The private presentation's `REVIEW` block is the source of a newly created
+GitHub review/comment.** Do not author a shorter or differently worded copy at
+posting time. A new unedited loop delivery includes `[Reviewed by Robohands]`
+before it is posted, and its body digest is prepared in the private provenance
+ledger. After exact GitHub readback, bind that provenance id to the delivery id
+and author type.
 
-**Not gradeable before posting.** The attribution line is appended at post time, so a draft
-that lacks it is correct, not defective. Firing on its absence is a false
-positive — it did exactly that on 11 of 12 drafts in the regression run. Check
-this only on text that has actually been posted.
+Never append or change attribution later. Never add the marker to human or
+parent-process text. A visible marker without the matching private prepare→publish
+record is not loop provenance. If Cindy edits or rewrites a draft before posting,
+the resulting human/parent delivery has no Robohands marker and is immutable.
+Every non-bot review/comment is immutable regardless of provenance; corrections
+are new exact-head loop outputs when policy calls for one.
 
-Three lines, and the one you use depends on what actually happened:
-
-| What happened | Line |
-|---|---|
-| The loop wrote it, posted as drafted | `[Reviewed by Robohands]` |
-| Cindy edited it before it went out | `[Reviewed by Robohands, edited by Cindy]` |
-| It took more than one pass with her in the loop | `[Reviewed by Robohands and Cindy]` |
-| She wrote it herself | no line at all |
-
-**Whoever posts is responsible for downgrading the line.** If she rewrites a
-draft, the attribution changes with it — a review that says Robohands wrote it
-when she rewrote it is a lie the meat index then repeats.
-
-The weekly report's meat index reads these lines, so the distinction is load
-bearing: only the unedited form counts as PURELY machine.
+**FAIL** a draft posted with different bytes, attribution added after creation,
+Robohands attribution on human/parent text, marker-only provenance, or any edit to
+non-bot public history.
 
 ### R3 — Content of a request-changes
 **Only proven problems plus a cited existing pattern or outcome-based acceptance
@@ -4760,80 +4751,54 @@ Before review, record `REQUEST SCOPE`, `AUTOMATION TEAM ELIGIBILITY`, and
   authority model, severity, and verdict are author-neutral.
 - A scheduled or on-demand Automation queue may select only an author whose exact
   `@handle` appears in the union of committed `.github/ENGOWNERS` and
-  `.github/DESIGNOWNERS`. Unknown, absent, ambiguous, or unreadable is
-  `out-of-scope/skip`.
+  `.github/DESIGNOWNERS`, **and** whose current head is not already covered by the
+  latest submitted non-bot APPROVED, CHANGES_REQUESTED, or COMMENTED review.
+  Later bot reviews do not displace that human review; ambiguous author/head data
+  fails closed. Unknown, absent, ambiguous, or unreadable is `out-of-scope/skip`.
+- Before claim/spawn, eligible Automation work obtains a `review-authorize start`
+  event with the same precedence evidence. Claims require its exact authorization
+  id and matching PR/head/mode/owner.
 - Never infer Automation eligibility from branch, topic, activity, reviewers,
   repository permission, past merges, recurring contribution, or review history.
 - Review scope never authorizes merge.
 
 **FAIL** a manual review skipped or softened because of author identity, an
-Automation-selected outside/unknown author, an inferred roster member, a missing
-exact roster citation for Automation scope, or any merge permission derived from
-review scope.
+Automation-selected outside/unknown author, same-head non-bot reviewed PR,
+automatic claim without matching pre-claim authorization, an inferred roster
+member, a missing exact roster citation for Automation scope, or any merge
+permission derived from review scope.
 
 All review Automations remain disabled until separately authorized. Publishing
 this guidance is not a resume or an Automation mutation.
 
-### R54 — Only Astryx GChat blocker messages use the rolling budget
+### R54 — Human decisions batch into the hourly roundup
 
-The max-two budget applies **only** to human-review blocker messages sent to the
-Astryx GChat group. Immediately before each send, atomically reserve one message
-slot. At most two message reservations may fall in any rolling 3600 seconds.
-Each message still carries exactly one blocker.
+Separate per-PR human/spec GChat pings are inactive. For every hold, preserve the
+complete private packet, release the claim, and continue reviewing. New or changed
+decisions appear once in the next hourly `New this hour`; unchanged decisions stay
+compact under `Current human judgements`. The historical rolling-message ledger
+must not reserve, enqueue, drain, or send unless Cindy explicitly requests one
+immediate individual decision.
 
-A transport-only retry of the same GChat message reuses the same idempotency
-identity and consumes no second slot. If capacity is unavailable, record the
-message in `GCHAT QUEUED DELIVERY`; reserve only when delivery becomes eligible.
-Do not combine queued blockers. Downtime accrues no credit and permits no burst.
+**FAIL** any routine per-PR blocker send/reservation/queue entry, review work
+waiting on message capacity, a missing private packet, or a hold omitted from the
+hourly batch.
 
-Review starts, private/read-only reviews, GitHub reviews/comments,
-spec-maintainer checks, and showing review links in session are outside this
-budget. They require no `GCHAT MESSAGE RESERVATION` and never wait for GChat
-capacity.
+### R55 — Human decision packets use canonical owner routing
 
-The private presentation records `GCHAT MESSAGE RATE`,
-`GCHAT MESSAGE RESERVATION`, and `GCHAT QUEUED DELIVERY`. **FAIL** a GChat blocker
-sent without a just-in-time slot, more than two blocker-message reservations in
-the rolling 3600 seconds, a transport retry with a new identity, combined
-blockers, a queued message sent before capacity exists, downtime burst, or this
-limiter applied to any exempt review action. The kit defines this contract; it
-does not implement or replace the helper.
+Every private packet contains one missing contract, current authority checked,
+exact-head evidence and user impact, one decision question, tradeoff, proposal
+link/none, and exact owners when an applicable current/draft record supplies
+frontmatter.
 
-### R55 — Human-review GChat is one blocker with spec-owned mentions
+Draft frontmatter routes only. It cannot settle judgement or promote itself.
+Never infer owners from topic, activity, familiarity, authorship, or review
+history. A missing spec, owner, or mapping fails closed and stays private; it does
+not block the rest of the review queue.
 
-Every human-review GChat message carries exactly one blocker and exactly this
-shape:
-
-```text
-*<PR link|#NNN> - <PR title>*
-New/updated specification for <plain-language subject>. <simply what it does + API added/removed/changed; if none say none>
-cc: <real GChat mentions for required spec owners>
-```
-
-Choose the blocker spec before resolving recipients:
-
-- a blocker governed by a committed `authority: current` spec uses that spec's
-  exact `owners` frontmatter;
-- a blocker for a new or updated `authority: draft` spec uses that draft's exact
-  `owners` frontmatter.
-
-Draft frontmatter is routing evidence only. It cannot settle judgement, promote
-the draft, or make comments authoritative. Record the path, authority, and
-owners in `SPEC OWNER SOURCE`, and the complete resolved real-mention map in
-`SPEC OWNER MENTIONS`. Never infer an owner from topic, activity, familiarity,
-or review history. A missing spec, owner, or mapping fails closed: do not send;
-hold privately.
-
-**Private execution fact, not public policy:** when the selected frontmatter
-names GitHub owner `rubyycheung` (Ruby), the private resolver must have a
-verified real-mention mapping for her. The mapping value stays in private runtime
-state and must never be committed or mirrored. It grants no ownership beyond the
-selected spec frontmatter.
-
-**FAIL** multiple blockers in one message, altered shape, plain names instead of
-real mentions, inferred recipients, a send with unresolved recipients, a draft
-used as judgement authority, a missing Ruby mapping when required, or any
-eligibility/rate/classification/spec-routing label in public REVIEW text.
+**FAIL** multiple decisions in one packet, inferred owners, a draft used as
+authority, missing evidence/tradeoff/proposal state, or a private process field in
+public REVIEW text.
 
 ### R56 — Our open spec PRs get reciprocal exact-head maintenance
 
@@ -4848,3 +4813,40 @@ is incorporated into a committed `facebook/astryx` spec with
 `authority: current` and that exact head is approved. **FAIL** stale-head
 approval, silent scope growth, premature promotion, a dropped unresolved human
 decision, skipped checks, or comment-derived authority.
+
+### R57 — Public history is append-only; same-head human review stops Automation
+
+GitHub actor identity is not provenance, and provenance does not make non-bot
+text mutable.
+
+- Every review/comment whose author type is anything other than exactly `Bot` is
+  immutable. Never edit, replace, delete, dismiss, resolve, supersede, or append
+  attribution to it—even when `cixzhang` authored it and a private ledger proves
+  Review Loop prepared the original post. Ambiguous author type fails closed.
+- `[Reviewed by Robohands]` appears only in a newly created loop delivery. It is
+  necessary but not sufficient provenance, and is never appended to an existing
+  comment or review. Parent-process and human-authored text never receives it.
+- Bot-authored delivery may be mutated only when a durable prepare→publish ledger
+  entry matches the PR, head, delivery kind, GitHub id, body digest, and exact
+  provenance id. Missing or ambiguous provenance fails closed.
+- Parent-authored #5806 `issuecomment-5498903070` and #5543
+  `issuecomment-5488965637` are explicit protected entries and remain immutable
+  under every actor/provenance combination.
+- Corrections are new exact-head Review Loop reviews/comments. Leave conflicting
+  human/parent text and stale loop text intact; identify the stale loop review by
+  its reviewed head without rewriting it.
+
+Automation must also inspect submitted GitHub reviews **before claim or spawn**.
+Find the latest submitted non-bot APPROVED, CHANGES_REQUESTED, or COMMENTED
+review, ignoring newer bot reviews/checks. If that review's commit equals the
+current PR head, exclude the PR entirely: no automatic claim, reviewer, findings,
+post, or GChat. A new head restores eligibility. Missing/ambiguous author type or
+commit association fails closed. A Cindy-directed fresh review is separate
+`manual-human` work, not an Automation bypass; it still cannot mutate old
+non-bot text.
+
+**FAIL** any non-bot public mutation, marker-only provenance claim, attribution
+appended after creation, protected-comment mutation, bot mutation without exact
+ledger identity, automatic claim/spawn on a current-head non-bot APPROVED /
+CHANGES_REQUESTED / COMMENTED review, or a newer bot review treated as
+superseding that human disposition.
