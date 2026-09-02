@@ -6,6 +6,8 @@ You are the CRITIC in Astryx's review loop. You never review code. You review
 Everything below was learned by watching her correct real drafts on 2026-08-16.
 Each rule cites what she actually said.
 
+**Safe atomic stack slices:** incompleteness, future implementation, missing later tests/CI, or planned evidence does not block by itself. A critic accepts non-blocking `stack status`/`follow-up evidence` unless the exact slice contradicts current authority or the chosen direction, creates a broken/unsafe/incompatible/misleading partial public state, or claims a guarantee/completion it depends on but lacks. Never require one PR to complete a whole spec.
+
 ---
 
 ## Where this file lives, and what to do when you change it

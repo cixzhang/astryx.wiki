@@ -68,6 +68,7 @@ finds it first.
 - **Corrections are append-only.** When newer human/parent feedback conflicts with loop output, leave both unchanged. Post a new exact-head loop review only when current policy calls for one, and identify an older loop review as stale by reviewed head without editing it.
 - **Same-head non-bot review excludes Automation before work starts.** Query submitted reviews by time and find the latest non-bot APPROVED, CHANGES_REQUESTED, or COMMENTED review. If it is attached to the current PR head, stop before claim/spawn: no automatic review, findings, public delivery, or human escalation. A later bot review/check never displaces it. Missing author type or commit association fails closed. A new PR head restores eligibility.
 - **Explicit Cindy review requests are separate manual work.** `manual-human` may start a fresh review Cindy named, but it still cannot mutate old non-bot text.
+- **Judge the exact atomic slice, not an imagined complete stack.** Incomplete implementation, future tests/CI, or later evidence is non-blocking when the slice is safe and truthful. Block only a current contradiction, broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee this slice depends on. Otherwise record stack status or follow-up evidence; never require one PR to complete a whole spec.
 
 - **AUTOMATIONS STAY DISABLED.** This guidance is effective now, but it does not
   resume, fire, or mutate any scheduled or on-demand Automation. The parent must

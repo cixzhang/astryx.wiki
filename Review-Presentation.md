@@ -356,6 +356,12 @@ TIME  total <N>m
 
 ## Verdict rules
 
+Safe atomic stack slices do not block for incompleteness, missing future CI/tests,
+or later evidence alone. Use `BLOCKS` only for current contradiction, a
+broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee
+the exact slice depends on. Otherwise label the item `stack status` or
+`follow-up evidence`; one PR need not complete a whole spec.
+
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
 - **request changes** — any slot says `BLOCKS`, or GOAL is not met.
 - **needs human** — one candidate is `novel-human`: current sources cannot answer
