@@ -236,8 +236,9 @@ on `PUBLIC DELTA RECEIPT:` in the private presentation.
 Allowed `changeClass`: `bug-fix`, `feature`, `refactor`, `docs-process`.
 Allowed row relation: `matches`, `contradicts`, `unsettled`. Derived routing is
 `unsettled` when any row is unsettled, else `contradicts-current` when any row
-contradicts, else `preserves` for a bug fix with no API rows, else
-`matches-current`.
+contradicts, else `preserves` for a bug fix with no public-delta rows, else
+`matches-current`. A bug-fix row that matches current authority may proceed; the
+change-class label never overrides the row relation.
 
 The receipt must come from two comparisons: merge-base→head (what the branch
 authored) and current-base→synthetic-merge (what would land). Follow all public

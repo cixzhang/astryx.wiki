@@ -60,11 +60,12 @@ API change" is an answer, silence is not.
 
 Two inputs, both required:
 
-- **The public-delta receipt.** Review Loop 4.1 compares merge-base→head and
+- **The public-delta receipt.** Review Loop 4.2 compares merge-base→head and
   current-base→synthetic-merge public API/behavior surfaces before judging the
   implementation. Every public delta maps to its direct current owner and exact
-  clause. Match may proceed; contradiction requests changes; unsettled contract
-  is a private human hold. A bug fix cannot approve with a public API delta.
+  clause. Match may proceed regardless of change class; contradiction requests
+  changes; unsettled contract is a private human hold. A bug-fix label never
+  overrides the row's authority relation.
 - **The rules.** [Reviewer Brief](Reviewer-Brief) is the job;
   [Critic Rules](Critic-Rules) is what is already settled.
 - **The component audit.** The Component Audit Rubric owns what good CODE is;

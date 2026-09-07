@@ -1075,7 +1075,7 @@ PUBLIC BEHAVIOR DELTAS: <none | exact before → after rows>
 | <API/behavior before → after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
 
 AUTHORITY ROUTING: <preserves | matches-current | contradicts-current | unsettled>
-BUG-FIX GATE: <not a bug fix | preserves — no API delta and behavior restores current contract | request changes — bug fix carries public API delta | private hold — public delta is unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — delta contradicts current authority | private hold — delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 ```
 
@@ -1087,12 +1087,15 @@ update and every public behavior change must match an exact committed
 - contradiction → `BLOCKS` and REQUEST_CHANGES;
 - unsettled/novel public contract → `[Needs human judgement]`, private HUMAN
   HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
-- bug fix with no public API delta whose behavior restores current authority →
-  `preserves`.
+- bug fix with no additional public delta whose behavior restores current authority →
+  `preserves`;
+- bug fix with an additional public delta → classify that row independently:
+  `matches` may continue, `contradicts` requests changes, and `unsettled` holds
+  privately.
 
-A bug fix does not earn new public API. If its implementation adds, removes,
-renames, retypes, or widens package-reachable API, request changes or hold for
-spec admission before reviewing that API as an implementation detail. Green CI,
+A bug-fix label never earns or rejects public API by itself. Every added, removed,
+renamed, retyped, or widened package-reachable row follows the same current-
+authority routing as any other change. Green CI,
 a patch Changeset, and correct runtime behavior never substitute for authority.
 
 The public-delta manifest discovers changes; current specifications decide their

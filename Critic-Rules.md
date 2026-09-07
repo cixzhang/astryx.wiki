@@ -3927,12 +3927,14 @@ this routing mechanically:
 - `matches` → normal correctness review may continue;
 - `contradicts` → REQUEST_CHANGES;
 - `unsettled` → private HUMAN HOLD, no REVIEW/post/merge;
-- `preserves` → only when a bug fix has no public API delta and restores the
-  exact current behavior contract.
+- `preserves` → only when a bug fix restores the exact current contract without
+  an additional public delta. Any added API/behavior row is still classified
+  independently as `matches`, `contradicts`, or `unsettled`.
 
-A bug fix does not earn new public API. An approve draft fails if any public row
-is unmapped, contradictory, unsettled, or if `CHANGE CLASS: bug fix` has a
-non-empty public API delta. “No public API change” fails unless the receipt is
+A bug-fix label never earns or rejects public API by itself. An approve draft
+fails when any public row is unmapped, contradictory, or unsettled. A mapped
+`matches` row may continue even when `CHANGE CLASS: bug fix`; current authority,
+not the label, decides. “No public API change” fails unless the receipt is
 present and empty. A current sibling behavior spec cannot stand in for the
 direct owner of another component's exported type.
 

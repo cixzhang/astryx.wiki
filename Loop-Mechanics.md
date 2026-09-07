@@ -167,8 +167,9 @@ Every candidate issue is classified as exactly one of `preserves`, `settled`,
 public API and observable behavior delta is compared with its direct current
 owner. Exact conformance may proceed; contradiction is REQUEST_CHANGES;
 unsettled/novel contract is private HUMAN HOLD. A bug fix is `preserves` only
-when it carries no public API delta and restores the exact current behavior
-contract.
+when it carries no additional public delta and restores the exact current
+contract. Any additional API or behavior row is classified independently;
+current authority may settle it.
 
 Preserves needs regression evidence and creates
 no finding. `settled` requires an applicable current in-repo spec and current-head
@@ -248,13 +249,14 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. For Review Loop 4.1+, the publication helper enforces the public-
-delta decision as well as the literal fields:
+delta decision as well as the literal fields. New reviews use 4.2.0; reviews
+already started on 4.1 retain the historical 4.1 gate:
 
 ```bash
 ~/astryx/reports/review_policy.py delivery-prepare \
   --pr "$PR" --head "$HEAD" --kind review \
   --body-file "$PUBLIC_REVIEW" \
-  --loop-version 4.1.0 \
+  --loop-version 4.2.0 \
   --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
   --presentation-file "$REVIEW_FILE" \
   --verdict "$VERDICT" \
@@ -262,10 +264,10 @@ delta decision as well as the literal fields:
 ```
 
 The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. The helper denies an
-unsettled public delta, denies approval when a delta contradicts current
-authority, and denies approval of a bug fix carrying any public API delta.
-Reviews started before 4.1 keep their starting version and legacy publication
-contract.
+unsettled public delta and denies approval when a delta contradicts current
+authority. In 4.2, an exact current-authorized row may proceed regardless of
+whether the PR is labeled a bug fix; change class never overrides authority.
+Reviews started before 4.2 keep their starting version and publication contract.
 
 The control fields are semantic gates too: explicit human manual
 scope is author-neutral; Automation queue scope requires an exact roster-union

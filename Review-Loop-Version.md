@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 4.1.0** · effective 2026-09-06
+**Current: 4.2.0** · effective 2026-09-07
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new private review presentation records:
 
 ```text
-LOOP VERSION: 4.1.0
+LOOP VERSION: 4.2.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,7 +37,8 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
-| **4.1.0** | 2026-09-06 | Added the fail-closed PUBLIC DELTA AUTHORITY gate after PR #6078 was incorrectly approved. Every package-reachable API and observable public behavior delta now requires a digest-bound receipt, direct current owner, exact clause, and matches/contradicts/unsettled routing before implementation evidence can affect acceptance. Contradictions require REQUEST_CHANGES; unsettled public contracts are private HUMAN HOLDs; bug fixes cannot approve with public API deltas and count as `preserves` only when they restore exact current behavior. The 4.1 delivery helper rejects missing receipts, authority/verdict mismatches, unsettled public delivery, and bug-fix approvals with API deltas. |
+| **4.2.0** | 2026-09-07 | Corrected bug-fix public-delta routing after the merged authority update in [PR #6094](https://github.com/facebook/astryx/pull/6094). Change class no longer overrides current authority: an additional bug-fix API or behavior row may proceed when its exact contract matches a current spec; contradictions still require REQUEST_CHANGES and unsettled rows remain private HUMAN HOLDs. The delivery helper preserves 4.1 behavior for reviews already started on 4.1 and applies the corrected gate to new 4.2 reviews. |
+| **4.1.0** | 2026-09-06 | Added the fail-closed PUBLIC DELTA AUTHORITY gate after [PR #6078](https://github.com/facebook/astryx/pull/6078) was incorrectly approved. Every package-reachable API and observable public behavior delta now requires a digest-bound receipt, direct current owner, exact clause, and matches/contradicts/unsettled routing before implementation evidence can affect acceptance. Contradictions require REQUEST_CHANGES; unsettled public contracts are private HUMAN HOLDs; 4.1 treated any bug-fix API delta as request-changes (corrected in 4.2.0). The 4.1 delivery helper rejects missing receipts, authority/verdict mismatches, and unsettled public delivery. |
 | **4.0.0** | 2026-09-01 | Changed GitHub mutation authority and automatic selection. Public reviews/comments authored by any non-bot account are immutable append-only history even when private provenance says Review Loop created them; ambiguous author type fails closed. Robohands attribution appears only on newly created loop output and is never appended later or added to parent-process text. Bot-authored output may be mutated only when a durable prepare→publish provenance record matches its exact GitHub id and body, with protected parent comments always denied. Automation excludes a PR before claim/spawn when the latest submitted non-bot APPROVED, CHANGES_REQUESTED, or COMMENTED review is attached to the current head; later bot reviews do not displace it. A new head restores eligibility. An explicit Cindy request is separate `manual-human` work, not an Automation bypass. Conflicts are corrected with a new exact-head loop review, never by rewriting old public text. |
 | **3.4.0** | 2026-08-31 | Superseded public per-PR fork-wiki `Review-*` records. Exact-head findings may be delivered in GitHub review comments; the full presentation and evidence remain private artifacts, and no parallel wiki record or same-head wiki serialization guard is required. Never create, read, cite, or link per-PR `Review-*` pages or an all-reviews index. Existing historical pages remain untouched but are not authority, evidence, precedent, or reusable input; do not bulk-delete them. The five generic wiki mirrors remain process guidance only; only committed `facebook/astryx` records with `authority: current` are reusable product policy. |
 | **3.3.0** | 2026-08-31 | Corrected limiter scope: only human-review blocker messages sent to the Astryx GChat group are capped, at 2 messages in any rolling 3600 seconds. Reserve one message slot immediately before send; a transport-only retry reuses the same idempotency identity; excess messages queue; downtime creates no burst. Review starts, private/read-only reviews, GitHub reviews/comments, spec-maintainer checks, and showing review links in session are not limited. This supersedes the 3.1.0/3.1.1 review-attempt accounting while retaining the 3.2.0/3.2.1 author-neutral rule for explicit human manual scope. Scheduled/on-demand Automation queue selection remains team-only by the exact committed `.github/ENGOWNERS` + `.github/DESIGNOWNERS` union. Current-spec-only judgement, current/draft owner-mention routing, and separate merge authority are unchanged. |

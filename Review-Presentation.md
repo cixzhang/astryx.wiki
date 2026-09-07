@@ -123,7 +123,7 @@ PUBLIC BEHAVIOR DELTAS: <none | one exact before→after row per observable publ
 | <exact API or behavior before→after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
 
 AUTHORITY ROUTING: <preserves — no public delta beyond current contract | matches-current | contradicts-current | unsettled>
-BUG-FIX GATE: <not a bug fix | preserves — no API delta and behavior restores current contract | request changes — bug fix carries public API delta | private hold — public delta is unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — delta contradicts current authority | private hold — delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 
 <Every public API update and public behavior change must match an exact committed
@@ -387,7 +387,9 @@ update and observable public behavior change must match exact current authority
 before acceptance. A contradiction is REQUEST_CHANGES; an unsettled/novel public
 contract is a private HUMAN HOLD with no REVIEW/post/merge; only an exact match or
 a true `preserves` classification may proceed. A bug fix is `preserves` only when
-it restores current authority without extra public API or behavior.
+it restores current authority without an additional public delta; any additional
+API or behavior row follows the same matches/contradicts/unsettled routing as
+other changes.
 
 Use `BLOCKS` only for current contradiction, a
 broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee
@@ -396,8 +398,8 @@ the exact slice depends on. Otherwise label the item `stack status` or
 
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
 - **request changes** — any slot says `BLOCKS`, GOAL is not met, or a public delta
-  contradicts current authority. A bug fix carrying public API changes also
-  requests changes unless the public contract is first separated and admitted.
+  contradicts current authority. Change class never overrides the row's authority
+  relation.
 - **needs human** — one candidate is `novel-human`, including an unsettled public
   API or public behavior delta: current sources cannot answer one genuine
   owner-level API/design/cost decision, and nothing already blocks. No public
