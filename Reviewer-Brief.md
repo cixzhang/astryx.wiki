@@ -1052,6 +1052,57 @@ OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present
 |---|---|---|---|
 | <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | ask owner privately | route separately> |
 
+### PUBLIC DELTA AUTHORITY
+
+Before judging implementation quality, create a **public-delta receipt** for both
+`merge-base → head` and `current base → synthetic merge result`. Follow every
+changed declaration through component/root barrels and `package.json.exports`;
+include emitted declaration reachability, exported context/type members, hook
+return members (including inferred structural returns), defaults, theme
+contracts, and observable behavior. A file-local `@position Internal` label is
+not reachability evidence.
+
+Fill the receipt fields and table exactly:
+
+```text
+PUBLIC DELTA RECEIPT: <path + sha256; required even when empty>
+CHANGE CLASS: <bug fix | feature | refactor | docs/process>
+PUBLIC API DELTAS: <none | exact + / - / ~ rows>
+PUBLIC BEHAVIOR DELTAS: <none | exact before → after rows>
+
+| public delta | direct current owner | exact current clause | relation | required outcome |
+|---|---|---|---|---|
+| <API/behavior before → after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
+
+AUTHORITY ROUTING: <preserves | matches-current | contradicts-current | unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no API delta and behavior restores current contract | request changes — bug fix carries public API delta | private hold — public delta is unsettled>
+DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
+```
+
+**The decision table is mandatory and precedes runtime success.** Every public API
+update and every public behavior change must match an exact committed
+`authority: current` requirement before acceptance:
+
+- exact match → continue the normal correctness review;
+- contradiction → `BLOCKS` and REQUEST_CHANGES;
+- unsettled/novel public contract → `[Needs human judgement]`, private HUMAN
+  HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
+- bug fix with no public API delta whose behavior restores current authority →
+  `preserves`.
+
+A bug fix does not earn new public API. If its implementation adds, removes,
+renames, retypes, or widens package-reachable API, request changes or hold for
+spec admission before reviewing that API as an implementation detail. Green CI,
+a patch Changeset, and correct runtime behavior never substitute for authority.
+
+The public-delta manifest discovers changes; current specifications decide their
+outcome. A current behavior spec for one component cannot admit another
+component's public type. Retrieve both the behavior owner and the direct public-
+surface owner. On every new head, regenerate the entire receipt before reconciling
+prior findings.
+
+VERDICT: <clear | BLOCKS — contradicts current authority | [Needs human judgement] — unsettled public delta | not looked at — missing receipt/authority>
+
 ### PROBLEM
 
 WHY 1: <Why does the author want this change? Name the immediate failure, not the mechanism.>
@@ -1509,8 +1560,10 @@ Rules for the snippet, because it is the part that goes stale:
   if nothing in the PR exercises the new API, *that* is the finding.
 - **Show the ugly case if there is one.** A prop whose good use is one line and
   whose real use needs four is a design signal; show the four.
-- **Say "no API change" and skip the snippet** when nothing changed. Do not
-  invent a call site to fill the slot.
+- **Say "no API change" and skip the snippet** only when the PUBLIC DELTA
+  AUTHORITY receipt's API manifest is empty. Do not infer this from file names,
+  local `internal` comments, or the absence of a newly exported top-level symbol.
+  Do not invent a call site to fill the slot.
 
 Then the details.
 

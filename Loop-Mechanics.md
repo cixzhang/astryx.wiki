@@ -145,10 +145,12 @@ Every run chooses a lane at STEP 1:
 Fast lane is conditional depth, not weaker review. A promoted run records why and
 continues from the evidence already collected.
 
-Before drafting, every lane fills `CONTEXT & ROUTING`. Context is loaded with
-progressive disclosure: **changed code → nearest `authority: current` specification
-inside `facebook/astryx` → relevant current family/system specification**. Stop
-when the question is resolved.
+Before drafting, every lane fills `CONTEXT & ROUTING`, then
+`PUBLIC DELTA AUTHORITY`. Context is loaded with progressive disclosure:
+**changed code → public reachability manifest → nearest `authority: current`
+specification inside `facebook/astryx` for each behavior and surface owner →
+relevant current family/system specification**. Stop when every public delta is
+classified.
 
 **Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** At the start of every review, discard all cached and prior
 non-repo decisions as authority and record `AUTHORITY CACHE: discarded`. A
@@ -161,7 +163,14 @@ Fork-wiki process mirrors govern this review process only; they are never produc
 evidence or authority, and per-PR `Review-*` pages are never consulted.
 
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
-`novel-human`, or `out-of-scope`. Preserves needs regression evidence and creates
+`novel-human`, or `out-of-scope`. Before those classifications, every reachable
+public API and observable behavior delta is compared with its direct current
+owner. Exact conformance may proceed; contradiction is REQUEST_CHANGES;
+unsettled/novel contract is private HUMAN HOLD. A bug fix is `preserves` only
+when it carries no public API delta and restores the exact current behavior
+contract.
+
+Preserves needs regression evidence and creates
 no finding. `settled` requires an applicable current in-repo spec and current-head
 conformance evidence. When no such spec settles an owner-level system, API, theme,
 compatibility, ownership, or design choice, classify it `novel-human`, ask exactly
@@ -217,6 +226,10 @@ for required in \
   'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
   '| candidate issue | classification | evidence | disposition |' \
+  '### PUBLIC DELTA AUTHORITY' 'PUBLIC DELTA RECEIPT:' 'CHANGE CLASS:' \
+  'PUBLIC API DELTAS:' 'PUBLIC BEHAVIOR DELTAS:' \
+  '| public delta | direct current owner | exact current clause | relation | required outcome |' \
+  'AUTHORITY ROUTING:' 'BUG-FIX GATE:' 'DELIVERY GATE:' \
   '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \
   'COMPLEXITY BUDGET:' 'ACTUAL BURDEN:' 'BURDEN TREND:' 'RESET TRIGGER:' \
   '| domain fact | one authoritative writable source |' \
@@ -234,7 +247,27 @@ done
 ```
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
-the same idea. The control fields are semantic gates too: explicit human manual
+the same idea. For Review Loop 4.1+, the publication helper enforces the public-
+delta decision as well as the literal fields:
+
+```bash
+~/astryx/reports/review_policy.py delivery-prepare \
+  --pr "$PR" --head "$HEAD" --kind review \
+  --body-file "$PUBLIC_REVIEW" \
+  --loop-version 4.1.0 \
+  --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
+  --presentation-file "$REVIEW_FILE" \
+  --verdict "$VERDICT" \
+  --idempotency-key "$DELIVERY_KEY"
+```
+
+The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. The helper denies an
+unsettled public delta, denies approval when a delta contradicts current
+authority, and denies approval of a bug fix carrying any public API delta.
+Reviews started before 4.1 keep their starting version and legacy publication
+contract.
+
+The control fields are semantic gates too: explicit human manual
 scope is author-neutral; Automation queue scope requires an exact roster-union
 match; and GChat reservation/queue fields apply only to a blocker message sent
 to the Astryx GChat group. Unresolved required owner mappings hold that message

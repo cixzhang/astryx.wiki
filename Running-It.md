@@ -50,9 +50,9 @@ The presentation is the product, not a formatting step at the end.
 ### 1. The review produces the presentation
 
 Every slot filled, in this order:
-**PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
-PERFORMANCE & RESOURCES → VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → REVIEW →
-TIME.**
+**CONTEXT & ROUTING → PUBLIC DELTA AUTHORITY → PROBLEM → SOLUTION →
+ARCHITECTURE → IMPACT → API → THEMING → BREAKING → PERFORMANCE & RESOURCES →
+VISUAL EVIDENCE → A11Y & I18N → JUDGEMENT → REVIEW → TIME.**
 
 What each slot owes, and the skeleton for the wiki page:
 **[Review Presentation](Review-Presentation)**. A missing slot is a fail — "no
@@ -60,6 +60,11 @@ API change" is an answer, silence is not.
 
 Two inputs, both required:
 
+- **The public-delta receipt.** Review Loop 4.1 compares merge-base→head and
+  current-base→synthetic-merge public API/behavior surfaces before judging the
+  implementation. Every public delta maps to its direct current owner and exact
+  clause. Match may proceed; contradiction requests changes; unsettled contract
+  is a private human hold. A bug fix cannot approve with a public API delta.
 - **The rules.** [Reviewer Brief](Reviewer-Brief) is the job;
   [Critic Rules](Critic-Rules) is what is already settled.
 - **The component audit.** The Component Audit Rubric owns what good CODE is;
@@ -90,9 +95,11 @@ Screenshots are usually the real gap.
 Every frame is opened with the read tool. A frame you did not look at is not
 evidence.
 
-### 3. The gate reads the presentation, not the diff
+### 3. The gate reads the presentation and its bound public-delta receipt
 
-The critic never re-reviews the code. It grades the artifact against
+The critic never re-reviews the code. A separate code-aware pre-gate produces the
+receipt; the presentation carries its SHA-256 and authority routing. The critic
+grades the artifact against
 [Critic Rules](Critic-Rules) **R0–R42**, plus the brief's **STEP 7** — the five
 checks every draft has passed its own critique while getting wrong:
 

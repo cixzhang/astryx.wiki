@@ -3907,6 +3907,40 @@ The failure this prevents is quiet and expensive: surface is frozen the moment i
 ships, so an unwanted prop is not a revert but a deprecation cycle. **Merging it
 takes seconds and unmerging it takes a major version.**
 
+### R33b — Every public delta routes through current authority before acceptance
+
+PR #6078 proved working behavior is not enough. The hover-scroll fix passed 778
+tests and seven Chromium paths, but its exported `CommandPaletteContextValue`
+removed `setHighlightedIndex` and added `onItemMouseEnter`. The review called the
+new helper internal and wrote “No public API change,” never following the context
+type through the component barrel and package export.
+
+**The critic must reject any draft that lacks a public-delta receipt or whose
+receipt and prose disagree.** The receipt covers package-reachable API and
+observable behavior, including props, context/type members, hook return members,
+defaults, theme contracts, referenced types, and behavior. It follows barrels
+and `package.json.exports`; file comments and folder names do not prove privacy.
+
+For every receipt row, require a direct current owner and exact clause, then apply
+this routing mechanically:
+
+- `matches` → normal correctness review may continue;
+- `contradicts` → REQUEST_CHANGES;
+- `unsettled` → private HUMAN HOLD, no REVIEW/post/merge;
+- `preserves` → only when a bug fix has no public API delta and restores the
+  exact current behavior contract.
+
+A bug fix does not earn new public API. An approve draft fails if any public row
+is unmapped, contradictory, unsettled, or if `CHANGE CLASS: bug fix` has a
+non-empty public API delta. “No public API change” fails unless the receipt is
+present and empty. A current sibling behavior spec cannot stand in for the
+direct owner of another component's exported type.
+
+The critic remains a prose/decision critic; it does not rediscover declarations.
+A code-aware pre-critic gate supplies the receipt. The critic checks receipt ↔
+API table ↔ authority routing ↔ verdict consistency and fails closed on any
+mismatch.
+
 ### R32 — Verify the CLASS, not the case in front of you
 
 Three approvals were retracted on 2026-08-24 — [#5321](https://github.com/facebook/astryx/pull/5321),

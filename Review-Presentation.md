@@ -18,9 +18,9 @@ stay disabled until the parent separately authorizes a resume.
 ## Current slot order
 
 **Private preface: OPERATING CONTROLS. Substantive slots: CONTEXT & ROUTING →
-PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API → THEMING → BREAKING →
-PERFORMANCE & RESOURCES → VISUAL EVIDENCE → REMEDY SEARCH → A11Y & I18N →
-JUDGEMENT → REVIEW → TIME.**
+PUBLIC DELTA AUTHORITY → PROBLEM → SOLUTION → ARCHITECTURE → IMPACT → API →
+THEMING → BREAKING → PERFORMANCE & RESOURCES → VISUAL EVIDENCE → REMEDY
+SEARCH → A11Y & I18N → JUDGEMENT → REVIEW → TIME.**
 
 Each substantive slot ends with exactly one of:
 
@@ -111,6 +111,30 @@ decision-window or auto-ratified outcomes, merged code, component docs, issues,
 and prior GitHub reviews are context/evidence only. Fork-wiki process mirrors
 control process only and are never product evidence or authority. Never consult a
 per-PR `Review-*` page.>
+
+### PUBLIC DELTA AUTHORITY
+PUBLIC DELTA RECEIPT: <path + sha256; merge-base→head and current-base→synthetic-merge; required even when empty>
+CHANGE CLASS: <bug fix | feature | refactor | docs/process>
+PUBLIC API DELTAS: <none | one exact `+`/`-`/`~` row per package-reachable signature, prop, exported/context type member, hook return member, default, theme contract, or referenced type>
+PUBLIC BEHAVIOR DELTAS: <none | one exact before→after row per observable public behavior>
+
+| public delta | direct current owner | exact current clause | relation | required outcome |
+|---|---|---|---|---|
+| <exact API or behavior before→after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
+
+AUTHORITY ROUTING: <preserves — no public delta beyond current contract | matches-current | contradicts-current | unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no API delta and behavior restores current contract | request changes — bug fix carries public API delta | private hold — public delta is unsettled>
+DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
+
+<Every public API update and public behavior change must match an exact committed
+`authority: current` requirement before acceptance. Contradiction is
+REQUEST_CHANGES. Unsettled or novel public contract is a private HUMAN HOLD until
+an exact spec update is human-approved and current. A bug fix is `preserves` only
+when it restores current authority without adding/changing public API or behavior
+beyond that contract. File-local `internal` labels, patch Changesets, working
+runtime behavior, and green CI are not authority or package-reachability proof.>
+
+VERDICT: <clear | BLOCKS — contradicts current authority | [Needs human judgement] — unsettled public delta | not looked at — missing receipt/authority>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -298,6 +322,7 @@ VERDICT: <...>
 | slot | verdict |
 |---|---|
 | PROBLEM | <...> |
+| PUBLIC DELTA AUTHORITY | <...> |
 | SOLUTION | <...> |
 | ARCHITECTURE | <...> |
 | IMPACT | <...> |
@@ -357,16 +382,27 @@ TIME  total <N>m
 ## Verdict rules
 
 Safe atomic stack slices do not block for incompleteness, missing future CI/tests,
-or later evidence alone. Use `BLOCKS` only for current contradiction, a
+or later evidence alone. Public deltas are different: every package-reachable API
+update and observable public behavior change must match exact current authority
+before acceptance. A contradiction is REQUEST_CHANGES; an unsettled/novel public
+contract is a private HUMAN HOLD with no REVIEW/post/merge; only an exact match or
+a true `preserves` classification may proceed. A bug fix is `preserves` only when
+it restores current authority without extra public API or behavior.
+
+Use `BLOCKS` only for current contradiction, a
 broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee
 the exact slice depends on. Otherwise label the item `stack status` or
 `follow-up evidence`; one PR need not complete a whole spec.
 
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
-- **request changes** — any slot says `BLOCKS`, or GOAL is not met.
-- **needs human** — one candidate is `novel-human`: current sources cannot answer
-  one genuine owner-level API/design/cost decision, and nothing already blocks.
-  For visual remedy selection, REMEDY SEARCH must be
+- **request changes** — any slot says `BLOCKS`, GOAL is not met, or a public delta
+  contradicts current authority. A bug fix carrying public API changes also
+  requests changes unless the public contract is first separated and admitted.
+- **needs human** — one candidate is `novel-human`, including an unsettled public
+  API or public behavior delta: current sources cannot answer one genuine
+  owner-level API/design/cost decision, and nothing already blocks. No public
+  REVIEW is written or posted until an exact spec update is human-approved and
+  current. For visual remedy selection, REMEDY SEARCH must be
   `human-review` with IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED; AUTHOR
   CAN PROCEED is `no`, REVIEW is not written, and nothing is posted until the
   decision is incorporated and JUDGEMENT is rerun.

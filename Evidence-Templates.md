@@ -204,6 +204,48 @@ the date inputs cannot forward is a gap); exports added to the public barrel.
 Interaction fixes cannot be proved in jsdom (no popover light dismiss, no
 invokers) — say so, and drive real Chromium when it matters.
 
+## Template: public-delta authority receipt (Review Loop 4.1+)
+
+Write one JSON receipt before drafting. Hash the exact bytes and put that digest
+on `PUBLIC DELTA RECEIPT:` in the private presentation.
+
+```json
+{
+  "version": 1,
+  "changeClass": "bug-fix",
+  "apiDeltas": [
+    {
+      "delta": "CommandPaletteContextValue.setHighlightedIndex -> onItemMouseEnter",
+      "owner": "docs/architecture/public-component-api.md",
+      "clause": "INV9",
+      "relation": "contradicts"
+    }
+  ],
+  "behaviorDeltas": [
+    {
+      "delta": "hover scrolls -> hover does not scroll",
+      "owner": "docs/architecture/interaction-modality.md",
+      "clause": "INV4",
+      "relation": "matches"
+    }
+  ],
+  "authorityRouting": "contradicts-current"
+}
+```
+
+Allowed `changeClass`: `bug-fix`, `feature`, `refactor`, `docs-process`.
+Allowed row relation: `matches`, `contradicts`, `unsettled`. Derived routing is
+`unsettled` when any row is unsettled, else `contradicts-current` when any row
+contradicts, else `preserves` for a bug fix with no API rows, else
+`matches-current`.
+
+The receipt must come from two comparisons: merge-base→head (what the branch
+authored) and current-base→synthetic-merge (what would land). Follow all public
+barrels and package export paths; include context/type fields, hook return
+members, defaults, referenced types, theme contracts, and public behavior—not
+only top-level exports. The receipt is detection evidence; current specifications
+still determine relation and outcome.
+
 ---
 
 ## Always state
