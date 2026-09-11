@@ -145,12 +145,13 @@ Every run chooses a lane at STEP 1:
 Fast lane is conditional depth, not weaker review. A promoted run records why and
 continues from the evidence already collected.
 
-Before drafting, every lane fills `CONTEXT & ROUTING`, then
-`PUBLIC DELTA AUTHORITY`. Context is loaded with progressive disclosure:
-**changed code → public reachability manifest → nearest `authority: current`
-specification inside `facebook/astryx` for each behavior and surface owner →
-relevant current family/system specification**. Stop when every public delta is
-classified.
+Before drafting, every lane fills `CONTEXT & ROUTING`, names one `PRIMARY
+INTENT`, partitions each observable delta as primary/supporting/tagalong with its
+separability, then fills `PUBLIC DELTA AUTHORITY`. Context is loaded with
+progressive disclosure: **changed code → public reachability manifest → nearest
+`authority: current` specification inside `facebook/astryx` for each behavior and
+surface owner → relevant current family/system specification**. Stop when every
+public delta is classified.
 
 **Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** At the start of every review, discard all cached and prior
 non-repo decisions as authority and record `AUTHORITY CACHE: discarded`. A
@@ -179,9 +180,9 @@ work instead:
   separately landed lower spec;
 - classify every implementation row already settled by current cross-cutting
   authority normally; the component draft need not duplicate those invariants;
-- keep genuinely new API, behavior, theme, compatibility, ownership, or design
-  choices as separate HUMAN HOLD rows; never promote retained audit BLOCKs
-  merely because the draft lists them;
+- remove or split genuinely new API, behavior, theme, compatibility, ownership, or
+  design tagalongs before escalation; only a primary, inseparable, or explicitly
+  pursued choice remains a HUMAN HOLD, and the draft cannot promote it;
 - publish no contributor-facing bookkeeping request. The audit process owns the
   observational backfill.
 
@@ -199,24 +200,28 @@ GitHub review supplies a public verdict. Any disagreement fails closed on the
 terminal result and forbids merge.
 
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
-`novel-human`, or `out-of-scope`. Before those classifications, every reachable
-public API and observable behavior delta is compared with its direct current
-owner. Exact conformance may proceed; contradiction is REQUEST_CHANGES;
-unsettled/novel contract is private HUMAN HOLD. A bug fix is `preserves` only
-when it carries no additional public delta and restores the exact current
-contract. Any additional API or behavior row is classified independently;
-current authority may settle it.
+`violates`, `novel-human`, or `out-of-scope`, after its role and separability are
+recorded. Before those classifications, every reachable public API and observable
+behavior delta is compared with its direct current owner. Exact conformance may
+proceed. Contradiction is REQUEST_CHANGES with the smallest conform/remove remedy.
+An unsettled, separable tagalong is REQUEST_CHANGES with exact remove/split
+acceptance criteria. Only an unsettled primary, inseparable, or explicitly pursued
+contract is a private HUMAN HOLD. A bug fix is `preserves` only when it carries no
+additional public delta and restores the exact current contract. Any additional API
+or behavior row is classified independently, then contracted before escalation.
 
-Preserves needs regression evidence and creates
-no finding. `settled` requires an applicable current in-repo spec and current-head
-conformance evidence. When no such spec settles an owner-level system, API, theme,
-compatibility, ownership, or design choice, classify it `novel-human`, ask exactly
-one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-
-facing `REVIEW`, and do not post or merge. Prior reviews remain evidence and
-checklists; they can never promote an unresolved choice to `settled`. Out-of-scope
-is not charged to the author and is routed separately only when consequential.
-The public REVIEW is then written as a separate, user-impact-first translation
-with none of those labels or workflow jargon.
+`preserves` needs regression evidence and creates no finding. `settled` requires
+an applicable current in-repo spec and current-head conformance evidence. Current
+authority is claim-scoped; never require adjacent module coverage merely because a
+narrow record is current. When no current spec settles a surviving owner-level
+system, API, theme, compatibility, ownership, or design choice, classify it
+`novel-human`, ask exactly one private owner question, set `AUTHOR CAN PROCEED: no`,
+write no contributor-facing `REVIEW`, and do not post or merge. Prior reviews remain
+evidence and checklists; they can never promote an unresolved choice to `settled`.
+Out-of-scope is not charged to the author and is routed separately only when
+consequential. The public REVIEW is then written as a separate, user-impact-first
+translation with none of those labels or workflow jargon. A contraction review may
+say exactly what to remove or split; it never asks the contributor to write a spec.
 
 ```
   ┌──────────┐  draft   ┌────────┐  PASS   ┌──────┐
@@ -258,15 +263,15 @@ for required in \
   'LATEST NON-BOT REVIEW:' 'DELIVERY PROVENANCE:' 'PUBLIC HISTORY MUTATION:' \
   'GCHAT MESSAGE RATE:' 'GCHAT MESSAGE RESERVATION:' \
   'GCHAT QUEUED DELIVERY:' 'SPEC OWNER SOURCE:' 'SPEC OWNER MENTIONS:' \
-  '### CONTEXT & ROUTING' 'CHANGED CODE:' 'AUTHORITY CACHE:' \
+  '### CONTEXT & ROUTING' 'CHANGED CODE:' 'PRIMARY INTENT:' 'AUTHORITY CACHE:' \
   'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
   'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
-  '| candidate issue | classification | evidence | disposition |' \
+  '| candidate issue | role | separable? | classification | evidence | disposition |' \
   '### PUBLIC DELTA AUTHORITY' 'PUBLIC DELTA RECEIPT:' 'CHANGE CLASS:' \
   'PUBLIC API DELTAS:' 'PUBLIC BEHAVIOR DELTAS:' \
-  '| public delta | direct current owner | exact current clause | relation | required outcome |' \
-  'AUTHORITY ROUTING:' 'BUG-FIX GATE:' 'DELIVERY GATE:' \
+  '| public delta | role | separable? | direct current owner | exact current clause | relation | required outcome |' \
+  'AUTHORITY ROUTING:' 'CONTRACTION:' 'BUG-FIX GATE:' 'DELIVERY GATE:' \
   '### PROBLEM' '### SOLUTION' '### ARCHITECTURE' \
   'COMPLEXITY BUDGET:' 'ACTUAL BURDEN:' 'BURDEN TREND:' 'RESET TRIGGER:' \
   '| domain fact | one authoritative writable source |' \
@@ -285,14 +290,14 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. For Review Loop 4.1+, the publication helper enforces the public-
-delta decision as well as the literal fields. New reviews use 4.3.0; reviews
+delta decision as well as the literal fields. New reviews use 4.4.0; reviews
 already started on an older version retain that version's historical gate:
 
 ```bash
 ~/astryx/reports/review_policy.py delivery-prepare \
   --pr "$PR" --head "$HEAD" --kind review \
   --body-file "$PUBLIC_REVIEW" \
-  --loop-version 4.3.0 \
+  --loop-version 4.4.0 \
   --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
   --presentation-file "$REVIEW_FILE" \
   --verdict "$VERDICT" \
@@ -300,10 +305,13 @@ already started on an older version retain that version's historical gate:
 ```
 
 The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. The helper denies an
-unsettled public delta and denies approval when a delta contradicts current
-authority. In 4.2+, an exact current-authorized row may proceed regardless of
-whether the PR is labeled a bug fix; change class never overrides authority.
-Reviews started before 4.2 keep their starting version and publication contract.
+unsettled primary/inseparable/pursued public delta and denies approval when a delta
+contradicts current authority. In 4.4+, an unsettled row may publish only as
+request-changes when it is explicitly a separable tagalong with a `remove-split`
+outcome; that review decides contraction, not semantics. In 4.2+, an exact
+current-authorized row may proceed regardless of whether the PR is labeled a bug
+fix; change class never overrides authority. Reviews started before 4.4 keep their
+starting version and publication contract.
 
 The control fields are semantic gates too: explicit human manual
 scope is author-neutral; Automation queue scope requires an exact roster-union

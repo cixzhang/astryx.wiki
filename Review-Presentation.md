@@ -89,6 +89,7 @@ WHY: <each fast-lane condition, or the first promotion trigger>
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
+PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence>
 AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
@@ -99,9 +100,9 @@ STOPPED AT: <current in-repo spec | none — novel-human> — <why authority res
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
-| candidate issue | classification | evidence | disposition |
-|---|---|---|---|
-| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | ask owner privately | route separately> |
+| candidate issue | role | separable? | classification | evidence | disposition |
+|---|---|---|---|---|---|
+| <one row for every candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
 
 <Only current in-repo specs can settle judgement. A committed
 `facebook/astryx` specification declaring `authority: current` is the only source
@@ -118,23 +119,30 @@ CHANGE CLASS: <bug fix | feature | refactor | docs/process>
 PUBLIC API DELTAS: <none | one exact `+`/`-`/`~` row per package-reachable signature, prop, exported/context type member, hook return member, default, theme contract, or referenced type>
 PUBLIC BEHAVIOR DELTAS: <none | one exact before→after row per observable public behavior>
 
-| public delta | direct current owner | exact current clause | relation | required outcome |
-|---|---|---|---|---|
-| <exact API or behavior before→after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
+| public delta | role | separable? | direct current owner | exact current clause | relation | required outcome |
+|---|---|---|---|---|---|---|
+| <exact API or behavior before→after> | <primary | supporting | tagalong> | <yes | no + why> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | conform/remove | remove/split | private human hold> |
 
-AUTHORITY ROUTING: <preserves — no public delta beyond current contract | matches-current | contradicts-current | unsettled>
-BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — delta contradicts current authority | private hold — delta is unsettled>
+AUTHORITY ROUTING: <preserves — no public delta beyond current contract | matches-current | contradicts-current | contraction-required | unsettled>
+CONTRACTION: <none | exact separable delta(s) to remove or split while preserving the primary intent>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable/pursued delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 
 <Every public API update and public behavior change must match an exact committed
-`authority: current` requirement before acceptance. Contradiction is
-REQUEST_CHANGES. Unsettled or novel public contract is a private HUMAN HOLD until
-an exact spec update is human-approved and current. A bug fix is `preserves` only
-when it restores current authority without adding/changing public API or behavior
-beyond that contract. File-local `internal` labels, patch Changesets, working
-runtime behavior, and green CI are not authority or package-reachability proof.>
+`authority: current` requirement before acceptance. Current authority is
+claim-scoped, not proof that the whole named component or module is fully specified.
+Contradiction is REQUEST_CHANGES with a conform/remove remedy. An unsettled,
+separable tagalong is REQUEST_CHANGES with a remove/split remedy; this does not
+decide its semantics and does not require a specification. Unsettled primary,
+inseparable, or explicitly pursued behavior is a private HUMAN HOLD until the exact
+spec update is human-approved and current. A bug fix is `preserves` only when it
+restores current authority without adding/changing public API or behavior beyond
+that contract. Existing current design or objective authority may settle a visual
+correction when real rendered evidence proves the claimed and unchanged states.
+File-local `internal` labels, patch Changesets, working runtime behavior, and green
+CI are not authority or package-reachability proof.>
 
-VERDICT: <clear | BLOCKS — contradicts current authority | [Needs human judgement] — unsettled public delta | not looked at — missing receipt/authority>
+VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable/pursued unsettled delta | not looked at — missing receipt/authority>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -384,12 +392,15 @@ TIME  total <N>m
 Safe atomic stack slices do not block for incompleteness, missing future CI/tests,
 or later evidence alone. Public deltas are different: every package-reachable API
 update and observable public behavior change must match exact current authority
-before acceptance. A contradiction is REQUEST_CHANGES; an unsettled/novel public
-contract is a private HUMAN HOLD with no REVIEW/post/merge; only an exact match or
-a true `preserves` classification may proceed. A bug fix is `preserves` only when
-it restores current authority without an additional public delta; any additional
-API or behavior row follows the same matches/contradicts/unsettled routing as
-other changes.
+before acceptance. Current authority is claim-scoped; it does not require adjacent
+module behavior to be specified. A contradiction is REQUEST_CHANGES with a
+conform/remove remedy. An unsettled, separable tagalong is REQUEST_CHANGES with a
+remove/split remedy, not a HUMAN HOLD or specification request. An unsettled primary,
+inseparable, or explicitly pursued public contract is a private HUMAN HOLD with no
+REVIEW/post/merge. Only an exact match or a true `preserves` classification may
+proceed unchanged. A bug fix is `preserves` only when it restores current authority
+without an additional public delta; classify every additional row independently,
+then contract separable rows before escalating.
 
 Use `BLOCKS` only for current contradiction, a
 broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee
@@ -397,17 +408,20 @@ the exact slice depends on. Otherwise label the item `stack status` or
 `follow-up evidence`; one PR need not complete a whole spec.
 
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
-- **request changes** — any slot says `BLOCKS`, GOAL is not met, or a public delta
-  contradicts current authority. Change class never overrides the row's authority
-  relation.
-- **needs human** — one candidate is `novel-human`, including an unsettled public
-  API or public behavior delta: current sources cannot answer one genuine
-  owner-level API/design/cost decision, and nothing already blocks. No public
-  REVIEW is written or posted until an exact spec update is human-approved and
-  current. For visual remedy selection, REMEDY SEARCH must be
-  `human-review` with IMPACT, EVIDENCE, CONSTRAINTS, and DECISION NEEDED; AUTHOR
-  CAN PROCEED is `no`, REVIEW is not written, and nothing is posted until the
-  decision is incorporated and JUDGEMENT is rerun.
+- **request changes** — any slot says `BLOCKS`, GOAL is not met, a public delta
+  contradicts current authority, or a separable unsettled tagalong must be removed
+  or split. Change class never overrides the row's authority relation. State the
+  smallest landing-ready acceptance criteria; never ask the contributor to write a
+  specification for a removable delta.
+- **needs human** — one primary, inseparable, or explicitly pursued candidate is
+  `novel-human`, including an unsettled public API or public behavior delta: current
+  sources cannot answer one genuine owner-level API/design/cost decision, and
+  contraction cannot preserve the primary intent. No public REVIEW is written or
+  posted until an exact spec update is human-approved and current. For visual remedy
+  selection, REMEDY SEARCH must be `human-review` with IMPACT, EVIDENCE,
+  CONSTRAINTS, and DECISION NEEDED; AUTHOR CAN PROCEED is `no`, REVIEW is not
+  written, and nothing is posted until the decision is incorporated and JUDGEMENT
+  is rerun.
 - **approve and merge** — every touched slot is evidenced and is `clear` or
   `note`; every negative fact has a disposition; the author can proceed. This is
   a review verdict, not merge authorization. Review scope never authorizes merge;

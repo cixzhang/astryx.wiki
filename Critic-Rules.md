@@ -159,6 +159,26 @@ correctness bug that outlives the reshape is always worth saying.
 parts that affect that over nits like the caret. Behavior must be correct
 first."*
 
+### R1f — Contract before escalating
+
+The draft must name one primary intent, classify each observable delta as primary,
+supporting, or tagalong, and say whether it is separable. **FAIL** a review that
+turns a separable contradiction or unsettled tagalong into a HUMAN HOLD or asks the
+contributor to write a specification. The actionable result is the smallest
+conform/remove or remove/split change that preserves the primary intent.
+
+Only a primary, inseparable, or explicitly pursued `novel-human` decision goes to
+the owner. Current authority is claim-scoped: **FAIL** a review that treats one
+`current` record as proof the whole component/module is specified, or requires
+adjacent API, accessibility, composition, visual, or implementation coverage the
+exact delta does not depend on. A visual correction settled by current design or
+objective authority may proceed with real-pixel evidence; a new representation
+remains a separate decision.
+
+The calibration case is a scroll-overflow repair carrying a new hover disclosure:
+the repair keeps moving, while the disclosure is removed or split. The reviewer
+does not make the repair specify every behavior of the resize module.
+
 ### R1d — Type equivalence is not behavior equivalence
 A refactor that typechecks identically can still render differently. When a
 change swaps one guard, helper or expression for another, the review must diff

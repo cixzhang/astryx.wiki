@@ -1,6 +1,6 @@
 # Astryx review loop version
 
-**Current: 4.3.0** · effective 2026-09-11
+**Current: 4.4.0** · effective 2026-09-11
 
 This is one version for the whole review system: reviewer brief, critic rules,
 loop mechanics, review presentation, and delivery contract. The files do not
@@ -9,7 +9,7 @@ version independently.
 Every new private review presentation records:
 
 ```text
-LOOP VERSION: 4.3.0
+LOOP VERSION: 4.4.0
 ```
 
 The version is the one active when gate 1 starts. A review already in progress
@@ -37,6 +37,7 @@ reported separately rather than treated as reviewer drift.
 
 | Version | Date | What changed |
 |---|---|---|
+| **4.4.0** | 2026-09-11 | Made review contraction-first under [PR #6256](https://github.com/facebook/astryx/pull/6256). Every review now names one primary intent and marks each delta primary/supporting/tagalong plus separability. Contradictions receive the smallest conform/remove remedy; unsettled separable tagalongs receive an actionable remove/split request instead of forcing the primary change into a spec or HUMAN HOLD. Only primary, inseparable, or explicitly pursued novel decisions hold privately. Current authority is claim-scoped rather than whole-module completeness, and current design/objective authority may settle a visual correction when real rendered evidence proves it. The 4.4 delivery guard permits request-changes for unsettled rows only when every such row is a separable tagalong with `remove-split` disposition. |
 | **4.3.0** | 2026-09-11 | Added the Night Watch observational-backfill lane and terminal-result preservation after [PR #6247](https://github.com/facebook/astryx/pull/6247). A verified component-audit assignment authorizes the audit worker to author the nearest observational component contract, so the reviewer must not ask for a redundant second spec. The backfill is reviewed and admitted in the same audit PR alongside already-settled remediation; it does not require a separately landed lower spec and cannot settle new direction. New deltas remain HUMAN HOLDs. Downstream work must preserve terminal verdicts exactly: no absent public review, generic status, automatic CodeBunny recommendation, or later summary may convert a hold/private stop into clearance or approval. |
 | **4.2.0** | 2026-09-07 | Corrected bug-fix public-delta routing after the merged authority update in [PR #6094](https://github.com/facebook/astryx/pull/6094). Change class no longer overrides current authority: an additional bug-fix API or behavior row may proceed when its exact contract matches a current spec; contradictions still require REQUEST_CHANGES and unsettled rows remain private HUMAN HOLDs. The delivery helper preserves 4.1 behavior for reviews already started on 4.1 and applies the corrected gate to new 4.2 reviews. |
 | **4.1.0** | 2026-09-06 | Added the fail-closed PUBLIC DELTA AUTHORITY gate after [PR #6078](https://github.com/facebook/astryx/pull/6078) was incorrectly approved. Every package-reachable API and observable public behavior delta now requires a digest-bound receipt, direct current owner, exact clause, and matches/contradicts/unsettled routing before implementation evidence can affect acceptance. Contradictions require REQUEST_CHANGES; unsettled public contracts are private HUMAN HOLDs; 4.1 treated any bug-fix API delta as request-changes (corrected in 4.2.0). The 4.1 delivery helper rejects missing receipts, authority/verdict mismatches, and unsettled public delivery. |

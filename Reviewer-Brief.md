@@ -69,6 +69,8 @@ finds it first.
 - **Same-head non-bot review excludes Automation before work starts.** Query submitted reviews by time and find the latest non-bot APPROVED, CHANGES_REQUESTED, or COMMENTED review. If it is attached to the current PR head, stop before claim/spawn: no automatic review, findings, public delivery, or human escalation. A later bot review/check never displaces it. Missing author type or commit association fails closed. A new PR head restores eligibility.
 - **Explicit Cindy review requests are separate manual work.** `manual-human` may start a fresh review Cindy named, but it still cannot mutate old non-bot text.
 - **Judge the exact atomic slice, not an imagined complete stack.** Incomplete implementation, future tests/CI, or later evidence is non-blocking when the slice is safe and truthful. Block only a current contradiction, broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee this slice depends on. Otherwise record stack status or follow-up evidence; never require one PR to complete a whole spec.
+- **Treat current authority as claim-scoped, not complete.** A current record governs only its explicit claims inside its ownership boundary. Never require a narrow visual, behavior, or module decision to specify adjacent API, accessibility, composition, or implementation facts unless the exact PR delta depends on them.
+- **Contract before escalating.** Name one primary intent and mark each observable delta primary, supporting, or tagalong. A separable contradiction or unsettled tagalong gets an actionable remove/split request; do not hold the primary change or recommend a specification. HUMAN HOLD applies only when the novel decision is primary, inseparable, or explicitly pursued.
 
 - **AUTOMATIONS STAY DISABLED.** This guidance is effective now, but it does not
   resume, fire, or mutate any scheduled or on-demand Automation. The parent must
@@ -230,29 +232,42 @@ prepared, published, and read back a provenance-linked GitHub review. If the
 terminal result and a later summary disagree, stop on the terminal result and do
 not merge.
 
-**Classify every candidate issue before it can become a finding:**
+**Classify intent and every candidate issue before it can become a finding.** First
+state one primary intent. Mark each candidate `primary`, `supporting`, or
+`tagalong`, and whether it can be removed without defeating that intent.
 
 | classification | meaning | required action |
 |---|---|---|
 | `preserves` | the change maintains an applicable current in-repo spec | prove the regression boundary; no finding |
 | `settled` | an applicable `authority: current` in-repo spec answers it | cite the spec and verify current-head conformance; do not ask again |
-| `novel-human` | no applicable current in-repo spec answers an owner-level system, API, theme, compatibility, ownership, or design choice | ask exactly one private owner question; set `AUTHOR CAN PROCEED: no`; write no contributor-facing `REVIEW`; do not post or merge |
+| `violates` | the delta contradicts applicable current authority | request the smallest conforming change or removal; do not recommend changing the spec merely to rescue the implementation |
+| `novel-human` | no applicable current in-repo spec answers an owner-level system, API, theme, compatibility, ownership, or design choice | when separable and not primary, request remove/split and continue; otherwise ask exactly one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-facing `REVIEW`, and do not post or merge |
 | `out-of-scope` | the diff did not cause it, or another owner/change must carry it | do not charge the author; route it separately only if consequential |
 
 `preserves` requires regression evidence at the spec boundary, not a green test
 that only exercises the new implementation. `settled` still requires current-
-head evidence; the spec answers direction, not correctness. **Prior reviews are
-evidence and checklists only. They cannot convert an unresolved choice into
-`settled`, even when approved or previously accepted.**
+head evidence; the spec answers direction, not correctness. Current authority is
+claim-scoped: uncontracted adjacent module behavior does not expand a narrow
+record or PR. **Prior reviews are evidence and checklists only. They cannot convert
+an unresolved choice into `settled`, even when approved or previously accepted.**
+
+A visual correction may proceed as `preserves` or `settled` when current component,
+family, design, theme, or objective accessibility authority covers its exact
+outcome and real rendered evidence proves the affected and representative unchanged
+states. A genuinely new visual representation remains `novel-human`; if it is a
+bug-fix tagalong, remove or split it before escalation.
 
 **The public REVIEW is a separate translation.** It is concise, starts with
 user or builder impact, and uses ordinary contributor language. It contains no
 classification labels, context-ladder language, slot/rule ids, spec-workflow
 jargon, Automation team-eligibility result, GChat message reservation/queue
 state, or spec-owner-routing field.
-Never ask a contributor to edit a spec. When an owner settles a missing
-boundary, a maintainer records it in a committed `authority: current` spec
-inside `facebook/astryx`, preferably in the same stack. Until that exists, the
+Never ask a contributor to edit a spec. When a separable contradiction or
+unsettled tagalong is present, give the exact remove/split acceptance criteria and
+continue reviewing the contracted primary change. Only a surviving intentional
+owner decision enters the private path. When an owner settles that missing
+boundary, a maintainer records it in a committed `authority: current` spec inside
+`facebook/astryx`, preferably in the same stack. Until that exists, the retained
 choice remains `novel-human` and no public REVIEW is written.
 
 **Durable records keep boundaries and requirements, not archaeology.** Do not
@@ -1083,6 +1098,7 @@ attribution, while bot mutation requires exact provenance.
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
+PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence>
 AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
@@ -1093,9 +1109,9 @@ STOPPED AT: <current in-repo spec | none — novel-human> — <why authority res
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
-| candidate issue | classification | evidence | disposition |
-|---|---|---|---|
-| <one row for every candidate> | <preserves | settled | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | ask owner privately | route separately> |
+| candidate issue | role | separable? | classification | evidence | disposition |
+|---|---|---|---|---|---|
+| <one row for every candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
 
 ### PUBLIC DELTA AUTHORITY
 
@@ -1115,33 +1131,43 @@ CHANGE CLASS: <bug fix | feature | refactor | docs/process>
 PUBLIC API DELTAS: <none | exact + / - / ~ rows>
 PUBLIC BEHAVIOR DELTAS: <none | exact before → after rows>
 
-| public delta | direct current owner | exact current clause | relation | required outcome |
-|---|---|---|---|---|
-| <API/behavior before → after> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | request changes | private human hold> |
+| public delta | role | separable? | direct current owner | exact current clause | relation | required outcome |
+|---|---|---|---|---|---|---|
+| <API/behavior before → after> | <primary | supporting | tagalong> | <yes | no + why> | <current spec path, or none> | <FR/INV/DEC, or none> | <matches | contradicts | unsettled> | <continue | conform/remove | remove/split | private human hold> |
 
-AUTHORITY ROUTING: <preserves | matches-current | contradicts-current | unsettled>
-BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — delta contradicts current authority | private hold — delta is unsettled>
+AUTHORITY ROUTING: <preserves | matches-current | contradicts-current | contraction-required | unsettled>
+CONTRACTION: <none | exact separable delta(s) to remove or split while preserving the primary intent>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable/pursued delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 ```
 
+For Review Loop 4.4+, the receipt JSON includes top-level `primaryIntent`. Every
+API/behavior row includes `role` (`primary`, `supporting`, or `tagalong`), boolean
+`separable`, and `requiredOutcome` (`continue`, `conform-remove`, `remove-split`, or
+`private-human-hold`). `matches` pairs with `continue`; `contradicts` pairs with a
+conforming outcome; `unsettled` pairs with `remove-split` only for a separable
+tagalong and otherwise with `private-human-hold`.
+
 **The decision table is mandatory and precedes runtime success.** Every public API
 update and every public behavior change must match an exact committed
-`authority: current` requirement before acceptance:
+`authority: current` requirement before acceptance. Current authority is
+claim-scoped; it does not imply complete coverage of the named component or module:
 
 - exact match → continue the normal correctness review;
-- contradiction → `BLOCKS` and REQUEST_CHANGES;
-- unsettled/novel public contract → `[Needs human judgement]`, private HUMAN
-  HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
-- bug fix with no additional public delta whose behavior restores current authority →
-  `preserves`;
+- contradiction → `BLOCKS`, REQUEST_CHANGES, and the smallest conform/remove remedy;
+- unsettled but separable tagalong → `BLOCKS`, REQUEST_CHANGES, and exact remove/split acceptance criteria; do not ask for a specification;
+- unsettled primary, inseparable, or explicitly pursued public contract → `[Needs human judgement]`, private HUMAN HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
+- bug fix with no additional public delta whose behavior restores current authority → `preserves`;
 - bug fix with an additional public delta → classify that row independently:
-  `matches` may continue, `contradicts` requests changes, and `unsettled` holds
-  privately.
+  `matches` may continue, `contradicts` conforms or is removed, and a separable
+  `unsettled` row is removed or split before escalation.
 
 A bug-fix label never earns or rejects public API by itself. Every added, removed,
 renamed, retyped, or widened package-reachable row follows the same current-
-authority routing as any other change. Green CI,
-a patch Changeset, and correct runtime behavior never substitute for authority.
+authority routing as any other change. A visual correction may proceed when current
+design or objective authority settles the exact outcome and real rendered evidence
+proves the affected and unchanged states. Green CI, a patch Changeset, and correct
+runtime behavior never substitute for authority.
 
 The public-delta manifest discovers changes; current specifications decide their
 outcome. A current behavior spec for one component cannot admit another
@@ -1149,7 +1175,7 @@ component's public type. Retrieve both the behavior owner and the direct public-
 surface owner. On every new head, regenerate the entire receipt before reconciling
 prior findings.
 
-VERDICT: <clear | BLOCKS — contradicts current authority | [Needs human judgement] — unsettled public delta | not looked at — missing receipt/authority>
+VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable/pursued unsettled delta | not looked at — missing receipt/authority>
 
 ### PROBLEM
 
