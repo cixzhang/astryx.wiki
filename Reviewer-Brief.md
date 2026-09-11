@@ -185,6 +185,51 @@ evidence nor product authority. Never consult a per-PR `Review-*` page. Stop as
 soon as an applicable current in-repo spec answers the question; loading more
 history adds noise, not authority.
 
+### Night Watch observational backfills — authoring authority, not self-authority
+
+A verified Night Watch component-audit assignment authorizes the audit worker to
+**author the nearest observational component contract backfill**. It does not
+make that draft authoritative, approve its implementation, or settle a genuinely
+new API, behavior, theme, compatibility, ownership, or design choice.
+
+Recognize this lane only from explicit audit provenance: the Night Watch branch
+and audit packet identify the component, exact base/head, rubric version,
+before/after evidence, and a nearest component spec added as `authority: draft`.
+Never infer it from the author, title, or the words “audit” or “spec” alone.
+
+When that verified audit draft already records the missing component boundary:
+
+1. **Do not ask the audit author to write another spec.** The expected backfill
+   exists; a generic “needs a spec” request has lost the audit contract.
+2. **Review and admit the observational backfill in the same audit PR.** Verify
+   that it describes measured current behavior, applicable current cross-cutting
+   requirements, ownership, and explicit unresolved decisions. It may accompany
+   already-settled objective remediation; it need not land first as a lower PR.
+3. **Do not let the draft authorize new direction.** A retained audit BLOCK does
+   not become accepted contract because the draft lists it. Any new API,
+   behavior, theme, compatibility, ownership, or design choice still routes as a
+   separate `novel-human` row and holds privately.
+4. **Use current cross-cutting authority where it already settles a row.** A
+   component backfill is not required merely to repeat current public-API,
+   accessibility, i18n, interaction, or theming invariants.
+5. **Never emit contributor-facing request-changes for backfill bookkeeping.**
+   The audit system owns the observational record. Public feedback is reserved
+   for implementation defects whose outcome is already settled by current
+   authority.
+
+This lane answers **who is authorized to write the missing observational
+record**. It never weakens the rule about what can settle new judgement.
+
+**Terminal-result preservation is fail-closed.** Downstream reporting, status,
+or merge work must copy the definitive terminal verdict exactly. `HUMAN HOLD`,
+`POLICY BLOCKER`, and any private stop are never “review clearance” or
+“independent approval”; no public review and a green or generic
+`review-required` status do not convert them. A CodeBunny repository-page
+recommendation is a separate automatic diagnostic unless the Review Loop
+prepared, published, and read back a provenance-linked GitHub review. If the
+terminal result and a later summary disagree, stop on the terminal result and do
+not merge.
+
 **Classify every candidate issue before it can become a finding:**
 
 | classification | meaning | required action |

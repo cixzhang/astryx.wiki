@@ -162,6 +162,42 @@ are context or evidence only. Draft and archived specs are also context only.
 Fork-wiki process mirrors govern this review process only; they are never product
 evidence or authority, and per-PR `Review-*` pages are never consulted.
 
+### Night Watch audit routing
+
+Night Watch has scoped process authority to author an observational component
+contract backfill for the component it audits. That authority is verified from
+the audit assignment and packet—not inferred from author/title—and is authoring
+authority only: its `authority: draft` bytes cannot settle their own
+implementation.
+
+For a verified Night Watch audit PR that already contains the nearest draft
+backfill, never respond with a generic “write a spec” finding. Partition the
+work instead:
+
+- review and admit the observational backfill in that same audit PR; it may
+  accompany already-settled objective remediation and does not require a
+  separately landed lower spec;
+- classify every implementation row already settled by current cross-cutting
+  authority normally; the component draft need not duplicate those invariants;
+- keep genuinely new API, behavior, theme, compatibility, ownership, or design
+  choices as separate HUMAN HOLD rows; never promote retained audit BLOCKs
+  merely because the draft lists them;
+- publish no contributor-facing bookkeeping request. The audit process owns the
+  observational backfill.
+
+The loop still accepts new product judgement only from committed `authority:
+current` records. This lane prevents a second, redundant spec request and admits
+measured backfill; it does not permit the draft to settle new direction.
+
+**Terminal handoffs are exact.** Downstream reporting, status, and merge work
+must preserve the definitive terminal verdict byte-for-meaning. `HUMAN HOLD`,
+`POLICY BLOCKER`, or any private stop can never be summarized as “clearance” or
+“independent approval.” The absence of a public review, a generic green
+`review-required` status, or a CodeBunny repository-page recommendation does not
+supply approval. Only a Review-Loop-prepared, provenance-linked, exact-head
+GitHub review supplies a public verdict. Any disagreement fails closed on the
+terminal result and forbids merge.
+
 Every candidate issue is classified as exactly one of `preserves`, `settled`,
 `novel-human`, or `out-of-scope`. Before those classifications, every reachable
 public API and observable behavior delta is compared with its direct current
@@ -249,14 +285,14 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. For Review Loop 4.1+, the publication helper enforces the public-
-delta decision as well as the literal fields. New reviews use 4.2.0; reviews
-already started on 4.1 retain the historical 4.1 gate:
+delta decision as well as the literal fields. New reviews use 4.3.0; reviews
+already started on an older version retain that version's historical gate:
 
 ```bash
 ~/astryx/reports/review_policy.py delivery-prepare \
   --pr "$PR" --head "$HEAD" --kind review \
   --body-file "$PUBLIC_REVIEW" \
-  --loop-version 4.2.0 \
+  --loop-version 4.3.0 \
   --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
   --presentation-file "$REVIEW_FILE" \
   --verdict "$VERDICT" \
@@ -265,7 +301,7 @@ already started on 4.1 retain the historical 4.1 gate:
 
 The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. The helper denies an
 unsettled public delta and denies approval when a delta contradicts current
-authority. In 4.2, an exact current-authorized row may proceed regardless of
+authority. In 4.2+, an exact current-authorized row may proceed regardless of
 whether the PR is labeled a bug fix; change class never overrides authority.
 Reviews started before 4.2 keep their starting version and publication contract.
 

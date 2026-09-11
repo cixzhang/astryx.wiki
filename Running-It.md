@@ -157,7 +157,7 @@ triage.
 
 | who | what it uses the loop for |
 |---|---|
-| **the nightly component auditor** | reviews its own audit PRs before Cindy sees them |
+| **the nightly component auditor** | authors the mandatory observational component-contract backfill and reviews it in the same audit PR; current cross-cutting authority admits objective remediation, while genuinely new direction remains a private human hold |
 | **the gaps loop** | runs it as a gate on the PRs it opens |
 | **the release gate** | a loop approval plus green CI authorizes an npm self-merge |
 
