@@ -95,6 +95,15 @@ want.** Say that approve and request-changes are equally good, and name the two
 failure modes — waving something through because it is tidier, and inventing a
 finding to look rigorous. A reviewer told "see if we can land this" will land it.
 
+**The first critic gate is whether an observation deserves to become a finding.**
+Before grading severity, authority, or prose, require concrete affected person,
+realistic supported state, material worsening, likelihood evidence, and
+maintenance/reversal cost. Rare edge cases and trivial cleanup are suppressed—not
+notes, follow-ups, or contributor asks. Documentation polish and theoretical
+completeness are suppressed unless they materially mislead consumers or break an
+enforced contract. Broad shared-system scope alone never raises an unlikely edge.
+If nothing survives, the draft should approve/clear without public comment.
+
 ---
 
 ## The rules
@@ -3118,10 +3127,18 @@ library works, and that is exactly the material a caller does not need.
 - anything about **lab→core**, which is entirely our lifecycle
 - Storybook, Playwright, CI or the Simulator named as tools the reader runs
 
-**Where it belongs instead**: the wiki, `CONTRIBUTING`, or a `.claude/skills`
-file. Those have the right audience and no publishing cost. **The material is
-usually good — the finding is placement, not quality**, and saying so is what
-keeps the ask cheap: *"this is worth having, and it wants to live in the wiki."*
+**Threshold before raising placement.** Documentation polish, missing theoretical
+completeness, awkward phrasing, or a merely better home is not a finding. Surface a
+docs issue only when the changed text materially misleads a consumer about behavior,
+usage, compatibility, or obligations; imposes maintainer process on callers; or
+breaks an enforced documentation contract. Name the reader, the realistic reading
+state, and the wrong action or material confusion it causes. Otherwise clear it and
+do not ask the contributor to move or rewrite prose.
+
+**Where materially misleading process content belongs instead**: the wiki,
+`CONTRIBUTING`, or a `.claude/skills` file. Those have the right audience and no
+publishing cost. When the threshold is met, say the finding is placement rather than
+quality and keep the ask cheap.
 
 **One real subtlety.** A rule about the *system's behavior* is caller-facing even
 when it sounds like process: "a component's theme targets are stable once
@@ -4254,7 +4271,7 @@ have learned the need is real and lost nothing.
 ---
 
 
-### R34 — A finding is filed against the line that CAUSED it, and its severity is the worst outcome it enables
+### R34 — A finding is filed against the line that caused material, realistically reachable harm
 
 Two failures, one habit. Both shipped on
 [#5428](https://github.com/facebook/astryx/pull/5428) on 2026-08-24, and both
@@ -4268,28 +4285,44 @@ whose *claim* had become untrue. But the doc line is the symptom. The cause is
 the render prop at `ToastViewport.tsx:538`, which is what made the affordance
 optional.
 
-Filing against the description shrinks the finding to the size of the
-description. "The docs are now inaccurate" is a note. "A user cannot close an
-error notification" is a block. **Same defect, and the anchor chose the
-severity.**
+Filing against the description can erase the actual impact. “The docs are now
+inaccurate” alone is not a finding unless a realistic consumer is materially misled.
+“A user cannot close an error notification” identifies a material runtime cause and
+can block when the state is realistically reachable. Same underlying defect; the
+anchor and threshold determine whether review has found user harm or only prose
+cleanup.
 
 Ask, of every finding: *if the author deleted the line I anchored to, would the
 problem be gone?* If deleting a doc line, a comment, or a type annotation would
 not fix it, that is not where the finding lives.
 
-**R34b — severity is the worst outcome the change makes possible, not the size
-of the code that causes it.** A one-line prop that permits an undismissable
-error is a block. A hundred-line refactor that changes nothing a user can
-perceive is a note. **The diff's size and the finding's severity are unrelated,
-and a small clean diff is the usual disguise.**
+**R34b — severity follows material impact at realistic likelihood, not the worst
+outcome imagination can produce.** Rank every potential finding before it enters a
+slot:
 
-Cindy, on this review: *"a11y should have blocked and not just note."*
+1. concrete user or maintainer impact;
+2. realistic likelihood in supported use; and
+3. maintenance/reversal cost if accepted.
 
-**The critic's check, mechanically:** for every slot verdict of `note` or
-`clear`, read the slot's own prose and look for a sentence describing a user
-who is stuck, cannot reach something, hears nothing, or loses their place. If
-one is there, the verdict is wrong — **FAIL the pass and name the sentence.**
-Do not accept a verdict that contradicts the paragraph above it.
+A one-line prop that realistically permits an undismissable error is a block. A
+hundred-line refactor that changes nothing material is not a finding. A shared hook,
+public package, or system-wide owner does not elevate a rare state by itself. High
+maintenance/reversal cost matters only when the cost will realistically be paid and
+materially worsens future work or compatibility.
+
+**Suppress, do not soften:** rare edge cases, trivial cleanup, documentation polish,
+and theoretical completeness are neither blocks nor notes unless they materially
+mislead consumers or violate an enforced current contract. Do not mention them in
+the public review, file follow-ups, or make the contributor perform cleanup. If
+nothing survives, the correct verdict is clear/approve.
+
+**The critic's check, mechanically:** every surfaced finding must contain one
+complete sentence naming (a) who is affected, (b) the realistic supported state,
+and (c) what materially breaks or worsens. It must also state why that state is
+common/plausible rather than merely constructible, and whether accepting the change
+creates material maintenance/reversal cost. **FAIL** a finding with any missing
+part; fail any review that surfaces a rare/trivial-only observation. Do not accept a
+verdict that contradicts the threshold evidence above it.
 
 **Why this is the critic's job and not the reviewer's.** The reviewer has just
 written the paragraph and knows what it means; by the time it becomes a verdict
@@ -4319,11 +4352,12 @@ The verdict table is an index. **A pass that reached its verdict from the labels
 alone is a FAIL**, however well-formed the table is, because two things are
 invisible in a label and both change the answer:
 
-- **A finding filed in the wrong slot.** Each slot judges severity against its
-  own subject, so a defect that A11Y noticed but API caused arrives labelled as
-  A11Y's note. The slot that notices is rarely the slot that owns.
-- **Notes that compound.** Three survivable things that together are not one.
-  No slot can see the other two.
+- **A surfaced finding filed in the wrong slot.** Each slot judges severity against
+  its own subject, so a material defect that A11Y noticed but API caused can arrive
+  labelled as A11Y's note. The slot that notices is rarely the slot that owns.
+- **Threshold-surviving findings that compound.** Several individually bounded
+  material harms may combine into one larger realistic failure. Suppressed rare or
+  trivial observations never compound back into a finding.
 
 Cindy, 2026-08-24: *"judgement should be able to take in the context and not
 just read verdict per section."*
@@ -4489,7 +4523,7 @@ critic pass is the fast maximum; a substantive critic contradiction promotes.
 
 Fast lane still requires the full decision spine: versions, problem, causal
 solution, architecture routing, visual obligation, REMEDY SEARCH checkpoint,
-GOAL, DISPOSITION, ADVICE, AUTHOR CAN PROCEED, WORST OUTCOME, and public
+GOAL, DISPOSITION, ADVICE, AUTHOR CAN PROCEED, FINDING THRESHOLD, MATERIAL OUTCOME, and public
 review. Untriggered slots close in one evidenced line. **A missing section is not speed.**
 
 Judge the review by the same correctness bar. Fast may request changes; it may
@@ -4523,10 +4557,13 @@ surface, maintenance ownership, and the focused-test matrix the mechanism now
 requires.
 
 **FAIL inflated impact and hidden tradeoffs.** A polish problem starts with a low
-burden budget. High-burden machinery serving only polish is not an automatic code
-block and not the reviewer’s tradeoff to accept: SOLUTION becomes `[Needs human
-judgement] — burden exceeds the stated problem`, AUTHOR CAN PROCEED is no, and
-nothing posts or merges until Cindy decides whether the system should buy it.
+burden budget, but shared-system location alone does not create a finding. High-
+burden machinery serving polish reaches human judgement only when the review names a
+realistically incurred, material maintenance/reversal cost. Without that concrete
+cost, the observation is theoretical architecture tidiness and is suppressed. When
+the cost is proved, SOLUTION becomes `[Needs human judgement] — burden exceeds the
+stated problem`, AUTHOR CAN PROCEED is no, and nothing posts or merges until Cindy
+decides whether the system should buy it.
 
 A separately stated and demonstrated higher-severity problem may justify the
 same machinery; trace each decision to that problem rather than letting polish
@@ -4679,9 +4716,9 @@ new mechanism, that continues into lint/types/tests/mechanics after the early ga
 fails, or that accepts a contributor-authored vibe-test feature without an
 owner-verified impact case.**
 
-### R47 — Only `authority: current` in-repo specs govern judgement
+### R47 — Only `authority: current` in-repo specs govern threshold-surviving judgement
 
-For every candidate issue, read only as far as needed: **changed code → nearest
+For every threshold-surviving candidate, read only as far as needed: **changed code → nearest
 applicable `authority: current` specification inside `facebook/astryx` → other
 relevant current in-repo specifications → history/evidence**. Record each source
 and where the question resolved. Stop there; loading every record increases
@@ -4709,33 +4746,45 @@ decision authority; when a prior review or merged implementation is used to make
 a choice `settled`; when a draft/archived spec governs; or when a `novel-human`
 choice produces public review text or author work before the owner answers.
 
-### R48 — Every candidate issue has exactly one routing classification
+### R48 — Every potential finding is thresholded; every survivor has one routing classification
 
-The private presentation classifies every candidate before JUDGEMENT:
+The private presentation lists every observation in FINDING THRESHOLD before
+classification. A row without a concrete affected person, realistic supported
+state, material worsening, and non-trivial likelihood or maintenance/reversal cost
+must say `suppress`. Suppressed rows do not become notes, follow-ups, owner
+questions, or author work.
+
+Each surfaced candidate then receives exactly one classification:
 
 - **`preserves`** — the change maintains the current contract. Require regression
   evidence at that boundary and produce no finding.
 - **`settled`** — an applicable committed specification inside
   `facebook/astryx` declares `authority: current` and answers the question. Apply
   the spec without asking again; still verify the head conforms.
-- **`novel-human`** — no applicable current in-repo spec answers the owner-level
-  system, API, theme, compatibility, ownership, or design choice. Ask exactly
-  one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-
-  facing `REVIEW`, and do not post or merge.
+- **`violates`** — a threshold-surviving delta contradicts applicable current
+  authority. Request the smallest conform/remove outcome.
+- **`novel-human`** — no applicable current in-repo spec answers the surviving
+  owner-level system, API, theme, compatibility, ownership, or design choice. A
+  separable tagalong is removed/split; otherwise ask exactly one private owner
+  question, set `AUTHOR CAN PROCEED: no`, write no contributor-facing `REVIEW`, and
+  do not post or merge.
 - **`out-of-scope`** — the diff did not cause it or another owner/change must carry
-  it. Do not charge the author; route it separately only when consequential.
+  it. Do not charge the author; route it separately only when material and
+  consequential.
 
-This narrows R27 and R33: novelty, permanence, or a question that could bind a
-future PR is not enough by itself. The question must also be non-derivable from
-current authority and owner-level. **FAIL** a missing candidate row, a second label,
-a repeated owner question for a settled decision, or a contributor-facing request
-for a `novel-human` choice.
+Novelty, permanence, broad system ownership, or a question that could bind a future
+PR is not enough by itself. **FAIL** a missing threshold row, a surfaced row missing
+impact/likelihood/cost, a suppressed row mentioned to the author, a missing survivor
+classification, a repeated owner question for a settled decision, or contributor-
+facing work for a primary/inseparable `novel-human` choice.
 
 ### R49 — Private reasoning and public reviewer voice are separate outputs
 
 The public REVIEW is concise, user-impact-first, and written in ordinary
-contributor language. It contains none of the private labels (`preserves`,
-`settled`, `novel-human`, `out-of-scope`), context-ladder narration,
+contributor language. Every surfaced finding names who is affected, the realistic
+state, and what materially breaks or worsens. Suppressed rare/trivial observations
+never appear. The review contains none of the private labels (`preserves`,
+`settled`, `violates`, `novel-human`, `out-of-scope`), context-ladder narration,
 Automation team-eligibility results, GChat message reservation/queue state,
 spec-owner routing, slot/rule ids, or spec-workflow jargon. Translate the resolved boundary into what the user or
 builder would experience.
@@ -4758,10 +4807,14 @@ before the change and passing at the reviewed head. A new test that only passes 
 the new implementation is coverage, not regression evidence. `preserves` without
 that before/after evidence is unfinished, not clear.
 
-Consumer docs change only when usage or a documented promise changes, or current
-docs become false. Implementation, refactoring, and test changes do not create an
-automatic docs obligation. **FAIL** a bug-fix/regression verdict without the paired
-evidence, or a docs finding justified only by implementation/test churn.
+Consumer docs change only when usage or a documented promise changes, current
+docs become materially false, or an enforced docs contract requires it.
+Implementation, refactoring, and test changes do not create an automatic docs
+obligation. Theoretical completeness, wording polish, and non-material omissions are
+suppressed rather than surfaced as notes or cleanup asks. **FAIL** a bug-fix/
+regression verdict without paired evidence, a docs finding justified only by
+implementation/test churn, or feedback that cannot name the consumer who would be
+materially misled in a realistic state.
 
 ### R51 — Public API needs meaning, predictability, and capability
 

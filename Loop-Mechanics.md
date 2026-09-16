@@ -199,16 +199,26 @@ supply approval. Only a Review-Loop-prepared, provenance-linked, exact-head
 GitHub review supplies a public verdict. Any disagreement fails closed on the
 terminal result and forbids merge.
 
-Every candidate issue is classified as exactly one of `preserves`, `settled`,
-`violates`, `novel-human`, or `out-of-scope`, after its role and separability are
-recorded. Before those classifications, every reachable public API and observable
-behavior delta is compared with its direct current owner. Exact conformance may
-proceed. Contradiction is REQUEST_CHANGES with the smallest conform/remove remedy.
-An unsettled, separable tagalong is REQUEST_CHANGES with exact remove/split
-acceptance criteria. Only an unsettled primary, inseparable, or explicitly pursued
-contract is a private HUMAN HOLD. A bug fix is `preserves` only when it carries no
-additional public delta and restores the exact current contract. Any additional API
-or behavior row is classified independently, then contracted before escalation.
+Before authority classification, rank every potential finding by concrete user or
+maintainer impact, realistic likelihood, and maintenance/reversal cost. A surfaced
+finding names who is affected, the realistic supported state, and what materially
+breaks or worsens. Rare edges, trivial cleanup, documentation polish, and theoretical
+completeness are suppressed unless they materially mislead consumers or break an
+enforced current contract. Broad shared-system scope alone cannot elevate an
+unlikely edge. If all observations are suppressed, the terminal review is clear/
+approve with no comment or follow-up burden for the contributor.
+
+Every threshold-surviving candidate is classified as exactly one of `preserves`,
+`settled`, `violates`, `novel-human`, or `out-of-scope`, after its role and
+separability are recorded. Before those classifications, every reachable public API
+and observable behavior delta is compared with its direct current owner. Exact
+conformance may proceed. Contradiction is REQUEST_CHANGES with the smallest
+conform/remove remedy. An unsettled, separable tagalong is REQUEST_CHANGES with
+exact remove/split acceptance criteria. Only an unsettled primary, inseparable, or
+explicitly pursued contract is a private HUMAN HOLD. A bug fix is `preserves` only
+when it carries no additional public delta and restores the exact current contract.
+Any additional API or behavior row is classified independently, then contracted
+before escalation.
 
 `preserves` needs regression evidence and creates no finding. `settled` requires
 an applicable current in-repo spec and current-head conformance evidence. Current
@@ -267,7 +277,10 @@ for required in \
   'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
   'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
-  '| candidate issue | role | separable? | classification | evidence | disposition |' \
+  '### FINDING THRESHOLD' \
+  '| potential finding | affected person + realistic state | material break or worsening | realistic likelihood | maintenance / reversal cost | result |' \
+  'THRESHOLD RESULT:' \
+  '| surfaced candidate | role | separable? | classification | evidence | disposition |' \
   '### PUBLIC DELTA AUTHORITY' 'PUBLIC DELTA RECEIPT:' 'CHANGE CLASS:' \
   'PUBLIC API DELTAS:' 'PUBLIC BEHAVIOR DELTAS:' \
   '| public delta | role | separable? | direct current owner | exact current clause | relation | required outcome |' \
@@ -279,8 +292,8 @@ for required in \
   'PREDICTABILITY:' 'CAPABILITY:' 'DOCS OBLIGATION:' \
   '### THEMING' '### BREAKING' \
   '### PERFORMANCE & RESOURCES' '### VISUAL EVIDENCE' '### REMEDY SEARCH' \
-  '### A11Y & I18N' '### JUDGEMENT' 'AUTHOR CAN PROCEED:' \
-  'WORST OUTCOME:' '### REVIEW'; do
+  '### A11Y & I18N' '### JUDGEMENT' 'FINDING THRESHOLD:' 'AUTHOR CAN PROCEED:' \
+  'MATERIAL OUTCOME:' '### REVIEW'; do
   grep -Fq "$required" "$REVIEW_FILE" || {
     echo "missing required review field: $required" >&2
     exit 1
@@ -290,35 +303,37 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. For Review Loop 4.1+, the publication helper enforces the public-
-delta decision as well as the literal fields. New reviews use 4.4.0; reviews
+delta decision as well as the literal fields. New reviews use 4.5.0; reviews
 already started on an older version retain that version's historical gate:
 
 ```bash
 ~/astryx/reports/review_policy.py delivery-prepare \
   --pr "$PR" --head "$HEAD" --kind review \
   --body-file "$PUBLIC_REVIEW" \
-  --loop-version 4.4.0 \
+  --loop-version 4.5.0 \
   --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
   --presentation-file "$REVIEW_FILE" \
   --verdict "$VERDICT" \
   --idempotency-key "$DELIVERY_KEY"
 ```
 
-The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. The helper denies an
-unsettled primary/inseparable/pursued public delta and denies approval when a delta
-contradicts current authority. In 4.4+, an unsettled row may publish only as
-request-changes when it is explicitly a separable tagalong with a `remove-split`
-outcome; that review decides contraction, not semantics. In 4.2+, an exact
-current-authorized row may proceed regardless of whether the PR is labeled a bug
-fix; change class never overrides authority. Reviews started before 4.4 keep their
-starting version and publication contract.
+The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. For 4.5+, the helper
+also requires the FINDING THRESHOLD and MATERIAL OUTCOME fields before publication.
+It denies an unsettled primary/inseparable/pursued public delta and denies approval
+when a delta contradicts current authority. In 4.4+, an unsettled row may publish
+only as request-changes when it is explicitly a separable tagalong with a
+`remove-split` outcome; that review decides contraction, not semantics. In 4.2+, an
+exact current-authorized row may proceed regardless of whether the PR is labeled a
+bug fix; change class never overrides authority. Reviews started before 4.5 keep
+their starting version and publication contract.
 
 The control fields are semantic gates too: explicit human manual
 scope is author-neutral; Automation queue scope requires an exact roster-union
 match; and GChat reservation/queue fields apply only to a blocker message sent
 to the Astryx GChat group. Unresolved required owner mappings hold that message
 privately. Draft frontmatter may route a draft-spec blocker but cannot settle
-judgement. The classifier table has one row per candidate issue, and the public
+judgement. The finding-threshold table has one row per potential observation; the
+classifier table has one row only per threshold-surviving candidate. The public
 REVIEW is graded separately for ordinary contributor language and absence of
 private classification, scope, Automation eligibility, GChat delivery,
 spec-owner-routing, rule, and spec-workflow labels. The review is unfinished;

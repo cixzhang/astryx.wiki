@@ -100,9 +100,17 @@ STOPPED AT: <current in-repo spec | none — novel-human> — <why authority res
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
-| candidate issue | role | separable? | classification | evidence | disposition |
+### FINDING THRESHOLD
+
+| potential finding | affected person + realistic state | material break or worsening | realistic likelihood | maintenance / reversal cost | result |
 |---|---|---|---|---|---|
-| <one row for every candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
+| <every observation considered> | <who, in what supported state> | <material outcome, or none> | <common | plausible | rare + evidence> | <material | bounded | trivial + evidence> | <surface | suppress> |
+
+THRESHOLD RESULT: <all suppressed — clear/approve without comment | N surfaced>
+
+| surfaced candidate | role | separable? | classification | evidence | disposition |
+|---|---|---|---|---|---|
+| <one row only for each threshold-surviving candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
 
 <Only current in-repo specs can settle judgement. A committed
 `facebook/astryx` specification declaring `authority: current` is the only source
@@ -341,11 +349,12 @@ VERDICT: <...>
 | VISUAL | <...> |
 | A11Y & I18N | <...> |
 
+FINDING THRESHOLD: <all suppressed — clear/approve without comment | N surfaced>
 GOAL: <met | not met | partly met> — <measured evidence>
-DISPOSITION: <each negative finding → blocks now | follow-up link | accepted reason>
+DISPOSITION: <each threshold-surviving negative finding → blocks now | follow-up link | accepted reason>
 ADVICE: <proven existing pattern | bounded outcome criteria | omitted> — <evidence>
 AUTHOR CAN PROCEED: <yes | no> — <acceptance criteria or exact human decision>
-WORST OUTCOME: “<strongest user-impact sentence>” → <matching verdict>
+MATERIAL OUTCOME: “<strongest threshold-surviving impact sentence, with realistic state>” → <matching verdict>
 
 JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 
@@ -356,7 +365,10 @@ JUDGEMENT NEEDED: <none | API — one decision | design — one decision>
 
 ### REVIEW
 <Separate public review comment, in Cindy's voice, concise and user-impact-first.
-Use ordinary contributor language. Do not expose `preserves`, `settled`,
+Every surfaced finding must name who is affected, the realistic supported state,
+and what materially breaks or worsens. Never mention threshold-suppressed rare
+edges, trivial cleanup, documentation polish, or theoretical completeness. Use
+ordinary contributor language. Do not expose `preserves`, `settled`, `violates`,
 `novel-human`, `out-of-scope`, context routing, request scope, Automation team
 eligibility, GChat rate/reservation/queue state, spec-owner routing, slot/rule
 ids, or spec-workflow jargon. Never ask a contributor to edit a spec. For unresolved human review,
@@ -402,10 +414,20 @@ proceed unchanged. A bug fix is `preserves` only when it restores current author
 without an additional public delta; classify every additional row independently,
 then contract separable rows before escalating.
 
-Use `BLOCKS` only for current contradiction, a
-broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee
-the exact slice depends on. Otherwise label the item `stack status` or
-`follow-up evidence`; one PR need not complete a whole spec.
+A potential finding is ranked before these verdict rules by concrete user or
+maintainer impact, realistic likelihood, and maintenance/reversal cost. Rare edge
+cases, trivial cleanup, documentation polish, and theoretical completeness are
+suppressed unless they materially mislead consumers or violate an enforced current
+contract. If every observation is suppressed, clear/approve without mentioning
+those observations or creating follow-up work. Broad shared-system scope alone does
+not elevate an unlikely edge.
+
+Use `BLOCKS` only for a threshold-surviving current contradiction, a realistically
+reachable broken/unsafe/incompatible/misleading partial public state, or an untrue
+guarantee the exact slice materially depends on. Every surfaced finding names who
+is affected, the realistic state, and what materially breaks or worsens. Otherwise
+suppress it or label true stack status/follow-up evidence; one PR need not complete
+a whole spec.
 
 - **comment** — PROBLEM, SOLUTION, or IMPACT cannot yet be established.
 - **request changes** — any slot says `BLOCKS`, GOAL is not met, a public delta
@@ -422,13 +444,15 @@ the exact slice depends on. Otherwise label the item `stack status` or
   CONSTRAINTS, and DECISION NEEDED; AUTHOR CAN PROCEED is `no`, REVIEW is not
   written, and nothing is posted until the decision is incorporated and JUDGEMENT
   is rerun.
-- **approve and merge** — every touched slot is evidenced and is `clear` or
-  `note`; every negative fact has a disposition; the author can proceed. This is
-  a review verdict, not merge authorization. Review scope never authorizes merge;
-  any merge needs its own independent authority.
+- **approve and merge** — every threshold-surviving touched slot is evidenced and
+  is `clear` or `note`; every material negative fact has a disposition; the author
+  can proceed. When all potential findings are rare/trivial/non-material and are
+  suppressed, approve/clear without commenting on them. This is a review verdict,
+  not merge authorization. Review scope never authorizes merge; any merge needs its
+  own independent authority.
 - A touched slot marked `not looked at`, a missing verdict, unsupported advice,
-  or a mismatch between WORST OUTCOME and the final verdict means the review is
-  unfinished.
+  or a mismatch between FINDING THRESHOLD / MATERIAL OUTCOME and the final verdict
+  means the review is unfinished.
 
 ## Human decisions
 

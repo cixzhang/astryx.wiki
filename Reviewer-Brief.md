@@ -232,17 +232,43 @@ prepared, published, and read back a provenance-linked GitHub review. If the
 terminal result and a later summary disagree, stop on the terminal result and do
 not merge.
 
-**Classify intent and every candidate issue before it can become a finding.** First
-state one primary intent. Mark each candidate `primary`, `supporting`, or
-`tagalong`, and whether it can be removed without defeating that intent.
+**Threshold every potential finding before classification.** Rank it first on three
+axes:
+
+1. **Concrete impact:** who is affected, in what realistic state, and what
+   materially breaks or worsens?
+2. **Realistic likelihood:** how often can that state occur in supported use—not
+   merely whether code can construct it?
+3. **Maintenance/reversal cost:** does accepting it create a durable public,
+   compatibility, operational, or ownership burden that is materially expensive to
+   undo?
+
+A potential finding survives only when the impact is material and the state is
+realistic, or when a realistically incurred maintenance/reversal cost is itself
+material. Broad shared-system scope, public-code location, or a theoretically
+reachable edge does not raise the score by itself. If the only observations are
+rare edges or trivial cleanup, stop: clear/approve without mentioning them, filing a
+follow-up, or burdening the contributor. Documentation polish and theoretical
+completeness are not findings unless they materially mislead consumers or violate an
+enforced current contract.
+
+Every surfaced finding must be expressible in one sentence: **`<person>` in
+`<realistic state>` experiences `<material break or worsening>`.** If any slot is
+blank, suppress it. Maintainers count as the affected person only when the change
+creates a concrete recurring maintenance, compatibility, or reversal cost—not when
+the code could merely be tidier.
+
+**Then classify intent and every surviving candidate.** State one primary intent.
+Mark each surviving candidate `primary`, `supporting`, or `tagalong`, and whether it
+can be removed without defeating that intent.
 
 | classification | meaning | required action |
 |---|---|---|
 | `preserves` | the change maintains an applicable current in-repo spec | prove the regression boundary; no finding |
 | `settled` | an applicable `authority: current` in-repo spec answers it | cite the spec and verify current-head conformance; do not ask again |
-| `violates` | the delta contradicts applicable current authority | request the smallest conforming change or removal; do not recommend changing the spec merely to rescue the implementation |
-| `novel-human` | no applicable current in-repo spec answers an owner-level system, API, theme, compatibility, ownership, or design choice | when separable and not primary, request remove/split and continue; otherwise ask exactly one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-facing `REVIEW`, and do not post or merge |
-| `out-of-scope` | the diff did not cause it, or another owner/change must carry it | do not charge the author; route it separately only if consequential |
+| `violates` | a threshold-surviving delta contradicts applicable current authority | request the smallest conforming change or removal; do not recommend changing the spec merely to rescue the implementation |
+| `novel-human` | a threshold-surviving owner-level system, API, theme, compatibility, ownership, or design choice has no applicable current answer | when separable and not primary, request remove/split and continue; otherwise ask exactly one private owner question, set `AUTHOR CAN PROCEED: no`, write no contributor-facing `REVIEW`, and do not post or merge |
+| `out-of-scope` | the diff did not cause it, or another owner/change must carry it | do not charge the author; route it separately only if material and consequential |
 
 `preserves` requires regression evidence at the spec boundary, not a green test
 that only exercises the new implementation. `settled` still requires current-
@@ -310,11 +336,12 @@ DESIGN question as one ruling rather than escalating its six consequences** —
 R26. (The `framework-decision` / `pitch` labels exist but are **not in force**;
 do not create pitch branches or redirect contributors to one.)
 
-**Risk / blast radius.** Judge this explicitly, because it decides what *gates*:
-- Low risk (a few lines, one component, no API change) → a missing story, test or
-  doc is a **nit**, not a hold.
-- Higher risk (public API, cross-cutting behavior, many consumers) → those same
-  gaps are **required**.
+**Risk / blast radius controls evidence depth, not finding eligibility.** A public
+API, cross-cutting behavior, or many consumers justifies looking harder; it does not
+make a rare edge or trivial cleanup material. Missing stories, tests, or docs become
+findings only when an enforced current contract requires them or their absence leaves
+a realistic material user/maintainer risk unprotected. Low-risk gaps without that
+impact are suppressed; high-risk surfaces without likely harm are still clear.
 
 ### Fast-lane decision — 5–10 minutes, same evidence bar
 
@@ -353,15 +380,16 @@ one critic pass          1m
 
 Fast still produces: version pair · PROBLEM · plain-language SOLUTION ·
 ARCHITECTURE routing (`none` is valid) · visual obligation decision · GOAL ·
-DISPOSITION · ADVICE · REMEDY SEARCH checkpoint · AUTHOR CAN PROCEED · WORST OUTCOME · public REVIEW.
+DISPOSITION · ADVICE · REMEDY SEARCH checkpoint · AUTHOR CAN PROCEED · FINDING THRESHOLD · MATERIAL OUTCOME · public REVIEW.
 Untriggered slots close in one evidenced line; do not fill tables with N/A.
 
 **Promote immediately to full** when reading/measurement finds a second decision,
 new surface/state/default, architecture/system participation, a visual endpoint
-not covered by the gate, performance cost, a user-facing defect beyond the stated
-one, conflicting evidence, prior-review disagreement, or a need for more than
-one decisive check. Record `PROMOTED: <reason>`; no sunk-cost argument keeps a
-review fast.
+not covered by the gate, performance cost, a threshold-surviving user-facing defect
+beyond the stated one, conflicting evidence, prior-review disagreement, or a need
+for more than one decisive check. A suppressed rare/trivial observation does not
+promote the run. Record `PROMOTED: <reason>`; no sunk-cost argument keeps a review
+fast.
 
 **Fast verdict authority is unchanged.** It may approve or request changes. It
 may not resolve a human-owned decision; that promotes to full and the pre-post
@@ -1109,9 +1137,17 @@ STOPPED AT: <current in-repo spec | none — novel-human> — <why authority res
 REGRESSION EVIDENCE: <preserves: current-spec baseline + current-head match | bug fix/regression: before failure + current-head pass at the same boundary | not applicable>
 OWNER QUESTION (PRIVATE): <none | exactly one owner-level question; when present AUTHOR CAN PROCEED:no, no REVIEW, no post/merge>
 
-| candidate issue | role | separable? | classification | evidence | disposition |
+### FINDING THRESHOLD
+
+| potential finding | affected person + realistic state | material break or worsening | realistic likelihood | maintenance / reversal cost | result |
 |---|---|---|---|---|---|
-| <one row for every candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
+| <every observation considered> | <who, in what supported state> | <material outcome, or none> | <common | plausible | rare + evidence> | <material | bounded | trivial + evidence> | <surface | suppress> |
+
+THRESHOLD RESULT: <all suppressed — clear/approve without comment | N surfaced>
+
+| surfaced candidate | role | separable? | classification | evidence | disposition |
+|---|---|---|---|---|---|
+| <one row only for each threshold-surviving candidate> | <primary | supporting | tagalong> | <yes | no + why> | <preserves | settled | violates | novel-human | out-of-scope> | <current in-repo spec + current-head evidence, or evidence-only context> | <no finding | apply spec | conform/remove | remove/split | ask owner privately | route separately> |
 
 ### PUBLIC DELTA AUTHORITY
 
@@ -2410,16 +2446,20 @@ VISUAL         note — unclaimed leading fix
 A11Y & I18N    not looked at — no RTL run
 ```
 
-**A slot's verdict is a FLOOR, not a ceiling.** JUDGEMENT may raise one and may
-never lower one. If a slot's prose describes something worse than its line
-admits, go back, fix the line where it was written, and carry the higher verdict
-forward. Lowering happens only in the slot, with the evidence that changed your
-mind — see 2 below.
+**A slot's verdict applies only to threshold-surviving findings.** Thresholding
+happens before the verdict line is written; a rare edge, trivial cleanup, or
+non-material completeness observation is evidence inspected and suppressed, not a
+`note`. For a surfaced finding, the verdict is a floor, not a ceiling: JUDGEMENT
+may raise it and may never lower it. If a slot's prose describes something worse
+than its line admits, go back, fix the line where it was written, and carry the
+higher verdict forward. Lowering happens only in the slot, with evidence that the
+impact is not material or the state is not realistically reachable.
 
-**The check, applied to every `note` and `clear` before you read the table:**
-does the slot's body contain a sentence a user would call a bug? *A user cannot
-close this · cannot reach this · hears nothing · loses their place · loses their
-data.* If yes, the verdict was mis-written, whatever it says.
+**The check, applied to every surfaced `note` and `clear` before you read the
+table:** does the slot's body name a realistic user who cannot close, cannot reach,
+hears nothing, loses their place, loses data, or experiences another material
+worsening? If yes, the verdict was mis-written. A hypothetical version of that
+sentence without realistic reachability is suppressed, not promoted.
 
 **Two things only JUDGEMENT can see, and neither is in any verdict line:**
 
@@ -2442,9 +2482,22 @@ it.**
 
 #### Then run the evidence-to-verdict gates
 
-**Do not choose a verdict from the slot table until all three gates pass.**
-Write these three lines into JUDGEMENT. They are part of the presentation, not a
-private mental check.
+**Do not choose a verdict from the slot table until all four gates pass.** Write
+these four lines into JUDGEMENT. They are part of the presentation, not a private
+mental check.
+
+**FINDING THRESHOLD:** `<all suppressed — clear/approve without comment | N surfaced>`
+
+- Re-read every potential finding's threshold row before considering authority or
+  severity.
+- Surface only an observation with a named affected person, realistic supported
+  state, material worsening, and non-trivial maintenance/reversal consequence.
+- A rare edge, trivial cleanup, documentation polish, or theoretical completeness
+  gap is suppressed. Do not mention it publicly, file a follow-up, or make the
+  contributor fix it.
+- Broad shared-system scope does not substitute for likelihood or material impact.
+- If all rows are suppressed, all corresponding slot verdicts are `clear` and the
+  final verdict is approve/clear unless an independent surfaced finding remains.
 
 **GOAL:** `<met | not met | partly met>` — `<measured evidence>`
 
@@ -2523,24 +2576,24 @@ two sibling playgrounds still encoded and documented the wrong default, then
 merged eight seconds later with no ask, follow-up, or accepted reason. The
 finding was real; the missing disposition made the review incomplete.
 
-**WORST OUTCOME:** `“<quote the strongest user-impact sentence>” → <matching verdict>`
+**MATERIAL OUTCOME:** `“<quote the strongest threshold-surviving impact sentence>” → <matching verdict>`
 
-- Quote, do not paraphrase, the strongest sentence anywhere in the slot bodies
-  about what a user or builder sees, hears, cannot do, or gets wrong.
-- If no slot contains user/builder harm, write `none found`.
-- Prove the chosen verdict is compatible with that sentence. “Cannot dismiss,”
-  “loses data,” “silently does nothing,” “wrong locale,” or “breaks navigation”
-  cannot coexist with `note` or approve.
-- This gate may promote a slot verdict. Go back and correct the slot line before
-  continuing.
+- Quote, do not paraphrase, the strongest surfaced sentence about what a user,
+  builder, or maintainer materially sees, hears, cannot do, or must repeatedly pay.
+- Include the realistic state and likelihood; do not promote an imaginable worst
+  case that the threshold suppressed.
+- If no potential finding survives, write `none — all observations suppressed`.
+- Prove the chosen verdict matches the material outcome. A realistically reachable
+  “cannot dismiss,” “loses data,” “silently does nothing,” “wrong locale,” or
+  “breaks navigation” cannot coexist with `note` or approve.
+- This gate may promote a surfaced slot verdict. It never revives a suppressed rare
+  edge or trivial cleanup item.
 
-Calibration: [#5428](https://github.com/facebook/astryx/pull/5428) said an error
-toast “cannot be closed” and labelled the section a note. The quote itself
-proves `BLOCKS`; no additional evidence was missing.
-
-**The gates run in this order.** GOAL catches ineffective fixes. DISPOSITION
-prevents good findings from evaporating. WORST OUTCOME prevents softened labels
-from laundering user harm. A draft missing any line is unfinished.
+**The gates run in this order.** FINDING THRESHOLD prevents theoretical and trivial
+observations from becoming contributor work. GOAL catches ineffective fixes.
+DISPOSITION prevents material findings from evaporating. MATERIAL OUTCOME prevents
+softened labels from laundering realistic user harm. A draft missing any line is
+unfinished.
 
 #### The verdict is one of exactly four
 
