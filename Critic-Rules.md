@@ -176,13 +176,35 @@ turns a separable contradiction or unsettled tagalong into a HUMAN HOLD or asks 
 contributor to write a specification. The actionable result is the smallest
 conform/remove or remove/split change that preserves the primary intent.
 
-Only a primary, inseparable, or explicitly pursued `novel-human` decision goes to
-the owner. Current authority is claim-scoped: **FAIL** a review that treats one
+Only a primary or inseparable `novel-human` decision goes to the owner. A novel
+delta added after the opening request routes to a separate PR; continued pursuit
+inside the current PR does not make it primary. Current authority is claim-scoped:
+**FAIL** a review that treats one
 `current` record as proof the whole component/module is specified, or requires
 adjacent API, accessibility, composition, visual, or implementation coverage the
 exact delta does not depend on. A visual correction settled by current design or
 objective authority may proceed with real-pixel evidence; a new representation
 remains a separate decision.
+
+Anchor `primary intent` to the opening request. Require exactly one
+`OPENING REQUEST EVIDENCE:` field in `primary-intent | source-kind | stable-ref |
+JSON-quoted exact text` form, and exactly one `FIRST SUBMITTED IMPLEMENTATION:`
+field in `40-character lowercase SHA | changed-code summary` form. The category
+must equal `PRIMARY INTENT`; `initial-pr` requires the canonical public PR URL, and
+`explicit-human` requires `task:T<digits>` or
+`agentcloud:<session-uuid>/<message-unix-seconds>`. Use that first
+implementation only as the baseline for detecting review-driven growth, not as
+permission for its tagalongs. **FAIL** when either field is missing, duplicated,
+malformed, or when `PRIMARY INTENT` does not match the opening-request category.
+Every ask must make that original intent correct and safe, provide evidence it
+needs, or remove/split a delta already present.
+**FAIL** a review that makes a narrow change absorb adjacent policy, migrations,
+sibling conformance, new API, or cleanup merely because the review discovered it.
+On re-review, review-induced additions do not become primary through repetition:
+unwind or split them unless the original change cannot be correct or safe without
+them. If the chosen mechanism truly requires broader work to avoid a regression,
+request the smallest safe correction or a narrower mechanism—never an opportunistic
+expansion.
 
 The calibration case is a scroll-overflow repair carrying a new hover disclosure:
 the repair keeps moving, while the disclosure is removed or split. The reviewer

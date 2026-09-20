@@ -70,7 +70,8 @@ finds it first.
 - **Explicit Cindy review requests are separate manual work.** `manual-human` may start a fresh review Cindy named, but it still cannot mutate old non-bot text.
 - **Judge the exact atomic slice, not an imagined complete stack.** Incomplete implementation, future tests/CI, or later evidence is non-blocking when the slice is safe and truthful. Block only a current contradiction, broken/unsafe/incompatible/misleading partial public state, or an untrue guarantee this slice depends on. Otherwise record stack status or follow-up evidence; never require one PR to complete a whole spec.
 - **Treat current authority as claim-scoped, not complete.** A current record governs only its explicit claims inside its ownership boundary. Never require a narrow visual, behavior, or module decision to specify adjacent API, accessibility, composition, or implementation facts unless the exact PR delta depends on them.
-- **Contract before escalating.** Name one primary intent and mark each observable delta primary, supporting, or tagalong. A separable contradiction or unsettled tagalong gets an actionable remove/split request; do not hold the primary change or recommend a specification. HUMAN HOLD applies only when the novel decision is primary, inseparable, or explicitly pursued.
+- **Contract before escalating.** Name one primary intent and mark each observable delta primary, supporting, or tagalong. A separable contradiction or unsettled tagalong gets an actionable remove/split request; do not hold the primary change or recommend a specification. HUMAN HOLD applies only when the novel decision is primary or inseparable.
+- **The original intent is the scope ceiling.** Anchor the primary intent to the opening request; use the first submitted implementation only as the baseline for detecting review-driven growth, not as permission for its tagalongs. Every review ask must either make that original intent correct and safe, supply evidence it requires, or remove/split a delta already in the PR. Do not make a narrow repair absorb adjacent policy, migrations, sibling conformance, new API, or cleanup merely because review discovered it. Review-requested growth does not become primary on the next pass: unwind or split it unless the original change cannot be correct or safe without it.
 
 - **AUTOMATIONS STAY DISABLED.** This guidance is effective now, but it does not
   resume, fire, or mutate any scheduled or on-demand Automation. The parent must
@@ -1126,7 +1127,9 @@ attribution, while bot mutation requires exact provenance.
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
-PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence>
+OPENING REQUEST EVIDENCE: <primary-intent category | initial-pr | https://github.com/facebook/astryx/pull/N | JSON-quoted exact initial title/body text; or category | explicit-human | task:T<digits> or agentcloud:<session-uuid>/<message-unix-seconds> | JSON-quoted exact request>
+FIRST SUBMITTED IMPLEMENTATION: <40-character lowercase head SHA | changed-code summary; baseline only, never authority or permission for tagalongs>
+PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence derived from OPENING REQUEST EVIDENCE; review-induced additions never redefine it>
 AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
@@ -1173,7 +1176,7 @@ PUBLIC BEHAVIOR DELTAS: <none | exact before → after rows>
 
 AUTHORITY ROUTING: <preserves | matches-current | contradicts-current | contraction-required | unsettled>
 CONTRACTION: <none | exact separable delta(s) to remove or split while preserving the primary intent>
-BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable/pursued delta is unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 ```
 
@@ -1192,7 +1195,8 @@ claim-scoped; it does not imply complete coverage of the named component or modu
 - exact match → continue the normal correctness review;
 - contradiction → `BLOCKS`, REQUEST_CHANGES, and the smallest conform/remove remedy;
 - unsettled but separable tagalong → `BLOCKS`, REQUEST_CHANGES, and exact remove/split acceptance criteria; do not ask for a specification;
-- unsettled primary, inseparable, or explicitly pursued public contract → `[Needs human judgement]`, private HUMAN HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
+- unsettled primary or inseparable public contract → `[Needs human judgement]`, private HUMAN HOLD, `AUTHOR CAN PROCEED: no`, and no REVIEW/post/merge;
+- a novel delta added after the opening request → remove/split even if the contributor or an earlier reviewer continued pursuing it in this PR;
 - bug fix with no additional public delta whose behavior restores current authority → `preserves`;
 - bug fix with an additional public delta → classify that row independently:
   `matches` may continue, `contradicts` conforms or is removed, and a separable
@@ -1211,7 +1215,7 @@ component's public type. Retrieve both the behavior owner and the direct public-
 surface owner. On every new head, regenerate the entire receipt before reconciling
 prior findings.
 
-VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable/pursued unsettled delta | not looked at — missing receipt/authority>
+VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable unsettled delta | not looked at — missing receipt/authority>
 
 ### PROBLEM
 

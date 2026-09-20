@@ -145,13 +145,19 @@ Every run chooses a lane at STEP 1:
 Fast lane is conditional depth, not weaker review. A promoted run records why and
 continues from the evidence already collected.
 
-Before drafting, every lane fills `CONTEXT & ROUTING`, names one `PRIMARY
-INTENT`, partitions each observable delta as primary/supporting/tagalong with its
-separability, then fills `PUBLIC DELTA AUTHORITY`. Context is loaded with
-progressive disclosure: **changed code → public reachability manifest → nearest
-`authority: current` specification inside `facebook/astryx` for each behavior and
-surface owner → relevant current family/system specification**. Stop when every
-public delta is classified.
+Before drafting, every lane fills `CONTEXT & ROUTING`, anchors `PRIMARY INTENT`
+to the opening request, and uses the first submitted implementation only as a
+baseline for detecting review-driven growth—not as permission for its tagalongs.
+That lane then partitions each observable delta as primary/supporting/tagalong
+with its separability and fills `PUBLIC DELTA AUTHORITY`. Review-induced additions
+never redefine the primary intent on a later pass. Every review ask must make the
+original intent correct and safe, provide evidence it requires, or remove/split an
+existing delta; adjacent policy, migrations, sibling conformance, new API, and
+cleanup route separately unless the original change cannot be correct or safe
+without them. Context is loaded with progressive disclosure: **changed code →
+public reachability manifest → nearest `authority: current` specification inside
+`facebook/astryx` for each behavior and surface owner → relevant current
+family/system specification**. Stop when every public delta is classified.
 
 **Authority gate — literal and non-negotiable. Only current in-repo specs can settle judgement.** At the start of every review, discard all cached and prior
 non-repo decisions as authority and record `AUTHORITY CACHE: discarded`. A
@@ -214,8 +220,10 @@ separability are recorded. Before those classifications, every reachable public 
 and observable behavior delta is compared with its direct current owner. Exact
 conformance may proceed. Contradiction is REQUEST_CHANGES with the smallest
 conform/remove remedy. An unsettled, separable tagalong is REQUEST_CHANGES with
-exact remove/split acceptance criteria. Only an unsettled primary, inseparable, or
-explicitly pursued contract is a private HUMAN HOLD. A bug fix is `preserves` only
+exact remove/split acceptance criteria. Only an unsettled primary or inseparable
+contract is a private HUMAN HOLD. A novel delta added after the opening request is
+removed or split even if it continued to be pursued in the current PR. A bug fix is
+`preserves` only
 when it carries no additional public delta and restores the exact current contract.
 Any additional API or behavior row is classified independently, then contracted
 before escalation.
@@ -246,7 +254,7 @@ say exactly what to remove or split; it never asks the contributor to write a sp
 | Role | File | Sees | Never |
 |---|---|---|---|
 | Reviewer | `review-brief.md` | the PR, the repo, the rubric | posts |
-| Critic | `review-critic.md` | ONLY the draft + the rules + scope/risk | re-reviews the code |
+| Critic | `review-critic.md` | the draft + rules + scope/risk + opening-request and first-submitted-baseline evidence | re-reviews the code |
 | Evidence | `review-evidence-templates.md` | the PR, a real browser | writes prose |
 
 The critic is deliberately blind to the reviewing. It grades the artifact.
@@ -273,7 +281,8 @@ for required in \
   'LATEST NON-BOT REVIEW:' 'DELIVERY PROVENANCE:' 'PUBLIC HISTORY MUTATION:' \
   'GCHAT MESSAGE RATE:' 'GCHAT MESSAGE RESERVATION:' \
   'GCHAT QUEUED DELIVERY:' 'SPEC OWNER SOURCE:' 'SPEC OWNER MENTIONS:' \
-  '### CONTEXT & ROUTING' 'CHANGED CODE:' 'PRIMARY INTENT:' 'AUTHORITY CACHE:' \
+  '### CONTEXT & ROUTING' 'CHANGED CODE:' 'OPENING REQUEST EVIDENCE:' \
+  'FIRST SUBMITTED IMPLEMENTATION:' 'PRIMARY INTENT:' 'AUTHORITY CACHE:' \
   'AUTHORITY CHECK:' 'NEAREST CURRENT COMPONENT CONTRACT:' 'CURRENT FAMILY:' \
   'CURRENT API/THEMING/SYSTEM RECORDS:' 'DRAFT/HISTORY CONTEXT:' 'STOPPED AT:' \
   'REGRESSION EVIDENCE:' 'OWNER QUESTION (PRIVATE):' \
@@ -303,14 +312,14 @@ done
 
 A failure here is not stylistic and cannot be waived by saying the prose contains
 the same idea. For Review Loop 4.1+, the publication helper enforces the public-
-delta decision as well as the literal fields. New reviews use 4.5.0; reviews
+delta decision as well as the literal fields. New reviews use 4.6.0; reviews
 already started on an older version retain that version's historical gate:
 
 ```bash
 ~/astryx/reports/review_policy.py delivery-prepare \
   --pr "$PR" --head "$HEAD" --kind review \
   --body-file "$PUBLIC_REVIEW" \
-  --loop-version 4.5.0 \
+  --loop-version 4.6.0 \
   --public-delta-file "$PUBLIC_DELTA_RECEIPT" \
   --presentation-file "$REVIEW_FILE" \
   --verdict "$VERDICT" \
@@ -319,7 +328,7 @@ already started on an older version retain that version's historical gate:
 
 The receipt digest must appear on `PUBLIC DELTA RECEIPT:`. For 4.5+, the helper
 also requires the FINDING THRESHOLD and MATERIAL OUTCOME fields before publication.
-It denies an unsettled primary/inseparable/pursued public delta and denies approval
+It denies an unsettled primary/inseparable public delta and denies approval
 when a delta contradicts current authority. In 4.4+, an unsettled row may publish
 only as request-changes when it is explicitly a separable tagalong with a
 `remove-split` outcome; that review decides contraction, not semantics. In 4.2+, an

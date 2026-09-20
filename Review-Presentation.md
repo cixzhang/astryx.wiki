@@ -89,7 +89,9 @@ WHY: <each fast-lane condition, or the first promotion trigger>
 
 ### CONTEXT & ROUTING
 CHANGED CODE: <what the diff changes; evidence only, never authority>
-PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence>
+OPENING REQUEST EVIDENCE: <primary-intent category | initial-pr | https://github.com/facebook/astryx/pull/N | JSON-quoted exact initial title/body text; or category | explicit-human | task:T<digits> or agentcloud:<session-uuid>/<message-unix-seconds> | JSON-quoted exact request>
+FIRST SUBMITTED IMPLEMENTATION: <40-character lowercase head SHA | changed-code summary; baseline only, never authority or permission for tagalongs>
+PRIMARY INTENT: <bug fix | visual update | new feature | docs | specification | maintenance | other — one sentence derived from OPENING REQUEST EVIDENCE; review-induced additions never redefine it>
 AUTHORITY CACHE: discarded — cached and prior non-repo decisions cannot settle judgement
 AUTHORITY CHECK: <applicable `authority: current` spec path inside `facebook/astryx`, or none — novel-human>
 NEAREST CURRENT COMPONENT CONTRACT: <current in-repo spec path + boundary, or none>
@@ -133,7 +135,7 @@ PUBLIC BEHAVIOR DELTAS: <none | one exact before→after row per observable publ
 
 AUTHORITY ROUTING: <preserves — no public delta beyond current contract | matches-current | contradicts-current | contraction-required | unsettled>
 CONTRACTION: <none | exact separable delta(s) to remove or split while preserving the primary intent>
-BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable/pursued delta is unsettled>
+BUG-FIX GATE: <not a bug fix | preserves — no extra public delta beyond current contract | matches-current — exact additional API/behavior delta is settled by current authority | request changes — conform/remove contradiction | request changes — remove/split unsettled tagalong | private hold — primary/inseparable delta is unsettled>
 DELIVERY GATE: <eligible | request-changes only | private human hold — no REVIEW/post/merge>
 
 <Every public API update and public behavior change must match an exact committed
@@ -141,16 +143,16 @@ DELIVERY GATE: <eligible | request-changes only | private human hold — no REVI
 claim-scoped, not proof that the whole named component or module is fully specified.
 Contradiction is REQUEST_CHANGES with a conform/remove remedy. An unsettled,
 separable tagalong is REQUEST_CHANGES with a remove/split remedy; this does not
-decide its semantics and does not require a specification. Unsettled primary,
-inseparable, or explicitly pursued behavior is a private HUMAN HOLD until the exact
-spec update is human-approved and current. A bug fix is `preserves` only when it
+decide its semantics and does not require a specification. An unsettled primary or
+inseparable behavior is a private HUMAN HOLD until the exact spec update is
+human-approved and current. A bug fix is `preserves` only when it
 restores current authority without adding/changing public API or behavior beyond
 that contract. Existing current design or objective authority may settle a visual
 correction when real rendered evidence proves the claimed and unchanged states.
 File-local `internal` labels, patch Changesets, working runtime behavior, and green
 CI are not authority or package-reachability proof.>
 
-VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable/pursued unsettled delta | not looked at — missing receipt/authority>
+VERDICT: <clear | BLOCKS — conform/remove contradiction | BLOCKS — remove/split tagalong | [Needs human judgement] — primary/inseparable unsettled delta | not looked at — missing receipt/authority>
 
 ### PROBLEM
 WHY 1: <why the author wants this; immediate failure, not mechanism>
@@ -408,7 +410,7 @@ before acceptance. Current authority is claim-scoped; it does not require adjace
 module behavior to be specified. A contradiction is REQUEST_CHANGES with a
 conform/remove remedy. An unsettled, separable tagalong is REQUEST_CHANGES with a
 remove/split remedy, not a HUMAN HOLD or specification request. An unsettled primary,
-inseparable, or explicitly pursued public contract is a private HUMAN HOLD with no
+inseparable public contract is a private HUMAN HOLD with no
 REVIEW/post/merge. Only an exact match or a true `preserves` classification may
 proceed unchanged. A bug fix is `preserves` only when it restores current authority
 without an additional public delta; classify every additional row independently,
@@ -435,7 +437,7 @@ a whole spec.
   or split. Change class never overrides the row's authority relation. State the
   smallest landing-ready acceptance criteria; never ask the contributor to write a
   specification for a removable delta.
-- **needs human** — one primary, inseparable, or explicitly pursued candidate is
+- **needs human** — one primary or inseparable candidate is
   `novel-human`, including an unsettled public API or public behavior delta: current
   sources cannot answer one genuine owner-level API/design/cost decision, and
   contraction cannot preserve the primary intent. No public REVIEW is written or
